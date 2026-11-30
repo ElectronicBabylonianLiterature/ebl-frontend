@@ -12,6 +12,15 @@ import {
   useEntrySectionState,
 } from 'common/ui/entry-page/useEntrySectionState'
 
+export function hashSectionId(hash: string): string | null {
+  const raw = hash.replace(/^#/, '')
+  try {
+    return decodeURIComponent(raw) || null
+  } catch {
+    return raw
+  }
+}
+
 export interface EntryPageNavigation {
   readonly openSections: Readonly<Record<string, boolean>>
   readonly toggleSection: (id: string) => void
@@ -41,10 +50,10 @@ export default function useEntryPageNavigation(
   const { activeId, selectActiveSection } = useActiveSection(anchorIds)
   const history = useHistory()
   const location = useLocation()
-  const selectedId = useMemo(() => {
-    const hashId = decodeURIComponent(location.hash.replace(/^#/, ''))
-    return hashId || null
-  }, [location.hash])
+  const selectedId = useMemo(
+    () => hashSectionId(location.hash),
+    [location.hash],
+  )
 
   const handledLocation = useRef<string | null>(null)
   useEffect(() => {

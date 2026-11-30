@@ -105,23 +105,27 @@ test('isLogogramCrossReference', () => {
   ).toBe(false)
 })
 
-test('groupLogogramsByWord groups by first word in dictionary order', () => {
+test('groupLogogramsByWord groups by all words in dictionary order', () => {
   const groups = groupLogogramsByWord([
     logogram('ŠE.GA', ['šemû I'], 'ŠE.GA; *šemû* (hören); ME 169'),
     logogram('ŠE', ['magāru I'], 'ŠE; *magāru* (günstig sein); CD 188b'),
     logogram('ŠE', ['šemû I'], 'ŠE; *šemû* (hören); ZL 375'),
     logogram('ŠE', ['šemû I'], 'ŠE; *šemû* (hören); ZL 375'),
     logogram('ŠE.GUR', ['kurru I', "še'u I"], 'ŠE.GUR; *kur₃ šeʾum* (x); ZL'),
+    logogram('GUR', ['kurru I'], 'GUR; *kurru* (Kor); ZL'),
     logogram('U₂₀ → ŠE', [], 'U₂₀ → ŠE'),
   ])
-  expect(groups.map((group) => group.wordId)).toEqual([
+  expect(groups.map((group) => group.key)).toEqual([
     'kurru I',
+    "kurru I\nše'u I",
     'magāru I',
     'šemû I',
   ])
-  expect(groups[0].otherWordIds).toEqual(["še'u I"])
-  expect(groups[2].lemma).toEqual('šemû')
-  expect(groups[2].spellings.map((spelling) => spelling.logogram)).toEqual([
+  expect(groups[0].otherWordIds).toEqual([])
+  expect(groups[1].wordId).toEqual('kurru I')
+  expect(groups[1].otherWordIds).toEqual(["še'u I"])
+  expect(groups[3].lemma).toEqual('šemû')
+  expect(groups[3].spellings.map((spelling) => spelling.logogram)).toEqual([
     'ŠE.GA',
     'ŠE',
   ])

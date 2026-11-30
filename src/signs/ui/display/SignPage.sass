@@ -61,11 +61,17 @@
         color: $ebl-color-text-neutral
 
 .SignPage__list-record
+    display: inline-block
     margin-right: 0.9rem
     white-space: nowrap
 
 .SignPage__meszl-tabs
     margin-bottom: 0
+
+    .nav-link:focus-visible
+        outline: 2px solid $ebl-color-brand-primary-dark
+        outline-offset: 2px
+        box-shadow: none
 
 .SignPage__meszl-body
     padding: 1rem 1.1rem 0.9rem
@@ -203,7 +209,7 @@
 
     span
         font-size: 0.82rem
-        color: $ebl-color-text-secondary
+        color: $ebl-color-text-neutral
 
 .SignPage__show-more
     margin: 0 0 0.9rem

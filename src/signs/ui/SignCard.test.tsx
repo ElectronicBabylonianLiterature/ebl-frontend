@@ -55,3 +55,12 @@ it('shows only code points without a MesZL number', () => {
   render(<SignCard sign={new Sign({ ...sign, lists: [] })} />)
   expect(screen.getByText('U+1226D')).toBeInTheDocument()
 })
+
+it('shows a repeated code point twice', () => {
+  render(
+    <SignCard
+      sign={new Sign({ ...sign, lists: [], unicode: [0x1226d, 0x1226d] })}
+    />,
+  )
+  expect(screen.getByText('U+1226D · U+1226D')).toBeInTheDocument()
+})

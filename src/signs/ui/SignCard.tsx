@@ -5,11 +5,6 @@ import Sign from 'signs/domain/Sign'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'signs/ui/SignCard.sass'
 
-function mesZlLabel(sign: Sign): string | null {
-  const numbers = sign.mesZlNumbers
-  return numbers.length > 0 ? `MesZL ${numbers.join(', ')}` : null
-}
-
 function codePoints(sign: Sign): string[] {
   return sign.unicode.map(
     (codePoint) => `U+${codePoint.toString(16).toUpperCase()}`,
@@ -23,13 +18,13 @@ function Caption({
   sign: Sign
   renderMesZl?: (label: string) => ReactNode
 }): JSX.Element {
-  const label = mesZlLabel(sign)
+  const label = sign.mesZlLabel
   const parts: { key: string; content: ReactNode }[] = [
     ...(label
       ? [{ key: label, content: renderMesZl ? renderMesZl(label) : label }]
       : []),
-    ...codePoints(sign).map((codePoint) => ({
-      key: codePoint,
+    ...codePoints(sign).map((codePoint, index) => ({
+      key: `${index}-${codePoint}`,
       content: codePoint,
     })),
   ]

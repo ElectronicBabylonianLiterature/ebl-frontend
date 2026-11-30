@@ -34,18 +34,27 @@ export function WordLink({
   word: Word | undefined
 }): JSX.Element {
   const { lemma, homonym } = splitWordId(wordId)
+  const label = (
+    <>
+      <em>
+        {word?.attested === false && '*'}
+        {lemma}
+      </em>
+      {homonym && ` ${homonym}`}
+    </>
+  )
   return (
     <>
-      <Link
-        className="SignPage__logogram-lemma"
-        to={`/dictionary/${encodeURIComponent(wordId)}`}
-      >
-        <em>
-          {word?.attested === false && '*'}
-          {lemma}
-        </em>
-        {homonym && ` ${homonym}`}
-      </Link>
+      {word ? (
+        <Link
+          className="SignPage__logogram-lemma"
+          to={`/dictionary/${encodeURIComponent(wordId)}`}
+        >
+          {label}
+        </Link>
+      ) : (
+        <span className="SignPage__logogram-lemma">{label}</span>
+      )}
       {word?.guideWord && (
         <span className="SignPage__logogram-guide-word">
           , “{word.guideWord}”

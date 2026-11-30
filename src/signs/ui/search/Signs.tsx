@@ -12,6 +12,7 @@ import SignsSearchForm from 'signs/ui/search/SignsSearchForm'
 import SignsSearch from 'signs/ui/search/SignsSearch'
 import SignService from 'signs/application/SignService'
 import 'signs/ui/search/Signs.sass'
+import { normalizeQueryListNumber } from 'signs/domain/mesZlNumber'
 
 type Props = {
   signService: SignService
@@ -21,10 +22,12 @@ export default function Signs({ signService }: Props): JSX.Element {
   const location = useLocation()
   const query = useMemo(
     () =>
-      parse(location.search, {
-        parseBooleans: true,
-        parseNumbers: true,
-      }),
+      normalizeQueryListNumber(
+        parse(location.search, {
+          parseBooleans: true,
+          parseNumbers: true,
+        }),
+      ),
     [location.search],
   )
   const signQuery = useMemo(

@@ -1,3 +1,4 @@
+import foldForSearch from 'map/domain/foldForSearch'
 import { compareCleanedAkkadianString } from 'dictionary/domain/compareAkkadianStrings'
 import { Logogram } from 'signs/domain/Sign'
 
@@ -70,6 +71,7 @@ function toSpelling(logogram: Logogram): LogogramSpelling {
 }
 
 export interface LogogramsOfWord {
+  readonly key: string
   readonly wordId: string
   readonly lemma: string
   readonly otherWordIds: readonly string[]
@@ -81,30 +83,30 @@ export function groupLogogramsByWord(
 ): readonly LogogramsOfWord[] {
   const groups = new Map<
     string,
-    { otherWordIds: Set<string>; spellings: LogogramSpelling[] }
+    { wordIds: readonly string[]; spellings: LogogramSpelling[] }
   >()
   logograms
     .filter((logogram) => logogram.wordId.length > 0)
     .forEach((logogram) => {
-      const [wordId, ...others] = logogram.wordId
-      const group = groups.get(wordId) ?? {
-        otherWordIds: new Set<string>(),
+      const key = logogram.wordId.join('\n')
+      const group = groups.get(key) ?? {
+        wordIds: logogram.wordId,
         spellings: [],
       }
-      others.forEach((other) => group.otherWordIds.add(other))
       const spelling = toSpelling(logogram)
       if (!group.spellings.some(({ id }) => id === spelling.id)) {
         group.spellings.push(spelling)
       }
-      groups.set(wordId, group)
+      groups.set(key, group)
     })
   return [...groups.entries()]
     .sort(([first], [second]) => compareCleanedAkkadianString(first, second))
-    .map(([wordId, group]) => ({
-      wordId,
-      lemma: splitWordId(wordId).lemma,
-      otherWordIds: [...group.otherWordIds],
-      spellings: group.spellings,
+    .map(([key, { wordIds, spellings }]) => ({
+      key,
+      wordId: wordIds[0],
+      lemma: splitWordId(wordIds[0]).lemma,
+      otherWordIds: wordIds.slice(1),
+      spellings,
     }))
 }
 
@@ -133,14 +135,6 @@ export function splitWordId(wordId: string): {
     : { lemma: wordId, homonym: '' }
 }
 
-function cleaned(akkadian: string): string {
-  return akkadian
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[ʾ'’]/g, '')
-    .toLowerCase()
-}
-
 export function isSameAkkadian(first: string, second: string): boolean {
-  return cleaned(first) === cleaned(second)
+  return foldForSearch(first) === foldForSearch(second)
 }

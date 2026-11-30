@@ -78,7 +78,7 @@ function ChapterTabs({
       >
         {chapters.map((chapter) => (
           <Nav.Item key={chapter}>
-            <Nav.Link as="button" type="button" eventKey={chapter}>
+            <Nav.Link as="button" type="button" eventKey={chapter} lang="de">
               {mesZlChapters[chapter].tab}
             </Nav.Link>
           </Nav.Item>

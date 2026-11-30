@@ -4,6 +4,7 @@ exports[`MesZl MesZl Content 1`] = `
 <div>
   <div
     class="MesZl--kap3"
+    lang="de"
   >
     <div
       class="mesZL__popover"
@@ -48,8 +49,7 @@ exports[`MesZl MesZl Content 1`] = `
       <br />
       <br />
     </div>
-    <aside
-      aria-label="Source"
+    <div
       class="SignPage__source"
     >
       <div
@@ -95,7 +95,7 @@ exports[`MesZl MesZl Content 1`] = `
         />
         Buy at Ugarit-Verlag
       </a>
-    </aside>
+    </div>
   </div>
 </div>
 `;

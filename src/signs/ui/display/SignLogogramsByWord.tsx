@@ -68,8 +68,8 @@ export default function SignLogogramsByWord({
   return (
     <>
       <ul className="SignPage__logograms">
-        {words.map(({ wordId, lemma, otherWordIds, spellings }) => (
-          <li key={wordId} className="SignPage__logogram-word">
+        {words.map(({ key, wordId, lemma, otherWordIds, spellings }) => (
+          <li key={key} className="SignPage__logogram-word">
             <WordLink wordId={wordId} word={dictionaryWords.get(wordId)} />
             {otherWordIds.map((other) => (
               <React.Fragment key={other}>

@@ -153,6 +153,11 @@ export default class Sign {
       .map((record) => record.number)
   }
 
+  get mesZlLabel(): string | null {
+    const numbers = this.mesZlNumbers
+    return numbers.length > 0 ? `MesZL ${numbers.join(', ')}` : null
+  }
+
   static fromDto(signDto: SignDto): Sign {
     const sign = produce(signDto, (draftSignDto) => {
       draftSignDto.values = draftSignDto.values.map(

@@ -3,7 +3,7 @@ import 'signs/ui/search/Signs.sass'
 import { Link } from 'react-router-dom'
 import MarkdownAndHtmlToHtml from 'common/utils/MarkdownAndHtmlToHtml'
 import { MesZlSourceCard } from 'signs/ui/display/MesZlSource'
-import { escapeMesZlText, wrapCuneiform } from 'signs/domain/mesZlMarkup'
+import { mesZlToMarkup } from 'signs/domain/mesZlMarkup'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'signs/ui/display/MesZl.sass'
 
@@ -11,12 +11,9 @@ function splitMesZl(
   mesZl: string,
   cutOff: number,
 ): { mesZlHeadMarkdown: string; mesZlBodyMarkdown: string } {
-  const mesZlLines = mesZl.split('\n')
-  const mesZlBody = escapeMesZlText(mesZlLines.slice(1, cutOff).join('\n\n'))
-  return {
-    mesZlHeadMarkdown: wrapCuneiform(escapeMesZlText(mesZlLines[0])),
-    mesZlBodyMarkdown: wrapCuneiform(mesZlBody),
-  }
+  const excerpt = mesZl.split('\n').slice(0, cutOff).join('\n')
+  const { head, paragraphs } = mesZlToMarkup(excerpt, { linkReferences: false })
+  return { mesZlHeadMarkdown: head, mesZlBodyMarkdown: paragraphs.join('\n\n') }
 }
 
 export default function MesZlContent({
@@ -30,7 +27,7 @@ export default function MesZlContent({
 }): JSX.Element | null {
   const { mesZlHeadMarkdown, mesZlBodyMarkdown } = splitMesZl(mesZl, cutOff)
   return (
-    <div className="MesZl--kap3">
+    <div className="MesZl--kap3" lang="de">
       <div className={'mesZL__popover'}>
         <pre>
           {mesZlHeadMarkdown && (
@@ -43,7 +40,7 @@ export default function MesZlContent({
       </div>
       {mesZlBodyMarkdown && (
         <MarkdownAndHtmlToHtml
-          className="text-align-justify"
+          className="MesZl"
           markdownAndHtml={mesZlBodyMarkdown}
         />
       )}

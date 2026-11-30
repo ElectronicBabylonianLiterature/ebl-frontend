@@ -60,7 +60,6 @@ function SignPage({
   } = useEntryPageNavigation(signTopId, sections)
   const [content, setContent] = useState<HTMLDivElement | null>(null)
   useKeepSectionInView(selectedId, content)
-  const numbers = sign.mesZlNumbers
 
   return (
     <div className="EntryPage__layout SignPage">
@@ -83,11 +82,9 @@ function SignPage({
             </span>
           </>
         }
-        subtitle={
-          numbers.length > 0
-            ? `Cuneiform sign · MesZL ${numbers.join(', ')}`
-            : 'Cuneiform sign'
-        }
+        subtitle={['Cuneiform sign', sign.mesZlLabel]
+          .filter(Boolean)
+          .join(' · ')}
         topId={signTopId}
         sections={sections}
         openSections={openSections}

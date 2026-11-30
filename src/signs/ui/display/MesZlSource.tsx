@@ -20,7 +20,7 @@ export function MesZlSourceCard({
   chapter: MesZlChapter
 }): JSX.Element {
   return (
-    <aside className="SignPage__source" aria-label="Source">
+    <div className="SignPage__source">
       <div className="SignPage__source-text">
         <span className="SignPage__source-label">From</span>
         <span>
@@ -40,7 +40,7 @@ export function MesZlSourceCard({
         <i className="fas fa-shopping-cart" aria-hidden="true" />
         Buy at Ugarit-Verlag
       </ExternalLink>
-    </aside>
+    </div>
   )
 }
 

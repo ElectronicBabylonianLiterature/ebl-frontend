@@ -158,8 +158,7 @@ export default function FosseyDisplay({
             <li key={first} className="SignPage__fossey-range">
               <strong>{first === last ? first : `${first} – ${last}`}</strong>
               <span>
-                {last - first + 1} number{last === first ? '' : 's'} · no sign
-                image
+                {last - first + 1} number{last === first ? '' : 's'}
               </span>
             </li>
           ))}

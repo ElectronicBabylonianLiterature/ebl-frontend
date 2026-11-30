@@ -2,12 +2,8 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import SignLogogramsByWord from 'signs/ui/display/SignLogogramsByWord'
-import WordService from 'dictionary/application/WordService'
 import { wordFactory } from 'test-support/word-fixtures'
-
-const wordService = {
-  findAll: jest.fn(),
-} as unknown as jest.Mocked<WordService>
+import { wordService } from 'signs/ui/display/signDisplay.testSupport'
 
 beforeEach(() => {
   wordService.findAll.mockResolvedValue([])
@@ -49,10 +45,11 @@ test('shows every word a logogram writes and each cross-reference once', async (
       />
     </MemoryRouter>,
   )
+  expect(await screen.findByText('kurru')).toBeInTheDocument()
+  expect(screen.getByText("še'u")).toBeInTheDocument()
   expect(
-    await screen.findByRole('link', { name: 'kurru I' }),
-  ).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: "še'u I" })).toBeInTheDocument()
+    screen.queryByRole('link', { name: /kurru|še'u/ }),
+  ).not.toBeInTheDocument()
   expect(screen.getByText('giš', { selector: 'sup' })).toBeInTheDocument()
   expect(screen.getByText('(?)', { exact: false })).toHaveTextContent('(?)')
   expect(screen.getByText('erû', { selector: 'em' })).toBeInTheDocument()

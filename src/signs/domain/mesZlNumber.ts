@@ -1,3 +1,5 @@
+import { ParsedQuery } from 'query-string'
+
 export const MES_ZL_LIST = 'MZL'
 
 const PRIME_LOOKALIKES = /['’ʹ]/g
@@ -11,4 +13,13 @@ export function normalizeSignListNumber(
   number: string,
 ): string {
   return listName === MES_ZL_LIST ? normalizeMesZlNumber(number) : number
+}
+
+type Query = ParsedQuery<string | number | boolean>
+
+export function normalizeQueryListNumber(query: Query): Query {
+  const { listsName, listsNumber } = query
+  return typeof listsName === 'string' && typeof listsNumber === 'string'
+    ? { ...query, listsNumber: normalizeSignListNumber(listsName, listsNumber) }
+    : query
 }
