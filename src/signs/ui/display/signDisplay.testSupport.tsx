@@ -36,7 +36,6 @@ function fosseyNumber(number: number): Fossey {
     museumNumber: null,
     externalProject: '',
     notes: '',
-    date: '',
     transliteration: '',
     sign: '',
   }

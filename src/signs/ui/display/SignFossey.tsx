@@ -4,6 +4,7 @@ import _ from 'lodash'
 import { Button } from 'react-bootstrap'
 import { museumNumberToString } from 'fragmentarium/domain/MuseumNumber'
 import { Fossey } from 'signs/domain/Sign'
+import { fosseyKingLabel } from 'signs/domain/fosseyKing'
 
 export const fosseyMaxRows = 3
 
@@ -66,6 +67,7 @@ function svgDataUrl(svg: string): string {
 
 function FosseyCard({ fossey }: { fossey: Fossey }): JSX.Element {
   const label = `${fossey.number}${fossey.suffix ?? ''}`
+  const kingLabel = fossey.king ? fosseyKingLabel(fossey.king) : null
   return (
     <figure className="SignPage__fossey-card">
       <div className="SignPage__fossey-image">
@@ -88,8 +90,8 @@ function FosseyCard({ fossey }: { fossey: Fossey }): JSX.Element {
             )
           </span>
         )}
-        {fossey.date && (
-          <span className="SignPage__fossey-muted">({fossey.date})</span>
+        {kingLabel && (
+          <span className="SignPage__fossey-muted">({kingLabel})</span>
         )}
       </figcaption>
     </figure>

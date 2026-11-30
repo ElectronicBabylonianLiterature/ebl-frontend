@@ -27,7 +27,6 @@ function fossey(number: number, overrides: Partial<Fossey> = {}): Fossey {
     museumNumber: null,
     externalProject: '',
     notes: '',
-    date: '',
     transliteration: '',
     sign: '',
     ...overrides,
@@ -81,7 +80,7 @@ test('shows a card with the details of a form with an image', () => {
       sign: image,
       reference: 'Dungi: CT, III, 8, XIII, 33.',
       museumNumber: { prefix: 'BM', number: '18343', suffix: '' },
-      date: 'Šulgi, 2093-2046 BCE',
+      king: { orderGlobal: 13 },
     }),
   ])
   expect(screen.getByRole('img', { name: 'Fossey 25721' })).toHaveAttribute(
@@ -94,7 +93,7 @@ test('shows a card with the details of a form with an image', () => {
     'href',
     '/library/BM.18343',
   )
-  expect(screen.getByText('(Šulgi, 2093-2046 BCE)')).toBeInTheDocument()
+  expect(screen.getByText('(Šulgi, 2092–2045 BCE)')).toBeInTheDocument()
 })
 
 describe('with more than three rows of cards', () => {

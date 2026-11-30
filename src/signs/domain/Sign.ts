@@ -30,9 +30,14 @@ export interface Fossey {
   museumNumber: MuseumNumber | null
   externalProject: string
   notes: string
-  date: string
   transliteration: string
   sign: string
+  king?: FosseyKing | null
+}
+
+export interface FosseyKing {
+  orderGlobal: number
+  isUncertain?: boolean
 }
 
 export interface MesZlKap2Entry {
