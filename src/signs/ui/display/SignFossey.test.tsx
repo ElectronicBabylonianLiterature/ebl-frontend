@@ -13,7 +13,8 @@ import {
   uninstallMockResizeObserver,
 } from 'test-support/resizeObserverMock'
 
-const image = 'iVBORw0KGgo='
+const image =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10"><path d="M0 0h20v10H0z"/></svg>'
 
 function fossey(number: number, overrides: Partial<Fossey> = {}): Fossey {
   return {
@@ -85,7 +86,7 @@ test('shows a card with the details of a form with an image', () => {
   ])
   expect(screen.getByRole('img', { name: 'Fossey 25721' })).toHaveAttribute(
     'src',
-    `data:image/png;base64,${image}`,
+    `data:image/svg+xml;charset=utf-8,${encodeURIComponent(image)}`,
   )
   expect(screen.getByText('p. 778')).toBeInTheDocument()
   expect(screen.getByText('Dungi: CT, III, 8, XIII, 33.')).toBeInTheDocument()

@@ -60,15 +60,16 @@ function useGridColumns(element: HTMLElement | null): number | null {
   return columns
 }
 
+function svgDataUrl(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
 function FosseyCard({ fossey }: { fossey: Fossey }): JSX.Element {
   const label = `${fossey.number}${fossey.suffix ?? ''}`
   return (
     <figure className="SignPage__fossey-card">
       <div className="SignPage__fossey-image">
-        <img
-          src={`data:image/png;base64,${fossey.sign}`}
-          alt={`Fossey ${label}`}
-        />
+        <img src={svgDataUrl(fossey.sign)} alt={`Fossey ${label}`} />
       </div>
       <figcaption className="SignPage__fossey-caption">
         <span className="SignPage__fossey-number">
