@@ -4,22 +4,14 @@ import {
   RealiaCrossReference,
   RealiaEntry,
 } from 'realia/domain/RealiaEntry'
-
-export interface RealiaNavSubsection {
-  readonly id: string
-  readonly label: string
-}
-
-export interface RealiaNavSection {
-  readonly id: string
-  readonly label: string
-  readonly subsections: readonly RealiaNavSubsection[]
-}
+import { eblRealiaEntryLabel } from 'realia/domain/eblRealiaEntryLabel'
+import { EntryNavSection } from 'common/ui/entry-page/entryNavSections'
 
 export const realiaSectionIds = {
   top: 'realia-top',
   reallexikon: 'realia-section-reallexikon',
   afoRegister: 'realia-section-afo-register',
+  eblRealia: 'realia-section-ebl-realia',
   references: 'realia-section-references',
   seeAlso: 'realia-section-see-also',
 } as const
@@ -39,6 +31,10 @@ export function rlaArticleId(title: string): string {
   return `rla-${slugify(title)}`
 }
 
+export function eblRealiaEntryId(index: number): string {
+  return `ebl-realia-${index + 1}`
+}
+
 export function buildRealiaNav({
   entry,
   volumeGroups,
@@ -47,8 +43,8 @@ export function buildRealiaNav({
   entry: RealiaEntry
   volumeGroups: readonly AfoRegisterVolumeGroup[]
   crossReferences: readonly RealiaCrossReference[]
-}): readonly RealiaNavSection[] {
-  const sections: RealiaNavSection[] = []
+}): readonly EntryNavSection[] {
+  const sections: EntryNavSection[] = []
   if (entry.reallexikon.length > 0) {
     sections.push({
       id: realiaSectionIds.reallexikon,
@@ -66,6 +62,16 @@ export function buildRealiaNav({
       subsections: volumeGroups.map((group) => ({
         id: afoVolumeId(group.volume),
         label: afoVolumeLabel(group),
+      })),
+    })
+  }
+  if (entry.eblRealia.length > 0) {
+    sections.push({
+      id: realiaSectionIds.eblRealia,
+      label: 'eBL Realia',
+      subsections: entry.eblRealia.map((eblEntry, index) => ({
+        id: eblRealiaEntryId(index),
+        label: eblRealiaEntryLabel(eblEntry, index),
       })),
     })
   }
