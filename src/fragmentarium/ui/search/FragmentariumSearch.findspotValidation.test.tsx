@@ -41,16 +41,27 @@ it('keeps valid Corpus searches available while suppressing an invalid Library r
   )
 })
 
-it.each(['0', '7', 0])('queries valid findspot ID %s', async (findspotId) => {
-  const harness = createFragmentariumSearchHarness()
-  harness.fragmentService.query.mockResolvedValue(queryResult())
-  harness.renderSearch({ findspotId })
+it.each(['0', '7', 0])(
+  'queries valid findspot ID %s without querying the Corpus',
+  async (findspotId) => {
+    const harness = createFragmentariumSearchHarness()
+    harness.fragmentService.query.mockResolvedValue(queryResult())
+    harness.renderSearch({ findspotId })
 
-  expect(await screen.findByText('Found 0 chapters')).toBeVisible()
-  expect(harness.fragmentService.query).toHaveBeenCalledWith({
-    findspotId,
-    limit: 51,
-    offset: 0,
-    count: 'exact',
-  })
-})
+    expect(await screen.findByText('Found 1 document')).toBeVisible()
+    expect(harness.fragmentService.query).toHaveBeenCalledWith({
+      findspotId,
+      limit: 51,
+      offset: 0,
+      count: 'exact',
+    })
+    await userEvent.click(screen.getByRole('tab', { name: 'Corpus' }))
+
+    expect(
+      screen.getByText(
+        'Enter a transliteration or lemma search to search the Corpus.',
+      ),
+    ).toBeVisible()
+    expect(harness.textService.query).not.toHaveBeenCalled()
+  },
+)
