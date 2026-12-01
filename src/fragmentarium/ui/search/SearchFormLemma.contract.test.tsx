@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WordService from 'dictionary/application/WordService'
 import SearchFormLemma from 'fragmentarium/ui/search/SearchFormLemma'
-import type { LemmaOption } from 'fragmentarium/ui/lemmatization/LemmaSelectionForm'
+import type { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import { wordFactory } from 'test-support/word-fixtures'
 import type { QueryType } from 'query/FragmentQuery'
 
