@@ -51,7 +51,13 @@ export default function SignCard({
 }): JSX.Element {
   return (
     <div className={classNames('SignCard', { 'SignCard--compact': compact })}>
-      <span className="SignCard__glyph" aria-hidden="true">
+      <span
+        className={classNames('SignCard__glyph', {
+          'SignCard__glyph--long':
+            Array.from(sign.displayCuneiformSigns).length > 2,
+        })}
+        aria-hidden="true"
+      >
         {sign.displayCuneiformSigns}
       </span>
       {compact ? (

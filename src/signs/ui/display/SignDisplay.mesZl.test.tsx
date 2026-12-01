@@ -94,6 +94,22 @@ it('moves between the chapter tabs with the arrow keys', async () => {
   ).toBeVisible()
 })
 
+it('keeps keyboard focus when Kapitel II turns out to be empty', async () => {
+  let resolveKap2: (entries: never[]) => void = () => undefined
+  signService.findMesZlKap2.mockReturnValue(
+    new Promise((resolve) => {
+      resolveKap2 = resolve
+    }),
+  )
+  await renderSignPage(signService, fullEditor)
+  await userEvent.click(await screen.findByRole('tab', { name: kap2TabName }))
+
+  await act(async () => resolveKap2([]))
+
+  expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'MesZL' })).toHaveFocus()
+})
+
 it('shows the Kapitel II entries of all MesZL numbers', async () => {
   signService.findMesZlKap2.mockResolvedValue([
     { number: '579', text: kap2 },

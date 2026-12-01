@@ -33,7 +33,9 @@ export function WordLink({
   wordId: string
   word: Word | undefined
 }): JSX.Element {
-  const { lemma, homonym } = splitWordId(wordId)
+  const { lemma, homonym } = word
+    ? { lemma: word.lemma.join(' '), homonym: word.homonym }
+    : splitWordId(wordId)
   const label = (
     <>
       <em>
@@ -48,7 +50,7 @@ export function WordLink({
       {word ? (
         <Link
           className="SignPage__logogram-lemma"
-          to={`/dictionary/${encodeURIComponent(wordId)}`}
+          to={`/dictionary/${encodeURIComponent(word._id)}`}
         >
           {label}
         </Link>

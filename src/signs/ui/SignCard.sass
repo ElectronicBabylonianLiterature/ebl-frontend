@@ -2,6 +2,8 @@
 @use 'src/signs/ui/display/borger-fonts' as *
 
 .SignCard
+    max-width: 100%
+    min-width: 0
     display: flex
     flex-direction: column
     align-items: center
@@ -13,9 +15,14 @@
     border-radius: 0.6rem
 
 .SignCard__glyph
+    max-width: 100%
     font-family: $borger-white-heads
     font-size: 5.5rem
     line-height: 1.1
+    overflow-wrap: anywhere
+
+.SignCard__glyph--long
+    font-size: clamp(2.4rem, 14vw, 4rem)
 
 .SignCard__name
     margin: 0.25rem 0 0

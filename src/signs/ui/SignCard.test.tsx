@@ -64,3 +64,22 @@ it('shows a repeated code point twice', () => {
   )
   expect(screen.getByText('U+1226D · U+1226D')).toBeInTheDocument()
 })
+
+it('keeps every glyph of a long sign in a bounded glyph area', () => {
+  const compound = new Sign({
+    ...sign,
+    name: '|A.EN.MUŠ₃|',
+    unicode: [0x12000, 0x12097, 0x12239],
+  })
+  render(<SignCard sign={compound} />)
+  const glyph = screen.getByText(compound.displayCuneiformSigns)
+  expect(glyph).toHaveClass('SignCard__glyph--long')
+  expect(Array.from(glyph.textContent ?? '')).toHaveLength(3)
+})
+
+it('keeps the large glyph size for one or two glyphs', () => {
+  render(<SignCard sign={sign} />)
+  expect(screen.getByText(sign.displayCuneiformSigns)).not.toHaveClass(
+    'SignCard__glyph--long',
+  )
+})

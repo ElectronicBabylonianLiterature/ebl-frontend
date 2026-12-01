@@ -20,16 +20,16 @@ type Props = {
 
 export default function Signs({ signService }: Props): JSX.Element {
   const location = useLocation()
-  const query = useMemo(
-    () =>
-      normalizeQueryListNumber(
-        parse(location.search, {
-          parseBooleans: true,
-          parseNumbers: true,
-        }),
-      ),
-    [location.search],
-  )
+  const query = useMemo(() => {
+    const parsed = parse(location.search, {
+      parseBooleans: true,
+      parseNumbers: true,
+    })
+    const { listsNumber } = parse(location.search)
+    return normalizeQueryListNumber(
+      listsNumber === undefined ? parsed : { ...parsed, listsNumber },
+    )
+  }, [location.search])
   const signQuery = useMemo(
     () =>
       _.pickBy(

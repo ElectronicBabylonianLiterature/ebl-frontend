@@ -62,6 +62,8 @@ test('shows the guide word and marks unattested words', async () => {
   wordService.findAll.mockResolvedValue([
     wordFactory.build({
       _id: 'kurru I',
+      lemma: ['kurru'],
+      homonym: 'I',
       guideWord: 'measure',
       attested: false,
     }),
@@ -114,4 +116,30 @@ test('does not look up words when no logogram has one', async () => {
   )
   expect(await screen.findByText(/Cross-references:/)).toBeInTheDocument()
   expect(wordService.findAll).not.toHaveBeenCalled()
+})
+
+test('labels a resolved word with the dictionary entry, not the stored id', async () => {
+  wordService.findAll.mockResolvedValue([
+    wordFactory.build({
+      _id: 'kurru I',
+      lemma: ['kūru'],
+      homonym: 'II',
+      guideWord: 'kor',
+    }),
+  ])
+  render(
+    <MemoryRouter>
+      <SignLogogramsByWord
+        logograms={[
+          logogram('ŠE.GUR', ['kurru I'], 'ŠE.GUR; *kurru* (Kor); ZL'),
+        ]}
+        wordService={wordService}
+      />
+    </MemoryRouter>,
+  )
+  const link = await screen.findByRole('link', { name: 'kūru II' })
+  expect(link).toHaveAttribute('href', '/dictionary/kurru%20I')
+  expect(
+    screen.queryByText('kurru', { selector: 'em' }),
+  ).not.toBeInTheDocument()
 })
