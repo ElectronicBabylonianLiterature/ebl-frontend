@@ -8,6 +8,7 @@ import {
   getRedirectTarget,
   groupAfoRegisterByVolume,
   isRealiaId,
+  realiaReferenceTypeNames,
 } from 'realia/domain/RealiaEntry'
 import { getRealiaPageUrl } from 'realia/ui/realiaPage'
 import RealiaDevelopmentNotice from 'realia/ui/RealiaDevelopmentNotice'
@@ -16,7 +17,12 @@ import { EntrySection } from 'common/ui/entry-page/EntrySection'
 import useEntryPageNavigation from 'common/ui/entry-page/useEntryPageNavigation'
 import { AfoRegisterVolumes } from 'realia/ui/RealiaAfoRegister'
 import { ReallexikonEntries } from 'realia/ui/RealiaReallexikon'
-import { RealiaMetadata, SeeAlsoList } from 'realia/ui/RealiaParts'
+import { EblRealiaEntries } from 'realia/ui/RealiaEblRealia'
+import {
+  RealiaMetadata,
+  ReferenceTypeBadges,
+  SeeAlsoList,
+} from 'realia/ui/RealiaParts'
 import { RealiaRedirect } from 'realia/ui/RealiaRedirect'
 import { buildRealiaNav, realiaSectionIds } from 'realia/ui/realiaSections'
 import ReferenceList from 'bibliography/ui/ReferenceList'
@@ -50,6 +56,12 @@ function AuthorizedRealiaEntry({ entry }: { entry: RealiaEntry }): JSX.Element {
 
   return (
     <div className="EntryPage__layout">
+      <div id={realiaSectionIds.top} className="EntryPage__top">
+        <h1>{entry.id}</h1>
+        <ReferenceTypeBadges entry={entry} />
+        <RealiaMetadata entry={entry} />
+        <RealiaDevelopmentNotice />
+      </div>
       <EntryNavMenu
         title={entry.id}
         subtitle={typeLabel}
@@ -62,15 +74,10 @@ function AuthorizedRealiaEntry({ entry }: { entry: RealiaEntry }): JSX.Element {
         onNavigate={navigateToSection}
       />
       <div className="EntryPage__content">
-        <div id={realiaSectionIds.top} className="EntryPage__top">
-          <RealiaDevelopmentNotice />
-          <h1>{entry.id}</h1>
-          <RealiaMetadata entry={entry} />
-        </div>
         {entry.reallexikon.length > 0 && (
           <EntrySection
             id={realiaSectionIds.reallexikon}
-            heading="I. Reallexikon der Assyriologie und Vorderasiatischen Archäologie"
+            heading={`I. ${realiaReferenceTypeNames.RlA}`}
             open={openSections[realiaSectionIds.reallexikon]}
             onToggle={toggleSection}
           >
@@ -80,7 +87,7 @@ function AuthorizedRealiaEntry({ entry }: { entry: RealiaEntry }): JSX.Element {
         {entry.afoRegister.length > 0 && (
           <EntrySection
             id={realiaSectionIds.afoRegister}
-            heading="II. AfO-Register Realien"
+            heading={`II. ${realiaReferenceTypeNames.AfO}`}
             open={openSections[realiaSectionIds.afoRegister]}
             onToggle={toggleSection}
           >
@@ -90,10 +97,20 @@ function AuthorizedRealiaEntry({ entry }: { entry: RealiaEntry }): JSX.Element {
             />
           </EntrySection>
         )}
+        {entry.eblRealia.length > 0 && (
+          <EntrySection
+            id={realiaSectionIds.eblRealia}
+            heading={`III. ${realiaReferenceTypeNames.eBL}`}
+            open={openSections[realiaSectionIds.eblRealia]}
+            onToggle={toggleSection}
+          >
+            <EblRealiaEntries entries={entry.eblRealia} />
+          </EntrySection>
+        )}
         {entry.references.length > 0 && (
           <EntrySection
             id={realiaSectionIds.references}
-            heading="III. References"
+            heading="IV. References"
             open={openSections[realiaSectionIds.references]}
             onToggle={toggleSection}
           >
@@ -103,7 +120,7 @@ function AuthorizedRealiaEntry({ entry }: { entry: RealiaEntry }): JSX.Element {
         {crossReferences.length > 0 && (
           <EntrySection
             id={realiaSectionIds.seeAlso}
-            heading="IV. See Also"
+            heading="V. See Also"
             open={openSections[realiaSectionIds.seeAlso]}
             onToggle={toggleSection}
           >

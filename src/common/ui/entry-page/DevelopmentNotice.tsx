@@ -10,10 +10,8 @@ export default function DevelopmentNotice({
 }): JSX.Element {
   return (
     <Alert variant="warning" className={className}>
-      The {resourceName} is still under active development and is being refined.
-      Some entries may be incomplete or contain inconsistencies. Thank you for
-      your patience, and please accept our apologies for any issues you may come
-      across.
+      The {resourceName} is still under active development: some entries may be
+      incomplete or inconsistent.
     </Alert>
   )
 }

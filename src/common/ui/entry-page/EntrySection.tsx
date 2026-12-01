@@ -1,20 +1,37 @@
 import React from 'react'
 import classNames from 'classnames'
 import { Collapse } from 'react-bootstrap'
+import { sectionContentId } from 'common/ui/entry-page/entryNavSections'
 
 export function EntrySection({
   id,
   heading,
   open,
   onToggle,
+  collapsible = true,
   children,
 }: {
   id: string
   heading: React.ReactNode
   open: boolean
   onToggle: (id: string) => void
+  collapsible?: boolean
   children: React.ReactNode
 }): JSX.Element {
+  if (!collapsible) {
+    return (
+      <section
+        id={id}
+        className="EntryPage__section"
+        aria-labelledby={`${id}-heading`}
+      >
+        <h2 id={`${id}-heading`} className="EntryPage__section-heading">
+          {heading}
+        </h2>
+        {children}
+      </section>
+    )
+  }
   return (
     <section
       id={id}
@@ -26,6 +43,7 @@ export function EntrySection({
           type="button"
           className="EntryPage__section-toggle"
           aria-expanded={open}
+          aria-controls={sectionContentId(id)}
           onClick={(): void => onToggle(id)}
         >
           <i
@@ -39,7 +57,7 @@ export function EntrySection({
         </button>
       </h2>
       <Collapse in={open}>
-        <div>{children}</div>
+        <div id={sectionContentId(id)}>{children}</div>
       </Collapse>
     </section>
   )

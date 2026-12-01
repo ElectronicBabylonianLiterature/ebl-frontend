@@ -43,5 +43,6 @@
   "readSipparIstanbulFragments": "read:SIPPARISTANBUL-fragments",
   "readCopenhagenFragments": "read:COPENHAGEN-fragments",
   "readRealia": "read:realia",
-  "readSumerianLex": "read:sumerian-lex"
+  "readSumerianLex": "read:sumerian-lex",
+  "readMesZlKap2": "read:meszl-kap2"
 }

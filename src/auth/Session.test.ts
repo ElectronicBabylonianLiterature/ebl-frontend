@@ -16,6 +16,7 @@ describe('GuestSession', () => {
     expect(guestSession.hasBetaAccess()).toBe(false)
     expect(guestSession.isAllowedToReadRealia()).toBe(false)
     expect(guestSession.isAllowedToReadSumerianWords()).toBe(false)
+    expect(guestSession.isAllowedToReadMesZlKap2()).toBe(false)
     expect(guestSession.isGuestSession()).toBe(true)
   })
 
@@ -45,6 +46,7 @@ describe.each([
   ['create:proper_nouns', 'isAllowedToCreateProperNouns'],
   ['read:realia', 'isAllowedToReadRealia'],
   ['read:sumerian-lex', 'isAllowedToReadSumerianWords'],
+  ['read:meszl-kap2', 'isAllowedToReadMesZlKap2'],
 ])('%s %s', (scope, method) => {
   test('Returns true if session has scope', () => {
     const session = new MemorySession([scope])

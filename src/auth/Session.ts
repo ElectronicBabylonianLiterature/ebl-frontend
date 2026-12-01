@@ -31,6 +31,7 @@ export interface Session {
   isAllowedToReadRealia(): boolean
 
   isAllowedToReadSumerianWords(): boolean
+  isAllowedToReadMesZlKap2(): boolean
 
   isGuestSession(): boolean
 }
@@ -93,6 +94,10 @@ class GuestSession implements Session {
   }
 
   isAllowedToReadSumerianWords(): boolean {
+    return false
+  }
+
+  isAllowedToReadMesZlKap2(): boolean {
     return false
   }
 
@@ -164,6 +169,10 @@ export default class MemorySession implements Session {
 
   isAllowedToReadSumerianWords(): boolean {
     return this.hasApplicationScope('readSumerianLex')
+  }
+
+  isAllowedToReadMesZlKap2(): boolean {
+    return this.hasApplicationScope('readMesZlKap2')
   }
 
   isAllowedToReadFolio(folio: Folio): boolean {

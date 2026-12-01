@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useHistory } from 'router/compat'
 import useActiveSection from 'common/hooks/useActiveSection'
@@ -11,6 +11,15 @@ import {
   scrollToSection,
   useEntrySectionState,
 } from 'common/ui/entry-page/useEntrySectionState'
+
+export function hashSectionId(hash: string): string | null {
+  const raw = hash.replace(/^#/, '')
+  try {
+    return decodeURIComponent(raw) || null
+  } catch {
+    return raw
+  }
+}
 
 export interface EntryPageNavigation {
   readonly openSections: Readonly<Record<string, boolean>>
@@ -41,22 +50,38 @@ export default function useEntryPageNavigation(
   const { activeId, selectActiveSection } = useActiveSection(anchorIds)
   const history = useHistory()
   const location = useLocation()
-  const selectedId = useMemo(() => {
-    const hashId = decodeURIComponent(location.hash.replace(/^#/, ''))
-    return hashId || null
-  }, [location.hash])
+  const selectedId = useMemo(
+    () => hashSectionId(location.hash),
+    [location.hash],
+  )
 
+  const handledLocation = useRef<string | null>(null)
   useEffect(() => {
     if (!selectedId) {
       return
     }
+    const locationKey = `${location.key}${location.hash}`
+    if (handledLocation.current === locationKey) {
+      return
+    }
     const sectionId = sectionByAnchor[selectedId]
+    if (sectionId || selectedId === topId) {
+      handledLocation.current = locationKey
+    }
     if (sectionId) {
       openSection(sectionId)
     }
     selectActiveSection(selectedId)
     scrollToSection(selectedId)
-  }, [location, selectedId, sectionByAnchor, openSection, selectActiveSection])
+  }, [
+    location.key,
+    location.hash,
+    selectedId,
+    topId,
+    sectionByAnchor,
+    openSection,
+    selectActiveSection,
+  ])
 
   const navigateToSection = useCallback(
     (id: string): void => {

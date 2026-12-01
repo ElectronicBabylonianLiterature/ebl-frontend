@@ -1,4 +1,5 @@
 @use 'src/common/ui/entry-page/entry-results-list' as *
+@use 'src/realia/ui/realia-badge' as *
 
 .realia-results-list
     @extend %entry-results-list
@@ -22,7 +23,7 @@
     @extend %entry-results-sources
 
 .realia-results-list__source
-    @extend %entry-results-source
+    @extend %realia-badge
 
 .realia-results-list__source-count
     @extend %entry-results-source-count

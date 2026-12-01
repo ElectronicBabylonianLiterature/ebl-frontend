@@ -7,6 +7,7 @@ export interface EntryNavSection {
   readonly id: string
   readonly label: string
   readonly subsections: readonly EntryNavSubsection[]
+  readonly collapsible?: boolean
 }
 
 export function getEntryAnchorIds(
@@ -32,4 +33,8 @@ export function getEntrySectionByAnchor(
       ...section.subsections.map((subsection) => [subsection.id, section.id]),
     ]),
   )
+}
+
+export function sectionContentId(sectionId: string): string {
+  return `${sectionId}-content`
 }
