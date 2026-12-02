@@ -1,4 +1,5 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
+import type { MapResearchFilters } from 'fragmentarium/domain/mapResearchFilters'
 import {
   MAP_ARTIFACT_PROVENANCE,
   exportPolygonProvenance,
@@ -23,6 +24,7 @@ export type MapExportScope =
 export interface MapExportContext {
   readonly visualization: MapVisualizationMode
   readonly siteFilter: string
+  readonly researchFilters?: MapResearchFilters
   readonly shareUrl: string
   readonly exportedAt: string
   readonly scope: MapExportScope
@@ -134,6 +136,7 @@ export interface MapExportFeatureCollection extends FeatureCollection {
     readonly crs: 'EPSG:4326'
     readonly visualization: MapVisualizationMode
     readonly siteFilter: string
+    readonly researchFilters?: MapResearchFilters
     readonly shareUrl: string
     readonly exportedAt: string
     readonly scope: MapExportScope
@@ -158,6 +161,7 @@ export function buildExportGeoJson(
       crs: 'EPSG:4326',
       visualization: context.visualization,
       siteFilter: context.siteFilter,
+      ...(context.researchFilters && { researchFilters: context.researchFilters }),
       shareUrl: context.shareUrl,
       exportedAt: context.exportedAt,
       scope: context.scope,

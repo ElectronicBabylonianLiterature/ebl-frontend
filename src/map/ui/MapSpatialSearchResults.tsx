@@ -3,6 +3,7 @@ import { Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { findspotLabel } from 'map/domain/findspotLabel'
 import type { FindspotMapData } from 'fragmentarium/domain/findspotMapData'
+import type { MapResearchFilters } from 'fragmentarium/domain/mapResearchFilters'
 import { buildFindspotFragmentSearchLink } from 'map/domain/mapLinks'
 
 const FINDSPOTS_PER_PAGE = 25
@@ -10,11 +11,13 @@ const FINDSPOTS_PER_PAGE = 25
 interface Props {
   readonly findspotIds: readonly number[]
   readonly findspots: readonly FindspotMapData[]
+  readonly researchFilters?: MapResearchFilters
 }
 
 export default function MapSpatialSearchResults({
   findspotIds,
   findspots,
+  researchFilters,
 }: Props): JSX.Element {
   const resultsKey = useMemo(() => JSON.stringify(findspotIds), [findspotIds])
   const [pagination, setPagination] = useState({ resultsKey, page: 0 })
@@ -63,7 +66,7 @@ export default function MapSpatialSearchResults({
           <li key={id}>
             <Link
               ref={index === 0 ? firstResultRef : undefined}
-              to={buildFindspotFragmentSearchLink(id)}
+              to={buildFindspotFragmentSearchLink(id, researchFilters)}
               onFocus={() => setFocusedFindspotId(id)}
               onBlur={() => setFocusedFindspotId(null)}
             >

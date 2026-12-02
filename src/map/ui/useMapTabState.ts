@@ -94,8 +94,10 @@ export default function useMapTabState(
     isVisible:
       experience.showExcavationAreas ||
       panel.active === 'spatial-search' ||
+      panel.active === 'research-filters' ||
       panel.active === 'export',
     selectedAreaId: research.selectedAreaId,
+    filters: experience.researchFilters,
   })
   const isMeasurementActive =
     panel.active === 'measurement' && !isBackgroundUnavailable
@@ -117,6 +119,7 @@ export default function useMapTabState(
     fragmentMapData,
     polygonIndex,
     experience.visualization,
+    Boolean(experience.researchFilters),
   )
   useExcavationAreas(mapRef, {
     isVisible: experience.showExcavationAreas && canShowExcavationAreas,

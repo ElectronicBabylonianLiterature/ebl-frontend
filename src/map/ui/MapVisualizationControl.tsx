@@ -29,6 +29,7 @@ interface Props {
   readonly legend: ChoroplethLegend
   readonly isDensityAvailable: boolean
   readonly hasUnavailableData: boolean
+  readonly cohort?: string
   readonly onModeChange: (mode: MapVisualizationMode) => void
 }
 
@@ -37,10 +38,11 @@ export default function MapVisualizationControl({
   legend,
   isDensityAvailable,
   hasUnavailableData,
+  cohort,
   onModeChange,
 }: Props): JSX.Element {
   const availableModes = MAP_VISUALIZATION_MODES.filter(
-    (entry) => entry !== 'density' || isDensityAvailable,
+    (entry) => entry !== 'density' || isDensityAvailable || mode === 'density',
   )
   const entries = useMemo(() => mapLegendEntries(mode, legend), [mode, legend])
 
@@ -63,6 +65,7 @@ export default function MapVisualizationControl({
         </Form.Control>
       </Form.Group>
       <p className="map-visualization__unit">{legend.unit}</p>
+      {cohort && <p className="map-research-cohort">{cohort}</p>}
       {hasUnavailableData ? (
         <p className="map-visualization__caveat" role="status">
           Some excavation areas are not classified because their linked tablet
@@ -95,6 +98,12 @@ export default function MapVisualizationControl({
           of exact findspot points. {DENSITY_UNAVAILABLE_NOTE}
         </p>
       ) : null}
+      {cohort && mode !== 'evidence' && (
+        <p className="map-visualization__caveat">
+          Filtered counts describe accessible catalogued records. They give no
+          measure of ancient population or textual activity.
+        </p>
+      )}
       <MapCompletenessNote />
     </section>
   )

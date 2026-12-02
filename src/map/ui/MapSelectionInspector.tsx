@@ -1,4 +1,5 @@
 import React from 'react'
+import type { MapResearchFilters } from 'fragmentarium/domain/mapResearchFilters'
 import type { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import {
   type ExcavationPolygon,
@@ -14,12 +15,14 @@ export default function MapSelectionInspector({
   polygonIndex,
   renderAreaDetails,
   showOverlayContext,
+  researchFilters,
 }: {
   readonly research: ReturnType<typeof useMapResearchSelection>
   readonly provenances: readonly ProvenanceRecord[]
   readonly polygonIndex: ExcavationPolygonIndex
   readonly renderAreaDetails: (polygon: ExcavationPolygon) => React.ReactNode
   readonly showOverlayContext?: boolean
+  readonly researchFilters?: MapResearchFilters
 }): JSX.Element | null {
   const { selection, selectedSiteId, selectedAreaId, close, focusInspector } =
     research
@@ -40,6 +43,7 @@ export default function MapSelectionInspector({
           polygon={polygon ?? undefined}
           focusHeading={focusInspector}
           showOverlayContext={showOverlayContext}
+          researchFilters={researchFilters}
           onClose={close}
         >
           {polygon ? renderAreaDetails(polygon) : null}

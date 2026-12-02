@@ -3,8 +3,11 @@ import useMapUrlState from 'map/ui/useMapUrlState'
 import type { MapSelection } from 'map/domain/mapSelection'
 import type { MapVisualizationMode } from 'map/domain/mapChoroplethScale'
 import type { HistoricalMapSelection } from 'map/domain/historicalMapSelection'
+import type { MapResearchFilters } from 'fragmentarium/domain/mapResearchFilters'
 
 export interface MapExperience {
+  readonly researchFilters?: MapResearchFilters
+  readonly setResearchFilters: (filters?: MapResearchFilters) => void
   readonly filter: string
   readonly selection: MapSelection | null
   readonly showExcavationAreas: boolean
@@ -24,6 +27,11 @@ export interface MapExperience {
 export default function useMapExperience(): MapExperience {
   const { state, update } = useMapUrlState()
   return {
+    researchFilters: state.researchFilters,
+    setResearchFilters: useCallback(
+      (researchFilters?: MapResearchFilters) => update({ researchFilters }, false),
+      [update],
+    ),
     filter: state.filter,
     selection: state.selection,
     showExcavationAreas: state.showExcavationAreas,

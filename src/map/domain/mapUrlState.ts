@@ -1,5 +1,11 @@
 import { parse } from 'common/utils/queryString'
 import {
+  type MapResearchFilters,
+  normalizeMapResearchFilters,
+  readMapResearchFilters,
+  writeMapResearchFilters,
+} from 'fragmentarium/domain/mapResearchFilters'
+import {
   type HistoricalMapSelection,
   normalizeHistoricalMapSelection,
   parseHistoricalMapSelection,
@@ -35,6 +41,7 @@ export interface MapUrlState {
   readonly terrain: boolean
   readonly visualization: MapVisualizationMode
   readonly historicalMap?: HistoricalMapSelection
+  readonly researchFilters?: MapResearchFilters
 }
 
 export const DEFAULT_MAP_URL_STATE: MapUrlState = {
@@ -56,6 +63,7 @@ export function normalizeMapFilter(filter: string): string {
 
 export function normalizeMapUrlState(state: MapUrlState): MapUrlState {
   const historicalMap = normalizeHistoricalMapSelection(state.historicalMap)
+  const researchFilters = normalizeMapResearchFilters(state.researchFilters)
   return {
     terrain: state.terrain === true,
     version: MAP_URL_STATE_VERSION,
@@ -66,6 +74,7 @@ export function normalizeMapUrlState(state: MapUrlState): MapUrlState {
       ? state.visualization
       : DEFAULT_VISUALIZATION,
     ...(historicalMap && { historicalMap }),
+    ...(researchFilters && { researchFilters }),
   }
 }
 
@@ -91,6 +100,7 @@ export function parseMapUrlState(search: string): MapUrlState {
       asString(query[HISTORICAL_MAP_PARAM]),
       asString(query[HISTORICAL_OPACITY_PARAM]),
     ),
+    researchFilters: readMapResearchFilters(new URLSearchParams(search)),
   })
 }
 
@@ -108,7 +118,8 @@ function needsVersionParameter(
     !state.showExcavationAreas ||
     state.visualization !== DEFAULT_VISUALIZATION ||
     state.terrain ||
-    state.historicalMap !== undefined
+    state.historicalMap !== undefined ||
+    state.researchFilters !== undefined
   return hasNonDefaultState || hasExplicitAreas || serializedSelection !== ''
 }
 
@@ -128,6 +139,7 @@ export function mergeMapUrlStateIntoSearch(
   parameters.delete(VISUALIZATION_PARAM)
   parameters.delete(HISTORICAL_MAP_PARAM)
   parameters.delete(HISTORICAL_OPACITY_PARAM)
+  writeMapResearchFilters(parameters, normalized.researchFilters)
   if (
     needsVersionParameter(normalized, hasExplicitAreas, serializedSelection)
   ) {

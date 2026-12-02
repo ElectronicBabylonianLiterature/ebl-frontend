@@ -8,6 +8,7 @@ import {
 } from 'fragmentarium/domain/Provenance'
 import type { ExcavationPolygon } from 'map/domain/excavationPolygonIndex'
 import { findMapSite } from 'fragmentarium/domain/mapSites'
+import type { MapResearchFilters } from 'fragmentarium/domain/mapResearchFilters'
 import { buildFragmentSearchLink } from 'map/domain/mapLinks'
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
   readonly onClose: () => void
   readonly focusHeading?: boolean
   readonly showOverlayContext?: boolean
+  readonly researchFilters?: MapResearchFilters
   readonly children?: React.ReactNode
 }
 
@@ -64,7 +66,8 @@ function ResearchDetails({
   site,
   siteName,
   showOverlayContext,
-}: Pick<Props, 'provenance' | 'polygon' | 'showOverlayContext'> & {
+  researchFilters,
+}: Pick<Props, 'provenance' | 'polygon' | 'showOverlayContext' | 'researchFilters'> & {
   readonly site: ReturnType<typeof findMapSite>
   readonly siteName: string | undefined
 }): JSX.Element {
@@ -102,7 +105,7 @@ function ResearchDetails({
         </p>
       ) : null}
       {siteName ? (
-        <Link to={buildFragmentSearchLink(siteName)}>
+        <Link to={buildFragmentSearchLink(siteName, researchFilters)}>
           Search {siteName} in the Library
         </Link>
       ) : null}
@@ -125,6 +128,7 @@ export default function MapResearchInspector({
   onClose,
   focusHeading = true,
   showOverlayContext,
+  researchFilters,
   children,
 }: Props): JSX.Element {
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -166,6 +170,7 @@ export default function MapResearchInspector({
         site={site}
         siteName={siteName}
         showOverlayContext={showOverlayContext}
+        researchFilters={researchFilters}
       />
       {children}
     </section>

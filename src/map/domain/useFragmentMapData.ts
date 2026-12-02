@@ -11,6 +11,11 @@ import type {
 } from 'fragmentarium/domain/findspotMapData'
 import type { ExcavationPolygon } from 'map/domain/excavationPolygonIndex'
 import {
+  type MapResearchFilters,
+  mapResearchFilterKey,
+  readMapResearchFilters,
+} from 'fragmentarium/domain/mapResearchFilters'
+import {
   type MapSiteDefinition,
   type MapSiteId,
   mapSites,
@@ -77,9 +82,12 @@ async function fetchSiteState(
   site: MapSiteDefinition,
   polygonIndex: ReadonlyMap<string, readonly ExcavationPolygon[]>,
   signal: AbortSignal,
+  filters?: MapResearchFilters,
 ): Promise<SiteFragmentMapDataState> {
   try {
-    const findspots = await findspotService.fetchMapData(site.siteId, signal)
+    const findspots = filters
+      ? await findspotService.fetchMapData(site.siteId, signal, filters)
+      : await findspotService.fetchMapData(site.siteId, signal)
     return isCompatibleWithCanonicalPolygons(site, findspots, polygonIndex)
       ? {
           status:
@@ -101,20 +109,24 @@ export default function useFragmentMapData(
   findspotService: FindspotService,
   polygonIndex: ReadonlyMap<string, readonly ExcavationPolygon[]> | null,
   enabled = true,
+  filters?: MapResearchFilters,
 ): FragmentMapDataState {
   const session = useContext(SessionContext)
+  const filterKey = mapResearchFilterKey(filters)
   const [snapshot, setSnapshot] = useState(() => ({
     session,
     findspotService,
     polygonIndex,
     enabled,
+    filterKey,
     sites: initialSiteStates(),
   }))
   const sites =
     snapshot.session === session &&
     snapshot.findspotService === findspotService &&
     snapshot.polygonIndex === polygonIndex &&
-    snapshot.enabled === enabled
+    snapshot.enabled === enabled &&
+    snapshot.filterKey === filterKey
       ? snapshot.sites
       : initialSiteStates()
 
@@ -124,10 +136,12 @@ export default function useFragmentMapData(
       findspotService,
       polygonIndex,
       enabled,
+      filterKey,
       sites: initialSiteStates(),
     })
     if (!enabled || polygonIndex === null) return
     const controller = new AbortController()
+    const requestFilters = readMapResearchFilters(new URLSearchParams(filterKey))
 
     let isMounted = true
     const updateSite = (
@@ -149,6 +163,7 @@ export default function useFragmentMapData(
         site,
         polygonIndex,
         controller.signal,
+        requestFilters,
       ).then((next) => updateSite(site.siteId, next))
     })
 
@@ -156,7 +171,7 @@ export default function useFragmentMapData(
       isMounted = false
       controller.abort()
     }
-  }, [findspotService, polygonIndex, session, enabled])
+  }, [findspotService, polygonIndex, session, enabled, filterKey])
 
   return useMemo(() => {
     const findspots = [...sites.values()].flatMap((site) => [...site.findspots])

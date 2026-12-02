@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { polygonLinkedData } from 'map/domain/polygonLinkedData'
 import type { MapTabState } from 'map/ui/useMapTabState'
 import MapSelectionInspector from 'map/ui/MapSelectionInspector'
@@ -13,15 +13,55 @@ import MapHistoricalMapInfo from 'map/ui/MapHistoricalMapInfo'
 import MapExportPanel from 'map/ui/MapExportPanel'
 import MapTerrainPanel from 'map/ui/MapTerrainPanel'
 import { exportDataStatuses } from 'map/domain/mapExportData'
+import type { FindspotService } from 'fragmentarium/application/FindspotService'
+import { mapResearchCohort } from 'fragmentarium/domain/mapResearchFilters'
+import MapResearchFilters, {
+  type GenreAuthority,
+  useGenreAuthority,
+} from 'map/ui/MapResearchFilters'
+import useMapFindspotRegistry from 'map/ui/useMapFindspotRegistry'
 import type { MapPanelDefinition } from 'map/ui/MapToolbar'
 import { FindspotEmptyState, FindspotSearchList } from 'map/ui/FindspotResults'
 
 export default function MapResearchSidebar({
   state,
+  genreAuthority,
+  findspotService,
 }: {
   readonly state: MapTabState
+  readonly genreAuthority?: GenreAuthority
+  readonly findspotService?: Pick<FindspotService, 'fetchFindspots'>
 }): JSX.Element {
+  const [registryRequested, setRegistryRequested] = useState(false)
+  const findspotRegistry = useMapFindspotRegistry(findspotService, registryRequested)
+  const researchFilters = state.experience.researchFilters
+  const cohort = researchFilters && mapResearchCohort(researchFilters)
+  const authority = useGenreAuthority(
+    genreAuthority,
+    state.panel.active === 'research-filters' || Boolean(researchFilters?.genre),
+  )
+  const invalidGenre = Boolean(
+    researchFilters?.genre &&
+    authority &&
+    !authority.unavailable &&
+    !authority.genres.includes(researchFilters.genre),
+  )
   const panels: readonly MapPanelDefinition[] = [
+    {
+      id: 'research-filters',
+      label: 'Research filters',
+      isSupported: true,
+      render: () => (
+        <MapResearchFilters
+          filters={researchFilters}
+          onChange={state.experience.setResearchFilters}
+          authority={authority}
+          hasGenreAuthority={Boolean(genreAuthority?.fetchGenres)}
+          invalidGenre={invalidGenre}
+          data={state.fragmentMapData}
+        />
+      ),
+    },
     {
       id: 'visualization',
       label: 'Visualization',
@@ -33,6 +73,7 @@ export default function MapResearchSidebar({
           legend={state.visualization.legend}
           isDensityAvailable={state.visualization.isDensityAvailable}
           hasUnavailableData={state.visualization.hasUnavailableData}
+          cohort={cohort}
           onModeChange={state.experience.setVisualization}
         />
       ),
@@ -55,6 +96,7 @@ export default function MapResearchSidebar({
         <MapSpatialSearchPanel
           spatialSearch={state.spatialSearch}
           findspots={state.fragmentMapData.findspots}
+          researchFilters={researchFilters}
         />
       ),
     },
@@ -76,6 +118,7 @@ export default function MapResearchSidebar({
           buildContext={() => ({
             visualization: state.visualization.effectiveMode,
             siteFilter: state.experience.filter,
+            researchFilters,
             shareUrl: window.location.href,
             exportedAt: new Date().toISOString(),
             scope: state.exportView.scope,
@@ -102,12 +145,21 @@ export default function MapResearchSidebar({
         panel={state.panel}
         panels={panels}
         status={
-          state.historicalMap.enabled && (
-            <MapHistoricalMapInfo
-              tool={state.historicalMap}
-              panelOpen={state.panel.active === 'historical-maps'}
-            />
-          )
+          <>
+            {cohort && state.panel.active !== 'research-filters' && (
+              <p className="map-research-cohort">
+                {invalidGenre
+                  ? 'This map link uses an unavailable genre. Open Research filters to change it.'
+                  : `Research cohort · ${cohort}`}
+              </p>
+            )}
+            {state.historicalMap.enabled && (
+              <MapHistoricalMapInfo
+                tool={state.historicalMap}
+                panelOpen={state.panel.active === 'historical-maps'}
+              />
+            )}
+          </>
         }
       />
       <MapSelectionInspector
@@ -115,12 +167,16 @@ export default function MapResearchSidebar({
         provenances={state.provenances}
         polygonIndex={state.polygonIndex}
         showOverlayContext={state.historicalMap.selected !== undefined}
+        researchFilters={researchFilters}
         renderAreaDetails={(polygon) => (
           <MapInspector
             key={polygon.polygonId}
             polygon={polygon}
             visualizationMode={state.visualization.effectiveMode}
             siteFilter={state.experience.filter}
+            researchFilters={researchFilters}
+            findspotRegistry={findspotRegistry}
+            onRequestRegistry={() => setRegistryRequested(true)}
             {...polygonLinkedData(state.fragmentMapData, polygon)}
           />
         )}

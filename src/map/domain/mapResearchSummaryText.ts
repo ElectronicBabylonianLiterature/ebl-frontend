@@ -1,4 +1,8 @@
 import { findspotLabel } from 'map/domain/findspotLabel'
+import {
+  mapResearchCohort,
+  type MapResearchFilters,
+} from 'fragmentarium/domain/mapResearchFilters'
 import { exportPolygonProvenance } from 'map/domain/mapArtifactProvenance'
 import type { PolygonResearchSummary } from 'map/domain/mapResearchSummary'
 import {
@@ -12,6 +16,7 @@ import {
 export interface MapResearchContext {
   readonly visualizationLabel: string
   readonly siteFilter: string
+  readonly researchFilters?: MapResearchFilters
   readonly shareUrl: string
   readonly generatedAt: string
 }
@@ -39,6 +44,12 @@ function contextLines(context: MapResearchContext): readonly string[] {
         : [`Site name contains "${inline(context.siteFilter)}"`],
     ),
     '',
+    ...section(
+      'Research cohort:',
+      context.researchFilters
+        ? [inline(mapResearchCohort(context.researchFilters))]
+        : [],
+    ),
     'Map:',
     inline(context.shareUrl),
     '',

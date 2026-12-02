@@ -10,7 +10,7 @@ import {
 
 export interface MapUrlStateController {
   readonly state: MapUrlState
-  readonly update: (patch: Partial<MapUrlState>) => void
+  readonly update: (patch: Partial<MapUrlState>, replace?: boolean) => void
 }
 
 export default function useMapUrlState(): MapUrlStateController {
@@ -26,7 +26,7 @@ export default function useMapUrlState(): MapUrlStateController {
   const lastWrittenSearchRef = useRef<string | null>(null)
 
   const update = useCallback(
-    (patch: Partial<MapUrlState>) => {
+    (patch: Partial<MapUrlState>, replace = true): void => {
       const next = normalizeMapUrlState({ ...latestStateRef.current, ...patch })
       if (
         serializeMapUrlState(next) ===
@@ -45,7 +45,7 @@ export default function useMapUrlState(): MapUrlStateController {
           search,
           hash: currentLocation.hash,
         },
-        { replace: true, state: currentLocation.state },
+        { replace, state: currentLocation.state },
       )
     },
     [navigate],

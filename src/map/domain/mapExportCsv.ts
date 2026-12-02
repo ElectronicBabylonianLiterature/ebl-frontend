@@ -27,6 +27,12 @@ export const CSV_COLUMNS = [
   'artifactContractRevision',
 ] as const
 
+const RESEARCH_FILTER_COLUMNS = [
+  'scriptPeriod',
+  'scriptPeriodModifier',
+  'genre',
+] as const
+
 function startsWithFormula(value: string): boolean {
   for (const character of value) {
     const codePoint = character.charCodeAt(0)
@@ -83,6 +89,9 @@ function csvCells(row: MapExportRow, context: MapExportContext): string[] {
     provenance.artifactManifestSha256 ?? '',
     provenance.polygonGeometrySha256 ?? '',
     provenance.artifactContractRevision ?? '',
+    ...RESEARCH_FILTER_COLUMNS.flatMap((key) =>
+      context.researchFilters ? [context.researchFilters[key] ?? ''] : [],
+    ),
   ]
 }
 
@@ -91,7 +100,10 @@ export function buildExportCsv(
   context: MapExportContext,
 ): string {
   return [
-    CSV_COLUMNS.join(','),
+    [
+      ...CSV_COLUMNS,
+      ...(context.researchFilters ? RESEARCH_FILTER_COLUMNS : []),
+    ].join(','),
     ...rows.map((row) => csvCells(row, context).map(escapeCsvValue).join(',')),
   ].join('\r\n')
 }

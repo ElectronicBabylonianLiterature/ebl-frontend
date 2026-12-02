@@ -13,27 +13,33 @@ import {
   requireCompatibleFindspotMapDataResponse,
 } from 'fragmentarium/domain/findspotMapDataSanitizer'
 import { findMapSiteByDataParam } from 'fragmentarium/domain/mapSites'
+import {
+  type MapResearchFilters,
+  writeMapResearchFilters,
+} from 'fragmentarium/domain/mapResearchFilters'
 
 export interface FindspotRepository {
-  fetchFindspots(): Promise<Findspot[]>
+  fetchFindspots(signal?: AbortSignal): Promise<Findspot[]>
   fetchMapData(
     siteParam: string,
     signal?: AbortSignal,
+    filters?: MapResearchFilters,
   ): Promise<readonly FindspotMapData[]>
 }
 
 export class ApiFindspotRepository implements FindspotRepository {
   constructor(private readonly apiClient: JsonApiClient) {}
 
-  fetchFindspots(): Promise<Findspot[]> {
+  fetchFindspots(signal?: AbortSignal): Promise<Findspot[]> {
     return this.apiClient
-      .fetchJson<FindspotDto[]>('/findspots', false)
+      .fetchJson<FindspotDto[]>('/findspots', false, ...(signal ? [signal] : []))
       .then((findspots) => findspots.map(fromFindspotDto))
   }
 
   fetchMapData(
     siteParam: string,
     signal?: AbortSignal,
+    filters?: MapResearchFilters,
   ): Promise<readonly FindspotMapData[]> {
     const site = findMapSiteByDataParam(siteParam)
     if (!site) {
@@ -44,9 +50,11 @@ export class ApiFindspotRepository implements FindspotRepository {
       )
     }
 
+    const query = new URLSearchParams({ site: siteParam })
+    writeMapResearchFilters(query, filters)
     return this.apiClient
       .fetchJson<FindspotMapDataResponseDto>(
-        '/findspots/map-data?site=' + encodeURIComponent(siteParam),
+        `/findspots/map-data?${query}`,
         false,
         ...(signal ? [signal] : []),
       )
