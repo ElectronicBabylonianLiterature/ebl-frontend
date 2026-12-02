@@ -11,26 +11,27 @@ jest.mock('maplibre-gl')
 
 beforeEach(resetMapMocks)
 
-it('clears points only when the measurement mode changes', () => {
+it('recalculates the same points when the measurement mode changes', () => {
   const mapRef = { current: asLibreMap(mockMapInstance) }
   const { result } = renderHook(() => useMapMeasurement(mapRef, true))
   act(() => result.current.addPointAtCenter())
+  mockGetCenter.mockReturnValue({ lng: 44, lat: 35 })
+  act(() => result.current.addPointAtCenter())
+  const distance = result.current.measurement.valueInBaseUnits ?? 0
+  expect(distance).toBeGreaterThan(0)
 
-  act(() => result.current.setMode('distance'))
-
-  expect(result.current.pointCount).toBe(1)
   act(() => result.current.setMode('area'))
   expect(result.current.mode).toBe('area')
-  expect(result.current.pointCount).toBe(0)
+  expect(result.current.pointCount).toBe(2)
+  expect(result.current.measurement.label).toBe('Add 1 more point.')
 
-  act(() => {
-    result.current.setMode('distance')
-    result.current.addPointAtCenter()
-    result.current.setMode('distance')
-  })
+  mockGetCenter.mockReturnValue({ lng: 44, lat: 34 })
+  act(() => result.current.addPointAtCenter())
+  expect(result.current.measurement.valueInBaseUnits).toBeGreaterThan(0)
 
-  expect(result.current.mode).toBe('distance')
-  expect(result.current.pointCount).toBe(1)
+  act(() => result.current.setMode('distance'))
+  expect(result.current.pointCount).toBe(3)
+  expect(result.current.measurement.valueInBaseUnits).toBeGreaterThan(distance)
 })
 
 it.each([

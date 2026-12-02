@@ -8,6 +8,8 @@ import MapInspector from 'map/ui/MapInspector'
 import MapVisualizationControl from 'map/ui/MapVisualizationControl'
 import MapMeasurePanel from 'map/ui/MapMeasurePanel'
 import MapSpatialSearchPanel from 'map/ui/MapSpatialSearchPanel'
+import MapHistoricalMaps from 'map/ui/MapHistoricalMaps'
+import MapHistoricalMapInfo from 'map/ui/MapHistoricalMapInfo'
 import MapExportPanel from 'map/ui/MapExportPanel'
 import MapTerrainPanel from 'map/ui/MapTerrainPanel'
 import { exportDataStatuses } from 'map/domain/mapExportData'
@@ -39,6 +41,7 @@ export default function MapResearchSidebar({
       id: 'measurement',
       label: 'Measure',
       isSupported: !state.isBackgroundUnavailable,
+      onKeyDown: state.measurement.handleKeyDown,
       render: () => <MapMeasurePanel measurement={state.measurement} />,
     },
     {
@@ -54,6 +57,12 @@ export default function MapResearchSidebar({
           findspots={state.fragmentMapData.findspots}
         />
       ),
+    },
+    {
+      id: 'historical-maps',
+      label: 'Historical maps',
+      isSupported: state.historicalMap.enabled,
+      render: () => <MapHistoricalMaps {...state.historicalMap} />,
     },
     {
       id: 'export',
@@ -89,11 +98,23 @@ export default function MapResearchSidebar({
   ]
   return (
     <aside className="map-research-panel" aria-label="Site research">
-      <MapPanelDock panel={state.panel} panels={panels} />
+      <MapPanelDock
+        panel={state.panel}
+        panels={panels}
+        status={
+          state.historicalMap.enabled && (
+            <MapHistoricalMapInfo
+              tool={state.historicalMap}
+              panelOpen={state.panel.active === 'historical-maps'}
+            />
+          )
+        }
+      />
       <MapSelectionInspector
         research={state.research}
         provenances={state.provenances}
         polygonIndex={state.polygonIndex}
+        showOverlayContext={state.historicalMap.selected !== undefined}
         renderAreaDetails={(polygon) => (
           <MapInspector
             key={polygon.polygonId}

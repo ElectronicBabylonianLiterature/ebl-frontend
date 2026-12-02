@@ -100,12 +100,11 @@ it('clears keyboard-added points before Escape dismisses the measurement tool pa
   fetchMock.mockResponse(CANONICAL_POLYGON_ASSET)
   renderMapTab(makeFragmentService([makeProvenance()]))
   await userEvent.click(await screen.findByRole('button', { name: 'Measure' }))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Add point at map center' }),
-  )
-  const addPoint = screen.getByRole('button', {
+  const measure = within(screen.getByRole('region', { name: 'Measure' }))
+  const addPoint = measure.getByRole('button', {
     name: 'Add point at map center',
   })
+  await userEvent.click(addPoint)
   const undoPoint = screen.getByRole('button', { name: 'Undo point' })
   expect(addPoint).toHaveFocus()
   expect(undoPoint).toBeEnabled()
@@ -119,6 +118,64 @@ it('clears keyboard-added points before Escape dismisses the measurement tool pa
   expect(addPoint).toHaveFocus()
   expect(undoPoint).toBeDisabled()
   await userEvent.keyboard('{Escape}')
+  expect(
+    screen.queryByRole('region', { name: 'Measure' }),
+  ).not.toBeInTheDocument()
+})
+
+it('keeps Legend Escape independent and honors two-step Escape on the unit switch', async () => {
+  resetMapMocks()
+  fetchMock.resetMocks()
+  fetchMock.mockResponse(CANONICAL_POLYGON_ASSET)
+  renderMapTab(makeFragmentService([makeProvenance()]))
+  await userEvent.click(await screen.findByRole('button', { name: 'Measure' }))
+  const measure = within(screen.getByRole('region', { name: 'Measure' }))
+  await userEvent.click(
+    measure.getByRole('button', { name: 'Add point at map center' }),
+  )
+  const legend = await screen.findByRole('button', { name: 'Legend' })
+  await userEvent.click(legend)
+  await userEvent.keyboard('{Escape}')
+  expect(legend).toHaveAttribute('aria-expanded', 'false')
+  expect(measure.getByRole('status')).toHaveTextContent('Add 1 more point.')
+  const units = measure.getByLabelText('Imperial units')
+  await userEvent.click(units)
+  await userEvent.keyboard('{Escape}')
+  expect(units).toHaveFocus()
+  expect(measure.getByRole('status')).toHaveTextContent('Select points')
+  await userEvent.keyboard('{Escape}')
+  expect(
+    screen.queryByRole('region', { name: 'Measure' }),
+  ).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Measure' })).toHaveFocus()
+})
+
+it('clears and then closes from the canvas without closing on key repeat', async () => {
+  resetMapMocks()
+  fetchMock.resetMocks()
+  fetchMock.mockResponse(CANONICAL_POLYGON_ASSET)
+  renderMapTab(makeFragmentService([makeProvenance()]))
+  await userEvent.click(await screen.findByRole('button', { name: 'Measure' }))
+  const measure = within(screen.getByRole('region', { name: 'Measure' }))
+  await userEvent.click(
+    measure.getByRole('button', { name: 'Add point at map center' }),
+  )
+  const escape = (repeat = false): void => {
+    act(() =>
+      mockCanvas.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          repeat,
+          cancelable: true,
+        }),
+      ),
+    )
+  }
+  escape()
+  expect(measure.getByRole('status')).toHaveTextContent('Select points')
+  escape(true)
+  expect(screen.getByRole('region', { name: 'Measure' })).toBeVisible()
+  escape()
   expect(
     screen.queryByRole('region', { name: 'Measure' }),
   ).not.toBeInTheDocument()

@@ -1,5 +1,10 @@
 import { parse } from 'common/utils/queryString'
 import {
+  type HistoricalMapSelection,
+  normalizeHistoricalMapSelection,
+  parseHistoricalMapSelection,
+} from 'map/domain/historicalMapSelection'
+import {
   type MapSelection,
   parseMapSelection,
   serializeMapSelection,
@@ -17,6 +22,8 @@ const AREAS_PARAM = 'areas'
 const SELECTION_PARAM = 'selected'
 const VISUALIZATION_PARAM = 'viz'
 const TERRAIN_PARAM = 'terrain'
+const HISTORICAL_MAP_PARAM = 'historical'
+const HISTORICAL_OPACITY_PARAM = 'historicalOpacity'
 const SURROGATE_CODE_UNIT = /^[\uD800-\uDFFF]$/
 const DEFAULT_VISUALIZATION: MapVisualizationMode = 'mapped'
 
@@ -27,6 +34,7 @@ export interface MapUrlState {
   readonly selection: MapSelection | null
   readonly terrain: boolean
   readonly visualization: MapVisualizationMode
+  readonly historicalMap?: HistoricalMapSelection
 }
 
 export const DEFAULT_MAP_URL_STATE: MapUrlState = {
@@ -47,6 +55,7 @@ export function normalizeMapFilter(filter: string): string {
 }
 
 export function normalizeMapUrlState(state: MapUrlState): MapUrlState {
+  const historicalMap = normalizeHistoricalMapSelection(state.historicalMap)
   return {
     terrain: state.terrain === true,
     version: MAP_URL_STATE_VERSION,
@@ -56,6 +65,7 @@ export function normalizeMapUrlState(state: MapUrlState): MapUrlState {
     visualization: isMapVisualizationMode(state.visualization)
       ? state.visualization
       : DEFAULT_VISUALIZATION,
+    ...(historicalMap && { historicalMap }),
   }
 }
 
@@ -77,6 +87,10 @@ export function parseMapUrlState(search: string): MapUrlState {
     showExcavationAreas: asString(query[AREAS_PARAM]) !== '0',
     selection: parseMapSelection(asString(query[SELECTION_PARAM])),
     visualization: asString(query[VISUALIZATION_PARAM]) as MapVisualizationMode,
+    historicalMap: parseHistoricalMapSelection(
+      asString(query[HISTORICAL_MAP_PARAM]),
+      asString(query[HISTORICAL_OPACITY_PARAM]),
+    ),
   })
 }
 
@@ -93,7 +107,8 @@ function needsVersionParameter(
     Boolean(state.filter) ||
     !state.showExcavationAreas ||
     state.visualization !== DEFAULT_VISUALIZATION ||
-    state.terrain
+    state.terrain ||
+    state.historicalMap !== undefined
   return hasNonDefaultState || hasExplicitAreas || serializedSelection !== ''
 }
 
@@ -111,6 +126,8 @@ export function mergeMapUrlStateIntoSearch(
   parameters.delete(SELECTION_PARAM)
   parameters.delete(TERRAIN_PARAM)
   parameters.delete(VISUALIZATION_PARAM)
+  parameters.delete(HISTORICAL_MAP_PARAM)
+  parameters.delete(HISTORICAL_OPACITY_PARAM)
   if (
     needsVersionParameter(normalized, hasExplicitAreas, serializedSelection)
   ) {
@@ -129,5 +146,11 @@ export function mergeMapUrlStateIntoSearch(
     parameters.set(VISUALIZATION_PARAM, normalized.visualization)
   }
   if (normalized.terrain) parameters.set(TERRAIN_PARAM, '1')
+  if (normalized.historicalMap) {
+    const { id, opacity } = normalized.historicalMap
+    parameters.set(HISTORICAL_MAP_PARAM, id)
+    if (opacity !== undefined)
+      parameters.set(HISTORICAL_OPACITY_PARAM, String(opacity))
+  }
   return parameters.toString()
 }

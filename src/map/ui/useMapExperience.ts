@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import useMapUrlState from 'map/ui/useMapUrlState'
 import type { MapSelection } from 'map/domain/mapSelection'
 import type { MapVisualizationMode } from 'map/domain/mapChoroplethScale'
+import type { HistoricalMapSelection } from 'map/domain/historicalMapSelection'
 
 export interface MapExperience {
   readonly filter: string
@@ -10,6 +11,10 @@ export interface MapExperience {
   readonly terrain: boolean
   readonly setTerrain: (isEnabled: boolean) => void
   readonly visualization: MapVisualizationMode
+  readonly historicalMap?: HistoricalMapSelection
+  readonly setHistoricalMap: (
+    historicalMap: HistoricalMapSelection | undefined,
+  ) => void
   readonly setSelection: (selection: MapSelection | null) => void
   readonly setFilter: (filter: string) => void
   readonly setShowExcavationAreas: (isVisible: boolean) => void
@@ -26,6 +31,12 @@ export default function useMapExperience(): MapExperience {
     terrain: state.terrain,
     setTerrain: useCallback(
       (terrain: boolean) => update({ terrain }),
+      [update],
+    ),
+    historicalMap: state.historicalMap,
+    setHistoricalMap: useCallback(
+      (historicalMap: HistoricalMapSelection | undefined) =>
+        update({ historicalMap }),
       [update],
     ),
     setSelection: useCallback(

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import type { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import useFindspotMap from 'map/maplibre/useFindspotMap'
+import useHistoricalMapTool from 'map/ui/useHistoricalMapTool'
 import useMapSourceData from 'map/maplibre/useMapSourceData'
 import useExcavationAreas from 'map/maplibre/useExcavationAreas'
 import useExcavationPolygonIndex from 'map/maplibre/useExcavationPolygonIndex'
@@ -135,6 +136,7 @@ export default function useMapTabState(
       fitExcavationArea(mapRef.current, polygonIndex, polygonId)
     }
   }, [mapRef, polygonIndex, research.selectedAreaId])
+  const historicalMap = useHistoricalMapTool(mapRef, camera.claim, experience)
   useMapFeatureSelection(mapRef, research.selectedSiteId, areasRetryVersion)
   useMapPanelAvailability(panel, {
     canShowExcavationAreas:
@@ -150,7 +152,11 @@ export default function useMapTabState(
     polygonIndex,
     fragmentMapData,
   )
-  const measurement = useMapMeasurement(mapRef, isMeasurementActive)
+  const measurement = useMapMeasurement(
+    mapRef,
+    isMeasurementActive,
+    panel.close,
+  )
   const excavationPolygons = useMemo(
     () => sortedExcavationPolygons(polygonIndex),
     [polygonIndex],
@@ -209,6 +215,8 @@ export default function useMapTabState(
     polygonIndex,
     visualization,
     terrain,
+    isMeasurementActive,
+    historicalMap,
     excavationPolygons,
     exportView,
     measurement,

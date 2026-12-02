@@ -1,6 +1,20 @@
 import type { Position } from 'geojson'
 import { segmentsIntersect } from 'map/domain/segmentIntersection'
 
+function retracesAtVertex(
+  previous: Position,
+  vertex: Position,
+  next: Position,
+): boolean {
+  const incomingX = previous[0] - vertex[0]
+  const incomingY = previous[1] - vertex[1]
+  const outgoingX = next[0] - vertex[0]
+  const outgoingY = next[1] - vertex[1]
+  const dot = incomingX * outgoingX + incomingY * outgoingY
+  const cross = incomingX * outgoingY - incomingY * outgoingX
+  return dot > 0 && Math.abs(cross) <= dot * 1e-10
+}
+
 function intersectsOtherSegment(
   ring: readonly Position[],
   index: number,
@@ -31,8 +45,14 @@ export function isSimpleMeasurementRing(ring: readonly Position[]): boolean {
   for (let index = 0; index < segmentCount; index += 1) {
     const start = ring[index]
     const end = ring[index + 1]
-    if (start[0] === end[0] && start[1] === end[1]) return false
-    if (intersectsOtherSegment(ring, index)) return false
+    const previous = ring[(index + segmentCount - 1) % segmentCount]
+    const isZeroLength = start[0] === end[0] && start[1] === end[1]
+    if (
+      isZeroLength ||
+      retracesAtVertex(previous, start, end) ||
+      intersectsOtherSegment(ring, index)
+    )
+      return false
   }
   return true
 }

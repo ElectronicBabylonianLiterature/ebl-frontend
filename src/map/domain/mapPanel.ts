@@ -2,6 +2,7 @@ export type MapPanelId =
   | 'visualization'
   | 'measurement'
   | 'spatial-search'
+  | 'historical-maps'
   | 'export'
   | 'terrain'
 

@@ -3,9 +3,9 @@ import { Notes, Text } from 'transliteration/domain/text'
 import { LineProps } from 'transliteration/ui/LineProps'
 import {
   defaultLineComponents,
-  getCurrentLabels,
   LineComponentMap,
 } from 'transliteration/ui/TransliterationLines'
+import { getCurrentLabels } from 'transliteration/domain/lineLabels'
 import { Token } from 'transliteration/domain/token'
 import type { OnChangeValue } from 'react-select'
 import EditableToken from 'fragmentarium/ui/fragment/linguistic-annotation/EditableToken'
@@ -15,7 +15,7 @@ import { AbstractLine } from 'transliteration/domain/abstract-line'
 import DisplayControlLine from 'transliteration/ui/DisplayControlLine'
 import { createLineId, NoteLinks } from 'transliteration/ui/note-links'
 import { isNoteLine, isParallelLine } from 'transliteration/domain/type-guards'
-import type { LemmaOption } from 'fragmentarium/ui/lemmatization/LemmaSelectionForm'
+import type { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 
 type TextSetter = React.Dispatch<React.SetStateAction<Text>>
 

@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import SessionContext from 'auth/SessionContext'
 import MemorySession from 'auth/Session'
@@ -59,6 +60,19 @@ describe('Searching for word', () => {
     )
 
     expect(signService.search.mock.calls.length).toBe(callsAfterInitialRender)
+  })
+
+  it('resubmits a numeric list-number bookmark as a string', async () => {
+    await renderSigns('/signs?listsName=MZL&listsNumber=146')
+    expect(signService.search).toHaveBeenLastCalledWith(
+      expect.objectContaining({ listsName: 'MZL', listsNumber: '146' }),
+      expect.anything(),
+    )
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Query' })[1])
+    await waitForSignsRequestsToSettle()
+
+    expect(screen.getByDisplayValue('146')).toBeVisible()
   })
 })
 

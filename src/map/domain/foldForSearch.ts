@@ -1,5 +1,5 @@
 const NON_SPACING_MARKS = /[\u0300-\u036f]/g
-const NON_DECOMPOSING = /[ʾʿʼʽ’‘＇]/g
+const NON_DECOMPOSING = /[ʾʿʼʽ’‘＇']/g
 
 export default function foldForSearch(value: string): string {
   return value
