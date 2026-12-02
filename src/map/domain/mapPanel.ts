@@ -4,6 +4,8 @@ export type MapPanelId =
   | 'spatial-search'
   | 'historical-maps'
   | 'export'
+  | 'terrain'
+  | 'research-filters'
 
 export type ActiveMapPanel = MapPanelId | null
 

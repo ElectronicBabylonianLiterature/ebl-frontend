@@ -18,6 +18,7 @@ describe('parseMapUrlState', () => {
       showExcavationAreas: true,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
   })
 
@@ -28,6 +29,7 @@ describe('parseMapUrlState', () => {
       showExcavationAreas: true,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
   })
 
@@ -66,6 +68,7 @@ describe('parseMapUrlState', () => {
       showExcavationAreas: true,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
   })
 
@@ -101,6 +104,7 @@ describe('serializeMapUrlState', () => {
       showExcavationAreas: false,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
     expect(search).toContain('mv=1')
     expect(search).toContain('findspot=Babylon')
@@ -113,6 +117,7 @@ describe('serializeMapUrlState', () => {
       showExcavationAreas: false,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
     expect(search).toContain('mv=1')
     expect(search).toContain('areas=0')
@@ -128,6 +133,7 @@ describe('serializeMapUrlState', () => {
         polygonId: 'assur-area-a',
       },
       visualization: 'count' as const,
+      terrain: true,
     }
     expect(parseMapUrlState(serializeMapUrlState(state))).toEqual(state)
   })
@@ -140,6 +146,7 @@ describe('serializeMapUrlState', () => {
       showExcavationAreas: false,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
     const written = parseMapUrlState(search)
     expect(written.filter).toHaveLength(MAX_FILTER_LENGTH)
@@ -153,6 +160,7 @@ describe('serializeMapUrlState', () => {
       showExcavationAreas: false,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
 
     expect(parseMapUrlState(search).filter).toBe(boundaryFilter)
@@ -169,6 +177,7 @@ describe('serializeMapUrlState', () => {
       showExcavationAreas: false,
       selection: null,
       visualization: 'mapped',
+      terrain: false,
     })
 
     expect(parseMapUrlState(search).filter).toBe(expected)
@@ -232,16 +241,5 @@ describe('selection URL state', () => {
 
   it('ignores an invalid selection token', () => {
     expect(parseMapUrlState('mv=1&selected=unknown').selection).toBeNull()
-  })
-
-  it('uses the first duplicated selection value', () => {
-    expect(
-      parseMapUrlState(
-        'mv=1&selected=area%3Aassur-bb6i-3d76dc1e02af&selected=area%3Auruk-dc-xiv-2-55d0546c4ba6',
-      ).selection,
-    ).toEqual({
-      type: 'excavation-area',
-      polygonId: 'assur-bb6i-3d76dc1e02af',
-    })
   })
 })

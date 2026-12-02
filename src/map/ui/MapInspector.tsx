@@ -2,7 +2,12 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { mapSiteName } from 'fragmentarium/domain/mapSites'
 import MapInspectorTabs, { type InspectorTab } from 'map/ui/MapInspectorTabs'
-import MapCompletenessNote from 'map/ui/MapCompletenessNote'
+import MapInspectorEvidence from 'map/ui/MapInspectorEvidence'
+import type { MapFindspotRegistry } from 'map/ui/useMapFindspotRegistry'
+import {
+  type MapResearchFilters,
+  mapResearchCohort,
+} from 'fragmentarium/domain/mapResearchFilters'
 import MapResearchSummaryActions from 'map/ui/MapResearchSummaryActions'
 import { polygonResearchMarkdown } from 'map/domain/mapResearchSummaryText'
 import { visualizationModeLabel } from 'map/ui/MapVisualizationControl'
@@ -10,9 +15,8 @@ import type { MapVisualizationMode } from 'map/domain/mapChoroplethScale'
 import { buildFindspotFragmentSearchLink } from 'map/domain/mapLinks'
 import { findspotLabel } from 'map/domain/findspotLabel'
 import {
-  locationPrecisionLabel,
-  mappingEvidenceLabel,
   countLabel,
+  linkedDataMessage,
   mappedAreaLabel,
 } from 'map/domain/mapResearchLabels'
 import {
@@ -29,29 +33,13 @@ interface Props {
   readonly visualizationMode: MapVisualizationMode
   readonly siteFilter: string
   readonly status: FragmentMapDataStatus
+  readonly researchFilters?: MapResearchFilters
+  readonly findspotRegistry?: MapFindspotRegistry
+  readonly onRequestRegistry?: () => void
 }
 
 function hasLoaded(status: FragmentMapDataStatus): boolean {
   return status === 'loaded-with-mappings' || status === 'loaded-empty'
-}
-
-function linkedDataMessage(
-  status: FragmentMapDataStatus,
-  research: PolygonResearchSummary,
-): string {
-  if (status === 'loaded-with-mappings' || status === 'loaded-empty') {
-    return `${countLabel(
-      research.accessibleFragmentCount,
-      'accessible tablet',
-    )} across ${countLabel(research.mappedFindspotCount, 'findspot')}.`
-  }
-
-  return {
-    'not-configured': 'Linked tablet data is not configured for this site.',
-    loading: 'Loading linked tablet data…',
-    error: 'Linked tablet data is unavailable right now.',
-    incompatible: 'Linked tablet data is incompatible with this map.',
-  }[status]
 }
 
 function LinkedDataStatus({
@@ -67,13 +55,25 @@ function LinkedDataStatus({
 function OverviewTab({
   research,
   status,
+  cohort,
 }: {
   research: PolygonResearchSummary
   status: FragmentMapDataStatus
+  cohort?: string
 }): JSX.Element {
+  const records = countLabel(
+    research.accessibleFragmentCount,
+    cohort ? 'record' : 'tablet',
+  )
   return (
     <>
       <dl className="map-inspector__facts">
+        {cohort && (
+          <>
+            <dt>Research cohort</dt>
+            <dd>{cohort}</dd>
+          </>
+        )}
         {research.areaSquareKm !== null ? (
           <>
             <dt>Mapped area</dt>
@@ -84,36 +84,14 @@ function OverviewTab({
           <>
             <dt>Mapped findspots</dt>
             <dd>{countLabel(research.mappedFindspotCount, 'findspot')}</dd>
-            <dt>Accessible tablets</dt>
-            <dd>{countLabel(research.accessibleFragmentCount, 'tablet')}</dd>
+            <dt>
+              {cohort ? 'Matching accessible records' : 'Accessible tablets'}
+            </dt>
+            <dd>{records}</dd>
           </>
         ) : null}
       </dl>
       <LinkedDataStatus status={status} research={research} />
-    </>
-  )
-}
-
-function EvidenceTab({
-  research,
-  status,
-}: {
-  research: PolygonResearchSummary
-  status: FragmentMapDataStatus
-}): JSX.Element {
-  if (!hasLoaded(status)) {
-    return <LinkedDataStatus status={status} research={research} />
-  }
-
-  return (
-    <>
-      <dl className="map-inspector__facts">
-        <dt>Mapping evidence</dt>
-        <dd>{mappingEvidenceLabel(research.mappingEvidence)}</dd>
-        <dt>Location precision</dt>
-        <dd>{locationPrecisionLabel(research.locationPrecision)}</dd>
-      </dl>
-      <MapCompletenessNote />
     </>
   )
 }
@@ -123,11 +101,13 @@ function FindspotsTab({
   status,
   expandedCount,
   onExpand,
+  researchFilters,
 }: {
   research: PolygonResearchSummary
   status: FragmentMapDataStatus
   expandedCount: number
   onExpand: () => void
+  researchFilters?: MapResearchFilters
 }): JSX.Element {
   if (!hasLoaded(status)) {
     return <LinkedDataStatus status={status} research={research} />
@@ -141,7 +121,12 @@ function FindspotsTab({
       <ul className="map-inspector__findspots">
         {visible.map((findspot) => (
           <li key={findspot.findspotId}>
-            <Link to={buildFindspotFragmentSearchLink(findspot.findspotId)}>
+            <Link
+              to={buildFindspotFragmentSearchLink(
+                findspot.findspotId,
+                researchFilters,
+              )}
+            >
               {findspotLabel(findspot)}
             </Link>{' '}
             ({countLabel(findspot.accessibleFragmentCount, 'tablet')})
@@ -163,6 +148,9 @@ export default function MapInspector({
   status,
   visualizationMode,
   siteFilter,
+  researchFilters,
+  findspotRegistry = 'unavailable',
+  onRequestRegistry,
 }: Props): JSX.Element {
   const [expandedCount, setExpandedCount] = useState(10)
   const research = derivePolygonResearchSummary({
@@ -176,12 +164,28 @@ export default function MapInspector({
     {
       id: 'overview',
       label: 'Overview',
-      render: () => <OverviewTab research={research} status={status} />,
+      render: () => (
+        <OverviewTab
+          research={research}
+          status={status}
+          cohort={researchFilters && mapResearchCohort(researchFilters)}
+        />
+      ),
     },
     {
       id: 'evidence',
       label: 'Evidence',
-      render: () => <EvidenceTab research={research} status={status} />,
+      render: () =>
+        hasLoaded(status) ? (
+          <MapInspectorEvidence
+            research={research}
+            areaLabel={polygon.name}
+            registry={findspotRegistry}
+            onRequestRegistry={onRequestRegistry}
+          />
+        ) : (
+          <LinkedDataStatus status={status} research={research} />
+        ),
     },
     {
       id: 'findspots',
@@ -192,6 +196,7 @@ export default function MapInspector({
           status={status}
           expandedCount={expandedCount}
           onExpand={() => setExpandedCount(research.findspots.length)}
+          researchFilters={researchFilters}
         />
       ),
     },
@@ -219,6 +224,7 @@ export default function MapInspector({
               markdown: polygonResearchMarkdown(research, {
                 visualizationLabel: visualizationModeLabel(visualizationMode),
                 siteFilter,
+                researchFilters,
                 shareUrl: window.location.href,
                 generatedAt,
               }),

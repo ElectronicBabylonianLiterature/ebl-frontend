@@ -123,6 +123,65 @@
     font-size: 0.78rem
     color: $ebl-color-text-secondary
 
+.map-research-filters
+  min-width: 0
+
+  .form-label
+    margin-bottom: .2rem
+
+  .form-select
+    min-width: 0
+    min-height: 2.75rem
+
+.map-research-cohort,
+.map-legend__cohort
+  margin: 0 0 .45rem
+  font-size: .85rem
+  color: $ebl-color-text-secondary
+  overflow-wrap: anywhere
+
+.map-data-disclosure
+  overflow-wrap: anywhere
+  font-size: .85rem
+
+  summary
+    padding-block: .45rem
+    font-weight: 600
+    cursor: pointer
+
+    @media (pointer: coarse)
+      min-block-size: 2.75rem
+
+  summary:focus-visible
+    outline: 2px solid $ebl-color-brand-primary-dark
+    outline-offset: 2px
+
+  p
+    margin: .4rem 0 0
+
+.map-coverage-sites
+  width: 100%
+  margin: .35rem 0
+  font-variant-numeric: tabular-nums
+
+  th,
+  td
+    padding: .2rem .15rem
+    border-bottom: 1px solid $ebl-color-border-default
+    text-align: start
+
+.map-research-filters .btn[aria-disabled='true']
+  opacity: .65
+  cursor: default
+
+.map-context-facts
+  margin-block: .4rem
+  overflow-wrap: anywhere
+
+.map-findspot-context .form-select
+  min-width: 0
+  min-height: 2.75rem
+
 .map-measure-placement
   position: absolute
   inset: 0

@@ -52,6 +52,7 @@ export default function useMapVisualization(
   mapData: FragmentMapDataState,
   index: ExcavationPolygonIndex,
   mode: MapVisualizationMode,
+  hasResearchFilters = false,
 ): MapVisualization {
   const values = useMemo(
     () => buildVisualizationValues(mapData, index),
@@ -60,8 +61,13 @@ export default function useMapVisualization(
   const densityAvailable = useMemo(() => isDensityAvailable(values), [values])
 
   return useMemo(() => {
+    const loading = [...mapData.sites.values()].some(
+      ({ status }) => status === 'loading',
+    )
     const effectiveMode =
-      mode === 'density' && !densityAvailable ? 'mapped' : mode
+      mode === 'density' && !densityAvailable && !hasResearchFilters && !loading
+        ? 'mapped'
+        : mode
     const modeValues = visualizationValuesFor(values, effectiveMode)
     const scale = buildChoroplethScale(effectiveMode, modeValues)
 
@@ -76,5 +82,5 @@ export default function useMapVisualization(
       ),
       effectiveMode,
     }
-  }, [values, densityAvailable, mode])
+  }, [values, densityAvailable, mode, hasResearchFilters, mapData.sites])
 }

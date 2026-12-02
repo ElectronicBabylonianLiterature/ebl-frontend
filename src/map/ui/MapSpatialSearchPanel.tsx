@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import type { FindspotMapData } from 'fragmentarium/domain/findspotMapData'
+import {
+  type MapResearchFilters,
+  mapResearchCohort,
+} from 'fragmentarium/domain/mapResearchFilters'
 import { spatialSearchDescription } from 'map/domain/spatialSearch'
 import type { SpatialSearchController } from 'map/ui/useMapSpatialSearch'
 import MapSpatialSearchResults from 'map/ui/MapSpatialSearchResults'
@@ -8,6 +12,7 @@ import MapSpatialSearchResults from 'map/ui/MapSpatialSearchResults'
 interface Props {
   readonly spatialSearch: SpatialSearchController
   readonly findspots: readonly FindspotMapData[]
+  readonly researchFilters?: MapResearchFilters
 }
 
 function resultDescription(spatialSearch: SpatialSearchController): string {
@@ -34,6 +39,7 @@ function resultDescription(spatialSearch: SpatialSearchController): string {
 export default function MapSpatialSearchPanel({
   spatialSearch,
   findspots,
+  researchFilters,
 }: Props): JSX.Element {
   const { shape, result, isDrawing } = spatialSearch
   const [searchVersion, setSearchVersion] = useState(0)
@@ -63,6 +69,11 @@ export default function MapSpatialSearchPanel({
 
   return (
     <div className="map-tool-panel">
+      {researchFilters && (
+        <p className="map-research-cohort">
+          {mapResearchCohort(researchFilters)}
+        </p>
+      )}
       <div className="map-tool-panel__actions">
         <Button
           type="button"
@@ -135,6 +146,7 @@ export default function MapSpatialSearchPanel({
             key={resultsKey}
             findspotIds={result.findspotIds}
             findspots={findspots}
+            researchFilters={researchFilters}
           />
         </>
       )}

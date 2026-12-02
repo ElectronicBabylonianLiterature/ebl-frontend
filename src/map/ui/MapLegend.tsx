@@ -10,8 +10,13 @@ import MapLegendList from 'map/ui/MapLegendList'
 interface Props {
   readonly mode: MapVisualizationMode
   readonly legend: ChoroplethLegend
+  readonly cohort?: string
 }
-export default function MapLegend({ mode, legend }: Props): JSX.Element {
+export default function MapLegend({
+  mode,
+  legend,
+  cohort,
+}: Props): JSX.Element {
   const [isExpanded, setIsExpanded] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -67,6 +72,7 @@ export default function MapLegend({ mode, legend }: Props): JSX.Element {
           tabIndex={0}
         >
           <p className="map-legend__unit">{legend.unit}</p>
+          {cohort && <p className="map-legend__cohort">{cohort}</p>}
           <MapLegendList entries={entries} label="Map legend" />
         </div>
       ) : null}

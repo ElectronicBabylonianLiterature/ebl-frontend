@@ -1,4 +1,8 @@
 import _ from 'lodash'
+import type { CacheEntry } from 'common/utils/cache'
+import getOrFetchAbortableCachedValue, {
+  type AbortableRequest,
+} from 'common/utils/getOrFetchAbortableCachedValue'
 import { stringify } from 'common/utils/queryString'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import Folio from 'fragmentarium/domain/Folio'
@@ -41,6 +45,12 @@ class ApiFragmentRepository
   extends ApiFragmentUpdates
   implements FragmentInfoRepository, FragmentRepository, AnnotationRepository
 {
+  private readonly genres = new Map<string, CacheEntry<string[][]>>()
+  private readonly genreRequests = new Map<
+    string,
+    AbortableRequest<string[][]>
+  >()
+
   find(
     number: string,
     lines?: readonly number[],
@@ -60,7 +70,16 @@ class ApiFragmentRepository
   }
 
   fetchGenres(signal?: AbortSignal): Promise<string[][]> {
-    return this.apiClient.fetchJson<string[][]>('/genres', false, signal)
+    return getOrFetchAbortableCachedValue({
+      cache: this.genres,
+      requests: this.genreRequests,
+      key: 'genres',
+      maximumCacheSize: 1,
+      cacheEntryLifetimeInMilliseconds: 5 * 60 * 1000,
+      fetchValue: (requestSignal) =>
+        this.apiClient.fetchJson<string[][]>('/genres', false, requestSignal),
+      signal,
+    })
   }
 
   fetchProvenances(): Promise<readonly ProvenanceRecord[]> {

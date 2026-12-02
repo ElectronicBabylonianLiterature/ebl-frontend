@@ -10,24 +10,28 @@ import MapLayerControls from 'map/ui/MapLayerControls'
 import MapStage from 'map/ui/MapStage'
 import MapLegend from 'map/ui/MapLegend'
 import { MapMeasurePlacement } from 'map/ui/MapMeasurePanel'
+import type { GenreAuthority } from 'map/ui/useMapGenreAuthority'
+import { mapResearchCohort } from 'fragmentarium/domain/mapResearchFilters'
 import MapResearchSidebar from 'map/ui/MapResearchSidebar'
 import FindspotFilterInput from 'map/ui/FindspotFilterInput'
 import type { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import 'map/ui/MapTab.sass'
 
 interface Props {
-  readonly fragmentService: ProvenanceSource
+  readonly fragmentService: ProvenanceSource & GenreAuthority
   readonly findspotService: FindspotService
 }
 
 function LoadedMapTab({
   provenances,
   findspotService,
+  genreAuthority,
 }: {
   readonly provenances: readonly ProvenanceRecord[]
   readonly findspotService: FindspotService
+  readonly genreAuthority: GenreAuthority
 }): JSX.Element {
-  const state = useMapTabState(findspotService, provenances)
+  const state = useMapTabState(findspotService, provenances, genreAuthority)
   return (
     <div className="map-tab map-experience">
       <MapExperienceHeader
@@ -83,11 +87,15 @@ function LoadedMapTab({
               <MapLegend
                 mode={state.visualization.effectiveMode}
                 legend={state.visualization.legend}
+                cohort={
+                  state.experience.researchFilters &&
+                  mapResearchCohort(state.experience.researchFilters)
+                }
               />
             ) : null
           }
         />
-        <MapResearchSidebar state={state} />
+        <MapResearchSidebar state={state} findspotService={findspotService} />
       </div>
       <p id="findspot-map-description" className="map-tab__description">
         Explore mapped sites and excavation areas. Site details and Library
@@ -106,6 +114,10 @@ export default function MapTab({
     return <Alert variant="danger">Failed to load map data: {error}</Alert>
   if (provenances === null) return <Spinner>Loading map data...</Spinner>
   return (
-    <LoadedMapTab provenances={provenances} findspotService={findspotService} />
+    <LoadedMapTab
+      provenances={provenances}
+      findspotService={findspotService}
+      genreAuthority={fragmentService}
+    />
   )
 }

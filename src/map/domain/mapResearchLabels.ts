@@ -1,7 +1,30 @@
 import type {
   MappingEvidence,
+  PolygonResearchSummary,
   SummaryLocationPrecision,
 } from 'map/domain/mapResearchSummary'
+import type { FragmentMapDataStatus } from 'map/domain/useFragmentMapData'
+
+export function linkedDataMessage(
+  status: FragmentMapDataStatus,
+  research: PolygonResearchSummary,
+): string {
+  if (status === 'loaded-with-mappings' || status === 'loaded-empty') {
+    const records = countLabel(
+      research.accessibleFragmentCount,
+      'accessible tablet',
+    )
+    const findspots = countLabel(research.mappedFindspotCount, 'findspot')
+    return `${records} across ${findspots}.`
+  }
+
+  return {
+    'not-configured': 'Linked tablet data is not configured for this site.',
+    loading: 'Loading linked tablet data…',
+    error: 'Linked tablet data is unavailable right now.',
+    incompatible: 'Linked tablet data is incompatible with this map.',
+  }[status]
+}
 const EVIDENCE_LABELS: Readonly<Record<MappingEvidence, string>> = {
   'verified-source': 'Verified-source mapping',
   curated: 'Curated mapping',

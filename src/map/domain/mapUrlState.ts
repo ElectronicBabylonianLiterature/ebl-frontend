@@ -1,5 +1,11 @@
 import { parse } from 'common/utils/queryString'
 import {
+  type MapResearchFilters,
+  normalizeMapResearchFilters,
+  readMapResearchFilters,
+  writeMapResearchFilters,
+} from 'fragmentarium/domain/mapResearchFilters'
+import {
   type HistoricalMapSelection,
   normalizeHistoricalMapSelection,
   parseHistoricalMapSelection,
@@ -21,6 +27,7 @@ const FILTER_PARAM = 'findspot'
 const AREAS_PARAM = 'areas'
 const SELECTION_PARAM = 'selected'
 const VISUALIZATION_PARAM = 'viz'
+const TERRAIN_PARAM = 'terrain'
 const HISTORICAL_MAP_PARAM = 'historical'
 const HISTORICAL_OPACITY_PARAM = 'historicalOpacity'
 const SURROGATE_CODE_UNIT = /^[\uD800-\uDFFF]$/
@@ -31,8 +38,10 @@ export interface MapUrlState {
   readonly filter: string
   readonly showExcavationAreas: boolean
   readonly selection: MapSelection | null
+  readonly terrain: boolean
   readonly visualization: MapVisualizationMode
   readonly historicalMap?: HistoricalMapSelection
+  readonly researchFilters?: MapResearchFilters
 }
 
 export const DEFAULT_MAP_URL_STATE: MapUrlState = {
@@ -41,6 +50,7 @@ export const DEFAULT_MAP_URL_STATE: MapUrlState = {
   showExcavationAreas: true,
   selection: null,
   visualization: DEFAULT_VISUALIZATION,
+  terrain: false,
 }
 
 export function normalizeMapFilter(filter: string): string {
@@ -53,7 +63,9 @@ export function normalizeMapFilter(filter: string): string {
 
 export function normalizeMapUrlState(state: MapUrlState): MapUrlState {
   const historicalMap = normalizeHistoricalMapSelection(state.historicalMap)
+  const researchFilters = normalizeMapResearchFilters(state.researchFilters)
   return {
+    terrain: state.terrain === true,
     version: MAP_URL_STATE_VERSION,
     filter: normalizeMapFilter(state.filter),
     showExcavationAreas: state.showExcavationAreas,
@@ -62,6 +74,7 @@ export function normalizeMapUrlState(state: MapUrlState): MapUrlState {
       ? state.visualization
       : DEFAULT_VISUALIZATION,
     ...(historicalMap && { historicalMap }),
+    ...(researchFilters && { researchFilters }),
   }
 }
 
@@ -78,6 +91,7 @@ export function parseMapUrlState(search: string): MapUrlState {
   }
   return normalizeMapUrlState({
     version: MAP_URL_STATE_VERSION,
+    terrain: asString(query[TERRAIN_PARAM]) === '1',
     filter: asString(query[FILTER_PARAM]),
     showExcavationAreas: asString(query[AREAS_PARAM]) !== '0',
     selection: parseMapSelection(asString(query[SELECTION_PARAM])),
@@ -86,6 +100,7 @@ export function parseMapUrlState(search: string): MapUrlState {
       asString(query[HISTORICAL_MAP_PARAM]),
       asString(query[HISTORICAL_OPACITY_PARAM]),
     ),
+    researchFilters: readMapResearchFilters(new URLSearchParams(search)),
   })
 }
 
@@ -102,7 +117,9 @@ function needsVersionParameter(
     Boolean(state.filter) ||
     !state.showExcavationAreas ||
     state.visualization !== DEFAULT_VISUALIZATION ||
-    state.historicalMap !== undefined
+    state.terrain ||
+    state.historicalMap !== undefined ||
+    state.researchFilters !== undefined
   return hasNonDefaultState || hasExplicitAreas || serializedSelection !== ''
 }
 
@@ -118,9 +135,11 @@ export function mergeMapUrlStateIntoSearch(
   parameters.delete(FILTER_PARAM)
   parameters.delete(AREAS_PARAM)
   parameters.delete(SELECTION_PARAM)
+  parameters.delete(TERRAIN_PARAM)
   parameters.delete(VISUALIZATION_PARAM)
   parameters.delete(HISTORICAL_MAP_PARAM)
   parameters.delete(HISTORICAL_OPACITY_PARAM)
+  writeMapResearchFilters(parameters, normalized.researchFilters)
   if (
     needsVersionParameter(normalized, hasExplicitAreas, serializedSelection)
   ) {
@@ -138,6 +157,7 @@ export function mergeMapUrlStateIntoSearch(
   if (normalized.visualization !== DEFAULT_VISUALIZATION) {
     parameters.set(VISUALIZATION_PARAM, normalized.visualization)
   }
+  if (normalized.terrain) parameters.set(TERRAIN_PARAM, '1')
   if (normalized.historicalMap) {
     const { id, opacity } = normalized.historicalMap
     parameters.set(HISTORICAL_MAP_PARAM, id)

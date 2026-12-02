@@ -1,5 +1,9 @@
 import { buildExportCsv, CSV_COLUMNS } from 'map/domain/mapExportCsv'
-import { toExportRows, type MapExportContext } from 'map/domain/mapExportData'
+import {
+  buildExportGeoJson,
+  toExportRows,
+  type MapExportContext,
+} from 'map/domain/mapExportData'
 import { excavationPolygon } from 'test-support/map-fixtures'
 
 const context: MapExportContext = {
@@ -30,6 +34,22 @@ it('leaves unavailable provenance blank for an unknown site', () => {
     polygonGeometrySha256: '',
     artifactContractRevision: '',
   })
+})
+
+it('adds the cohort to both tabular and spatial exports', () => {
+  const researchFilters = {
+    scriptPeriod: 'Middle Assyrian',
+    scriptPeriodModifier: 'Late',
+    genre: 'ARCHIVAL',
+  } as const
+  const filtered = { ...context, researchFilters }
+  const rows = toExportRows([excavationPolygon()], new Map())
+  const [header, record] = buildExportCsv(rows, filtered).split('\r\n')
+  expect(header).toMatch(/,scriptPeriod,scriptPeriodModifier,genre$/)
+  expect(record).toMatch(/,Middle Assyrian,Late,ARCHIVAL$/)
+  expect(buildExportGeoJson(rows, filtered).metadata.researchFilters).toEqual(
+    researchFilters,
+  )
 })
 
 it.each(['\u007f=1', '\u009f+1', '\u00a0@value', '\u0001-1'])(
