@@ -9,7 +9,7 @@ import {
   MAX_MEASUREMENT_POINTS,
   measure,
 } from 'map/domain/mapMeasurement'
-import { updateMeasurementGeometry } from 'map/domain/mapMeasurementLayers'
+import { syncMeasurementGeometry } from 'map/domain/mapMeasurementLayers'
 import {
   handleMeasurementKeyDown,
   subscribeMeasurement,
@@ -64,15 +64,6 @@ export default function useMapMeasurement(
     },
     [replacePositions],
   )
-  const setMeasurementMode = useCallback(
-    (next: MeasurementMode): void => {
-      if (next === modeRef.current) return
-      modeRef.current = next
-      setMode(next)
-      clear()
-    },
-    [clear],
-  )
   const addPointAtCenter = useCallback((): void => {
     const map = mapRef.current
     if (!map || !isActiveRef.current) return
@@ -110,8 +101,8 @@ export default function useMapMeasurement(
 
   useEffect(() => {
     const map = mapRef.current
-    if (map && isActive) updateMeasurementGeometry(map, mode, positions)
-  }, [isActive, mapRef, mode, positions])
+    if (map && isActive) syncMeasurementGeometry(map, mode, positions)
+  }, [handleKeyDown, isActive, mapRef, mode, positions])
 
   const measurement = useMemo(
     () => measure(mode, positions, units),
@@ -123,7 +114,7 @@ export default function useMapMeasurement(
     measurement,
     pointCount: positions.length,
     isAtPointLimit: positions.length >= MAX_MEASUREMENT_POINTS,
-    setMode: setMeasurementMode,
+    setMode,
     setUnits,
     addPointAtCenter,
     clear,

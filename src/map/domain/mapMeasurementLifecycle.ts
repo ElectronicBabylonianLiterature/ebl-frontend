@@ -4,9 +4,8 @@ import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { MAP_STYLE_LOAD_EVENT } from 'map/maplibre/mapLayers'
 import type { MeasurementMode } from 'map/domain/mapMeasurement'
 import {
-  addMeasurementLayers,
   removeMeasurementLayers,
-  updateMeasurementGeometry,
+  syncMeasurementGeometry,
 } from 'map/domain/mapMeasurementLayers'
 import { finitePosition } from 'map/domain/mapToolInput'
 
@@ -65,8 +64,7 @@ export function subscribeMeasurement(
   const install = (): void => {
     if (!isCurrentSubscription()) return
     const { mode, positions } = getState()
-    addMeasurementLayers(map)
-    updateMeasurementGeometry(map, mode, positions)
+    syncMeasurementGeometry(map, mode, positions)
   }
   const handleClick = (event: MapMouseEvent): void => {
     if (!isCurrentSubscription() || !getState().isActive) return
@@ -79,7 +77,6 @@ export function subscribeMeasurement(
   }
 
   map.on(MAP_STYLE_LOAD_EVENT, install)
-  if (map.getStyle()) install()
   map.on('click', handleClick)
   const canvas = map.getCanvas()
   canvas.addEventListener('keydown', handleKeyDown)

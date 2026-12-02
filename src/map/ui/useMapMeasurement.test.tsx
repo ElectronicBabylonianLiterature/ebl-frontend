@@ -39,13 +39,18 @@ function OwnerTeardownHarness(): null {
 describe('useMapMeasurement', () => {
   beforeEach(resetMapMocks)
 
-  it('installs its source and both layers', () => {
+  it('initializes its source once and installs both layers', () => {
+    mockAddSource.mockImplementationOnce(() => {
+      mockGetSource.mockReturnValue({ setData: mockSetData })
+    })
     renderHook(() => useHarness(true))
 
-    expect(mockAddSource).toHaveBeenCalledWith(
-      'ebl-measurement',
-      expect.any(Object),
-    )
+    expect(mockAddSource).toHaveBeenCalledWith('ebl-measurement', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    })
+    expect(mockAddSource).toHaveBeenCalledTimes(1)
+    expect(mockSetData).not.toHaveBeenCalled()
     expect(mockAddLayer).toHaveBeenCalledTimes(2)
   })
 
@@ -64,7 +69,11 @@ describe('useMapMeasurement', () => {
     act(() => triggerMapEvent('style.load'))
 
     expect(mockAddLayer).toHaveBeenCalledTimes(2)
-    expect(mockSetData).toHaveBeenLastCalledWith(geometry)
+    expect(mockAddSource).toHaveBeenLastCalledWith('ebl-measurement', {
+      type: 'geojson',
+      data: geometry,
+    })
+    expect(mockSetData).not.toHaveBeenCalled()
     expect(result.current.pointCount).toBe(1)
   })
 
@@ -97,13 +106,6 @@ describe('useMapMeasurement', () => {
 
   it('renders the latest points when a delayed style becomes ready', () => {
     deferMapLoad()
-    let sourceReady = false
-    mockAddSource.mockImplementation(() => {
-      sourceReady = true
-    })
-    mockGetSource.mockImplementation(() =>
-      sourceReady ? { setData: mockSetData } : undefined,
-    )
     const { result } = renderHook(() => useHarness(true))
 
     act(() => {
@@ -113,12 +115,15 @@ describe('useMapMeasurement', () => {
       })
     })
     expect(result.current.pointCount).toBe(1)
+    expect(mockAddSource).not.toHaveBeenCalled()
 
     act(() => triggerMapEvent('style.load'))
 
-    expect(mockSetData).toHaveBeenLastCalledWith(
-      expect.objectContaining({ features: [expect.any(Object)] }),
-    )
+    expect(mockAddSource).toHaveBeenCalledWith('ebl-measurement', {
+      type: 'geojson',
+      data: expect.objectContaining({ features: [expect.any(Object)] }),
+    })
+    expect(mockSetData).not.toHaveBeenCalled()
   })
 
   it('ignores measurement shortcuts in editable controls', () => {
@@ -153,6 +158,12 @@ describe('useMapMeasurement', () => {
 
     expect(backspace.defaultPrevented).toBe(true)
     expect(result.current.pointCount).toBe(0)
+    const emptyBackspace = new KeyboardEvent('keydown', {
+      key: 'Backspace',
+      cancelable: true,
+    })
+    act(() => mockCanvas.dispatchEvent(emptyBackspace))
+    expect(emptyBackspace.defaultPrevented).toBe(false)
     const escape = new KeyboardEvent('keydown', {
       key: 'Escape',
       cancelable: true,
@@ -190,6 +201,12 @@ describe('useMapMeasurement', () => {
 
     rerender({ active: false })
 
+    const escape = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      cancelable: true,
+    })
+    act(() => result.current.handleKeyDown(escape))
+    expect(escape.defaultPrevented).toBe(false)
     act(() =>
       mockCanvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
     )

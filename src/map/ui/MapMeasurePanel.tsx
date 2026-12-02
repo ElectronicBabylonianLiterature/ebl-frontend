@@ -29,14 +29,37 @@ function CenterPointButton({
   )
 }
 
+function MeasurementReadout({
+  measurement,
+  isOnMap = false,
+}: Props & { readonly isOnMap?: boolean }): JSX.Element {
+  return (
+    <p
+      className={
+        isOnMap ? 'map-measure-placement__value' : 'map-measure__value'
+      }
+      role={isOnMap ? undefined : 'status'}
+      aria-hidden={isOnMap || undefined}
+    >
+      {measurement.measurement.label}
+      {measurement.isAtPointLimit
+        ? ` Maximum of ${MAX_MEASUREMENT_POINTS} points reached.`
+        : null}
+    </p>
+  )
+}
+
 export function MapMeasurePlacement({ measurement }: Props): JSX.Element {
   return (
     <div className="map-measure-placement">
       <span className="map-measure-placement__reticle" aria-hidden="true" />
-      <CenterPointButton
-        measurement={measurement}
-        className="map-measure-placement__add"
-      />
+      <div className="map-measure-placement__controls">
+        <CenterPointButton
+          measurement={measurement}
+          className="map-measure-placement__add"
+        />
+        <MeasurementReadout measurement={measurement} isOnMap />
+      </div>
     </div>
   )
 }
@@ -77,12 +100,7 @@ export default function MapMeasurePanel({ measurement }: Props): JSX.Element {
           )
         }
       />
-      <p className="map-measure__value" role="status">
-        {measurement.measurement.label}
-        {measurement.isAtPointLimit
-          ? ` Maximum of ${MAX_MEASUREMENT_POINTS} points reached.`
-          : null}
-      </p>
+      <MeasurementReadout measurement={measurement} />
       <p className="map-measure__instructions">
         Click the map or add its center point (up to {MAX_MEASUREMENT_POINTS}).
         Backspace undoes; Escape clears.

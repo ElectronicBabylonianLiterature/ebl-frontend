@@ -91,6 +91,9 @@
   gap: 0.5rem
   font-size: 0.85rem
 
+  .btn-group .btn
+    transition: none
+
   &__value
     margin: 0
     font-weight: 600
@@ -126,7 +129,7 @@
     box-shadow: 0 0 0 2px $ebl-color-surface-primary
     transform: translate(-50%, -50%)
 
-  &__add.btn
+  &__controls
     display: none
 
   ~ .map-stage__container .maplibregl-interactive
@@ -136,13 +139,34 @@
   .map-measure__add.btn
     display: none
 
-  .map-measure-placement__add.btn
-    display: block
-    position: absolute
-    inset-inline-start: 50%
-    inset-block-start: calc(50% + 1rem)
-    transform: translateX(-50%)
-    background: $ebl-color-surface-primary
-    color: $ebl-color-text-primary
-    white-space: nowrap
-    pointer-events: auto
+  .map-measure-placement
+    &__controls
+      display: grid
+      justify-items: center
+      gap: .25rem
+      position: absolute
+      inset-inline-start: 50%
+      inset-block-start: calc(50% + 1rem)
+      max-inline-size: calc(100% - 2rem)
+      transform: translateX(-50%)
+
+    &__add.btn,
+    &__value
+      background: $ebl-color-surface-primary
+      color: $ebl-color-text-primary
+
+    &__add.btn
+      min-block-size: 2.75rem
+      min-inline-size: 2.75rem
+      pointer-events: auto
+
+    &__value
+      margin: 0
+      padding: .2rem .5rem
+      border: 1px solid $ebl-color-border-default
+      border-radius: .25rem
+      font-size: .85rem
+      font-weight: 600
+      line-height: 1.35
+      text-align: center
+      overflow-wrap: break-word
