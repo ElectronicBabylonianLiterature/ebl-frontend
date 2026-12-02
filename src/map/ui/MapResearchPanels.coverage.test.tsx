@@ -75,6 +75,7 @@ it('switches an area measurement back to distance and metric units', async () =>
     addPointAtCenter: jest.fn(),
     removeLastPoint: jest.fn(),
     clear: jest.fn(),
+    handleKeyDown: jest.fn(),
   }
   render(<MapMeasurePanel measurement={measurement} />)
   expect(screen.getByRole('button', { name: 'Area' })).toHaveAttribute(

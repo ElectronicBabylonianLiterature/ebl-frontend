@@ -10,7 +10,7 @@ import MapLayerControls from 'map/ui/MapLayerControls'
 import MapStage from 'map/ui/MapStage'
 import MapLegend from 'map/ui/MapLegend'
 import { MapMeasurePlacement } from 'map/ui/MapMeasurePanel'
-import type { GenreAuthority } from 'map/ui/MapResearchFilters'
+import type { GenreAuthority } from 'map/ui/useMapGenreAuthority'
 import { mapResearchCohort } from 'fragmentarium/domain/mapResearchFilters'
 import MapResearchSidebar from 'map/ui/MapResearchSidebar'
 import FindspotFilterInput from 'map/ui/FindspotFilterInput'
@@ -31,7 +31,7 @@ function LoadedMapTab({
   readonly findspotService: FindspotService
   readonly genreAuthority: GenreAuthority
 }): JSX.Element {
-  const state = useMapTabState(findspotService, provenances)
+  const state = useMapTabState(findspotService, provenances, genreAuthority)
   return (
     <div className="map-tab map-experience">
       <MapExperienceHeader
@@ -95,11 +95,7 @@ function LoadedMapTab({
             ) : null
           }
         />
-        <MapResearchSidebar
-          state={state}
-          genreAuthority={genreAuthority}
-          findspotService={findspotService}
-        />
+        <MapResearchSidebar state={state} findspotService={findspotService} />
       </div>
       <p id="findspot-map-description" className="map-tab__description">
         Explore mapped sites and excavation areas. Site details and Library

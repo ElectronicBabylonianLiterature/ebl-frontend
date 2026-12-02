@@ -12,7 +12,11 @@ interface Props {
   readonly legend: ChoroplethLegend
   readonly cohort?: string
 }
-export default function MapLegend({ mode, legend, cohort }: Props): JSX.Element {
+export default function MapLegend({
+  mode,
+  legend,
+  cohort,
+}: Props): JSX.Element {
   const [isExpanded, setIsExpanded] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)

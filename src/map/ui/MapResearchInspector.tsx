@@ -67,7 +67,10 @@ function ResearchDetails({
   siteName,
   showOverlayContext,
   researchFilters,
-}: Pick<Props, 'provenance' | 'polygon' | 'showOverlayContext' | 'researchFilters'> & {
+}: Pick<
+  Props,
+  'provenance' | 'polygon' | 'showOverlayContext' | 'researchFilters'
+> & {
   readonly site: ReturnType<typeof findMapSite>
   readonly siteName: string | undefined
 }): JSX.Element {

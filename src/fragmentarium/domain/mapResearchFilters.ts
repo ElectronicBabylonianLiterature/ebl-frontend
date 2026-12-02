@@ -6,7 +6,9 @@ export type MapResearchFilters = Pick<
   'scriptPeriod' | 'scriptPeriodModifier' | 'genre'
 >
 
-export const MAP_RESEARCH_PERIODS = periods.filter(({ name }) => name !== 'None')
+export const MAP_RESEARCH_PERIODS = periods.filter(
+  ({ name }) => name !== 'None',
+)
 const FILTER_KEYS = ['scriptPeriod', 'scriptPeriodModifier', 'genre'] as const
 
 export function normalizeMapResearchFilters(
@@ -15,13 +17,17 @@ export function normalizeMapResearchFilters(
   const scriptPeriod = MAP_RESEARCH_PERIODS.find(
     ({ name }) => name === filters?.scriptPeriod,
   )?.name
-  const scriptPeriodModifier = scriptPeriod && scriptPeriod !== 'Uncertain'
-    ? periodModifiers.find(({ name }) => name === filters?.scriptPeriodModifier)
-        ?.name
-    : undefined
+  const scriptPeriodModifier =
+    scriptPeriod && scriptPeriod !== 'Uncertain'
+      ? periodModifiers.find(
+          ({ name }) => name === filters?.scriptPeriodModifier,
+        )?.name
+      : undefined
   const genre = filters?.genre?.trim()
   const validGenre =
-    genre && genre.length <= 256 && genre.split(':').every((part) => part.trim())
+    genre &&
+    genre.length <= 256 &&
+    genre.split(':').every((part) => part.trim())
       ? genre
       : undefined
   if (!scriptPeriod && !validGenre) return undefined
@@ -73,7 +79,9 @@ export function mapResearchCohort(filters?: MapResearchFilters): string {
       : modifier === 'None'
         ? `${period} (no modifier)`
         : period
-  return [periodLabel, filters?.genre && mapGenreLabel(filters.genre)]
-    .filter(Boolean)
-    .join(' · ') || 'All periods and genres'
+  return (
+    [periodLabel, filters?.genre && mapGenreLabel(filters.genre)]
+      .filter(Boolean)
+      .join(' · ') || 'All periods and genres'
+  )
 }

@@ -32,7 +32,9 @@ export class ApiFindspotRepository implements FindspotRepository {
 
   fetchFindspots(signal?: AbortSignal): Promise<Findspot[]> {
     return this.apiClient
-      .fetchJson<FindspotDto[]>('/findspots', false, ...(signal ? [signal] : []))
+      .fetchJson<
+        FindspotDto[]
+      >('/findspots', false, ...(signal ? [signal] : []))
       .then((findspots) => findspots.map(fromFindspotDto))
   }
 

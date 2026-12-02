@@ -160,13 +160,19 @@
     margin: .4rem 0 0
 
 .map-coverage-sites
-  display: grid
-  gap: .4rem
+  width: 100%
   margin: .35rem 0
-  padding-inline-start: 1.15rem
+  font-variant-numeric: tabular-nums
 
-  span
-    display: block
+  th,
+  td
+    padding: .2rem .15rem
+    border-bottom: 1px solid $ebl-color-border-default
+    text-align: start
+
+.map-research-filters .btn[aria-disabled='true']
+  opacity: .65
+  cursor: default
 
 .map-context-facts
   margin-block: .4rem

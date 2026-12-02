@@ -10,17 +10,18 @@ export type MapFindspotRegistry =
 
 export default function useMapFindspotRegistry(
   service: Pick<FindspotService, 'fetchFindspots'> | undefined,
-  requested: boolean,
+  request: number,
 ): MapFindspotRegistry {
   const session = useContext(SessionContext)
   const [snapshot, setSnapshot] = useState<{
     readonly service: typeof service
     readonly session: typeof session
+    readonly request: number
     readonly registry: MapFindspotRegistry
   }>()
 
   useEffect(() => {
-    if (!requested || !service?.fetchFindspots) return
+    if (!request || !service?.fetchFindspots) return
     const controller = new AbortController()
     void service.fetchFindspots(controller.signal).then(
       (findspots) => {
@@ -28,21 +29,27 @@ export default function useMapFindspotRegistry(
           setSnapshot({
             service,
             session,
-            registry: new Map(findspots.map((findspot) => [findspot.id, findspot])),
+            request,
+            registry: new Map(
+              findspots.map((findspot) => [findspot.id, findspot]),
+            ),
           })
         }
       },
       () => {
         if (!controller.signal.aborted) {
-          setSnapshot({ service, session, registry: 'unavailable' })
+          setSnapshot({ service, session, request, registry: 'unavailable' })
         }
       },
     )
     return () => controller.abort()
-  }, [requested, service, session])
+  }, [request, service, session])
 
   if (!service?.fetchFindspots) return 'unavailable'
-  return snapshot && snapshot.service === service && snapshot.session === session
+  return snapshot &&
+    snapshot.service === service &&
+    snapshot.session === session &&
+    snapshot.request === request
     ? snapshot.registry
     : 'loading'
 }

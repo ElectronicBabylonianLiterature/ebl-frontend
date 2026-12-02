@@ -1,60 +1,26 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Button, Form } from 'react-bootstrap'
 import { periodModifiers } from 'common/utils/period'
-import type FragmentService from 'fragmentarium/application/FragmentService'
 import {
   MAP_RESEARCH_PERIODS,
   type MapResearchFilters as ResearchFilters,
   mapGenreLabel,
   mapResearchCohort,
+  mapResearchFilterKey,
   normalizeMapResearchFilters,
 } from 'fragmentarium/domain/mapResearchFilters'
 import type { FragmentMapDataState } from 'map/domain/useFragmentMapData'
-import MapCoverageDetails from 'map/ui/MapCoverageDetails'
+import MapCoverageDetails, {
+  coverageResultMessage,
+} from 'map/ui/MapCoverageDetails'
+import {
+  isUnavailableGenre,
+  type MapGenreList,
+} from 'map/ui/useMapGenreAuthority'
 
-export type GenreAuthority = Partial<Pick<FragmentService, 'fetchGenres'>>
-
-interface GenreAuthorityState {
-  readonly source: GenreAuthority
-  readonly genres: readonly string[]
-  readonly unavailable: boolean
-}
-
-export function useGenreAuthority(
-  source: GenreAuthority | undefined,
-  enabled: boolean,
-): GenreAuthorityState | null {
-  const [authority, setAuthority] = useState<GenreAuthorityState | null>(null)
-  useEffect(() => {
-    if (!enabled || !source?.fetchGenres || authority?.source === source) return
-    const controller = new AbortController()
-    void source.fetchGenres(controller.signal).then(
-      (paths) => {
-        if (!controller.signal.aborted) {
-          setAuthority({
-            source,
-            genres: [
-              ...new Set(
-                paths.filter((path) => path.length > 0).map((path) => path.join(':')),
-              ),
-            ],
-            unavailable: false,
-          })
-        }
-      },
-      () => {
-        if (!controller.signal.aborted) {
-          setAuthority({ source, genres: [], unavailable: true })
-        }
-      },
-    )
-    return () => controller.abort()
-  }, [source, enabled, authority])
-  return authority?.source === source ? authority : null
-}
-
-function groupGenres(genres: readonly string[]): ReadonlyMap<string, string[]> {
+function groupGenres(genres: MapGenreList): ReadonlyMap<string, string[]> {
   const groups = new Map<string, string[]>()
+  if (typeof genres === 'string') return groups
   genres.forEach((genre) => {
     const [category] = genre.split(':')
     const group = groups.get(category)
@@ -67,34 +33,73 @@ function groupGenres(genres: readonly string[]): ReadonlyMap<string, string[]> {
 export default function MapResearchFilters({
   filters,
   onChange,
-  authority,
-  hasGenreAuthority,
-  invalidGenre,
+  genres,
+  retryGenres,
+  retryGeometry,
   data,
 }: {
   readonly filters?: ResearchFilters
   readonly onChange: (filters?: ResearchFilters) => void
-  readonly authority: GenreAuthorityState | null
-  readonly hasGenreAuthority: boolean
-  readonly invalidGenre: boolean
+  readonly genres: MapGenreList
+  readonly retryGenres?: () => void
+  readonly retryGeometry?: () => void
   readonly data: FragmentMapDataState
 }): JSX.Element {
   const id = useId()
   const periodControl = useRef<HTMLSelectElement>(null)
-  const groups = useMemo(() => groupGenres(authority?.genres ?? []), [authority])
-  const patch = (change: Partial<Record<keyof ResearchFilters, string>>): void =>
-    onChange(normalizeMapResearchFilters({ ...filters, ...change }))
-  const selectedGenre = filters?.genre
+  const [staged, setStaged] = useState<{
+    key: string
+    filters?: ResearchFilters
+  }>()
+  const groups = useMemo(() => groupGenres(genres), [genres])
+  const filterKey = mapResearchFilterKey(filters)
+  useEffect(() => {
+    setStaged(undefined)
+  }, [filterKey])
+  const draft = staged?.key === filterKey ? staged.filters : filters
+  const draftKey = mapResearchFilterKey(draft)
+  const patch = (
+    change: Partial<Record<keyof ResearchFilters, string>>,
+  ): void =>
+    setStaged({
+      key: filterKey,
+      filters: normalizeMapResearchFilters({ ...draft, ...change }),
+    })
+  const selectedGenre = draft?.genre
+  const invalidGenre = isUnavailableGenre(genres, selectedGenre)
+  const invalidAppliedGenre = isUnavailableGenre(genres, filters?.genre)
+  const canApply =
+    draftKey !== filterKey &&
+    !invalidGenre &&
+    (!selectedGenre || typeof genres !== 'string')
+  const result = invalidAppliedGenre
+    ? 'Choose an available genre or remove the genre filter to load records.'
+    : coverageResultMessage(data)
+
+  const apply = (next?: ResearchFilters): void => {
+    setStaged(undefined)
+    onChange(next)
+  }
 
   return (
-    <div className="map-tool-panel map-research-filters">
+    <Form
+      aria-label="Research filters"
+      className="map-tool-panel map-research-filters"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (canApply) apply(draft)
+      }}
+    >
       <Form.Group controlId={`${id}-period`}>
         <Form.Label>Script period</Form.Label>
         <Form.Select
           ref={periodControl}
-          value={filters?.scriptPeriod ?? ''}
+          value={draft?.scriptPeriod ?? ''}
           onChange={({ currentTarget }) =>
-            patch({ scriptPeriod: currentTarget.value, scriptPeriodModifier: '' })
+            patch({
+              scriptPeriod: currentTarget.value,
+              scriptPeriodModifier: '',
+            })
           }
         >
           <option value="">Any period</option>
@@ -103,11 +108,11 @@ export default function MapResearchFilters({
           ))}
         </Form.Select>
       </Form.Group>
-      {filters?.scriptPeriod && filters.scriptPeriod !== 'Uncertain' && (
+      {draft?.scriptPeriod && draft.scriptPeriod !== 'Uncertain' && (
         <Form.Group controlId={`${id}-modifier`}>
           <Form.Label>Period modifier</Form.Label>
           <Form.Select
-            value={filters.scriptPeriodModifier ?? ''}
+            value={draft.scriptPeriodModifier ?? ''}
             onChange={({ currentTarget }) =>
               patch({ scriptPeriodModifier: currentTarget.value })
             }
@@ -128,17 +133,19 @@ export default function MapResearchFilters({
           disabled={groups.size === 0 && !selectedGenre}
           aria-describedby={`${id}-genre-note`}
           aria-invalid={invalidGenre}
-          onChange={({ currentTarget }) => patch({ genre: currentTarget.value })}
+          onChange={({ currentTarget }) =>
+            patch({ genre: currentTarget.value })
+          }
         >
           <option value="">Any genre</option>
-          {selectedGenre && !authority?.genres.includes(selectedGenre) && (
+          {selectedGenre && (typeof genres === 'string' || invalidGenre) && (
             <option value={selectedGenre}>
-              {invalidGenre ? 'Unavailable genre' : mapGenreLabel(selectedGenre)}
+              {mapGenreLabel(selectedGenre)}
             </option>
           )}
-          {[...groups].map(([category, genres]) => (
+          {[...groups].map(([category, entries]) => (
             <optgroup key={category} label={category}>
-              {genres.map((genre) => (
+              {entries.map((genre) => (
                 <option key={genre} value={genre}>
                   {mapGenreLabel(genre)}
                 </option>
@@ -148,32 +155,68 @@ export default function MapResearchFilters({
         </Form.Select>
         <Form.Text id={`${id}-genre-note`}>
           {invalidGenre
-            ? 'Choose an available genre or clear the genre filter.'
-            : !hasGenreAuthority || authority?.unavailable
+            ? 'This genre is unavailable. Choose a genre or select Any genre, then apply.'
+            : genres === 'unavailable'
               ? 'The genre authority is unavailable.'
-              : authority
-                ? 'Period and genre apply together.'
-                : 'Loading the genre authority…'}
+              : genres === 'loading'
+                ? 'Loading the genre authority…'
+                : 'Period and genre apply together.'}
         </Form.Text>
+        {genres === 'unavailable' && retryGenres && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline-secondary"
+            onClick={() => {
+              periodControl.current?.focus()
+              retryGenres()
+            }}
+          >
+            Retry genres
+          </Button>
+        )}
       </Form.Group>
       <div className="map-tool-panel__actions">
+        <Button
+          type="submit"
+          size="sm"
+          variant="primary"
+          aria-disabled={!canApply}
+        >
+          Apply filters
+        </Button>
         <Button
           type="button"
           size="sm"
           variant="outline-secondary"
-          disabled={!filters}
+          disabled={!filters && !draft}
           onClick={() => {
-            onChange()
+            apply()
             periodControl.current?.focus()
           }}
         >
-          Clear research filters
+          Clear filters
         </Button>
       </div>
       <p className="map-tool-panel__status" role="status">
-        {mapResearchCohort(filters)}
+        {invalidAppliedGenre
+          ? result
+          : `Applied cohort: ${mapResearchCohort(filters)} · ${result}`}
       </p>
+      {retryGeometry && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline-secondary"
+          onClick={() => {
+            periodControl.current?.focus()
+            retryGeometry()
+          }}
+        >
+          Retry coverage geometry
+        </Button>
+      )}
       <MapCoverageDetails data={data} />
-    </div>
+    </Form>
   )
 }

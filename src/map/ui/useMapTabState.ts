@@ -20,6 +20,9 @@ import useMapResearchSelection from 'map/ui/useMapResearchSelection'
 import useMapLinkedAreaSelection from 'map/ui/useMapLinkedAreaSelection'
 import useMapLinkedTablets from 'map/ui/useMapLinkedTablets'
 import useMapContainerResize from 'map/ui/useMapContainerResize'
+import useMapGenreAuthority, {
+  type GenreAuthority,
+} from 'map/ui/useMapGenreAuthority'
 import { resetMapCamera } from 'map/maplibre/mapCamera'
 import { focusFindspot } from 'map/maplibre/focusFindspot'
 import { fitExcavationArea } from 'map/maplibre/fitExcavationArea'
@@ -40,12 +43,18 @@ export type MapTabState = ReturnType<typeof useMapTabState>
 export default function useMapTabState(
   findspotService: FindspotService,
   provenances: readonly ProvenanceRecord[],
+  genreAuthority?: GenreAuthority,
 ) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const searchContainer = useRef<HTMLDivElement>(null)
   const experience = useMapExperience()
   const { setTerrain } = experience
   const panel = useMapTools()
+  const genre = useMapGenreAuthority(
+    genreAuthority,
+    panel.active === 'research-filters' ||
+      Boolean(experience.researchFilters?.genre),
+  )
   const researchState = useMapResearchSelection(
     searchContainer,
     experience.filter,
@@ -98,6 +107,7 @@ export default function useMapTabState(
       panel.active === 'export',
     selectedAreaId: research.selectedAreaId,
     filters: experience.researchFilters,
+    genres: genre.genres,
   })
   const isMeasurementActive =
     panel.active === 'measurement' && !isBackgroundUnavailable
@@ -207,9 +217,11 @@ export default function useMapTabState(
     mapRef,
     experience,
     panel,
+    genre,
     research,
     isBackgroundUnavailable,
     isExcavationAreasUnavailable,
+    isExcavationGeometryUnavailable: error !== null,
     isExcavationAreasLoading: !isLoaded,
     canShowExcavationAreas,
     showExcavationAreas:

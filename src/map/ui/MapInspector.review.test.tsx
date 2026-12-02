@@ -94,6 +94,7 @@ it.each([
     await userEvent.click(screen.getByRole('tab', { name: 'Evidence' }))
     expect(within(screen.getByRole('tabpanel')).getByText(label)).toBeVisible()
     expect(screen.getByText('Excavation area')).toBeVisible()
+    expect(screen.queryByLabelText('Findspot context')).not.toBeInTheDocument()
     await userEvent.click(screen.getByText('How to read these counts'))
     expect(
       screen.getByText(/Tablet counts reflect records accessible/),

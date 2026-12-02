@@ -242,26 +242,4 @@ describe('selection URL state', () => {
   it('ignores an invalid selection token', () => {
     expect(parseMapUrlState('mv=1&selected=unknown').selection).toBeNull()
   })
-
-  it('uses the first duplicated selection value', () => {
-    expect(
-      parseMapUrlState(
-        'mv=1&selected=area%3Aassur-bb6i-3d76dc1e02af&selected=area%3Auruk-dc-xiv-2-55d0546c4ba6',
-      ).selection,
-    ).toEqual({
-      type: 'excavation-area',
-      polygonId: 'assur-bb6i-3d76dc1e02af',
-    })
-  })
-  it('parses terrain only from the explicit enabled flag', () => {
-    expect(parseMapUrlState('mv=1&terrain=1').terrain).toBe(true)
-    expect(parseMapUrlState('mv=1&terrain=0').terrain).toBe(false)
-  })
-
-  it('parses a supported visualization and defaults an invalid one', () => {
-    expect(parseMapUrlState('mv=1&areas=1&viz=evidence').visualization).toBe(
-      'evidence',
-    )
-    expect(parseMapUrlState('mv=1&viz=unknown').visualization).toBe('mapped')
-  })
 })

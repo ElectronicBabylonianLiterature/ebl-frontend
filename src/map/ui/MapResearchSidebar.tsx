@@ -15,36 +15,29 @@ import MapTerrainPanel from 'map/ui/MapTerrainPanel'
 import { exportDataStatuses } from 'map/domain/mapExportData'
 import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import { mapResearchCohort } from 'fragmentarium/domain/mapResearchFilters'
-import MapResearchFilters, {
-  type GenreAuthority,
-  useGenreAuthority,
-} from 'map/ui/MapResearchFilters'
+import MapResearchFilters from 'map/ui/MapResearchFilters'
+import { isUnavailableGenre } from 'map/ui/useMapGenreAuthority'
 import useMapFindspotRegistry from 'map/ui/useMapFindspotRegistry'
 import type { MapPanelDefinition } from 'map/ui/MapToolbar'
 import { FindspotEmptyState, FindspotSearchList } from 'map/ui/FindspotResults'
 
 export default function MapResearchSidebar({
   state,
-  genreAuthority,
   findspotService,
 }: {
   readonly state: MapTabState
-  readonly genreAuthority?: GenreAuthority
   readonly findspotService?: Pick<FindspotService, 'fetchFindspots'>
 }): JSX.Element {
-  const [registryRequested, setRegistryRequested] = useState(false)
-  const findspotRegistry = useMapFindspotRegistry(findspotService, registryRequested)
+  const [registryRequest, setRegistryRequest] = useState(0)
+  const findspotRegistry = useMapFindspotRegistry(
+    findspotService,
+    registryRequest,
+  )
   const researchFilters = state.experience.researchFilters
   const cohort = researchFilters && mapResearchCohort(researchFilters)
-  const authority = useGenreAuthority(
-    genreAuthority,
-    state.panel.active === 'research-filters' || Boolean(researchFilters?.genre),
-  )
-  const invalidGenre = Boolean(
-    researchFilters?.genre &&
-    authority &&
-    !authority.unavailable &&
-    !authority.genres.includes(researchFilters.genre),
+  const invalidGenre = isUnavailableGenre(
+    state.genre.genres,
+    researchFilters?.genre,
   )
   const panels: readonly MapPanelDefinition[] = [
     {
@@ -55,9 +48,11 @@ export default function MapResearchSidebar({
         <MapResearchFilters
           filters={researchFilters}
           onChange={state.experience.setResearchFilters}
-          authority={authority}
-          hasGenreAuthority={Boolean(genreAuthority?.fetchGenres)}
-          invalidGenre={invalidGenre}
+          genres={state.genre.genres}
+          retryGenres={state.genre.retry}
+          retryGeometry={
+            state.isExcavationGeometryUnavailable ? state.retryAreas : undefined
+          }
           data={state.fragmentMapData}
         />
       ),
@@ -176,7 +171,18 @@ export default function MapResearchSidebar({
             siteFilter={state.experience.filter}
             researchFilters={researchFilters}
             findspotRegistry={findspotRegistry}
-            onRequestRegistry={() => setRegistryRequested(true)}
+            onRequestRegistry={
+              findspotService?.fetchFindspots
+                ? () => {
+                    if (
+                      !registryRequest ||
+                      findspotRegistry === 'unavailable'
+                    ) {
+                      setRegistryRequest((request) => request + 1)
+                    }
+                  }
+                : undefined
+            }
             {...polygonLinkedData(state.fragmentMapData, polygon)}
           />
         )}

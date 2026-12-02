@@ -16,6 +16,7 @@ import { buildFindspotFragmentSearchLink } from 'map/domain/mapLinks'
 import { findspotLabel } from 'map/domain/findspotLabel'
 import {
   countLabel,
+  linkedDataMessage,
   mappedAreaLabel,
 } from 'map/domain/mapResearchLabels'
 import {
@@ -41,25 +42,6 @@ function hasLoaded(status: FragmentMapDataStatus): boolean {
   return status === 'loaded-with-mappings' || status === 'loaded-empty'
 }
 
-function linkedDataMessage(
-  status: FragmentMapDataStatus,
-  research: PolygonResearchSummary,
-): string {
-  if (status === 'loaded-with-mappings' || status === 'loaded-empty') {
-    return `${countLabel(
-      research.accessibleFragmentCount,
-      'accessible tablet',
-    )} across ${countLabel(research.mappedFindspotCount, 'findspot')}.`
-  }
-
-  return {
-    'not-configured': 'Linked tablet data is not configured for this site.',
-    loading: 'Loading linked tablet data…',
-    error: 'Linked tablet data is unavailable right now.',
-    incompatible: 'Linked tablet data is incompatible with this map.',
-  }[status]
-}
-
 function LinkedDataStatus({
   status,
   research,
@@ -79,6 +61,10 @@ function OverviewTab({
   status: FragmentMapDataStatus
   cohort?: string
 }): JSX.Element {
+  const records = countLabel(
+    research.accessibleFragmentCount,
+    cohort ? 'record' : 'tablet',
+  )
   return (
     <>
       <dl className="map-inspector__facts">
@@ -101,9 +87,7 @@ function OverviewTab({
             <dt>
               {cohort ? 'Matching accessible records' : 'Accessible tablets'}
             </dt>
-            <dd>
-              {countLabel(research.accessibleFragmentCount, cohort ? 'record' : 'tablet')}
-            </dd>
+            <dd>{records}</dd>
           </>
         ) : null}
       </dl>
@@ -137,7 +121,12 @@ function FindspotsTab({
       <ul className="map-inspector__findspots">
         {visible.map((findspot) => (
           <li key={findspot.findspotId}>
-            <Link to={buildFindspotFragmentSearchLink(findspot.findspotId, researchFilters)}>
+            <Link
+              to={buildFindspotFragmentSearchLink(
+                findspot.findspotId,
+                researchFilters,
+              )}
+            >
               {findspotLabel(findspot)}
             </Link>{' '}
             ({countLabel(findspot.accessibleFragmentCount, 'tablet')})

@@ -70,7 +70,9 @@ export default function MapSpatialSearchPanel({
   return (
     <div className="map-tool-panel">
       {researchFilters && (
-        <p className="map-research-cohort">{mapResearchCohort(researchFilters)}</p>
+        <p className="map-research-cohort">
+          {mapResearchCohort(researchFilters)}
+        </p>
       )}
       <div className="map-tool-panel__actions">
         <Button

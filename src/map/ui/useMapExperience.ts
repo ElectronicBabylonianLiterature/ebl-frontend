@@ -29,7 +29,8 @@ export default function useMapExperience(): MapExperience {
   return {
     researchFilters: state.researchFilters,
     setResearchFilters: useCallback(
-      (researchFilters?: MapResearchFilters) => update({ researchFilters }, false),
+      (researchFilters?: MapResearchFilters) =>
+        update({ researchFilters }, false),
       [update],
     ),
     filter: state.filter,

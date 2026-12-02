@@ -27,11 +27,19 @@ export function applySelection(
 export function applyVisualizationValues(
   map: MapLibreMap,
   values: PolygonVisualizationValues,
+  previousValues?: PolygonVisualizationValues,
 ): void {
   values.forEach((value, polygonId) => {
+    const state = featureStateFor(value)
+    const previous = previousValues?.get(polygonId)
+    if (previous) {
+      const previousState = featureStateFor(previous)
+      if (Object.keys(state).every((key) => state[key] === previousState[key]))
+        return
+    }
     map.setFeatureState(
       { source: EXCAVATION_AREAS_SOURCE_ID, id: polygonId },
-      featureStateFor(value),
+      state,
     )
   })
 }

@@ -161,7 +161,9 @@ export function buildExportGeoJson(
       crs: 'EPSG:4326',
       visualization: context.visualization,
       siteFilter: context.siteFilter,
-      ...(context.researchFilters && { researchFilters: context.researchFilters }),
+      ...(context.researchFilters && {
+        researchFilters: context.researchFilters,
+      }),
       shareUrl: context.shareUrl,
       exportedAt: context.exportedAt,
       scope: context.scope,

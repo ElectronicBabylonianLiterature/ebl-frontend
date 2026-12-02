@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { MutableRefObject } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { ExcavationPolygonIndex } from 'map/domain/excavationPolygonIndex'
@@ -21,6 +21,13 @@ export default function useExcavationAreaVisualization(
   polygonIndex: ExcavationPolygonIndex | null,
   retryVersion: number,
 ): void {
+  const applied = useRef<{
+    readonly map: MapLibreMap
+    readonly source: ReturnType<MapLibreMap['getSource']>
+    readonly polygonIndex: typeof polygonIndex
+    readonly retryVersion: number
+    readonly values: PolygonVisualizationValues
+  }>()
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
@@ -44,22 +51,38 @@ export default function useExcavationAreaVisualization(
     if (!map) return
 
     let isActive = true
-    const updateValues = (): void => {
-      if (
-        isActive &&
-        mapRef.current === map &&
-        map.getStyle() &&
-        map.getSource(EXCAVATION_AREAS_SOURCE_ID)
-      ) {
-        applyVisualizationValues(map, values ?? EMPTY_VALUES)
+    const updateValues = (freshStyle: boolean): void => {
+      if (!isActive || mapRef.current !== map || !map.getStyle()) return
+      const source = map.getSource(EXCAVATION_AREAS_SOURCE_ID)
+      if (!source) return
+      const previous = applied.current
+      const next = values ?? EMPTY_VALUES
+      const canReuse =
+        !freshStyle &&
+        previous?.map === map &&
+        previous.source === source &&
+        previous.polygonIndex === polygonIndex &&
+        previous.retryVersion === retryVersion
+      applyVisualizationValues(
+        map,
+        next,
+        canReuse ? previous.values : undefined,
+      )
+      applied.current = {
+        map,
+        source,
+        polygonIndex,
+        retryVersion,
+        values: next,
       }
     }
-    map.on(MAP_STYLE_LOAD_EVENT, updateValues)
-    updateValues()
+    const onStyleLoad = (): void => updateValues(true)
+    map.on(MAP_STYLE_LOAD_EVENT, onStyleLoad)
+    updateValues(false)
 
     return () => {
       isActive = false
-      map.off(MAP_STYLE_LOAD_EVENT, updateValues)
+      map.off(MAP_STYLE_LOAD_EVENT, onStyleLoad)
     }
   }, [mapRef, values, polygonIndex, retryVersion])
 }

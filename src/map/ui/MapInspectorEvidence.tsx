@@ -1,5 +1,5 @@
-import React, { useId, useState } from 'react'
-import { Form } from 'react-bootstrap'
+import React, { useId, useRef, useState } from 'react'
+import { Button, Form } from 'react-bootstrap'
 import type { Findspot } from 'fragmentarium/domain/archaeology'
 import { exportPolygonProvenance } from 'map/domain/mapArtifactProvenance'
 import { findspotLabel } from 'map/domain/findspotLabel'
@@ -33,7 +33,10 @@ function ArchaeologicalFacts({
     ['Sector', mapped.sector || details?.sector],
     ['Registry area label', mapped.area || details?.area],
     ['Building', mapped.building || details?.building],
-    ['Building type', details?.buildingType?.toLowerCase().replaceAll('_', ' ')],
+    [
+      'Building type',
+      details?.buildingType?.toLowerCase().replaceAll('_', ' '),
+    ],
     ['Room', mapped.room || details?.room],
     ['Level, layer or phase', details?.levelLayerPhase],
     ['Context', details?.context],
@@ -70,46 +73,78 @@ function FindspotContext({
   onRequestRegistry,
 }: Omit<Props, 'areaLabel'>): JSX.Element | null {
   const [selectedId, setSelectedId] = useState<number>()
+  const [isOpen, setIsOpen] = useState(false)
   const selectId = useId()
+  const contextSelect = useRef<HTMLSelectElement>(null)
   const findspots = research.findspots
   const selected =
     findspots.find(({ findspotId }) => findspotId === selectedId) ??
-    findspots.find(({ accessibleFragmentCount }) => accessibleFragmentCount > 0) ??
+    findspots.find(
+      ({ accessibleFragmentCount }) => accessibleFragmentCount > 0,
+    ) ??
     findspots[0]
   if (!selected) return null
   const candidate =
     typeof registry === 'string' ? undefined : registry.get(selected.findspotId)
-  const details = candidate?.site.name === research.siteName ? candidate : undefined
+  const details =
+    candidate?.site.name === research.siteName ? candidate : undefined
 
   return (
     <details
       className="map-data-disclosure map-findspot-context"
       onToggle={({ currentTarget }) => {
+        setIsOpen(currentTarget.open)
         if (currentTarget.open) onRequestRegistry?.()
       }}
     >
       <summary>Archaeological context</summary>
-      <Form.Group controlId={selectId}>
-        <Form.Label>Findspot context</Form.Label>
-        <Form.Select
-          size="sm"
-          value={selected.findspotId}
-          onChange={({ currentTarget }) => setSelectedId(Number(currentTarget.value))}
-        >
-          {findspots.map((findspot) => (
-            <option key={findspot.findspotId} value={findspot.findspotId}>
-              {findspot.findspotId} · {findspotLabel(findspot)}
-            </option>
-          ))}
-        </Form.Select>
-      </Form.Group>
-      <ArchaeologicalFacts mapped={selected} details={details} />
-      {registry === 'loading' && <p role="status">Loading findspot registry details…</p>}
-      {registry === 'unavailable' && <p>Additional registry details are unavailable.</p>}
-      {typeof registry !== 'string' && !details && (
-        <p>No additional context is available for this findspot.</p>
+      {isOpen && (
+        <>
+          <Form.Group controlId={selectId}>
+            <Form.Label>Findspot context</Form.Label>
+            <Form.Select
+              ref={contextSelect}
+              size="sm"
+              value={selected.findspotId}
+              onChange={({ currentTarget }) =>
+                setSelectedId(Number(currentTarget.value))
+              }
+            >
+              {findspots.map((findspot) => (
+                <option key={findspot.findspotId} value={findspot.findspotId}>
+                  {findspot.findspotId} · {findspotLabel(findspot)}
+                </option>
+              ))}
+            </Form.Select>
+          </Form.Group>
+          <ArchaeologicalFacts mapped={selected} details={details} />
+          {registry === 'loading' && (
+            <p role="status">Loading findspot registry details…</p>
+          )}
+          {registry === 'unavailable' && (
+            <p>
+              Additional registry details are unavailable.{' '}
+              {onRequestRegistry && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline-secondary"
+                  onClick={() => {
+                    contextSelect.current?.focus()
+                    onRequestRegistry()
+                  }}
+                >
+                  Retry context
+                </Button>
+              )}
+            </p>
+          )}
+          {typeof registry !== 'string' && !details && (
+            <p>No additional context is available for this findspot.</p>
+          )}
+          <p>These details describe the selected findspot record.</p>
+        </>
       )}
-      <p>These details describe the selected findspot record.</p>
     </details>
   )
 }

@@ -53,7 +53,12 @@ it('keeps the map tools ahead of a dense linked-tablet inspector in keyboard ord
     screen.queryByRole('button', { name: 'Show selected area' }),
   ).not.toBeInTheDocument()
   screen.getByRole('button', { name: 'Legend' }).focus()
-  for (const label of ['Visualization', 'Measure', 'Search area']) {
+  for (const label of [
+    'Research filters',
+    'Visualization',
+    'Measure',
+    'Search area',
+  ]) {
     await userEvent.tab()
     expect(screen.getByRole('button', { name: label })).toHaveFocus()
   }

@@ -29,7 +29,7 @@ export class FindspotService {
       : filters
         ? this.findspotRepository.fetchMapData(siteParam, signal, filters)
         : signal
-        ? this.findspotRepository.fetchMapData(siteParam, signal)
-        : this.findspotRepository.fetchMapData(siteParam)
+          ? this.findspotRepository.fetchMapData(siteParam, signal)
+          : this.findspotRepository.fetchMapData(siteParam)
   }
 }
