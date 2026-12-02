@@ -27,14 +27,23 @@ function overlayMessage({
   selected,
   opacity,
 }: HistoricalMapTool): string {
-  if (requestedMapMissing)
-    return 'The historical map in this link is unavailable. Open Historical maps to choose another plan or select None.'
-  if (hasRequestedMap && catalogStatus === 'unavailable')
-    return 'The historical map in this link could not be opened. Open Historical maps to retry.'
-  if (!selected) return ''
-  if (opacity === 0) return 'Historical overlay hidden at 0% opacity.'
-  if (hasError) return 'This historical map could not be loaded.'
-  return isLoadingTiles ? 'Loading historical map tiles…' : ''
+  let message = ''
+  if (requestedMapMissing) {
+    message =
+      'The historical map in this link is unavailable. Open Historical maps to choose another plan or select None.'
+  } else if (hasRequestedMap && catalogStatus === 'unavailable') {
+    message =
+      'The historical map in this link could not be opened. Open Historical maps to retry.'
+  } else if (selected) {
+    if (opacity === 0) {
+      message = 'Historical overlay hidden at 0% opacity.'
+    } else if (hasError) {
+      message = 'This historical map could not be loaded.'
+    } else if (isLoadingTiles) {
+      message = 'Loading historical map tiles…'
+    }
+  }
+  return message
 }
 
 export default function MapHistoricalMapInfo({

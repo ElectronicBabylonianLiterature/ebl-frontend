@@ -15,6 +15,10 @@ export interface HistoricalMap {
 export const HISTORICAL_MAPS_PATH = '/historical-maps'
 export const HISTORICAL_MAP_ID = /^[a-z0-9][a-z0-9-]{0,80}$/
 
+function isInvalidExtent(start: number, end: number, limit: number): boolean {
+  return start < -limit || end > limit || start >= end
+}
+
 function parseBounds(value: unknown): HistoricalMap['bounds'] {
   if (
     !Array.isArray(value) ||
@@ -24,14 +28,7 @@ function parseBounds(value: unknown): HistoricalMap['bounds'] {
     throw new Error('Invalid historical map bounds')
   }
   const [west, south, east, north] = value as HistoricalMap['bounds']
-  if (
-    west < -180 ||
-    east > 180 ||
-    south < -85 ||
-    north > 85 ||
-    west >= east ||
-    south >= north
-  ) {
+  if (isInvalidExtent(west, east, 180) || isInvalidExtent(south, north, 85)) {
     throw new Error('Invalid historical map extent')
   }
   return [west, south, east, north]
@@ -44,6 +41,14 @@ function isZoom(value: unknown): value is number {
     value >= 0 &&
     value <= 22
   )
+}
+
+function isMapId(value: unknown): value is string {
+  return typeof value === 'string' && HISTORICAL_MAP_ID.test(value)
+}
+
+function isOpacity(value: unknown): value is number {
+  return typeof value === 'number' && value >= 0 && value <= 1
 }
 
 function decodeHistoricalMap(value: unknown): HistoricalMap {
@@ -62,22 +67,15 @@ function decodeHistoricalMap(value: unknown): HistoricalMap {
     tileSize,
     defaultOpacity,
   } = value as Record<string, unknown>
-  if (
-    typeof id !== 'string' ||
-    !HISTORICAL_MAP_ID.test(id) ||
-    typeof siteId !== 'string' ||
-    !HISTORICAL_MAP_ID.test(siteId) ||
-    typeof siteName !== 'string' ||
-    typeof title !== 'string' ||
-    typeof description !== 'string' ||
-    typeof attribution !== 'string' ||
-    !isZoom(minZoom) ||
-    !isZoom(maxZoom) ||
-    minZoom > maxZoom ||
-    tileSize !== 256 ||
-    typeof defaultOpacity !== 'number' ||
-    !(defaultOpacity >= 0 && defaultOpacity <= 1)
-  ) {
+  const hasValidIds = isMapId(id) && isMapId(siteId)
+  const hasPlanText =
+    typeof siteName === 'string' &&
+    typeof title === 'string' &&
+    typeof description === 'string' &&
+    typeof attribution === 'string'
+  const hasZoomRange = isZoom(minZoom) && isZoom(maxZoom) && minZoom <= maxZoom
+  const hasTileSettings = tileSize === 256 && isOpacity(defaultOpacity)
+  if (!hasValidIds || !hasPlanText || !hasZoomRange || !hasTileSettings) {
     throw new Error('Invalid historical map metadata')
   }
   return {
