@@ -130,7 +130,11 @@ export default function useMapTabState(
       canShowExcavationAreas && !isRenderedAreasUnavailable,
     isBackgroundUnavailable,
   })
-  const measurement = useMapMeasurement(mapRef, isMeasurementActive)
+  const measurement = useMapMeasurement(
+    mapRef,
+    isMeasurementActive,
+    panel.close,
+  )
   const resetView = useCallback(() => {
     camera.claim()
     resetMapCamera(mapRef.current)
@@ -177,6 +181,7 @@ export default function useMapTabState(
     polygonIndex,
     visualization,
     measurement,
+    isMeasurementActive,
     historicalMap,
     excavationPolygons: sortedExcavationPolygons(polygonIndex),
     resetView,

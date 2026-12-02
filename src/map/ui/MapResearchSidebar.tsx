@@ -37,6 +37,7 @@ export default function MapResearchSidebar({
       id: 'measurement',
       label: 'Measure',
       isSupported: !state.isBackgroundUnavailable,
+      onKeyDown: state.measurement.handleKeyDown,
       render: () => <MapMeasurePanel measurement={state.measurement} />,
     },
     {

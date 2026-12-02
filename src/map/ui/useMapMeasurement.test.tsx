@@ -6,6 +6,7 @@ import {
   deferMapLoad,
   mockAddLayer,
   mockAddSource,
+  mockCanvas,
   mockGetSource,
   mockMapInstance,
   mockRemove,
@@ -148,7 +149,7 @@ describe('useMapMeasurement', () => {
       cancelable: true,
     })
 
-    act(() => window.dispatchEvent(backspace))
+    act(() => mockCanvas.dispatchEvent(backspace))
 
     expect(backspace.defaultPrevented).toBe(true)
     expect(result.current.pointCount).toBe(0)
@@ -156,7 +157,7 @@ describe('useMapMeasurement', () => {
       key: 'Escape',
       cancelable: true,
     })
-    act(() => window.dispatchEvent(escape))
+    act(() => mockCanvas.dispatchEvent(escape))
     expect(escape.defaultPrevented).toBe(false)
   })
 
@@ -180,7 +181,7 @@ describe('useMapMeasurement', () => {
     expect(result.current.pointCount).toBe(MAX_MEASUREMENT_POINTS)
   })
 
-  it('clears the temporary measurement when deactivated', () => {
+  it('preserves the draft when deactivated and resumes it on reactivation', () => {
     const { result, rerender } = renderHook(
       ({ active }) => useHarness(active),
       { initialProps: { active: true } },
@@ -189,7 +190,12 @@ describe('useMapMeasurement', () => {
 
     rerender({ active: false })
 
-    expect(result.current.pointCount).toBe(0)
+    act(() =>
+      mockCanvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+    )
+    expect(result.current.pointCount).toBe(1)
+    rerender({ active: true })
+    expect(result.current.pointCount).toBe(1)
   })
 
   it('does not touch a map after its owner disposes it', () => {

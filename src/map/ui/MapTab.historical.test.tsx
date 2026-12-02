@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import fetchMock from 'jest-fetch-mock'
 import { rawHistoricalMap } from 'map/testSupport/historicalMap.testSupport'
@@ -85,7 +85,11 @@ it('retries a missing catalog and keeps a restored historical plan in the map li
   await userEvent.click(screen.getByText('Source and accuracy'))
   expect(screen.getByText(rawHistoricalMap.attribution)).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: 'Measure' }))
-  expect(screen.getByRole('region', { name: 'Measure' })).toBeVisible()
+  const measure = within(screen.getByRole('region', { name: 'Measure' }))
+  await userEvent.click(
+    measure.getByRole('button', { name: 'Add point at map center' }),
+  )
+  expect(measure.getByRole('status')).toHaveTextContent('Add 1 more point.')
   expect(screen.getByText('Historical overlay · Example site')).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: 'Historical maps' }))
   expect(
@@ -103,6 +107,10 @@ it('retries a missing catalog and keeps a restored historical plan in the map li
       'historical=',
     ),
   )
+  await userEvent.click(screen.getByRole('button', { name: 'Measure' }))
+  expect(
+    within(screen.getByRole('region', { name: 'Measure' })).getByRole('status'),
+  ).toHaveTextContent('Add 1 more point.')
 })
 
 it('reports an unavailable link with the panel closed and allows clearing it directly', async () => {

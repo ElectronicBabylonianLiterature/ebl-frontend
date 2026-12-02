@@ -29,6 +29,7 @@ const sourceIds = new Set<string>()
 const hasTile = jest.fn()
 const isSourceLoaded = jest.fn()
 const coveringTiles = jest.fn()
+const getRenderableIds = jest.fn()
 
 beforeEach(() => {
   resetMapMocks()
@@ -36,6 +37,7 @@ beforeEach(() => {
   hasTile.mockReturnValue(true)
   coveringTiles.mockReturnValue([{}])
   isSourceLoaded.mockReturnValue(true)
+  getRenderableIds.mockReturnValue([])
   mockAddSource.mockImplementation((sourceId: string) => {
     sourceIds.add(sourceId)
   })
@@ -51,6 +53,7 @@ function renderLayer() {
       hasTile,
       isSourceLoaded,
       coveringTiles,
+      style: { tileManagers: { [id]: { getRenderableIds } } },
       getSource: (sourceId: string) =>
         sourceIds.has(sourceId) ? { hasTile } : undefined,
     } as unknown as MapLibreMap,
@@ -131,9 +134,16 @@ it('recognizes silent total failure only after an in-view source settles, and re
     expect.objectContaining({ tiles: [`${plan.tileUrl}?retry=1`] }),
   )
   const tile = { sourceId: id, coord: {} }
-  act(() => triggerMapEvent('sourcedata', tile))
+  getRenderableIds.mockReturnValue(['cached-fallback'])
+  act(() => {
+    triggerMapEvent('sourcedata', tile)
+    triggerMapEvent('idle')
+  })
   expect(result.current.isLoadingTiles).toBe(false)
-  act(() => triggerMapEvent('idle'))
+  expect(result.current.hasError).toBe(false)
+  getRenderableIds.mockReturnValue([])
+  act(() => triggerMapEvent('moveend'))
+  expect(result.current.hasError).toBe(true)
   hasTile.mockReturnValue(false)
   act(() => {
     triggerMapEvent(MAP_STYLE_LOAD_EVENT)

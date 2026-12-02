@@ -23,6 +23,7 @@ function controller(
     addPointAtCenter: jest.fn(),
     clear: jest.fn(),
     removeLastPoint: jest.fn(),
+    handleKeyDown: jest.fn(),
     ...overrides,
   }
 }

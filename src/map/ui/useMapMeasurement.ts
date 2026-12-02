@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MutableRefObject } from 'react'
 import type { Position } from 'geojson'
 import type { Map as MapLibreMap } from 'maplibre-gl'
@@ -10,7 +10,11 @@ import {
   measure,
 } from 'map/domain/mapMeasurement'
 import { updateMeasurementGeometry } from 'map/domain/mapMeasurementLayers'
-import { subscribeMeasurement } from 'map/domain/mapMeasurementLifecycle'
+import {
+  handleMeasurementKeyDown,
+  subscribeMeasurement,
+  type MeasurementKeyEvent,
+} from 'map/domain/mapMeasurementLifecycle'
 import { finitePosition } from 'map/domain/mapToolInput'
 
 export interface MeasurementController {
@@ -24,11 +28,13 @@ export interface MeasurementController {
   readonly addPointAtCenter: () => void
   readonly clear: () => void
   readonly removeLastPoint: () => void
+  readonly handleKeyDown: (event: MeasurementKeyEvent) => void
 }
 
 export default function useMapMeasurement(
   mapRef: MutableRefObject<MapLibreMap | null>,
   isActive: boolean,
+  close?: () => void,
 ): MeasurementController {
   const [mode, setMode] = useState<MeasurementMode>('distance')
   const [units, setUnits] = useState<MeasurementUnits>('metric')
@@ -75,9 +81,18 @@ export default function useMapMeasurement(
     if (position) addPoint(position)
   }, [addPoint, mapRef])
 
-  useEffect(() => {
-    if (!isActive) clear()
-  }, [clear, isActive])
+  const handleKeyDown = useCallback(
+    (event: MeasurementKeyEvent): void => {
+      if (isActiveRef.current) {
+        handleMeasurementKeyDown(event, positionsRef.current.length > 0, {
+          clear,
+          removeLastPoint,
+          close,
+        })
+      }
+    },
+    [clear, close, removeLastPoint],
+  )
 
   useEffect(
     () =>
@@ -88,9 +103,9 @@ export default function useMapMeasurement(
           positions: positionsRef.current,
           isActive: isActiveRef.current,
         }),
-        { addPoint, clear, removeLastPoint },
+        { addPoint, handleKeyDown },
       ),
-    [addPoint, clear, isActive, mapRef, removeLastPoint],
+    [addPoint, handleKeyDown, isActive, mapRef],
   )
 
   useEffect(() => {
@@ -98,10 +113,14 @@ export default function useMapMeasurement(
     if (map && isActive) updateMeasurementGeometry(map, mode, positions)
   }, [isActive, mapRef, mode, positions])
 
+  const measurement = useMemo(
+    () => measure(mode, positions, units),
+    [mode, positions, units],
+  )
   return {
     mode,
     units,
-    measurement: measure(mode, positions, units),
+    measurement,
     pointCount: positions.length,
     isAtPointLimit: positions.length >= MAX_MEASUREMENT_POINTS,
     setMode: setMeasurementMode,
@@ -109,5 +128,6 @@ export default function useMapMeasurement(
     addPointAtCenter,
     clear,
     removeLastPoint,
+    handleKeyDown,
   }
 }

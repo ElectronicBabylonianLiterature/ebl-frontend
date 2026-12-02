@@ -54,6 +54,10 @@ function expectsVisibleTiles(map: MapLibreMap, plan: HistoricalMap): boolean {
   )
 }
 
+function hasRenderableTiles(map: MapLibreMap, sourceId: string): boolean {
+  return Boolean(map.style?.tileManagers[sourceId]?.getRenderableIds().length)
+}
+
 export function setHistoricalMapOpacity(
   map: MapLibreMap | null,
   plan: HistoricalMap | undefined,
@@ -77,7 +81,6 @@ interface HistoricalLayerOptions {
 class HistoricalMapLayer {
   private readonly id: string
   private active = true
-  private receivedTile = false
   private installationFailed = false
   private checkTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -125,11 +128,10 @@ class HistoricalMapLayer {
   private install = (): void => {
     if (!this.isCurrentMap() || !this.map.getStyle()) return
     const { plan, attempt, getOpacity, setStatus } = this.options
-    if (!this.map.getSource(this.id)) this.receivedTile = false
     try {
       installLayer(this.map, plan, getOpacity(), attempt)
       this.installationFailed = false
-      setStatus(this.receivedTile ? 'ready' : 'loading')
+      setStatus(hasRenderableTiles(this.map, this.id) ? 'ready' : 'loading')
     } catch {
       this.installationFailed = true
       setStatus('error')
@@ -137,15 +139,13 @@ class HistoricalMapLayer {
   }
 
   private onSourceData = (event: MapSourceDataEvent): void => {
-    if (this.isCurrentTile(event)) {
-      this.receivedTile = true
-      this.options.setStatus('ready')
-    }
+    if (this.isCurrentTile(event)) this.scheduleCheck()
   }
 
   private onSourceLoading = (event: MapSourceDataEvent): void => {
     if (!this.isCurrentTile(event)) return
-    if (!this.receivedTile) this.options.setStatus('loading')
+    if (!hasRenderableTiles(this.map, this.id))
+      this.options.setStatus('loading')
     this.scheduleCheck()
   }
 
@@ -158,10 +158,13 @@ class HistoricalMapLayer {
       return
     const { plan, getOpacity, setStatus } = this.options
     if (getOpacity() === 0 || !expectsVisibleTiles(this.map, plan)) {
-      setStatus(this.receivedTile ? 'ready' : 'idle')
+      setStatus('idle')
+    } else if (hasRenderableTiles(this.map, this.id)) {
+      setStatus('ready')
     } else if (this.map.isSourceLoaded(this.id)) {
-      setStatus(this.receivedTile ? 'ready' : 'error')
-    } else if (!this.receivedTile) {
+      setStatus('error')
+    } else {
+      setStatus('loading')
       this.scheduleCheck()
     }
   }

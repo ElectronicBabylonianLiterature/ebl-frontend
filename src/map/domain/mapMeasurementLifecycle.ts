@@ -8,7 +8,7 @@ import {
   removeMeasurementLayers,
   updateMeasurementGeometry,
 } from 'map/domain/mapMeasurementLayers'
-import { finitePosition, isEditableTarget } from 'map/domain/mapToolInput'
+import { finitePosition } from 'map/domain/mapToolInput'
 
 interface MeasurementState {
   readonly mode: MeasurementMode
@@ -18,26 +18,34 @@ interface MeasurementState {
 
 interface MeasurementActions {
   readonly addPoint: (position: Position) => void
-  readonly clear: () => void
-  readonly removeLastPoint: () => void
+  readonly handleKeyDown: (event: KeyboardEvent) => void
 }
 
-function handleMeasurementKeyDown(
-  event: KeyboardEvent,
-  state: MeasurementState,
-  actions: MeasurementActions,
+export type MeasurementKeyEvent = Pick<
+  KeyboardEvent,
+  'key' | 'defaultPrevented' | 'preventDefault' | 'repeat'
+>
+
+export function handleMeasurementKeyDown(
+  event: MeasurementKeyEvent,
+  hasPoints: boolean,
+  actions: {
+    readonly clear: () => void
+    readonly removeLastPoint: () => void
+    readonly close?: () => void
+  },
 ): void {
-  if (
-    !state.isActive ||
-    isEditableTarget(event.target) ||
-    state.positions.length === 0
-  ) {
-    return
-  }
+  if (event.defaultPrevented) return
   if (event.key === 'Escape') {
-    event.preventDefault()
-    actions.clear()
-  } else if (event.key === 'Backspace') {
+    if (event.repeat) event.preventDefault()
+    else if (hasPoints) {
+      event.preventDefault()
+      actions.clear()
+    } else if (actions.close) {
+      event.preventDefault()
+      actions.close()
+    }
+  } else if (event.key === 'Backspace' && hasPoints) {
     event.preventDefault()
     actions.removeLastPoint()
   }
@@ -66,19 +74,19 @@ export function subscribeMeasurement(
     if (position) actions.addPoint(position)
   }
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (isCurrentSubscription()) {
-      handleMeasurementKeyDown(event, getState(), actions)
-    }
+    if (isCurrentSubscription() && getState().isActive)
+      actions.handleKeyDown(event)
   }
 
   map.on(MAP_STYLE_LOAD_EVENT, install)
   if (map.getStyle()) install()
   map.on('click', handleClick)
-  window.addEventListener('keydown', handleKeyDown, true)
+  const canvas = map.getCanvas()
+  canvas.addEventListener('keydown', handleKeyDown)
 
   return () => {
     isDisposed = true
-    window.removeEventListener('keydown', handleKeyDown, true)
+    canvas.removeEventListener('keydown', handleKeyDown)
     map.off(MAP_STYLE_LOAD_EVENT, install)
     map.off('click', handleClick)
     if (mapRef.current === map) removeMeasurementLayers(map)

@@ -1,5 +1,34 @@
 import { measure } from 'map/domain/mapMeasurement'
 
+it('rejects three points on a straight line in the map projection', () => {
+  const result = measure(
+    'area',
+    [
+      [43, 32],
+      [43.5, 32.50138992654605],
+      [44, 33],
+    ],
+    'metric',
+  )
+  expect(result.valueInBaseUnits).toBeNull()
+  expect(result.label).toBe('These points do not enclose a measurable value.')
+})
+
+it('keeps straight continuation vertices in a valid area', () => {
+  expect(
+    measure(
+      'area',
+      [
+        [43, 32],
+        [44, 32],
+        [45, 32],
+        [45, 33],
+      ],
+      'metric',
+    ).valueInBaseUnits,
+  ).toBeGreaterThan(0)
+})
+
 it.each([
   [
     [

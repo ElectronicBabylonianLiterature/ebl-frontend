@@ -10,6 +10,37 @@ interface Props {
   readonly measurement: MeasurementController
 }
 
+function CenterPointButton({
+  measurement,
+  className,
+}: Props & { readonly className: string }): JSX.Element {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline-secondary"
+      className={className}
+      disabled={measurement.isAtPointLimit}
+      onClick={measurement.addPointAtCenter}
+      onKeyDown={measurement.handleKeyDown}
+    >
+      Add point at map center
+    </Button>
+  )
+}
+
+export function MapMeasurePlacement({ measurement }: Props): JSX.Element {
+  return (
+    <div className="map-measure-placement">
+      <span className="map-measure-placement__reticle" aria-hidden="true" />
+      <CenterPointButton
+        measurement={measurement}
+        className="map-measure-placement__add"
+      />
+    </div>
+  )
+}
+
 export default function MapMeasurePanel({ measurement }: Props): JSX.Element {
   return (
     <div className="map-measure">
@@ -57,15 +88,10 @@ export default function MapMeasurePanel({ measurement }: Props): JSX.Element {
         Backspace undoes; Escape clears.
       </p>
       <div className="map-measure__actions">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline-secondary"
-          disabled={measurement.isAtPointLimit}
-          onClick={measurement.addPointAtCenter}
-        >
-          Add point at map center
-        </Button>
+        <CenterPointButton
+          measurement={measurement}
+          className="map-measure__add"
+        />
         <Button
           type="button"
           size="sm"

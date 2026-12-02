@@ -2,6 +2,7 @@ import type { Position } from 'geojson'
 import { geodesicAreaSquareMetres } from 'map/domain/geodesicArea'
 import { geodesicPathLengthMetres } from 'map/domain/geodesicDistance'
 import { isSimpleMeasurementRing } from 'map/domain/measurementRing'
+import { toRadians } from 'map/domain/geodesy'
 
 export type MeasurementMode = 'distance' | 'area'
 export type MeasurementUnits = 'metric' | 'imperial'
@@ -14,6 +15,7 @@ const FEET_PER_METRE = 3.280839895013123
 const SQUARE_FEET_PER_SQUARE_METRE = 10.763910416709722
 const ACRES_PER_SQUARE_METRE = 0.0002471053814671653
 const MINIMUM_AREA_VERTICES = 3
+const MERCATOR_LATITUDE_LIMIT = 85.051129
 
 export interface Measurement {
   readonly mode: MeasurementMode
@@ -77,7 +79,17 @@ export function measurementPathPositions(
 function measureArea(positions: readonly Position[]): number | null {
   if (positions.length < MINIMUM_AREA_VERTICES) return null
   const ring = measurementPathPositions('area', positions)
-  return isSimpleMeasurementRing(ring)
+  const projectedRing = ring.map(([longitude, latitude]) => {
+    const displayLatitude = Math.min(
+      MERCATOR_LATITUDE_LIMIT,
+      Math.max(-MERCATOR_LATITUDE_LIMIT, latitude),
+    )
+    return [
+      toRadians(longitude),
+      Math.asinh(Math.tan(toRadians(displayLatitude))),
+    ]
+  })
+  return isSimpleMeasurementRing(projectedRing)
     ? geodesicAreaSquareMetres({ type: 'Polygon', coordinates: [ring] })
     : null
 }

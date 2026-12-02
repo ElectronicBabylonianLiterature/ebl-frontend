@@ -108,3 +108,41 @@
     margin: 0
     color: $ebl-color-text-secondary
     font-size: 0.78rem
+
+.map-measure-placement
+  position: absolute
+  inset: 0
+  z-index: 1
+  pointer-events: none
+
+  &__reticle
+    position: absolute
+    inset-inline-start: 50%
+    inset-block-start: 50%
+    inline-size: 1rem
+    block-size: 1rem
+    border: 2px solid $ebl-color-text-primary
+    border-radius: 50%
+    box-shadow: 0 0 0 2px $ebl-color-surface-primary
+    transform: translate(-50%, -50%)
+
+  &__add.btn
+    display: none
+
+  ~ .map-stage__container .maplibregl-interactive
+    cursor: crosshair
+
+@media (max-width: $ebl-breakpoint-md-max) and (max-height: 700px)
+  .map-measure__add.btn
+    display: none
+
+  .map-measure-placement__add.btn
+    display: block
+    position: absolute
+    inset-inline-start: 50%
+    inset-block-start: calc(50% + 1rem)
+    transform: translateX(-50%)
+    background: $ebl-color-surface-primary
+    color: $ebl-color-text-primary
+    white-space: nowrap
+    pointer-events: auto

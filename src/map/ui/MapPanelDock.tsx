@@ -47,6 +47,7 @@ export default function MapPanelDock({
               : 'map-research-tools__panel'
           }
           onKeyDown={(event) => {
+            activePanel.onKeyDown?.(event)
             if (event.key === 'Escape' && !event.defaultPrevented) {
               event.stopPropagation()
               panel.close()
