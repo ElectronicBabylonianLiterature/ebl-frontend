@@ -1,10 +1,10 @@
 import React from 'react'
-import { useLocation } from 'react-router-dom'
-import { useHistory } from 'router/compat'
 import _ from 'lodash'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import withData from 'http/withData'
 import { QueryItem, QueryResult } from 'query/QueryResult'
+import getLibraryCountUnit from 'fragmentarium/ui/search/getLibraryCountUnit'
+import { matchingLineTotal } from 'query/matchingLineTotals'
 import { Col, Row } from 'react-bootstrap'
 import { FragmentSearchCriteria } from 'query/FragmentQuery'
 import { linesToShow } from 'fragmentarium/ui/search/FragmentariumSearch'
@@ -26,8 +26,8 @@ import {
   paginationURLParam,
   RESULT_PAGE_SIZES,
   SearchPagination,
-  updatePaginationSearchParam,
 } from 'fragmentarium/ui/search/pagination'
+import useClampPageIndex from 'fragmentarium/ui/search/useClampPageIndex'
 
 function ResultPages({
   fragments,
@@ -40,6 +40,7 @@ function ResultPages({
   hasNextPage,
   lastPageIndex,
   showPaginationControls,
+  querySignature,
 }: {
   fragments: readonly QueryItem[]
   fragmentService: FragmentLinesService
@@ -51,6 +52,7 @@ function ResultPages({
   hasNextPage: boolean
   lastPageIndex: number | null
   showPaginationControls: boolean
+  querySignature: string
 }): JSX.Element {
   const renderPageButtons = (
     position: PaginationPosition,
@@ -75,7 +77,7 @@ function ResultPages({
       {renderPageButtons('top')}
       {fragments.map((fragment, index) => (
         <React.Fragment
-          key={`${index}:${fragment.museumNumber}:${fragment.matchingLines.join(
+          key={`${querySignature}:${pageIndex}:${pageSize}:${index}:${fragment.museumNumber}:${fragment.matchingLines.join(
             ',',
           )}`}
         >
@@ -113,32 +115,18 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     fragmentQuery,
     pagination: { pageIndex, pageSize },
   }): JSX.Element => {
-    const location = useLocation()
-    const history = useHistory()
-    const visibleItems = data.items.slice(0, pageSize)
+    const visibleItems = data.items.slice(0, pageSize).map((item) => ({
+      ...item,
+      totalMatchingLines: matchingLineTotal(item, fragmentQuery),
+    }))
     const lastPageIndex = getLastPageIndex(data.totalDocuments, pageSize)
-    React.useEffect(() => {
-      if (lastPageIndex !== null && pageIndex > lastPageIndex) {
-        history.replace({
-          pathname: location.pathname,
-          search: updatePaginationSearchParam(
-            location.search,
-            paginationURLParam,
-            lastPageIndex,
-          ),
-          hash: location.hash,
-        })
-      }
-    }, [
-      history,
-      lastPageIndex,
-      location.hash,
-      location.pathname,
-      location.search,
+    const isOutOfRange = useClampPageIndex(
       pageIndex,
-    ])
+      lastPageIndex,
+      paginationURLParam,
+    )
 
-    if (lastPageIndex !== null && pageIndex > lastPageIndex) {
+    if (isOutOfRange) {
       return <></>
     }
 
@@ -150,6 +138,7 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     const fragmentCount = visibleItems.length
     const offset = pageIndex * pageSize
     const hasLineCount = typeof data.matchCountTotal === 'number'
+    const countUnit = getLibraryCountUnit(fragmentQuery)
     const isCompleteFirstPage = pageIndex === 0 && !effectiveHasNextPage
     const showPaginationControls = !(
       isCompleteFirstPage && visibleItems.length < RESULT_PAGE_SIZES[0]
@@ -171,7 +160,7 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
           : 'Found 0 documents'
     const lineCountInfo =
       lineQuery && hasLineCount
-        ? `Found ${data.isMatchCountTotalExact === false ? 'about ' : ''}${data.matchCountTotal.toLocaleString()} matching line${
+        ? `Found ${data.isMatchCountTotalExact === false ? 'about ' : ''}${data.matchCountTotal.toLocaleString()} ${countUnit}${
             data.matchCountTotal === 1 ? '' : 's'
           }`
         : null
@@ -217,6 +206,7 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
             hasNextPage={effectiveHasNextPage}
             lastPageIndex={lastPageIndex}
             showPaginationControls={showPaginationControls}
+            querySignature={stringify(fragmentQuery)}
             linesToShow={Math.max(
               _.trimEnd(fragmentQuery.transliteration || '').split('\n').length,
               linesToShow,

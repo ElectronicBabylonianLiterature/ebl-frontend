@@ -6,3 +6,4 @@ src/**/testSupport
 src/**/testFixtures
 src/__mocks__
 src/test-support
+/.historical-map-assets

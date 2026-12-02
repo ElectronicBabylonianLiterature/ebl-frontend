@@ -1,6 +1,6 @@
 import {
-  addMeasurementLayers,
   removeMeasurementLayers,
+  syncMeasurementGeometry,
   MEASUREMENT_POINT_LAYER_ID,
 } from 'map/domain/mapMeasurementLayers'
 import {
@@ -29,7 +29,7 @@ beforeEach(resetMapMocks)
 
 it('keeps an existing measurement point layer while repairing a missing line', () => {
   markLayersAdded(MEASUREMENT_POINT_LAYER_ID)
-  addMeasurementLayers(asLibreMap(mockMapInstance))
+  syncMeasurementGeometry(asLibreMap(mockMapInstance), 'distance', [])
   expect(mockAddLayer).toHaveBeenCalledTimes(1)
   expect(mockAddLayer).toHaveBeenCalledWith(
     expect.objectContaining({ id: 'ebl-measurement-line' }),
@@ -44,12 +44,13 @@ it('safely removes measurement and search resources from an empty style', () => 
 })
 
 it('removes installed measurement layers before their data source', () => {
-  addMeasurementLayers(asLibreMap(mockMapInstance))
+  const map = asLibreMap(mockMapInstance)
+  syncMeasurementGeometry(map, 'distance', [])
   mockGetSource.mockReturnValue({ setData: jest.fn() })
-  addMeasurementLayers(asLibreMap(mockMapInstance))
+  syncMeasurementGeometry(map, 'distance', [])
   expect(mockAddSource).toHaveBeenCalledTimes(1)
   expect(mockAddLayer).toHaveBeenCalledTimes(2)
-  removeMeasurementLayers(asLibreMap(mockMapInstance))
+  removeMeasurementLayers(map)
   expect(mockRemoveLayer.mock.calls).toEqual([
     ['ebl-measurement-point'],
     ['ebl-measurement-line'],

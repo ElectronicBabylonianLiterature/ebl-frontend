@@ -61,22 +61,20 @@ const fullyCoveredPaths = [
   'src/common/utils/SupersedableOperation.ts',
   'src/corpus/application/chapterDtoSerialization.ts',
   'src/corpus/application/chapterUrls.ts',
-  'src/corpus/application/CorpusLemmatizationFactory.ts',
+  'src/corpus/application/edit-lite',
   'src/corpus/application/TextReadService.ts',
   'src/corpus/application/TextServiceBase.ts',
   'src/corpus/application/textServiceConstants.ts',
   'src/corpus/application/TextServiceCore.ts',
   'src/corpus/domain/chapterDisplay.ts',
   'src/corpus/domain/manuscript-line.ts',
-  'src/corpus/ui/ChapterEditView.tsx',
   'src/corpus/ui/ChapterViewLineParts.tsx',
   'src/corpus/ui/ChapterViewLineToggles.tsx',
   'src/corpus/ui/ChapterViewLineVariant.tsx',
   'src/corpus/ui/ChapterViewVariantTransliteration.tsx',
+  'src/corpus/ui/edit-lite',
   'src/corpus/ui/import/ChapterImport.tsx',
-  'src/corpus/ui/lemmatization/ChapterLemmatization.tsx',
   'src/corpus/ui/lemmatization/LineLemmatizers.tsx',
-  'src/corpus/ui/lines/LineVariantForm.tsx',
   'src/corpus/ui/ManuscriptsTable.tsx',
   'src/corpus/ui/manuscriptTableCells.tsx',
   'src/dictionary/application/parseWordQuery.ts',
@@ -273,6 +271,17 @@ function configureRule(rule) {
 function configureDevServer(devServerConfig) {
   const { https, onBeforeSetupMiddleware, onAfterSetupMiddleware, ...config } =
     devServerConfig
+  if (process.env.REACT_APP_ENABLE_HISTORICAL_MAPS === 'true') {
+    config.static = [
+      ...[config.static].flat().filter(Boolean),
+      {
+        directory: path.resolve(__dirname, '.historical-map-assets'),
+        publicPath: '/historical-maps',
+        serveIndex: false,
+        watch: false,
+      },
+    ]
+  }
   return {
     ...config,
     server: https

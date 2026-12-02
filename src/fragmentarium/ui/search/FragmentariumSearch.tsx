@@ -67,13 +67,14 @@ function FragmentariumSearch({
       ),
     [lemmas, lemmaOperator, transliteration],
   )
+  const hasCorpusCriteria = hasNonDefaultValues(corpusQuery)
 
   const isValidLibraryQuery =
     isValidNumber(fragmentQuery.number) &&
     isValidFindspotId(fragmentQuery.findspotId)
   const showResults =
     (isValidLibraryQuery && hasNonDefaultValues(fragmentQuery)) ||
-    hasNonDefaultValues(corpusQuery)
+    hasCorpusCriteria
 
   return (
     <AppContent
@@ -121,10 +122,17 @@ function FragmentariumSearch({
                     ) : null}
                   </Tab>
                   <Tab eventKey="corpus" title="Corpus">
-                    <CorpusSearchResult
-                      textService={textService}
-                      corpusQuery={corpusQuery}
-                    />
+                    {hasCorpusCriteria ? (
+                      <CorpusSearchResult
+                        textService={textService}
+                        corpusQuery={corpusQuery}
+                      />
+                    ) : (
+                      <p>
+                        Enter a transliteration or lemma search to search the
+                        Corpus.
+                      </p>
+                    )}
                   </Tab>
                 </Tabs>
               ) : (

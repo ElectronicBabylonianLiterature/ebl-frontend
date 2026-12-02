@@ -6,6 +6,7 @@ import {
   deferMapLoad,
   mockAddLayer,
   mockAddSource,
+  mockCanvas,
   mockGetSource,
   mockMapInstance,
   mockRemove,
@@ -38,13 +39,18 @@ function OwnerTeardownHarness(): null {
 describe('useMapMeasurement', () => {
   beforeEach(resetMapMocks)
 
-  it('installs its source and both layers', () => {
+  it('initializes its source once and installs both layers', () => {
+    mockAddSource.mockImplementationOnce(() => {
+      mockGetSource.mockReturnValue({ setData: mockSetData })
+    })
     renderHook(() => useHarness(true))
 
-    expect(mockAddSource).toHaveBeenCalledWith(
-      'ebl-measurement',
-      expect.any(Object),
-    )
+    expect(mockAddSource).toHaveBeenCalledWith('ebl-measurement', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    })
+    expect(mockAddSource).toHaveBeenCalledTimes(1)
+    expect(mockSetData).not.toHaveBeenCalled()
     expect(mockAddLayer).toHaveBeenCalledTimes(2)
   })
 
@@ -63,7 +69,11 @@ describe('useMapMeasurement', () => {
     act(() => triggerMapEvent('style.load'))
 
     expect(mockAddLayer).toHaveBeenCalledTimes(2)
-    expect(mockSetData).toHaveBeenLastCalledWith(geometry)
+    expect(mockAddSource).toHaveBeenLastCalledWith('ebl-measurement', {
+      type: 'geojson',
+      data: geometry,
+    })
+    expect(mockSetData).not.toHaveBeenCalled()
     expect(result.current.pointCount).toBe(1)
   })
 
@@ -96,13 +106,6 @@ describe('useMapMeasurement', () => {
 
   it('renders the latest points when a delayed style becomes ready', () => {
     deferMapLoad()
-    let sourceReady = false
-    mockAddSource.mockImplementation(() => {
-      sourceReady = true
-    })
-    mockGetSource.mockImplementation(() =>
-      sourceReady ? { setData: mockSetData } : undefined,
-    )
     const { result } = renderHook(() => useHarness(true))
 
     act(() => {
@@ -112,12 +115,15 @@ describe('useMapMeasurement', () => {
       })
     })
     expect(result.current.pointCount).toBe(1)
+    expect(mockAddSource).not.toHaveBeenCalled()
 
     act(() => triggerMapEvent('style.load'))
 
-    expect(mockSetData).toHaveBeenLastCalledWith(
-      expect.objectContaining({ features: [expect.any(Object)] }),
-    )
+    expect(mockAddSource).toHaveBeenCalledWith('ebl-measurement', {
+      type: 'geojson',
+      data: expect.objectContaining({ features: [expect.any(Object)] }),
+    })
+    expect(mockSetData).not.toHaveBeenCalled()
   })
 
   it('ignores measurement shortcuts in editable controls', () => {
@@ -148,15 +154,21 @@ describe('useMapMeasurement', () => {
       cancelable: true,
     })
 
-    act(() => window.dispatchEvent(backspace))
+    act(() => mockCanvas.dispatchEvent(backspace))
 
     expect(backspace.defaultPrevented).toBe(true)
     expect(result.current.pointCount).toBe(0)
+    const emptyBackspace = new KeyboardEvent('keydown', {
+      key: 'Backspace',
+      cancelable: true,
+    })
+    act(() => mockCanvas.dispatchEvent(emptyBackspace))
+    expect(emptyBackspace.defaultPrevented).toBe(false)
     const escape = new KeyboardEvent('keydown', {
       key: 'Escape',
       cancelable: true,
     })
-    act(() => window.dispatchEvent(escape))
+    act(() => mockCanvas.dispatchEvent(escape))
     expect(escape.defaultPrevented).toBe(false)
   })
 
@@ -180,7 +192,7 @@ describe('useMapMeasurement', () => {
     expect(result.current.pointCount).toBe(MAX_MEASUREMENT_POINTS)
   })
 
-  it('clears the temporary measurement when deactivated', () => {
+  it('preserves the draft when deactivated and resumes it on reactivation', () => {
     const { result, rerender } = renderHook(
       ({ active }) => useHarness(active),
       { initialProps: { active: true } },
@@ -189,7 +201,18 @@ describe('useMapMeasurement', () => {
 
     rerender({ active: false })
 
-    expect(result.current.pointCount).toBe(0)
+    const escape = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      cancelable: true,
+    })
+    act(() => result.current.handleKeyDown(escape))
+    expect(escape.defaultPrevented).toBe(false)
+    act(() =>
+      mockCanvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+    )
+    expect(result.current.pointCount).toBe(1)
+    rerender({ active: true })
+    expect(result.current.pointCount).toBe(1)
   })
 
   it('does not touch a map after its owner disposes it', () => {

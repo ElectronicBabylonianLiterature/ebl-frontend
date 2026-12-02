@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import MapMeasurePanel from 'map/ui/MapMeasurePanel'
+import MapMeasurePanel, { MapMeasurePlacement } from 'map/ui/MapMeasurePanel'
 import type { MeasurementController } from 'map/ui/useMapMeasurement'
 
 function controller(
@@ -23,6 +23,7 @@ function controller(
     addPointAtCenter: jest.fn(),
     clear: jest.fn(),
     removeLastPoint: jest.fn(),
+    handleKeyDown: jest.fn(),
     ...overrides,
   }
 }
@@ -58,6 +59,23 @@ describe('MapMeasurePanel', () => {
     expect(
       screen.getByRole('button', { name: 'Add point at map center' }),
     ).toBeDisabled()
+  })
+
+  it('shows the same readout on the map with one live announcement', () => {
+    const measurement = controller({ isAtPointLimit: true, pointCount: 100 })
+    render(
+      <>
+        <MapMeasurePlacement measurement={measurement} />
+        <MapMeasurePanel measurement={measurement} />
+      </>,
+    )
+
+    const readout = screen.getByRole('status')
+    const onMapReadout = screen
+      .getAllByText(/Maximum of 100 points reached/)
+      .find((element) => element !== readout)
+    expect(onMapReadout).toHaveTextContent(readout.textContent ?? '')
+    expect(onMapReadout).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('routes every available control to the measurement controller', async () => {

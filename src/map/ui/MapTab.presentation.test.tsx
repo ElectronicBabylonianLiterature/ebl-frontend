@@ -88,7 +88,7 @@ describe('MapTab research workspace', () => {
     expect(screen.getByRole('region', { name: 'Measure' })).toBeVisible()
   })
 
-  it('clears a temporary measurement when its tool is closed', async () => {
+  it('preserves a temporary measurement on close and clears it on request', async () => {
     renderMapTab(makeFragmentService([makeProvenance()]))
     await userEvent.click(
       await screen.findByRole('button', { name: 'Measure' }),
@@ -106,11 +106,13 @@ describe('MapTab research workspace', () => {
     ).toHaveTextContent('Add 1 more point.')
     await userEvent.click(screen.getByRole('button', { name: 'Close Measure' }))
     await userEvent.click(screen.getByRole('button', { name: 'Measure' }))
-    expect(
-      within(screen.getByRole('region', { name: 'Measure' })).getByRole(
-        'status',
-      ),
-    ).toHaveTextContent('Select points on the map to measure a distance.')
+    const measurePanel = within(screen.getByRole('region', { name: 'Measure' }))
+    const status = measurePanel.getByRole('status')
+    expect(status).toHaveTextContent('Add 1 more point.')
+    await userEvent.click(measurePanel.getByRole('button', { name: 'Clear' }))
+    expect(status).toHaveTextContent(
+      'Select points on the map to measure a distance.',
+    )
   })
 
   it('keeps site research available after a map background failure', async () => {

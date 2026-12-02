@@ -1,6 +1,7 @@
 import { subscribeMeasurement } from 'map/domain/mapMeasurementLifecycle'
 import {
   mockAddSource,
+  mockCanvas,
   mockMapInstance,
   mockOff,
   mockOn,
@@ -18,8 +19,7 @@ it('ignores stale and malformed clicks and handles only its drawing shortcuts', 
   const mapRef = { current: asLibreMap(mockMapInstance) }
   const actions = {
     addPoint: jest.fn(),
-    clear: jest.fn(),
-    removeLastPoint: jest.fn(),
+    handleKeyDown: jest.fn((event: KeyboardEvent) => event.preventDefault()),
   }
   let isActive = true
   const dispose = subscribeMeasurement(
@@ -41,21 +41,20 @@ it('ignores stale and malformed clicks and handles only its drawing shortcuts', 
 
   isActive = true
   const unrelated = new KeyboardEvent('keydown', {
-    key: 'Enter',
+    key: 'Escape',
     cancelable: true,
   })
   window.dispatchEvent(unrelated)
   expect(unrelated.defaultPrevented).toBe(false)
-  expect(actions.clear).not.toHaveBeenCalled()
-  expect(actions.removeLastPoint).not.toHaveBeenCalled()
+  expect(actions.handleKeyDown).not.toHaveBeenCalled()
 
   const escape = new KeyboardEvent('keydown', {
     key: 'Escape',
     cancelable: true,
   })
-  window.dispatchEvent(escape)
+  mockCanvas.dispatchEvent(escape)
   expect(escape.defaultPrevented).toBe(true)
-  expect(actions.clear).toHaveBeenCalledTimes(1)
+  expect(actions.handleKeyDown).toHaveBeenCalledTimes(1)
   dispose?.()
 })
 
@@ -63,8 +62,7 @@ it('ignores old map events and shortcuts after the map is replaced', () => {
   const mapRef = { current: asLibreMap(mockMapInstance) }
   const actions = {
     addPoint: jest.fn(),
-    clear: jest.fn(),
-    removeLastPoint: jest.fn(),
+    handleKeyDown: jest.fn(),
   }
   const dispose = subscribeMeasurement(
     mapRef,
@@ -83,7 +81,7 @@ it('ignores old map events and shortcuts after the map is replaced', () => {
     key: 'Escape',
     cancelable: true,
   })
-  window.dispatchEvent(escape)
+  mockCanvas.dispatchEvent(escape)
 
   expect(mockAddSource).not.toHaveBeenCalled()
   Object.values(actions).forEach((action) =>
@@ -98,8 +96,7 @@ it('keeps disposed callbacks inactive when the original map is reused', () => {
   const mapRef = { current: map }
   const actions = {
     addPoint: jest.fn(),
-    clear: jest.fn(),
-    removeLastPoint: jest.fn(),
+    handleKeyDown: jest.fn(),
   }
   const dispose = subscribeMeasurement(
     mapRef,

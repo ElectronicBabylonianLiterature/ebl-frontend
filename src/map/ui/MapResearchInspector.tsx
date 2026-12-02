@@ -16,6 +16,7 @@ interface Props {
   readonly polygon?: ExcavationPolygon
   readonly onClose: () => void
   readonly focusHeading?: boolean
+  readonly showOverlayContext?: boolean
   readonly children?: React.ReactNode
 }
 
@@ -62,7 +63,8 @@ function ResearchDetails({
   polygon,
   site,
   siteName,
-}: Pick<Props, 'provenance' | 'polygon'> & {
+  showOverlayContext,
+}: Pick<Props, 'provenance' | 'polygon' | 'showOverlayContext'> & {
   readonly site: ReturnType<typeof findMapSite>
   readonly siteName: string | undefined
 }): JSX.Element {
@@ -78,7 +80,9 @@ function ResearchDetails({
     <>
       <p className="map-research-inspector__type">
         {polygon
-          ? 'Excavation area'
+          ? showOverlayContext
+            ? `Selected excavation area · ${siteName ?? polygon.siteId}`
+            : 'Excavation area'
           : isMappedArea
             ? 'Mapped area'
             : 'Site location'}
@@ -120,6 +124,7 @@ export default function MapResearchInspector({
   polygon,
   onClose,
   focusHeading = true,
+  showOverlayContext,
   children,
 }: Props): JSX.Element {
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -160,6 +165,7 @@ export default function MapResearchInspector({
         polygon={polygon}
         site={site}
         siteName={siteName}
+        showOverlayContext={showOverlayContext}
       />
       {children}
     </section>
