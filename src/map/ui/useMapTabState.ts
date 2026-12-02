@@ -13,6 +13,7 @@ import useMapTools from 'map/ui/useMapTools'
 import useMapPanelAvailability from 'map/ui/useMapPanelAvailability'
 import useMapVisualization from 'map/ui/useMapVisualization'
 import useMapMeasurement from 'map/ui/useMapMeasurement'
+import useMapSpatialSearch from 'map/ui/useMapSpatialSearch'
 import useMapResearchSelection from 'map/ui/useMapResearchSelection'
 import useMapLinkedAreaSelection from 'map/ui/useMapLinkedAreaSelection'
 import useMapLinkedTablets from 'map/ui/useMapLinkedTablets'
@@ -86,12 +87,18 @@ export default function useMapTabState(
   const fragmentMapData = useMapLinkedTablets({
     findspotService,
     polygons,
-    isVisible: experience.showExcavationAreas,
+    isVisible:
+      experience.showExcavationAreas || panel.active === 'spatial-search',
     selectedAreaId: research.selectedAreaId,
   })
   const isMeasurementActive =
     panel.active === 'measurement' && !isBackgroundUnavailable
-  const isInteractionEnabled = !isMeasurementActive
+  const isSpatialSearchActive =
+    panel.active === 'spatial-search' &&
+    canShowExcavationAreas &&
+    !isExcavationAreasUnavailable &&
+    !isBackgroundUnavailable
+  const isInteractionEnabled = !(isMeasurementActive || isSpatialSearchActive)
   const mapRef = useFindspotMap(mapContainer, filteredProvenances, {
     camera,
     onMapBackgroundErrorChange: setIsBackgroundUnavailable,
@@ -112,8 +119,8 @@ export default function useMapTabState(
     paint: visualization.paint,
     values: visualization.values,
     onAvailabilityChange: setIsRenderedAreasUnavailable,
-    retryVersion: areasRetryVersion,
     isInteractionEnabled,
+    retryVersion: areasRetryVersion,
   })
   useMapContainerResize(mapContainer, mapRef)
   useEffect(() => {
@@ -130,6 +137,12 @@ export default function useMapTabState(
       canShowExcavationAreas && !isRenderedAreasUnavailable,
     isBackgroundUnavailable,
   })
+  const spatialSearch = useMapSpatialSearch(
+    mapRef,
+    isSpatialSearchActive,
+    polygonIndex,
+    fragmentMapData,
+  )
   const measurement = useMapMeasurement(
     mapRef,
     isMeasurementActive,
@@ -180,10 +193,11 @@ export default function useMapTabState(
     fragmentMapData,
     polygonIndex,
     visualization,
-    measurement,
     isMeasurementActive,
     historicalMap,
     excavationPolygons: sortedExcavationPolygons(polygonIndex),
+    measurement,
+    spatialSearch,
     resetView,
     retryAreas,
     inspectSite,

@@ -7,6 +7,7 @@ import MapPanelDock from 'map/ui/MapPanelDock'
 import MapInspector from 'map/ui/MapInspector'
 import MapVisualizationControl from 'map/ui/MapVisualizationControl'
 import MapMeasurePanel from 'map/ui/MapMeasurePanel'
+import MapSpatialSearchPanel from 'map/ui/MapSpatialSearchPanel'
 import MapHistoricalMaps from 'map/ui/MapHistoricalMaps'
 import MapHistoricalMapInfo from 'map/ui/MapHistoricalMapInfo'
 import type { MapPanelDefinition } from 'map/ui/MapToolbar'
@@ -39,6 +40,20 @@ export default function MapResearchSidebar({
       isSupported: !state.isBackgroundUnavailable,
       onKeyDown: state.measurement.handleKeyDown,
       render: () => <MapMeasurePanel measurement={state.measurement} />,
+    },
+    {
+      id: 'spatial-search',
+      label: 'Search area',
+      isSupported:
+        state.canShowExcavationAreas &&
+        !state.isExcavationAreasUnavailable &&
+        !state.isBackgroundUnavailable,
+      render: () => (
+        <MapSpatialSearchPanel
+          spatialSearch={state.spatialSearch}
+          findspots={state.fragmentMapData.findspots}
+        />
+      ),
     },
     {
       id: 'historical-maps',
