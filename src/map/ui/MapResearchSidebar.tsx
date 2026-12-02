@@ -6,6 +6,9 @@ import MapExcavationBrowser from 'map/ui/MapExcavationBrowser'
 import MapPanelDock from 'map/ui/MapPanelDock'
 import MapInspector from 'map/ui/MapInspector'
 import MapVisualizationControl from 'map/ui/MapVisualizationControl'
+import MapMeasurePanel from 'map/ui/MapMeasurePanel'
+import MapHistoricalMaps from 'map/ui/MapHistoricalMaps'
+import MapHistoricalMapInfo from 'map/ui/MapHistoricalMapInfo'
 import type { MapPanelDefinition } from 'map/ui/MapToolbar'
 import { FindspotEmptyState, FindspotSearchList } from 'map/ui/FindspotResults'
 
@@ -30,14 +33,39 @@ export default function MapResearchSidebar({
         />
       ),
     },
+    {
+      id: 'measurement',
+      label: 'Measure',
+      isSupported: !state.isBackgroundUnavailable,
+      onKeyDown: state.measurement.handleKeyDown,
+      render: () => <MapMeasurePanel measurement={state.measurement} />,
+    },
+    {
+      id: 'historical-maps',
+      label: 'Historical maps',
+      isSupported: state.historicalMap.enabled,
+      render: () => <MapHistoricalMaps {...state.historicalMap} />,
+    },
   ]
   return (
     <aside className="map-research-panel" aria-label="Site research">
-      <MapPanelDock panel={state.panel} panels={panels} />
+      <MapPanelDock
+        panel={state.panel}
+        panels={panels}
+        status={
+          state.historicalMap.enabled && (
+            <MapHistoricalMapInfo
+              tool={state.historicalMap}
+              panelOpen={state.panel.active === 'historical-maps'}
+            />
+          )
+        }
+      />
       <MapSelectionInspector
         research={state.research}
         provenances={state.provenances}
         polygonIndex={state.polygonIndex}
+        showOverlayContext={state.historicalMap.selected !== undefined}
         renderAreaDetails={(polygon) => (
           <MapInspector
             key={polygon.polygonId}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import type { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import useFindspotMap from 'map/maplibre/useFindspotMap'
+import useHistoricalMapTool from 'map/ui/useHistoricalMapTool'
 import useMapSourceData from 'map/maplibre/useMapSourceData'
 import useExcavationAreas from 'map/maplibre/useExcavationAreas'
 import useExcavationPolygonIndex from 'map/maplibre/useExcavationPolygonIndex'
@@ -11,6 +12,7 @@ import useMapExperience from 'map/ui/useMapExperience'
 import useMapTools from 'map/ui/useMapTools'
 import useMapPanelAvailability from 'map/ui/useMapPanelAvailability'
 import useMapVisualization from 'map/ui/useMapVisualization'
+import useMapMeasurement from 'map/ui/useMapMeasurement'
 import useMapResearchSelection from 'map/ui/useMapResearchSelection'
 import useMapLinkedAreaSelection from 'map/ui/useMapLinkedAreaSelection'
 import useMapLinkedTablets from 'map/ui/useMapLinkedTablets'
@@ -87,11 +89,15 @@ export default function useMapTabState(
     isVisible: experience.showExcavationAreas,
     selectedAreaId: research.selectedAreaId,
   })
+  const isMeasurementActive =
+    panel.active === 'measurement' && !isBackgroundUnavailable
+  const isInteractionEnabled = !isMeasurementActive
   const mapRef = useFindspotMap(mapContainer, filteredProvenances, {
     camera,
     onMapBackgroundErrorChange: setIsBackgroundUnavailable,
     onFindspotSelect: research.selectSite,
     onExcavationSelect: research.selectArea,
+    isInteractionEnabled,
   })
   useMapSourceData(mapRef, filteredProvenances, camera)
   const visualization = useMapVisualization(
@@ -107,6 +113,7 @@ export default function useMapTabState(
     values: visualization.values,
     onAvailabilityChange: setIsRenderedAreasUnavailable,
     retryVersion: areasRetryVersion,
+    isInteractionEnabled,
   })
   useMapContainerResize(mapContainer, mapRef)
   useEffect(() => {
@@ -116,12 +123,18 @@ export default function useMapTabState(
       fitExcavationArea(mapRef.current, polygonIndex, polygonId)
     }
   }, [mapRef, polygonIndex, research.selectedAreaId])
+  const historicalMap = useHistoricalMapTool(mapRef, camera.claim, experience)
   useMapFeatureSelection(mapRef, research.selectedSiteId, areasRetryVersion)
   useMapPanelAvailability(panel, {
     canShowExcavationAreas:
       canShowExcavationAreas && !isRenderedAreasUnavailable,
     isBackgroundUnavailable,
   })
+  const measurement = useMapMeasurement(
+    mapRef,
+    isMeasurementActive,
+    panel.close,
+  )
   const resetView = useCallback(() => {
     camera.claim()
     resetMapCamera(mapRef.current)
@@ -167,6 +180,9 @@ export default function useMapTabState(
     fragmentMapData,
     polygonIndex,
     visualization,
+    measurement,
+    isMeasurementActive,
+    historicalMap,
     excavationPolygons: sortedExcavationPolygons(polygonIndex),
     resetView,
     retryAreas,

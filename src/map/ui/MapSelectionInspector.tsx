@@ -13,11 +13,13 @@ export default function MapSelectionInspector({
   provenances,
   polygonIndex,
   renderAreaDetails,
+  showOverlayContext,
 }: {
   readonly research: ReturnType<typeof useMapResearchSelection>
   readonly provenances: readonly ProvenanceRecord[]
   readonly polygonIndex: ExcavationPolygonIndex
   readonly renderAreaDetails?: (polygon: ExcavationPolygon) => React.ReactNode
+  readonly showOverlayContext?: boolean
 }): JSX.Element | null {
   const { selection, selectedSiteId, selectedAreaId, close, focusInspector } =
     research
@@ -37,6 +39,7 @@ export default function MapSelectionInspector({
           provenance={provenances.find(({ id }) => id === selectedSiteId)}
           polygon={polygon ?? undefined}
           focusHeading={focusInspector}
+          showOverlayContext={showOverlayContext}
           onClose={close}
         >
           {polygon && renderAreaDetails ? renderAreaDetails(polygon) : null}
