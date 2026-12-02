@@ -3,6 +3,7 @@ export type MapPanelId =
   | 'measurement'
   | 'spatial-search'
   | 'historical-maps'
+  | 'export'
 
 export type ActiveMapPanel = MapPanelId | null
 
