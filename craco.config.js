@@ -271,6 +271,17 @@ function configureRule(rule) {
 function configureDevServer(devServerConfig) {
   const { https, onBeforeSetupMiddleware, onAfterSetupMiddleware, ...config } =
     devServerConfig
+  if (process.env.REACT_APP_ENABLE_HISTORICAL_MAPS === 'true') {
+    config.static = [
+      ...[config.static].flat().filter(Boolean),
+      {
+        directory: path.resolve(__dirname, '.historical-map-assets'),
+        publicPath: '/historical-maps',
+        serveIndex: false,
+        watch: false,
+      },
+    ]
+  }
   return {
     ...config,
     server: https

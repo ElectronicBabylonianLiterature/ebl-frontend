@@ -2,7 +2,6 @@ import type { FeatureCollection, Position } from 'geojson'
 import type {
   AddLayerObject,
   GeoJSONSource,
-  GeoJSONSourceSpecification,
   Map as MapLibreMap,
 } from 'maplibre-gl'
 import {
@@ -13,14 +12,6 @@ import {
 export const MEASUREMENT_SOURCE_ID = 'ebl-measurement'
 export const MEASUREMENT_LINE_LAYER_ID = 'ebl-measurement-line'
 export const MEASUREMENT_POINT_LAYER_ID = 'ebl-measurement-point'
-
-function emptyCollection(): FeatureCollection {
-  return { type: 'FeatureCollection', features: [] }
-}
-
-function measurementSource(): GeoJSONSourceSpecification {
-  return { type: 'geojson', data: emptyCollection() }
-}
 
 const lineLayer: AddLayerObject = {
   id: MEASUREMENT_LINE_LAYER_ID,
@@ -45,14 +36,6 @@ const pointLayer: AddLayerObject = {
     'circle-stroke-color': '#ffffff',
     'circle-stroke-width': 1,
   },
-}
-
-export function addMeasurementLayers(map: MapLibreMap): void {
-  if (!map.getSource(MEASUREMENT_SOURCE_ID)) {
-    map.addSource(MEASUREMENT_SOURCE_ID, measurementSource())
-  }
-  if (!map.getLayer(MEASUREMENT_LINE_LAYER_ID)) map.addLayer(lineLayer)
-  if (!map.getLayer(MEASUREMENT_POINT_LAYER_ID)) map.addLayer(pointLayer)
 }
 
 export function removeMeasurementLayers(map: MapLibreMap): void {
@@ -94,13 +77,18 @@ export function measurementCollection(
   }
 }
 
-export function updateMeasurementGeometry(
+export function syncMeasurementGeometry(
   map: MapLibreMap,
   mode: MeasurementMode,
   positions: readonly Position[],
 ): void {
-  const source = map.getSource(MEASUREMENT_SOURCE_ID) as
-    | GeoJSONSource
-    | undefined
-  source?.setData(measurementCollection(mode, positions))
+  const source = map.getSource<GeoJSONSource>(MEASUREMENT_SOURCE_ID)
+  if (!source && !map.getStyle()) return
+
+  const data = measurementCollection(mode, positions)
+  if (source) source.setData(data)
+  else map.addSource(MEASUREMENT_SOURCE_ID, { type: 'geojson', data })
+
+  if (!map.getLayer(MEASUREMENT_LINE_LAYER_ID)) map.addLayer(lineLayer)
+  if (!map.getLayer(MEASUREMENT_POINT_LAYER_ID)) map.addLayer(pointLayer)
 }

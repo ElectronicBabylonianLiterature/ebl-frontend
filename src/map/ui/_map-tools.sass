@@ -20,10 +20,79 @@
     color: $ebl-color-text-secondary
     font-size: .85rem
 
+.map-experience .map-historical
+  &__controls,
+  &__overview
+    display: grid
+    gap: .375rem
+    line-height: 1.35
+
+  &__controls p,
+  &__overview p,
+  &__status
+    margin: 0
+    line-height: 1.35
+    overflow-wrap: anywhere
+
+  &__context,
+  &__overview,
+  &__source,
+  &__status
+    font-size: .875rem
+    color: $ebl-color-text-secondary
+
+  &__title
+    font-size: .875rem
+    font-weight: 600
+    color: $ebl-color-text-primary
+
+  &__controls .form-label
+    margin-bottom: .15rem
+
+  &__controls .btn
+    transition: none
+
+  &__comparison
+    display: flex
+    flex-wrap: wrap
+    align-items: end
+    gap: .25rem .75rem
+
+  &__opacity
+    flex: 1 1 7rem
+    min-width: 0
+
+    .form-range
+      display: block
+
+  &__source
+    summary
+      padding-block: .25rem
+      cursor: pointer
+
+      &:focus-visible
+        outline: 3px solid $ebl-color-brand-primary-dark
+        outline-offset: 3px
+
+    p + p
+      margin-top: .35rem
+
+  @media (pointer: coarse)
+    &__controls .form-select,
+    &__opacity .form-range,
+    &__source summary
+      min-block-size: 2.75rem
+
+    &__source summary
+      align-content: center
+
 .map-measure
   display: grid
   gap: 0.5rem
   font-size: 0.85rem
+
+  .btn-group .btn
+    transition: none
 
   &__value
     margin: 0
@@ -42,3 +111,62 @@
     margin: 0
     color: $ebl-color-text-secondary
     font-size: 0.78rem
+
+.map-measure-placement
+  position: absolute
+  inset: 0
+  z-index: 1
+  pointer-events: none
+
+  &__reticle
+    position: absolute
+    inset-inline-start: 50%
+    inset-block-start: 50%
+    inline-size: 1rem
+    block-size: 1rem
+    border: 2px solid $ebl-color-text-primary
+    border-radius: 50%
+    box-shadow: 0 0 0 2px $ebl-color-surface-primary
+    transform: translate(-50%, -50%)
+
+  &__controls
+    display: none
+
+  ~ .map-stage__container .maplibregl-interactive
+    cursor: crosshair
+
+@media (max-width: $ebl-breakpoint-md-max) and (max-height: 700px)
+  .map-measure__add.btn
+    display: none
+
+  .map-measure-placement
+    &__controls
+      display: grid
+      justify-items: center
+      gap: .25rem
+      position: absolute
+      inset-inline-start: 50%
+      inset-block-start: calc(50% + 1rem)
+      max-inline-size: calc(100% - 2rem)
+      transform: translateX(-50%)
+
+    &__add.btn,
+    &__value
+      background: $ebl-color-surface-primary
+      color: $ebl-color-text-primary
+
+    &__add.btn
+      min-block-size: 2.75rem
+      min-inline-size: 2.75rem
+      pointer-events: auto
+
+    &__value
+      margin: 0
+      padding: .2rem .5rem
+      border: 1px solid $ebl-color-border-default
+      border-radius: .25rem
+      font-size: .85rem
+      font-weight: 600
+      line-height: 1.35
+      text-align: center
+      overflow-wrap: break-word

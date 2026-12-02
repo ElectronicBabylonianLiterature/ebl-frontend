@@ -7,6 +7,7 @@ export interface MapPanelDefinition {
   readonly label: string
   readonly isSupported: boolean
   readonly render: () => JSX.Element
+  readonly onKeyDown?: React.KeyboardEventHandler<HTMLElement>
 }
 
 export const MAP_PANEL_CONTAINER_ID = 'map-research-tool-panel'

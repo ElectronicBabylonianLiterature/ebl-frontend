@@ -9,6 +9,7 @@ import MapExperienceHeader from 'map/ui/MapExperienceHeader'
 import MapLayerControls from 'map/ui/MapLayerControls'
 import MapStage from 'map/ui/MapStage'
 import MapLegend from 'map/ui/MapLegend'
+import { MapMeasurePlacement } from 'map/ui/MapMeasurePanel'
 import MapResearchSidebar from 'map/ui/MapResearchSidebar'
 import FindspotFilterInput from 'map/ui/FindspotFilterInput'
 import type { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
@@ -72,6 +73,11 @@ function LoadedMapTab({
           isBackgroundUnavailable={state.isBackgroundUnavailable}
           describedById="findspot-map-description"
           showFallbackHint
+          overlay={
+            state.isMeasurementActive ? (
+              <MapMeasurePlacement measurement={state.measurement} />
+            ) : null
+          }
           legend={
             state.showExcavationAreas ? (
               <MapLegend

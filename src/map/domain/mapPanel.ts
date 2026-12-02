@@ -1,4 +1,8 @@
-export type MapPanelId = 'visualization' | 'measurement' | 'spatial-search'
+export type MapPanelId =
+  | 'visualization'
+  | 'measurement'
+  | 'spatial-search'
+  | 'historical-maps'
 
 export type ActiveMapPanel = MapPanelId | null
 
