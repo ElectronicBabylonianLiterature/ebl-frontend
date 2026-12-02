@@ -96,6 +96,28 @@ it('omits unsupported fields and links for an unknown site', () => {
   expect(screen.queryByText('Archaeological site')).not.toBeInTheDocument()
 })
 
+it.each([
+  ['uruk', 'Uruk'],
+  ['unknown', 'unknown'],
+])(
+  'distinguishes the %s excavation area from the historical overlay',
+  (siteId, label) => {
+    render(
+      <MemoryRouter>
+        <MapResearchInspector
+          selectionId="area:1"
+          polygon={polygon({ siteId })}
+          showOverlayContext
+          onClose={jest.fn()}
+        />
+      </MemoryRouter>,
+    )
+    expect(
+      screen.getByText(`Selected excavation area · ${label}`),
+    ).toBeVisible()
+  },
+)
+
 it('distinguishes a provenance area without adding unsupported metadata', () => {
   render(
     <MemoryRouter>

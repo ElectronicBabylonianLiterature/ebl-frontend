@@ -41,7 +41,11 @@ export default function MapPanelDock({
         <section
           id={MAP_PANEL_CONTAINER_ID}
           aria-label={activePanel.label}
-          className="map-research-tools__panel"
+          className={
+            activePanel.id === 'historical-maps'
+              ? 'map-research-tools__panel map-research-tools__panel--historical'
+              : 'map-research-tools__panel'
+          }
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !event.defaultPrevented) {
               event.stopPropagation()

@@ -50,7 +50,8 @@ export default function MapLegend({ mode, legend }: Props): JSX.Element {
         ref={toggleRef}
         type="button"
         size="sm"
-        variant="outline-secondary"
+        variant="light"
+        className="map-legend__toggle"
         aria-expanded={isExpanded}
         aria-controls={isExpanded ? 'map-legend-body' : undefined}
         onClick={() => setIsExpanded((current) => !current)}
