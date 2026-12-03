@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '24'
+          cache: yarn
+          cache-dependency-path: yarn.lock
 
       - name: Install canvas build dependencies
         run: |
@@ -62,6 +64,10 @@ jobs:
           done
           echo "::error::yarn install failed after 3 attempts."
           exit 1
+
+      - name: Verify native canvas
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node -e "require('canvas').createCanvas(1, 1)"
 
       - name: No bluebird
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
