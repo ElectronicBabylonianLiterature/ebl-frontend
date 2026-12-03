@@ -4,10 +4,16 @@ import {
   fromFindspotDto,
 } from 'fragmentarium/domain/archaeologyDtos'
 import { JsonApiClient } from 'http/JsonApiClient'
+import { isNotFoundError } from 'http/ApiClient'
 import {
   FindspotMapData,
   FindspotMapDataResponseDto,
+  isMapFindspotId,
 } from 'fragmentarium/domain/findspotMapData'
+import {
+  type FindspotMapLocation,
+  requireFindspotMapLocation,
+} from 'fragmentarium/domain/findspotMapLocation'
 import {
   IncompatibleFindspotMapDataError,
   requireCompatibleFindspotMapDataResponse,
@@ -20,6 +26,7 @@ import {
 
 export interface FindspotRepository {
   fetchFindspots(signal?: AbortSignal): Promise<Findspot[]>
+  fetchMapLocation(findspotId: number): Promise<FindspotMapLocation | null>
   fetchMapData(
     siteParam: string,
     signal?: AbortSignal,
@@ -36,6 +43,24 @@ export class ApiFindspotRepository implements FindspotRepository {
         FindspotDto[]
       >('/findspots', false, ...(signal ? [signal] : []))
       .then((findspots) => findspots.map(fromFindspotDto))
+  }
+
+  async fetchMapLocation(
+    findspotId: number,
+  ): Promise<FindspotMapLocation | null> {
+    if (!isMapFindspotId(findspotId)) return null
+    try {
+      const response = await this.apiClient.fetchJson(
+        `/findspots/${findspotId}/map-location`,
+        false,
+        undefined,
+        { reportNotFound: false },
+      )
+      return requireFindspotMapLocation(response, findspotId)
+    } catch (error) {
+      if (isNotFoundError(error)) return null
+      throw error
+    }
   }
 
   fetchMapData(

@@ -8,6 +8,18 @@ import ErrorReporterContext, { type ErrorReporter } from 'ErrorReporterContext'
 import MapTab from 'map/ui/MapTab'
 import LocationDisplay from 'test-support/LocationDisplay'
 
+jest.mock('map/domain/excavationPolygonIndex', () => {
+  const index = jest.requireActual<
+    typeof import('map/domain/excavationPolygonIndex')
+  >('map/domain/excavationPolygonIndex')
+
+  // Each test controls the response for an independent visit to the map.
+  return {
+    ...index,
+    loadExcavationPolygonIndex: index.fetchExcavationPolygonIndex,
+  }
+})
+
 export const mockCaptureException = jest.fn()
 
 export const mockErrorReporter: ErrorReporter = {

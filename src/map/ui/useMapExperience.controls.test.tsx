@@ -28,7 +28,10 @@ it('persists terrain controls without resetting other research URL state', async
     }),
   )
   await waitFor((): void =>
-    expect(result.current.selection?.polygonId).toBe('area-a'),
+    expect(result.current.selection).toEqual({
+      type: 'excavation-area',
+      polygonId: 'area-a',
+    }),
   )
   act((): void => result.current.setTerrain(false))
   await waitFor((): void => {

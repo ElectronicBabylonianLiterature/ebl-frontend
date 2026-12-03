@@ -9,12 +9,14 @@ const POLYGON_INDEX = new Map()
 export function Harness({
   isVisible = true,
   selectedPolygonId = null,
+  selectedPolygonIds,
   values,
   onSelectPolygon = jest.fn(),
   onAvailabilityChange,
 }: {
   readonly isVisible?: boolean
   readonly selectedPolygonId?: string | null
+  readonly selectedPolygonIds?: readonly string[]
   readonly values?: PolygonVisualizationValues
   readonly onSelectPolygon?: (polygonId: string) => void
   readonly onAvailabilityChange?: (isUnavailable: boolean) => void
@@ -25,7 +27,8 @@ export function Harness({
   useExcavationAreas(mapRef, {
     isVisible,
     polygonIndex: POLYGON_INDEX,
-    selectedPolygonId,
+    selectedPolygonIds:
+      selectedPolygonIds ?? (selectedPolygonId ? [selectedPolygonId] : []),
     values,
     onSelectPolygon,
     onAvailabilityChange,
@@ -38,7 +41,7 @@ export function OwnerTeardownHarness(): null {
   useExcavationAreas(mapRef, {
     isVisible: true,
     polygonIndex: POLYGON_INDEX,
-    selectedPolygonId: null,
+    selectedPolygonIds: [],
     onSelectPolygon: jest.fn(),
   })
   return null

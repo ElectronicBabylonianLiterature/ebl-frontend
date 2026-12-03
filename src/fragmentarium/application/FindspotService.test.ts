@@ -5,6 +5,7 @@ import { testDelegation, TestData } from 'test-support/utils'
 const findspotRepository = {
   fetchFindspots: jest.fn(),
   fetchMapData: jest.fn(),
+  fetchMapLocation: jest.fn(),
 }
 const findspotService = new FindspotService(findspotRepository)
 const expectedFindspots = findspotFactory.buildList(3)

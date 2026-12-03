@@ -32,7 +32,7 @@ function Harness({
   useExcavationAreas(mapRef, {
     isVisible: true,
     polygonIndex: index,
-    selectedPolygonId: null,
+    selectedPolygonIds: [],
   })
   return null
 }

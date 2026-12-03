@@ -2,7 +2,10 @@ import { useCallback, useEffect } from 'react'
 import {
   type ExcavationPolygonIndex,
   findExcavationPolygon,
+  resolveExcavationAreaGroup,
 } from 'map/domain/excavationPolygonIndex'
+import type { BoundingBox } from 'map/domain/mapGeometry'
+import { mapSelectionPolygonIds } from 'map/domain/mapSelection'
 import type { MapExperience } from 'map/ui/useMapExperience'
 import type useMapResearchSelection from 'map/ui/useMapResearchSelection'
 
@@ -17,12 +20,12 @@ interface Options {
   readonly polygonIndex: ExcavationPolygonIndex
   readonly isLoaded: boolean
   readonly error: Error | null
-  readonly onSelectFromUrl?: (polygonId: string) => void
+  readonly onSelectFromUrl?: (bounds: BoundingBox) => void
 }
 
 type LinkedResearch = Pick<
   ResearchSelection,
-  'selectedAreaId' | 'selectArea' | 'close' | 'clear'
+  'selectedAreaIds' | 'selectAreas' | 'close' | 'clear'
 >
 
 function clearLinkedResearch(research: LinkedResearch): void {
@@ -34,7 +37,7 @@ function clearLinkedResearch(research: LinkedResearch): void {
 }
 
 function synchronizeLinkedArea(
-  polygonId: string | null,
+  polygonIds: readonly string[],
   setSelection: MapExperience['setSelection'],
   research: LinkedResearch,
   {
@@ -44,19 +47,33 @@ function synchronizeLinkedArea(
     onSelectFromUrl,
   }: Pick<Options, 'polygonIndex' | 'isLoaded' | 'error' | 'onSelectFromUrl'>,
 ): void {
-  if (polygonId === null) {
-    if (research.selectedAreaId !== null) clearLinkedResearch(research)
+  if (polygonIds.length === 0) {
+    if (research.selectedAreaIds.length) clearLinkedResearch(research)
     return
   }
   if (!isLoaded || error !== null) return
-  if (!findExcavationPolygon(polygonIndex, polygonId)) {
+  const firstPolygon = findExcavationPolygon(polygonIndex, polygonIds[0])
+  const group =
+    firstPolygon && polygonIds.length > 1
+      ? resolveExcavationAreaGroup(
+          polygonIndex,
+          firstPolygon.siteId,
+          polygonIds,
+        )
+      : null
+  if (!firstPolygon || (polygonIds.length > 1 && !group)) {
     setSelection(null)
-    if (research.selectedAreaId !== null) clearLinkedResearch(research)
+    if (research.selectedAreaIds.length) clearLinkedResearch(research)
     return
   }
-  if (research.selectedAreaId !== polygonId) {
-    onSelectFromUrl?.(polygonId)
-    research.selectArea(polygonId, document.body, false)
+  const selected = research.selectedAreaIds
+  if (
+    polygonIds.length !== selected.length ||
+    polygonIds.some((id, index) => id !== selected[index])
+  ) {
+    const bounds = group?.bounds ?? firstPolygon.bounds
+    if (bounds) onSelectFromUrl?.(bounds)
+    research.selectAreas(polygonIds, document.body, false)
   }
 }
 
@@ -68,22 +85,22 @@ export default function useMapLinkedAreaSelection({
   error,
   onSelectFromUrl,
 }: Options) {
-  const polygonId = experience.selection?.polygonId ?? null
-  const { setSelection } = experience
-  const { selectedAreaId, selectArea, selectSite, close, clear } = research
+  const { selection, setSelection } = experience
+  const { selectedAreaIds, selectArea, selectAreas, selectSite, close, clear } =
+    research
   useEffect(
     () =>
       synchronizeLinkedArea(
-        polygonId,
+        mapSelectionPolygonIds(selection),
         setSelection,
-        { selectedAreaId, selectArea, close, clear },
+        { selectedAreaIds, selectAreas, close, clear },
         { polygonIndex, isLoaded, error, onSelectFromUrl },
       ),
     [
-      polygonId,
+      selection,
       setSelection,
-      selectedAreaId,
-      selectArea,
+      selectedAreaIds,
+      selectAreas,
       close,
       clear,
       polygonIndex,

@@ -4,6 +4,7 @@ import type { FeatureCollection } from 'geojson'
 import {
   EXCAVATION_POLYGON_GEOJSON_URL,
   fetchExcavationPolygonIndex,
+  loadExcavationPolygonIndex,
 } from 'map/domain/excavationPolygonIndex'
 import { featureCollection, polygonFeature } from 'test-support/map-fixtures'
 
@@ -100,5 +101,20 @@ describe('fetchExcavationPolygonIndex', () => {
     await expect(fetchExcavationPolygonIndex()).rejects.toThrow(
       'Excavation polygon assets unavailable (404)',
     )
+  })
+
+  it('shares an indexed asset between consumers and retries failed requests', async () => {
+    const json = jest.fn().mockResolvedValue(canonicalCollection)
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: true, json })
+
+    await expect(loadExcavationPolygonIndex()).rejects.toThrow('503')
+
+    const pending = loadExcavationPolygonIndex()
+    expect(loadExcavationPolygonIndex()).toBe(pending)
+    await expect(pending).resolves.toBe(await loadExcavationPolygonIndex())
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(json).toHaveBeenCalledTimes(1)
   })
 })

@@ -41,7 +41,7 @@ function Harness({
   useExcavationAreas(mapRef, {
     isVisible,
     polygonIndex: POLYGON_INDEX,
-    selectedPolygonId,
+    selectedPolygonIds: selectedPolygonId ? [selectedPolygonId] : [],
     onSelectPolygon: jest.fn(),
     values,
     paint,

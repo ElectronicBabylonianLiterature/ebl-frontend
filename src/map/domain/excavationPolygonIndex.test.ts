@@ -1,10 +1,15 @@
 import {
   buildExcavationPolygonIndex,
   findExcavationPolygon,
+  resolveExcavationAreaGroup,
   sortedExcavationPolygons,
   usablePolygonIndex,
 } from 'map/domain/excavationPolygonIndex'
-import { featureCollection, polygonFeature } from 'test-support/map-fixtures'
+import {
+  excavationPolygon,
+  featureCollection,
+  polygonFeature,
+} from 'test-support/map-fixtures'
 
 describe('buildExcavationPolygonIndex', () => {
   it('indexes multipolygons while rejecting non-polygon geometries', () => {
@@ -152,6 +157,41 @@ describe('buildExcavationPolygonIndex', () => {
       sortedExcavationPolygons(index).map(({ polygonId }) => polygonId),
     ).toEqual(['first', 'second'])
   })
+})
+
+describe('resolveExcavationAreaGroup', () => {
+  const first = excavationPolygon({ polygonId: 'assur-a' })
+  const second = excavationPolygon({
+    polygonId: 'assur-b',
+    bounds: [43.26, 35.42, 43.27, 35.43],
+  })
+  const unusable = excavationPolygon({
+    polygonId: 'assur-invalid',
+    areaSquareKm: null,
+  })
+  const otherSite = excavationPolygon({ polygonId: 'uruk-a', siteId: 'uruk' })
+  const index = new Map([
+    ['assur', [first, second, unusable]],
+    ['uruk', [otherSite]],
+  ])
+
+  it('resolves all areas and fits the combined extent', () => {
+    expect(
+      resolveExcavationAreaGroup(index, 'assur', ['assur-a', 'assur-b']),
+    ).toMatchObject({
+      polygons: [first, second],
+      bounds: [43.25, 35.42, 43.27, 35.46],
+    })
+  })
+
+  it.each(['missing', 'uruk-a', 'assur-invalid', 'assur-a'])(
+    'rejects a partial or duplicate mapping containing %s',
+    (id) => {
+      expect(
+        resolveExcavationAreaGroup(index, 'assur', ['assur-a', id]),
+      ).toBeNull()
+    },
+  )
 })
 
 it.each([

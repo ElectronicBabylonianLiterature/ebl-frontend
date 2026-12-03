@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   type ExcavationPolygonIndex,
-  fetchExcavationPolygonIndex,
+  loadExcavationPolygonIndex,
 } from 'map/domain/excavationPolygonIndex'
 
 export interface ExcavationPolygonIndexState {
@@ -28,7 +28,7 @@ export default function useExcavationPolygonIndex(): ExcavationPolygonIndexState
   useEffect(() => {
     let ignore = false
 
-    fetchExcavationPolygonIndex()
+    loadExcavationPolygonIndex()
       .then((index) => {
         if (!ignore) setState({ index, isLoaded: true, error: null })
       })

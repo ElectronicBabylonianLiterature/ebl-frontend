@@ -26,7 +26,7 @@ function Harness({
   useExcavationAreas(mapRef, {
     isVisible: true,
     polygonIndex: POLYGON_INDEX,
-    selectedPolygonId: null,
+    selectedPolygonIds: [],
     isInteractionEnabled,
     onSelectPolygon,
   })

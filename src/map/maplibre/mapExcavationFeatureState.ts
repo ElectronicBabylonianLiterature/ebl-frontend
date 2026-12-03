@@ -7,18 +7,21 @@ import {
 
 export function applySelection(
   map: MapLibreMap,
-  previousId: string | null,
-  nextId: string | null,
+  previousIds: readonly string[],
+  nextIds: readonly string[],
 ): void {
-  if (previousId && previousId !== nextId) {
-    map.setFeatureState(
-      { source: EXCAVATION_AREAS_SOURCE_ID, id: previousId },
-      { selected: false },
-    )
+  const next = new Set(nextIds)
+  for (const id of previousIds) {
+    if (!next.has(id)) {
+      map.setFeatureState(
+        { source: EXCAVATION_AREAS_SOURCE_ID, id },
+        { selected: false },
+      )
+    }
   }
-  if (nextId) {
+  for (const id of next) {
     map.setFeatureState(
-      { source: EXCAVATION_AREAS_SOURCE_ID, id: nextId },
+      { source: EXCAVATION_AREAS_SOURCE_ID, id },
       { selected: true },
     )
   }

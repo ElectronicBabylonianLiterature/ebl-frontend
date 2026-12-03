@@ -69,6 +69,7 @@ const CuneiformFragment: FunctionComponent<CuneiformFragmentProps> = ({
             <Info
               fragment={fragment}
               fragmentService={fragmentService}
+              findspotService={findspotService}
               dossiersService={dossiersService}
               afoRegisterService={afoRegisterService}
               onSave={onSave}

@@ -1,0 +1,97 @@
+@use 'src/design-tokens' as *
+
+.TabletFindspotMapPreview
+  display: block
+  margin-block: 0.45rem 0.7rem
+  border: 1px solid $ebl-color-border-subtle
+  border-radius: 6px
+  background-color: $ebl-color-surface-primary
+  line-height: 1.35
+  text-decoration: none
+
+  &__map
+    display: block
+    position: relative
+    overflow: hidden
+    height: 150px
+    border-radius: 5px 5px 0 0
+    border-bottom: 1px solid $ebl-color-border-subtle
+    background-color: $ebl-color-surface-corpus-soft
+    color: $ebl-color-text-corpus-subtle
+
+  &__geometry
+    display: block
+    width: 100%
+    height: 100%
+    fill-rule: evenodd
+    stroke-linejoin: round
+
+  &__context
+    fill: $ebl-color-border-corpus-subtle
+    stroke: $ebl-color-divider
+    stroke-width: 0.75
+
+  &__selected
+    fill: $ebl-color-brand-alpha-40
+    stroke: $ebl-color-brand-primary-dark
+    stroke-width: 1.5
+
+  &__north,
+  &__credit
+    position: absolute
+    padding: 0.1rem 0.25rem
+    border-radius: 3px
+    background-color: $ebl-color-surface-corpus-highlight
+    font-size: 0.65rem
+
+  &__north
+    inset-block-start: 0.25rem
+    inset-inline-end: 0.25rem
+    font-weight: 600
+
+  &__credit
+    inset-block-end: 0.25rem
+    inset-inline-start: 0.25rem
+
+  &__caption
+    display: grid
+    gap: 0.2rem
+    padding: 0.4rem 0.5rem
+    overflow-wrap: anywhere
+
+  &__site
+    color: $ebl-color-text-corpus-body
+
+  &__precision
+    color: $ebl-color-text-corpus-subtle
+    font-size: 0.75rem
+
+  &__detail
+    display: block
+
+  &__uncertain
+    color: $ebl-color-text-warning
+    font-weight: 600
+
+  &__action
+    color: $ebl-color-brand-primary-dark
+    font-weight: 600
+    text-decoration: underline
+    text-underline-offset: 0.15em
+
+  &:hover,
+  &:focus-visible
+    border-color: $ebl-color-brand-primary
+    text-decoration: none
+
+  &:focus-visible
+    outline: 2px solid $ebl-color-brand-primary-dark
+    outline-offset: 2px
+
+  @media (max-width: $ebl-breakpoint-md-max)
+    &__map
+      height: 165px
+
+  @media (min-width: $ebl-breakpoint-md) and (max-width: $ebl-breakpoint-lg-max)
+    &__caption
+      padding-inline: 0.25rem

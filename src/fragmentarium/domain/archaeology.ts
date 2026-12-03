@@ -120,6 +120,7 @@ export class Findspot {
     readonly context: string = '',
     readonly primaryContext: boolean | null = null,
     readonly notes: string = '',
+    readonly siteId?: string | null,
   ) {}
 
   private dateString(): string {
@@ -169,6 +170,7 @@ export class Findspot {
 export interface Archaeology {
   readonly excavationNumber?: string
   readonly site?: ExcavationSite
+  readonly siteId?: string | null
   readonly isRegularExcavation?: boolean
   readonly date?: DateRange | null
   readonly findspotId?: number | null

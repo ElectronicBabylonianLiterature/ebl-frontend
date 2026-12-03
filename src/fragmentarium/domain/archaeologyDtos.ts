@@ -30,11 +30,7 @@ function getExcavationSite(site?: SiteKey | string) {
   )
 }
 
-export function createArchaeology(
-  dto: Omit<ArchaeologyDto, 'excavationNumber'> & {
-    excavationNumber?: MuseumNumber
-  },
-): Archaeology {
+export function createArchaeology(dto: ArchaeologyReadDto): Archaeology {
   return {
     ...dto,
     excavationNumber: dto.excavationNumber
@@ -47,7 +43,14 @@ export function createArchaeology(
 
 export function toArchaeologyDto(archaeology: Archaeology): ArchaeologyDto {
   return {
-    ...archaeology,
+    ..._.pick(
+      archaeology,
+      'excavationNumber',
+      'isRegularExcavation',
+      'date',
+      'findspotId',
+      'isFindspotUncertain',
+    ),
     site: (archaeology.site?.name || '') as SiteKey,
     findspot: archaeology.findspot ? toFindspotDto(archaeology.findspot) : null,
   }
@@ -87,9 +90,25 @@ export type FindspotDto = Pick<
   plans: readonly PlanDto[]
 }
 
-export type ArchaeologyDto = Omit<Archaeology, 'site' | 'findspot'> & {
+export type ArchaeologyDto = Omit<
+  Archaeology,
+  'site' | 'siteId' | 'findspot'
+> & {
   site?: SiteKey
   findspot?: FindspotDto | null
+}
+
+type FindspotReadDto = FindspotDto & {
+  siteId?: string | null
+}
+
+export type ArchaeologyReadDto = Omit<
+  ArchaeologyDto,
+  'excavationNumber' | 'findspot'
+> & {
+  excavationNumber?: MuseumNumber
+  findspot?: FindspotReadDto | null
+  siteId?: string | null
 }
 
 export function fromPlanDto(dto: PlanDto): ExcavationPlan {
@@ -119,7 +138,7 @@ function fromDateRangeDto(dto: DateRangeDto): DateRange {
   }
 }
 
-export function fromFindspotDto(dto: FindspotDto): Findspot {
+export function fromFindspotDto(dto: FindspotReadDto): Findspot {
   return new Findspot(
     dto._id,
     getExcavationSite(dto.site),
@@ -134,12 +153,25 @@ export function fromFindspotDto(dto: FindspotDto): Findspot {
     dto.context,
     dto.primaryContext,
     dto.notes,
+    dto.siteId,
   )
 }
 
 export function toFindspotDto(findspot: Findspot): FindspotDto {
   return {
-    ..._.omit(findspot, 'id'),
+    ..._.pick(
+      findspot,
+      'sector',
+      'area',
+      'building',
+      'buildingType',
+      'levelLayerPhase',
+      'date',
+      'room',
+      'context',
+      'primaryContext',
+      'notes',
+    ),
     _id: findspot.id,
     site: (findspot.site?.name || '') as SiteKey,
     plans: findspot.plans.map(toPlanDto),

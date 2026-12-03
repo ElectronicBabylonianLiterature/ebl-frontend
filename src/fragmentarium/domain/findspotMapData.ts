@@ -1,18 +1,21 @@
 export type LocationPrecision = 'excavation-area'
 export type MatchMethod = 'curated' | 'verified-source'
 
-export interface FindspotMapDataDto {
+export interface FindspotMapLocationFields {
   readonly findspotId: number
   readonly siteId: string
   readonly siteName: string
   readonly polygonIds: readonly string[]
-  readonly accessibleFragmentCount: number
   readonly locationPrecision: LocationPrecision
   readonly matchMethod: MatchMethod
   readonly sector?: string | null
   readonly area?: string | null
   readonly building?: string | null
   readonly room?: string | null
+}
+
+export interface FindspotMapDataDto extends FindspotMapLocationFields {
+  readonly accessibleFragmentCount: number
 }
 
 export interface FindspotMapDataResponseDto {
@@ -41,20 +44,12 @@ export interface PolygonFindspotSummary {
   readonly findspots: readonly FindspotMapData[]
 }
 
-function isNonnegativeSafeInteger(value: unknown): boolean {
+export function isMapFindspotId(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
-function isNonblankString(value: unknown): boolean {
+export function isNonblankString(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== ''
-}
-
-function hasValidIdentity(dto: Record<string, unknown>): boolean {
-  return (
-    [dto.findspotId, dto.accessibleFragmentCount].every(
-      isNonnegativeSafeInteger,
-    ) && [dto.siteId, dto.siteName].every(isNonblankString)
-  )
 }
 
 function hasValidPolygonIds(value: unknown): boolean {
@@ -76,18 +71,29 @@ function hasValidLocationMetadata(dto: Record<string, unknown>): boolean {
   )
 }
 
-function isFindspotMapData(value: unknown): value is FindspotMapData {
+export function isFindspotMapLocationFields(
+  value: unknown,
+): value is FindspotMapLocationFields {
   if (!value || typeof value !== 'object') return false
   const dto = value as Record<string, unknown>
-  if (!hasValidIdentity(dto) || !hasValidPolygonIds(dto.polygonIds))
-    return false
-  return hasValidEvidence(dto) && hasValidLocationMetadata(dto)
+  return (
+    isMapFindspotId(dto.findspotId) &&
+    [dto.siteId, dto.siteName].every(isNonblankString) &&
+    hasValidPolygonIds(dto.polygonIds) &&
+    hasValidEvidence(dto) &&
+    hasValidLocationMetadata(dto)
+  )
 }
 
 export function sanitizeFindspotMapData(
   value: unknown,
 ): FindspotMapData | null {
-  if (!isFindspotMapData(value)) return null
+  if (
+    !isFindspotMapLocationFields(value) ||
+    !('accessibleFragmentCount' in value) ||
+    !isMapFindspotId(value.accessibleFragmentCount)
+  )
+    return null
   const {
     findspotId,
     siteId,

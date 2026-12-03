@@ -24,6 +24,23 @@ describe('createArchaeology', () => {
   })
 })
 
+it('preserves canonical site identity for reads and excludes it from writes', () => {
+  const serverDto = {
+    site: 'Assur',
+    siteId: 'ASSUR',
+    findspotId: 42,
+    mapLocation: { polygonIds: ['assur-a'] },
+  }
+  const archaeology = createArchaeology(serverDto)
+  expect(archaeology.siteId).toBe('ASSUR')
+  expect(toArchaeologyDto(archaeology)).toMatchObject({
+    site: 'Assur',
+    findspotId: 42,
+  })
+  expect(toArchaeologyDto(archaeology)).not.toHaveProperty('siteId')
+  expect(toArchaeologyDto(archaeology)).not.toHaveProperty('mapLocation')
+})
+
 describe('fromFindspotDto', () => {
   it('keeps an open-ended date range without an end', () => {
     const findspotDto = toFindspotDto(
@@ -46,6 +63,7 @@ it.each([null, { polygonIds: ['assur-area'], precision: 'area' }])(
   (mapLocation) => {
     const serverFindspot = {
       ...toFindspotDto(findspotFactory.build({ plans: [] })),
+      siteId: 'ASSUR',
       mapLocation,
     }
     expect(toFindspotDto(fromFindspotDto(serverFindspot))).not.toHaveProperty(
@@ -56,7 +74,9 @@ it.each([null, { polygonIds: ['assur-area'], precision: 'area' }])(
       findspot: serverFindspot,
     })
     const writeDto = toArchaeologyDto(archaeology)
+    expect(archaeology.findspot?.siteId).toBe('ASSUR')
     expect(writeDto.findspotId).toBe(serverFindspot._id)
     expect(writeDto.findspot).not.toHaveProperty('mapLocation')
+    expect(writeDto.findspot).not.toHaveProperty('siteId')
   },
 )
