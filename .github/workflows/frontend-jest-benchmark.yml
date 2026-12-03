@@ -1,0 +1,52 @@
+name: Frontend Jest benchmark
+
+on:
+  push:
+    branches: [perf/frontend-test-ci-optimization]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: ${{ matrix.mode }} ${{ matrix.trial }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3]
+        mode: [serial, workers]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install canvas build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libcairo2-dev libgif-dev libjpeg-dev libpango1.0-dev libpixman-1-dev time
+      - name: Install locked dependencies
+        run: |
+          for attempt in 1 2 3; do
+            yarn install --dev --frozen-lockfile && exit 0
+            if [[ "$attempt" != 3 ]]; then sleep 10; fi
+          done
+          exit 1
+      - name: Measure full Jest coverage suite
+        env:
+          BENCH_MODE: ${{ matrix.mode }}
+          BENCH_TRIAL: ${{ matrix.trial }}
+        run: bash scripts/ci-benchmark/capture.sh "$BENCH_MODE" "$RUNNER_TEMP/ebl-benchmark"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: jest-${{ matrix.mode }}-${{ matrix.trial }}
+          path: ${{ runner.temp }}/ebl-benchmark/summary.json
+          if-no-files-found: error
+          retention-days: 7

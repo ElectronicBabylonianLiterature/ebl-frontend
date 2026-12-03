@@ -1,0 +1,588 @@
+{
+  "environment": "local",
+  "startingMaster": "2d8782b76101567c70ff2ab8ef67c4fb34ed10f4",
+  "trials": [
+    {
+      "cacheCase": "diagnostic",
+      "mode": "diagnostic",
+      "trial": null,
+      "sha": "2d8782b76101567c70ff2ab8ef67c4fb34ed10f4",
+      "runId": null,
+      "node": "v24.22.3",
+      "yarn": "1.22.22",
+      "platform": {
+        "image": "Debian bookworm container",
+        "imageVersion": null,
+        "arch": "x64",
+        "cpu": "12th Gen Intel(R) Core(TM) i9-12900KF",
+        "availableCpus": 4,
+        "memoryBytes": 33541996544
+      },
+      "config": {
+        "workers": 1,
+        "detectOpenHandles": true,
+        "forceExit": false,
+        "coverageProvider": "babel",
+        "thresholdSha256": "62e8e5f7910260eeb526a36eb7228a34a04ca34eaf354f35314afcd1a4a83cd6",
+        "scopedKeys": 147
+      },
+      "wallSeconds": 523.64,
+      "peakProcessRssKiB": 1679684,
+      "sampledProcessTreeRssKiB": 1846632,
+      "userCpuSeconds": 620.82,
+      "systemCpuSeconds": 33.23,
+      "oomKills": 0,
+      "exit": 0,
+      "snapshotsUnchanged": true,
+      "snapshotFileIdentitySha256": "f502578b2766cc8c62a478fb0188d5ca26bfc1cf4a67f081d8e0024d8fccf37b",
+      "warningLines": [],
+      "jest": {
+        "success": true,
+        "totalSuites": 1125,
+        "passedSuites": 1125,
+        "totalTests": 9248,
+        "passedTests": 9248,
+        "pendingTests": 0,
+        "todoTests": 0,
+        "failedCases": [],
+        "suiteStatusSha256": "38f2f6f2bbc5fe6ccfe175eeb39e4d7a9ff353ee3f562fd213e3682b86e82194",
+        "resultOrderSha256": "ea66400d3e0a38798275ca6a296be33bdd7f1d6851763c3f5dec46d638458429",
+        "discoverySha256": "26b6e3b4ec9ea81b6e940ee69741a206f70067ad66c00d8dfaae4a0bbd745e23",
+        "ranFullManifest": true,
+        "caseStatusSha256": "5fd861d7525c9f67273e3fe7e126e968fbe083a1d9cf4daa1fac5b224ca09510",
+        "rawCaseStatusSha256": "089680fb2eaf2ed3c9b585b769dfb6a8583af5585c5216ad0800eacc61c4b053",
+        "normalizedDistinctCountMatches": true,
+        "snapshots": {
+          "added": 0,
+          "didUpdate": false,
+          "failure": false,
+          "filesAdded": 0,
+          "filesRemoved": 0,
+          "filesRemovedList": [],
+          "filesUnmatched": 0,
+          "filesUpdated": 0,
+          "matched": 46,
+          "total": 46,
+          "unchecked": 0,
+          "uncheckedKeysByFile": [],
+          "unmatched": 0,
+          "updated": 0
+        }
+      },
+      "coverage": {
+        "files": 1234,
+        "sourceLocationsSha256": "94bc51c3d572017c89c848dc0dcd196c0dd2ffcde3bf85efc578de42ba335d40",
+        "rawCountsSha256": "d1078dcba9f57478e81625f1dee79b16a5309358b0955a6d4ee599a2dd8a6d0c",
+        "coveredLocationsSha256": "9a579469d69460c97d71085ed374e251e6b91ab28169f1881066ab699f04ac1e",
+        "allFiles": {
+          "lines": {
+            "total": 17780,
+            "covered": 17623,
+            "skipped": 0,
+            "pct": 99.11
+          },
+          "statements": {
+            "total": 18599,
+            "covered": 18419,
+            "skipped": 0,
+            "pct": 99.03
+          },
+          "functions": {
+            "total": 8026,
+            "covered": 7943,
+            "skipped": 0,
+            "pct": 98.96
+          },
+          "branches": {
+            "total": 10384,
+            "covered": 10123,
+            "skipped": 0,
+            "pct": 97.48
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        },
+        "globalScope": {
+          "lines": {
+            "total": 13113,
+            "covered": 12956,
+            "skipped": 0,
+            "pct": 98.8
+          },
+          "statements": {
+            "total": 13763,
+            "covered": 13583,
+            "skipped": 0,
+            "pct": 98.69
+          },
+          "functions": {
+            "total": 5731,
+            "covered": 5648,
+            "skipped": 0,
+            "pct": 98.55
+          },
+          "branches": {
+            "total": 8016,
+            "covered": 7755,
+            "skipped": 0,
+            "pct": 96.74
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        }
+      }
+    },
+    {
+      "cacheCase": "serial",
+      "mode": "serial",
+      "trial": null,
+      "sha": "2d8782b76101567c70ff2ab8ef67c4fb34ed10f4",
+      "runId": null,
+      "node": "v24.22.3",
+      "yarn": "1.22.22",
+      "platform": {
+        "image": "Debian bookworm container",
+        "imageVersion": null,
+        "arch": "x64",
+        "cpu": "12th Gen Intel(R) Core(TM) i9-12900KF",
+        "availableCpus": 4,
+        "memoryBytes": 33541996544
+      },
+      "config": {
+        "workers": 1,
+        "detectOpenHandles": true,
+        "forceExit": true,
+        "coverageProvider": "babel",
+        "thresholdSha256": "62e8e5f7910260eeb526a36eb7228a34a04ca34eaf354f35314afcd1a4a83cd6",
+        "scopedKeys": 147
+      },
+      "wallSeconds": 583.31,
+      "peakProcessRssKiB": 1807984,
+      "sampledProcessTreeRssKiB": 1996236,
+      "userCpuSeconds": 714.84,
+      "systemCpuSeconds": 35.92,
+      "oomKills": 0,
+      "exit": 0,
+      "snapshotsUnchanged": true,
+      "snapshotFileIdentitySha256": "f502578b2766cc8c62a478fb0188d5ca26bfc1cf4a67f081d8e0024d8fccf37b",
+      "warningLines": [],
+      "jest": {
+        "success": true,
+        "totalSuites": 1125,
+        "passedSuites": 1125,
+        "totalTests": 9248,
+        "passedTests": 9248,
+        "pendingTests": 0,
+        "todoTests": 0,
+        "failedCases": [],
+        "suiteStatusSha256": "38f2f6f2bbc5fe6ccfe175eeb39e4d7a9ff353ee3f562fd213e3682b86e82194",
+        "resultOrderSha256": "456aaa1dc0671108e502505337ae10088d2052ec5613fcb83770341a2d3ece2e",
+        "discoverySha256": "26b6e3b4ec9ea81b6e940ee69741a206f70067ad66c00d8dfaae4a0bbd745e23",
+        "ranFullManifest": true,
+        "caseStatusSha256": "5fd861d7525c9f67273e3fe7e126e968fbe083a1d9cf4daa1fac5b224ca09510",
+        "rawCaseStatusSha256": "089680fb2eaf2ed3c9b585b769dfb6a8583af5585c5216ad0800eacc61c4b053",
+        "normalizedDistinctCountMatches": true,
+        "snapshots": {
+          "added": 0,
+          "didUpdate": false,
+          "failure": false,
+          "filesAdded": 0,
+          "filesRemoved": 0,
+          "filesRemovedList": [],
+          "filesUnmatched": 0,
+          "filesUpdated": 0,
+          "matched": 46,
+          "total": 46,
+          "unchecked": 0,
+          "uncheckedKeysByFile": [],
+          "unmatched": 0,
+          "updated": 0
+        }
+      },
+      "coverage": {
+        "files": 1234,
+        "sourceLocationsSha256": "94bc51c3d572017c89c848dc0dcd196c0dd2ffcde3bf85efc578de42ba335d40",
+        "rawCountsSha256": "3c6e28457467a3618dfb6ef7f85778197f44d16d602cb7dc2b5131b1716bb81c",
+        "coveredLocationsSha256": "9a579469d69460c97d71085ed374e251e6b91ab28169f1881066ab699f04ac1e",
+        "allFiles": {
+          "lines": {
+            "total": 17780,
+            "covered": 17623,
+            "skipped": 0,
+            "pct": 99.11
+          },
+          "statements": {
+            "total": 18599,
+            "covered": 18419,
+            "skipped": 0,
+            "pct": 99.03
+          },
+          "functions": {
+            "total": 8026,
+            "covered": 7943,
+            "skipped": 0,
+            "pct": 98.96
+          },
+          "branches": {
+            "total": 10384,
+            "covered": 10123,
+            "skipped": 0,
+            "pct": 97.48
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        },
+        "globalScope": {
+          "lines": {
+            "total": 13113,
+            "covered": 12956,
+            "skipped": 0,
+            "pct": 98.8
+          },
+          "statements": {
+            "total": 13763,
+            "covered": 13583,
+            "skipped": 0,
+            "pct": 98.69
+          },
+          "functions": {
+            "total": 5731,
+            "covered": 5648,
+            "skipped": 0,
+            "pct": 98.55
+          },
+          "branches": {
+            "total": 8016,
+            "covered": 7755,
+            "skipped": 0,
+            "pct": 96.74
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        }
+      }
+    },
+    {
+      "cacheCase": "workers",
+      "mode": "workers",
+      "trial": null,
+      "sha": "2d8782b76101567c70ff2ab8ef67c4fb34ed10f4",
+      "runId": null,
+      "node": "v24.22.3",
+      "yarn": "1.22.22",
+      "platform": {
+        "image": "Debian bookworm container",
+        "imageVersion": null,
+        "arch": "x64",
+        "cpu": "12th Gen Intel(R) Core(TM) i9-12900KF",
+        "availableCpus": 4,
+        "memoryBytes": 33541996544
+      },
+      "config": {
+        "workers": 2,
+        "detectOpenHandles": false,
+        "forceExit": false,
+        "coverageProvider": "babel",
+        "thresholdSha256": "62e8e5f7910260eeb526a36eb7228a34a04ca34eaf354f35314afcd1a4a83cd6",
+        "scopedKeys": 147
+      },
+      "wallSeconds": 285.67,
+      "peakProcessRssKiB": 1711760,
+      "sampledProcessTreeRssKiB": 3797000,
+      "userCpuSeconds": 681.88,
+      "systemCpuSeconds": 37.94,
+      "oomKills": 0,
+      "exit": 0,
+      "snapshotsUnchanged": true,
+      "snapshotFileIdentitySha256": "f502578b2766cc8c62a478fb0188d5ca26bfc1cf4a67f081d8e0024d8fccf37b",
+      "warningLines": [],
+      "jest": {
+        "success": true,
+        "totalSuites": 1125,
+        "passedSuites": 1125,
+        "totalTests": 9248,
+        "passedTests": 9248,
+        "pendingTests": 0,
+        "todoTests": 0,
+        "failedCases": [],
+        "suiteStatusSha256": "38f2f6f2bbc5fe6ccfe175eeb39e4d7a9ff353ee3f562fd213e3682b86e82194",
+        "resultOrderSha256": "bdf95b79e422fb0e807f180ace4e17596e96e91e94dc42089dfbcca62f99f294",
+        "discoverySha256": "26b6e3b4ec9ea81b6e940ee69741a206f70067ad66c00d8dfaae4a0bbd745e23",
+        "ranFullManifest": true,
+        "caseStatusSha256": "5fd861d7525c9f67273e3fe7e126e968fbe083a1d9cf4daa1fac5b224ca09510",
+        "rawCaseStatusSha256": "e3f4c10ec98372dfbe8e105427c224b9e1b66cc8af0c5505d963ae17f617add0",
+        "normalizedDistinctCountMatches": true,
+        "snapshots": {
+          "added": 0,
+          "didUpdate": false,
+          "failure": false,
+          "filesAdded": 0,
+          "filesRemoved": 0,
+          "filesRemovedList": [],
+          "filesUnmatched": 0,
+          "filesUpdated": 0,
+          "matched": 46,
+          "total": 46,
+          "unchecked": 0,
+          "uncheckedKeysByFile": [],
+          "unmatched": 0,
+          "updated": 0
+        }
+      },
+      "coverage": {
+        "files": 1234,
+        "sourceLocationsSha256": "94bc51c3d572017c89c848dc0dcd196c0dd2ffcde3bf85efc578de42ba335d40",
+        "rawCountsSha256": "07585424ab3cd5c6ea43bd21ad7764628bf38430ba1abd7250398855e0591bdb",
+        "coveredLocationsSha256": "9a579469d69460c97d71085ed374e251e6b91ab28169f1881066ab699f04ac1e",
+        "allFiles": {
+          "lines": {
+            "total": 17780,
+            "covered": 17623,
+            "skipped": 0,
+            "pct": 99.11
+          },
+          "statements": {
+            "total": 18599,
+            "covered": 18419,
+            "skipped": 0,
+            "pct": 99.03
+          },
+          "functions": {
+            "total": 8026,
+            "covered": 7943,
+            "skipped": 0,
+            "pct": 98.96
+          },
+          "branches": {
+            "total": 10384,
+            "covered": 10123,
+            "skipped": 0,
+            "pct": 97.48
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        },
+        "globalScope": {
+          "lines": {
+            "total": 13113,
+            "covered": 12956,
+            "skipped": 0,
+            "pct": 98.8
+          },
+          "statements": {
+            "total": 13763,
+            "covered": 13583,
+            "skipped": 0,
+            "pct": 98.69
+          },
+          "functions": {
+            "total": 5731,
+            "covered": 5648,
+            "skipped": 0,
+            "pct": 98.55
+          },
+          "branches": {
+            "total": 8016,
+            "covered": 7755,
+            "skipped": 0,
+            "pct": 96.74
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        }
+      }
+    },
+    {
+      "cacheCase": "workers-fresh",
+      "mode": "workers",
+      "trial": null,
+      "sha": "2d8782b76101567c70ff2ab8ef67c4fb34ed10f4",
+      "runId": null,
+      "node": "v24.22.3",
+      "yarn": "1.22.22",
+      "platform": {
+        "image": "Debian bookworm container",
+        "imageVersion": null,
+        "arch": "x64",
+        "cpu": "12th Gen Intel(R) Core(TM) i9-12900KF",
+        "availableCpus": 4,
+        "memoryBytes": 33541996544
+      },
+      "config": {
+        "workers": 2,
+        "detectOpenHandles": false,
+        "forceExit": false,
+        "coverageProvider": "babel",
+        "thresholdSha256": "62e8e5f7910260eeb526a36eb7228a34a04ca34eaf354f35314afcd1a4a83cd6",
+        "scopedKeys": 147
+      },
+      "wallSeconds": 286.89,
+      "peakProcessRssKiB": 1652380,
+      "sampledProcessTreeRssKiB": 3603880,
+      "userCpuSeconds": 680.59,
+      "systemCpuSeconds": 37.45,
+      "oomKills": 0,
+      "exit": 0,
+      "snapshotsUnchanged": true,
+      "snapshotFileIdentitySha256": "f502578b2766cc8c62a478fb0188d5ca26bfc1cf4a67f081d8e0024d8fccf37b",
+      "warningLines": [],
+      "jest": {
+        "success": true,
+        "totalSuites": 1125,
+        "passedSuites": 1125,
+        "totalTests": 9248,
+        "passedTests": 9248,
+        "pendingTests": 0,
+        "todoTests": 0,
+        "failedCases": [],
+        "suiteStatusSha256": "38f2f6f2bbc5fe6ccfe175eeb39e4d7a9ff353ee3f562fd213e3682b86e82194",
+        "resultOrderSha256": "4420cd458a9345929068ffe5f308d7d384b3227ddc4b2bc9f7cd91884192b71f",
+        "discoverySha256": "26b6e3b4ec9ea81b6e940ee69741a206f70067ad66c00d8dfaae4a0bbd745e23",
+        "ranFullManifest": true,
+        "caseStatusSha256": "5fd861d7525c9f67273e3fe7e126e968fbe083a1d9cf4daa1fac5b224ca09510",
+        "rawCaseStatusSha256": "e3f4c10ec98372dfbe8e105427c224b9e1b66cc8af0c5505d963ae17f617add0",
+        "normalizedDistinctCountMatches": true,
+        "snapshots": {
+          "added": 0,
+          "didUpdate": false,
+          "failure": false,
+          "filesAdded": 0,
+          "filesRemoved": 0,
+          "filesRemovedList": [],
+          "filesUnmatched": 0,
+          "filesUpdated": 0,
+          "matched": 46,
+          "total": 46,
+          "unchecked": 0,
+          "uncheckedKeysByFile": [],
+          "unmatched": 0,
+          "updated": 0
+        }
+      },
+      "coverage": {
+        "files": 1234,
+        "sourceLocationsSha256": "94bc51c3d572017c89c848dc0dcd196c0dd2ffcde3bf85efc578de42ba335d40",
+        "rawCountsSha256": "3e69da796150383a624e2789e12ee10567443bb5bf84aaaf82989cc3f8e964ea",
+        "coveredLocationsSha256": "9a579469d69460c97d71085ed374e251e6b91ab28169f1881066ab699f04ac1e",
+        "allFiles": {
+          "lines": {
+            "total": 17780,
+            "covered": 17623,
+            "skipped": 0,
+            "pct": 99.11
+          },
+          "statements": {
+            "total": 18599,
+            "covered": 18419,
+            "skipped": 0,
+            "pct": 99.03
+          },
+          "functions": {
+            "total": 8026,
+            "covered": 7943,
+            "skipped": 0,
+            "pct": 98.96
+          },
+          "branches": {
+            "total": 10384,
+            "covered": 10123,
+            "skipped": 0,
+            "pct": 97.48
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        },
+        "globalScope": {
+          "lines": {
+            "total": 13113,
+            "covered": 12956,
+            "skipped": 0,
+            "pct": 98.8
+          },
+          "statements": {
+            "total": 13763,
+            "covered": 13583,
+            "skipped": 0,
+            "pct": 98.69
+          },
+          "functions": {
+            "total": 5731,
+            "covered": 5648,
+            "skipped": 0,
+            "pct": 98.55
+          },
+          "branches": {
+            "total": 8016,
+            "covered": 7755,
+            "skipped": 0,
+            "pct": 96.74
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": "Unknown"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "trial": "diagnostic",
+      "mode": "diagnostic",
+      "comparable": true,
+      "differences": [],
+      "rawCountsMatch": false
+    },
+    {
+      "trial": "serial",
+      "mode": "serial",
+      "comparable": true,
+      "differences": [],
+      "rawCountsMatch": true
+    },
+    {
+      "trial": "workers",
+      "mode": "workers",
+      "comparable": true,
+      "differences": [],
+      "rawCountsMatch": false
+    },
+    {
+      "trial": "workers-fresh",
+      "mode": "workers",
+      "comparable": true,
+      "differences": [],
+      "rawCountsMatch": false
+    }
+  ]
+}
