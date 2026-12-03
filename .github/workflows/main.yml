@@ -92,7 +92,8 @@ jobs:
       - name: Unit Tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         id: unit_tests
-        run: yarn test:ci
+        timeout-minutes: 23
+        run: yarn test:ci:workers
 
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
