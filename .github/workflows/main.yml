@@ -93,7 +93,14 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         id: unit_tests
         timeout-minutes: 23
-        run: yarn test:ci:workers
+        shell: bash
+        run: |
+          jest_log="$RUNNER_TEMP/ebl-jest.log"
+          yarn test:ci:workers 2>&1 | tee "$jest_log"
+          if grep -Fq 'A worker process has failed to exit gracefully' "$jest_log"; then
+            echo '::error::Jest forcibly stopped a worker. Run yarn test:diag:handles to trace open handles.'
+            exit 1
+          fi
 
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
