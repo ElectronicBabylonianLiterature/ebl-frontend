@@ -21,7 +21,7 @@ export default function useMapExportView(
   mapRef: MutableRefObject<MapLibreMap | null>,
   isLayerVisible: boolean,
   polygons: readonly ExcavationPolygon[],
-  selectedPolygon: ExcavationPolygon | null,
+  selectedIds: readonly string[],
   fragmentMapData: FragmentMapDataState,
 ): MapExportView {
   const [visiblePolygons, setVisiblePolygons] = useState<
@@ -32,14 +32,15 @@ export default function useMapExportView(
     () => new Map(polygons.map((polygon) => [polygon.polygonId, polygon])),
     [polygons],
   )
+  const selectedPolygons = useMemo(() => {
+    const matches = selectedIds.flatMap((id) => polygonsById.get(id) ?? [])
+    return matches.length === selectedIds.length ? matches : []
+  }, [polygonsById, selectedIds])
+  const hasSelection = selectedIds.length > 0
 
   useEffect(() => {
+    if (hasSelection) return
     const map = mapRef.current
-    if (selectedPolygon) {
-      setVisiblePolygons([selectedPolygon])
-      setScope({ type: 'selection', polygonId: selectedPolygon.polygonId })
-      return
-    }
     if (!map) {
       setVisiblePolygons([])
       setScope(EMPTY_SCOPE)
@@ -52,12 +53,21 @@ export default function useMapExportView(
       setVisiblePolygons,
       setScope,
     })
-  }, [isLayerVisible, mapRef, polygonsById, selectedPolygon])
+  }, [hasSelection, isLayerVisible, mapRef, polygonsById])
 
+  const exportPolygons = hasSelection ? selectedPolygons : visiblePolygons
   const rows = useMemo(
-    () => toExportRows(visiblePolygons, fragmentMapData.sites),
-    [fragmentMapData.sites, visiblePolygons],
+    () => toExportRows(exportPolygons, fragmentMapData.sites),
+    [exportPolygons, fragmentMapData.sites],
   )
 
-  return { rows, scope }
+  const exportScope: MapExportScope = !hasSelection
+    ? scope
+    : selectedIds.length === 1
+      ? { type: 'selection', polygonId: selectedIds[0] }
+      : { type: 'selection', polygonIds: selectedIds }
+  return {
+    rows,
+    scope: exportScope,
+  }
 }

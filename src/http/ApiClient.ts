@@ -3,6 +3,7 @@ import { AuthenticationService } from 'auth/Auth'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import captureStackTrace from 'common/utils/captureStackTrace'
+import type { FetchJsonOptions } from 'http/JsonApiClient'
 
 export type AccessTokenProvider = Pick<
   AuthenticationService,
@@ -153,6 +154,7 @@ export default class ApiClient {
     authenticate: boolean,
     options: Options,
     signal?: AbortSignal,
+    reportNotFound = true,
   ): Promise<Response> {
     try {
       const headers = await this.createHeaders(
@@ -170,7 +172,7 @@ export default class ApiClient {
       }
       throw await ApiError.fromResponse(response)
     } catch (error) {
-      if (isAbortError(error)) {
+      if (isAbortError(error) || (!reportNotFound && isNotFoundError(error))) {
         throw error
       }
       const capturedError = error as Error & { __captured?: boolean }
@@ -195,10 +197,15 @@ export default class ApiClient {
     path: string,
     authenticate: boolean,
     signal?: AbortSignal,
+    options?: FetchJsonOptions,
   ): Promise<T> {
-    return this.fetch(path, authenticate, {}, signal).then((response) =>
-      response.json(),
-    ) as Promise<T>
+    return this.fetch(
+      path,
+      authenticate,
+      {},
+      signal,
+      options?.reportNotFound,
+    ).then((response) => response.json()) as Promise<T>
   }
 
   fetchBlob(

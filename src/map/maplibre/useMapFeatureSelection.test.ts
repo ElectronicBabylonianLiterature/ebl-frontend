@@ -35,7 +35,7 @@ function useSelection(
   useMapFeatureSelection(mapRef, selected, retryVersion)
   useExcavationAreas(mapRef, {
     isVisible: true,
-    selectedPolygonId: selected,
+    selectedPolygonIds: selected ? [selected] : [],
     polygonIndex: index,
     retryVersion,
   })

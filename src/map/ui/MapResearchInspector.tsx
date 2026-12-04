@@ -15,6 +15,7 @@ interface Props {
   readonly selectionId: string
   readonly provenance?: ProvenanceRecord
   readonly polygon?: ExcavationPolygon
+  readonly areaGroup?: readonly ExcavationPolygon[]
   readonly onClose: () => void
   readonly focusHeading?: boolean
   readonly showOverlayContext?: boolean
@@ -63,13 +64,18 @@ function ProvenanceDetails({
 function ResearchDetails({
   provenance,
   polygon,
+  areaGroup,
   site,
   siteName,
   showOverlayContext,
   researchFilters,
 }: Pick<
   Props,
-  'provenance' | 'polygon' | 'showOverlayContext' | 'researchFilters'
+  | 'provenance'
+  | 'polygon'
+  | 'areaGroup'
+  | 'showOverlayContext'
+  | 'researchFilters'
 > & {
   readonly site: ReturnType<typeof findMapSite>
   readonly siteName: string | undefined
@@ -77,7 +83,7 @@ function ResearchDetails({
   const isMappedArea =
     provenance &&
     getRenderableProvenanceGeometry(provenance)?.type === 'polygon'
-  if (!provenance && !polygon) {
+  if (!provenance && !polygon && !areaGroup) {
     return (
       <p>The selected location is not available in the current site list.</p>
     )
@@ -85,13 +91,15 @@ function ResearchDetails({
   return (
     <>
       <p className="map-research-inspector__type">
-        {polygon
-          ? showOverlayContext
-            ? `Selected excavation area · ${siteName ?? polygon.siteId}`
-            : 'Excavation area'
-          : isMappedArea
-            ? 'Mapped area'
-            : 'Site location'}
+        {areaGroup
+          ? `${areaGroup.length} selected excavation areas`
+          : polygon
+            ? showOverlayContext
+              ? `Selected excavation area · ${siteName ?? polygon.siteId}`
+              : 'Excavation area'
+            : isMappedArea
+              ? 'Mapped area'
+              : 'Site location'}
       </p>
       <dl className="map-research-inspector__details">
         {site ? (
@@ -102,6 +110,13 @@ function ResearchDetails({
         ) : null}
         {provenance ? <ProvenanceDetails provenance={provenance} /> : null}
       </dl>
+      {areaGroup && (
+        <ul aria-label="Selected excavation areas">
+          {areaGroup.map((area) => (
+            <li key={area.polygonId}>{area.name ?? area.polygonId}</li>
+          ))}
+        </ul>
+      )}
       {provenance?.coordinates?.notes ? (
         <p className="map-research-inspector__source">
           {provenance.coordinates.notes}
@@ -128,6 +143,7 @@ export default function MapResearchInspector({
   selectionId,
   provenance,
   polygon,
+  areaGroup,
   onClose,
   focusHeading = true,
   showOverlayContext,
@@ -135,7 +151,8 @@ export default function MapResearchInspector({
   children,
 }: Props): JSX.Element {
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const site = polygon ? findMapSite(polygon.siteId) : undefined
+  const siteId = polygon?.siteId ?? areaGroup?.[0]?.siteId
+  const site = siteId ? findMapSite(siteId) : undefined
   const siteName = provenance?.longName ?? site?.siteName
 
   useEffect(() => {
@@ -155,7 +172,7 @@ export default function MapResearchInspector({
     >
       <div className="map-research-inspector__header">
         <h4 ref={headingRef} tabIndex={-1}>
-          {headingFor(polygon, siteName)}
+          {areaGroup ? 'Excavation areas' : headingFor(polygon, siteName)}
         </h4>
         <Button
           type="button"
@@ -170,6 +187,7 @@ export default function MapResearchInspector({
       <ResearchDetails
         provenance={provenance}
         polygon={polygon}
+        areaGroup={areaGroup}
         site={site}
         siteName={siteName}
         showOverlayContext={showOverlayContext}
