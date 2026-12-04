@@ -22,6 +22,8 @@ interface Props {
 
 type Project = (position: Position) => string
 
+const VIEW_BOX = [-50, -50, 100, 100] as const
+
 function pathForGeometry(geometry: Geometry, project: Project): string {
   const rings =
     geometry.type === 'Polygon'
@@ -45,8 +47,8 @@ function createMapProjection([west, south, east, north]: BoundingBox): {
   const span = Math.max((east - west) * longitudeScale, north - south)
   if (!Number.isFinite(span) || span <= 0) return null
 
-  const scale = 48 / span
-  const latitudeMargin = span * 2
+  const scale = 25 / span
+  const latitudeMargin = VIEW_BOX[3] / scale
   const longitudeMargin = latitudeMargin / longitudeScale
   return {
     project: ([x, y]) =>
@@ -96,7 +98,7 @@ export default function TabletFindspotMapPreview({
       <span className="TabletFindspotMapPreview__map">
         <svg
           className="TabletFindspotMapPreview__geometry"
-          viewBox="-50 -50 100 100"
+          viewBox={VIEW_BOX.join(' ')}
           role="img"
           aria-label={`${location.siteName}, ${mappedAreas}`}
         >
