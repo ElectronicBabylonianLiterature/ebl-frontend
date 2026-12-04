@@ -45,7 +45,7 @@ function createMapProjection([west, south, east, north]: BoundingBox): {
   const span = Math.max((east - west) * longitudeScale, north - south)
   if (!Number.isFinite(span) || span <= 0) return null
 
-  const scale = 68 / span
+  const scale = 48 / span
   const latitudeMargin = span * 2
   const longitudeMargin = latitudeMargin / longitudeScale
   return {
