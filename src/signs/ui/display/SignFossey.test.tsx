@@ -21,11 +21,7 @@ function fossey(number: number, overrides: Partial<Fossey> = {}): Fossey {
     page: 778,
     number,
     reference: '',
-    newEdition: '',
-    secondaryLiterature: '',
     museumNumber: null,
-    notes: '',
-    transliteration: '',
     sign: '',
     ...overrides,
   }
@@ -94,11 +90,16 @@ test('ignores the fields the API no longer uses', () => {
       ...fossey(20, { sign: image }),
       cdliNumber: 'P123456',
       externalProject: 'dcclt',
+      notes: 'Notiz',
+      transliteration: 'me-luḫ-ḫa',
+      newEdition: 'Paulus AOAT 50, 981',
+      secondaryLiterature: 'NABU 1997/1',
     } as Fossey,
   ])
   expect(screen.getByText('20')).toBeInTheDocument()
   expect(screen.queryByText('P123456')).not.toBeInTheDocument()
   expect(screen.queryByText('dcclt')).not.toBeInTheDocument()
+  expect(screen.queryByText('Notiz')).not.toBeInTheDocument()
 })
 
 test.each([

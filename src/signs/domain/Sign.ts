@@ -24,11 +24,7 @@ export interface Fossey {
   number: number
   suffix?: string
   reference: string
-  newEdition: string
-  secondaryLiterature: string
   museumNumber: MuseumNumber | null
-  notes: string
-  transliteration: string
   sign: string
   king?: FosseyKing | null
   isCf?: boolean

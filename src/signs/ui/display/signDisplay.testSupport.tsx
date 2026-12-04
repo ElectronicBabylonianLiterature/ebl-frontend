@@ -30,11 +30,7 @@ function fosseyNumber(number: number): Fossey {
     page: 0,
     number,
     reference: '',
-    newEdition: '',
-    secondaryLiterature: '',
     museumNumber: null,
-    notes: '',
-    transliteration: '',
     sign: '',
   }
 }
