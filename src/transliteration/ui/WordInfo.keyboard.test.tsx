@@ -1,6 +1,6 @@
 import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LemmaPopover } from 'transliteration/ui/WordInfo'
 import { LineLemmasContext } from 'transliteration/ui/LineLemmasContext'
@@ -47,8 +47,7 @@ test.each(['{Enter}', ' '])(
     renderPopover()
     const trigger = screen.getByRole('button', { name: 'test word' })
 
-    expect(trigger.tagName).toBe('BUTTON')
-    expect(trigger).toHaveAttribute('type', 'button')
+    expect(trigger).toHaveAttribute('tabindex', '0')
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).not.toHaveAttribute('aria-controls')
@@ -121,6 +120,67 @@ test('outside dismissal preserves focus on the newly selected control', async ()
   )
   expect(otherControl).toHaveFocus()
   expect(trigger).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('Tab through the last dialog action continues past the word', async () => {
+  const user = userEvent.setup()
+  renderPopover()
+  await user.tab()
+  await user.keyboard('{Enter}{Tab}')
+  expect(
+    screen.getByRole('button', { name: 'Close word information' }),
+  ).toHaveFocus()
+  await user.tab()
+  const dictionaryLink = screen.getByRole('link', {
+    name: 'Open the word in the Dictionary.',
+  })
+  expect(dictionaryLink).toHaveFocus()
+
+  fireEvent.keyDown(dictionaryLink, { key: 'Tab' })
+  expect(screen.getByRole('button', { name: 'test word' })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Another action' })).toHaveFocus()
+  expect(screen.getByRole('button', { name: 'test word' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+})
+
+test.each(['{Enter}', '{Enter}{Tab}'])(
+  'Shift+Tab returns to the word from the start of the dialog after %s',
+  async (keys) => {
+    const user = userEvent.setup()
+    renderPopover()
+    await user.tab()
+    await user.keyboard(keys)
+
+    await user.tab({ shift: true })
+    expect(screen.getByRole('button', { name: 'test word' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'test word' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  },
+)
+
+test('does not open the dialog on a click after selecting the word', () => {
+  renderPopover()
+  const trigger = screen.getByRole('button', { name: 'test word' })
+  const selection = {
+    isCollapsed: false,
+    getRangeAt: () => ({ intersectsNode: (node: Node) => node === trigger }),
+  } as unknown as Selection
+  const getSelection = jest
+    .spyOn(document, 'getSelection')
+    .mockReturnValueOnce(selection)
+
+  try {
+    fireEvent.click(trigger, { detail: 1 })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  } finally {
+    getSelection.mockRestore()
+  }
 })
 
 test.each([
