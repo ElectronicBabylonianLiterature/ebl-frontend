@@ -126,4 +126,18 @@ describe('About component', () => {
       ).toBeInTheDocument()
     })
   })
+
+  test('describes the digitized Fossey on the Signs tab', async () => {
+    await renderAbout(['/about/signs'], 'signs')
+    expect(
+      await screen.findByText(/All 35,714 entries of the book/),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/the entry is marked “cf\.”/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/printed wrongly \(3772, 14590\)/),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(/is currently being digitized/),
+    ).not.toBeInTheDocument()
+  })
 })

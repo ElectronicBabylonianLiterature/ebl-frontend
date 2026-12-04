@@ -106,12 +106,27 @@ export default function AboutSigns(markupService: MarkupService): JSX.Element {
               cities, and sign forms could be added today, the book remains unsurpassed."
       />
       <MarkdownParagraph
-        text="Following the book’s entrance into public domain in 2016, Fossey’s *Manuel* is currently
-              being digitized by a joint team led by E. Jiménez and Sh. Gordin. R. Borger’s concordance
-              of Fossey’s list, included in the second chapter of his *Mesopotamisches Zeichenlexikon*,
-              was digitized by E. Gogokhia, and forms the basis for the display of the book on the eBL website.
-              W. Sommerfeld, who led a team that digitized and updated the sections of Fossey’s manual concerned with
-              third-millennium palaeography, has kindly made his materials available to the eBL platform."
+        text="Following the book’s entrance into the public domain in 2016, Fossey’s *Manuel* has been
+              digitized by a joint team led by E. Jiménez and Sh. Gordin. The sign drawings of the sections
+              on third-millennium palaeography were extracted by W. Sommerfeld, who led a team that digitized
+              and updated them and has kindly made his materials available to the eBL platform; all other
+              drawings were extracted by E. Jiménez. All 35,714 entries of the book, including the supplement
+              (pp. 1060–1091), are available with their number, a vector drawing of the sign, and Fossey’s
+              reference."
+      />
+      <MarkdownParagraph
+        text="Each entry is linked to the corresponding eBL sign. The assignments follow R. Borger’s
+              concordance of Fossey’s list in the second chapter of his *Mesopotamisches Zeichenlexikon*,
+              digitized by E. Gogokhia, together with Borger’s list of further signs in Fossey (*MesZL*
+              Anhang 2) and Deimel’s *Liste der archaischen Keilschriftzeichen* for the signs Fossey quotes
+              from Deimel (“D.”). The remaining cases were decided by hand against the scans. Where Borger
+              refers to a Fossey number only with “cf.”, the entry is marked “cf.”."
+      />
+      <MarkdownParagraph
+        text="Fossey’s references have been linked, wherever possible, to the tablets in the eBL Library,
+              and the rulers he names to eBL’s king list. Fossey’s own numbering is kept: a, b as printed;
+              primes (′) mark a number he used twice; “!” marks the two numbers he printed wrongly (3772,
+              14590). Digits lost at the edge of the page have been restored."
       />
       <h3>IV. Palaeography</h3>
       <p>
