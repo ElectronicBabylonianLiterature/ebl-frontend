@@ -209,3 +209,57 @@ it('ignores a failure of Kapitel II after the page is left', async () => {
     'aborted',
   )
 })
+
+describe('a sign without a MesZL number', () => {
+  const signWithoutMesZl = new Sign({
+    ...sign,
+    mesZl: '',
+    lists: [{ name: 'ABZ', number: '367' }],
+  })
+
+  it('shows its paragraphs of the 2. Anhang', async () => {
+    setUpSignService(signService, signWithoutMesZl)
+    signService.findMesZlKap2.mockResolvedValue([
+      {
+        number: '2. Anhang p1080 n35104',
+        text: '2. Anhang: Weitere bei Fossey vorhandene Zeichen\np1080 n35104) LAK n85.',
+      },
+    ])
+    await renderSignPage(signService, fullEditor)
+    expect(await screen.findByText(/p1080 n35104\) LAK n85\./)).toBeVisible()
+    expect(signService.findMesZlKap2).toHaveBeenCalledWith(
+      'ŠE',
+      expect.any(AbortSignal),
+    )
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      'there are none',
+      (): unknown => signService.findMesZlKap2.mockResolvedValue([]),
+    ],
+    [
+      'they cannot be loaded',
+      (): unknown =>
+        signService.findMesZlKap2.mockRejectedValue(new Error('Not there')),
+    ],
+    [
+      'they are loading',
+      (): unknown =>
+        signService.findMesZlKap2.mockReturnValue(new Promise(() => undefined)),
+    ],
+  ])('shows no MesZL section when %s', async (_, mock) => {
+    setUpSignService(signService, signWithoutMesZl)
+    mock()
+    await renderSignPage(signService, fullEditor)
+    expect(
+      await screen.findByRole('region', { name: 'Logograms' }),
+    ).toBeVisible()
+    await act(async () => undefined)
+    expect(
+      screen.queryByRole('region', { name: 'Mesopotamisches Zeichenlexikon' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText(/Kapitel Ⅱ/)).not.toBeInTheDocument()
+  })
+})

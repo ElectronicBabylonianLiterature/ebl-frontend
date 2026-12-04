@@ -24,9 +24,11 @@ function internalReference(event: React.MouseEvent): HTMLAnchorElement | null {
 export default function MesZlText({
   text,
   chapter,
+  showHead = true,
 }: {
   text: string
   chapter: MesZlChapter
+  showHead?: boolean
 }): JSX.Element {
   const history = useHistory()
   const { head, paragraphs } = mesZlToMarkup(text)
@@ -46,7 +48,9 @@ export default function MesZlText({
       lang="de"
       onClick={followReference}
     >
-      <MarkdownAndHtmlToHtml className="MesZl__head" markdownAndHtml={head} />
+      {showHead && (
+        <MarkdownAndHtmlToHtml className="MesZl__head" markdownAndHtml={head} />
+      )}
       {paragraphs.length > 0 && (
         <MarkdownAndHtmlToHtml
           markdownAndHtml={mesZlParagraphsMarkup(paragraphs)}

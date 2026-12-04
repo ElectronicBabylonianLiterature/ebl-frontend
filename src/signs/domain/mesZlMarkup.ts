@@ -199,11 +199,17 @@ export function mesZlToMarkup(
     .split('\n')
     .filter((line) => line.trim() !== '---')
   return {
-    head: formatLine(head, false),
+    head: formatLine(head, linkReferences),
     paragraphs: body
       .filter((line) => line.trim() !== '')
       .map((line) => formatLine(line, linkReferences)),
   }
+}
+
+export const SECOND_APPENDIX = '2. Anhang'
+
+export function isSecondAppendixParagraph(number: string): boolean {
+  return number.startsWith(`${SECOND_APPENDIX} `)
 }
 
 export function mesZlParagraphsMarkup(paragraphs: readonly string[]): string {

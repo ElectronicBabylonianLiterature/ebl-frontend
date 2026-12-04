@@ -1,4 +1,5 @@
 import {
+  isSecondAppendixParagraph,
   linkMesZlReferences,
   mesZlParagraphsMarkup,
   mesZlSearchUrl,
@@ -102,6 +103,22 @@ describe('mesZlToMarkup', () => {
     })
   })
 
+  test.each([
+    [
+      '115a\t𒋓\tSiehe n115',
+      `115a${tab}${cuneiform('𒋓')}${tab}Siehe ${link('n115', '115')}`,
+    ],
+    ['952\ts. n746.', `952${tab}s. ${link('n746', '746')}.`],
+  ])('links cross-references in the head %p', (head, expected) => {
+    expect(mesZlToMarkup(head).head).toEqual(expected)
+  })
+
+  test('does not link Fossey or other catalogues in the head', () => {
+    const head =
+      '189\tUnsicheres Material: Fossey p281 (n9269 und) n9272ff.; Fossey n12; Rosengarten n195; Schneider n433.'
+    expect(mesZlToMarkup(head).head).not.toContain('<a')
+  })
+
   test('can leave references unlinked', () => {
     expect(
       mesZlToMarkup(text, { linkReferences: false }).paragraphs[1],
@@ -156,4 +173,13 @@ describe('mesZlParagraphsMarkup', () => {
       '<div class="MesZl__body">\n\na\n\nb\n\n</div>',
     )
   })
+})
+
+test.each([
+  ['2. Anhang p1080 n35104', true],
+  ['2. Anhang p400f. n13123-13134', true],
+  ['951', false],
+  ['579', false],
+])('isSecondAppendixParagraph(%p)', (number, expected) => {
+  expect(isSecondAppendixParagraph(number)).toBe(expected)
 })

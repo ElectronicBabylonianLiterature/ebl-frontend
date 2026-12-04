@@ -9,8 +9,13 @@ export default function useMesZlKap2(
   signService: SignService,
   allowed: boolean,
 ): MesZlKap2State {
-  const requested = allowed && sign.mesZlNumbers.length > 0
-  return useRequestState(requested ? sign.name : null, (signal) =>
+  const state = useRequestState(allowed ? sign.name : null, (signal) =>
     signService.findMesZlKap2(sign.name, signal),
   )
+  // A sign without a MesZL number can still have paragraphs of the 2. Anhang.
+  // Show them once they are there, but do not announce a section that is
+  // usually empty while it loads or if it fails.
+  return sign.mesZlNumbers.length > 0 || state.status === 'loaded'
+    ? state
+    : { status: 'unavailable' }
 }
