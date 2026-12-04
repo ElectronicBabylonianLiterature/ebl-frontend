@@ -63,6 +63,34 @@ export function hasLemma(token: Token): token is AnyWord {
   return isAnyWord(token) && token.uniqueLemma.length > 0
 }
 
+function isSelectingTriggerText(trigger: HTMLSpanElement): boolean {
+  const selection = trigger.ownerDocument.getSelection()
+  return (
+    selection?.isCollapsed === false &&
+    selection.getRangeAt(0).intersectsNode(trigger)
+  )
+}
+
+function handleTabAtPopoverBoundary(
+  event: React.KeyboardEvent<HTMLDivElement>,
+  close: () => void,
+): void {
+  if (event.key !== 'Tab') {
+    return
+  }
+  const dialog = event.currentTarget
+  const actions = dialog.querySelectorAll('button:not(:disabled), a[href]')
+  if (
+    event.shiftKey &&
+    (event.target === dialog || event.target === actions[0])
+  ) {
+    event.preventDefault()
+    close()
+  } else if (!event.shiftKey && event.target === actions[actions.length - 1]) {
+    close()
+  }
+}
+
 function LemmaInfoPopover({
   token,
   children,
@@ -96,12 +124,7 @@ function LemmaInfoPopover({
     event: React.MouseEvent<HTMLSpanElement>,
   ): void => {
     const trigger = event.currentTarget
-    const selection = trigger.ownerDocument.getSelection()
-    if (
-      event.detail > 0 &&
-      selection?.isCollapsed === false &&
-      selection.getRangeAt(0).intersectsNode(trigger)
-    ) {
+    if (event.detail > 0 && isSelectingTriggerText(trigger)) {
       return
     }
     trigger.focus({ preventScroll: true })
@@ -132,23 +155,7 @@ function LemmaInfoPopover({
     event: React.KeyboardEvent<HTMLDivElement>,
   ): void => {
     dismissWithEscape(event)
-    if (event.key !== 'Tab') {
-      return
-    }
-    const dialog = event.currentTarget
-    const actions = dialog.querySelectorAll('button:not(:disabled), a[href]')
-    if (
-      event.shiftKey &&
-      (event.target === dialog || event.target === actions[0])
-    ) {
-      event.preventDefault()
-      close()
-    } else if (
-      !event.shiftKey &&
-      event.target === actions[actions.length - 1]
-    ) {
-      close()
-    }
+    handleTabAtPopoverBoundary(event, close)
   }
 
   const popover = (
@@ -164,12 +171,7 @@ function LemmaInfoPopover({
         {children}
       </PopoverTitle>
       <Popover.Body>
-        <LineLemmasContext.Provider
-          value={{
-            lemmaMap: lemmaMap,
-            lemmaSetter: lemmaSetter,
-          }}
-        >
+        <LineLemmasContext.Provider value={{ lemmaMap, lemmaSetter }}>
           <LemmaInfo
             word={token}
             dictionary={dictionary}
