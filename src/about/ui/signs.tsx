@@ -107,7 +107,7 @@ export default function AboutSigns(markupService: MarkupService): JSX.Element {
       />
       <MarkdownParagraph
         text="Following the book’s entrance into the public domain in 2016, Fossey’s *Manuel* has been
-              digitized by a joint team led by E. Jiménez and Sh. Gordin. The sign drawings of the sections
+              digitized by a joint team led by E. Jiménez. The sign drawings of the sections
               on third-millennium palaeography were extracted by W. Sommerfeld, who led a team that digitized
               and updated them and has kindly made his materials available to the eBL platform; all other
               drawings were extracted by E. Jiménez. All 35,714 entries of the book, including the supplement

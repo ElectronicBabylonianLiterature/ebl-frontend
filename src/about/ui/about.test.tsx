@@ -132,6 +132,9 @@ describe('About component', () => {
     expect(
       await screen.findByText(/All 35,714 entries of the book/),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText(/digitized by a joint team led by E\. Jiménez\. The/),
+    ).toBeInTheDocument()
     expect(screen.getByText(/the entry is marked “cf\.”/)).toBeInTheDocument()
     expect(
       screen.getByText(/printed wrongly \(3772, 14590\)/),
