@@ -23,9 +23,7 @@ function fossey(number: number, overrides: Partial<Fossey> = {}): Fossey {
     reference: '',
     newEdition: '',
     secondaryLiterature: '',
-    cdliNumber: '',
     museumNumber: null,
-    externalProject: '',
     notes: '',
     transliteration: '',
     sign: '',
@@ -52,6 +50,55 @@ test('groupFossey keeps images and merges the other numbers into ranges', () => 
       { first: 7, last: 7 },
     ],
   })
+})
+
+test('groupFossey keeps cf. numbers out of the ranges of the other numbers', () => {
+  expect(
+    groupFossey([
+      fossey(1),
+      fossey(2, { isCf: true }),
+      fossey(3),
+      fossey(4, { isCf: true }),
+      fossey(5, { isCf: true }),
+    ]),
+  ).toEqual({
+    withImages: [],
+    ranges: [
+      { first: 1, last: 1 },
+      { first: 3, last: 3 },
+      { first: 2, last: 2, isCf: true },
+      { first: 4, last: 4, isCf: true },
+      { first: 5, last: 5, isCf: true },
+    ],
+  })
+})
+
+test('shows cf. numbers as cf.', () => {
+  renderFossey([
+    fossey(10),
+    fossey(11, { isCf: true }),
+    fossey(12),
+    fossey(13, { isCf: true, sign: image }),
+  ])
+  expect(screen.getByText('10')).toBeInTheDocument()
+  expect(screen.getByText('12')).toBeInTheDocument()
+  expect(screen.getByText('cf. 11')).toBeInTheDocument()
+  expect(screen.queryByText('10 – 12')).not.toBeInTheDocument()
+  expect(screen.getByText('cf. 13')).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'Fossey cf. 13' })).toBeInTheDocument()
+})
+
+test('ignores the fields the API no longer uses', () => {
+  renderFossey([
+    {
+      ...fossey(20, { sign: image }),
+      cdliNumber: 'P123456',
+      externalProject: 'dcclt',
+    } as Fossey,
+  ])
+  expect(screen.getByText('20')).toBeInTheDocument()
+  expect(screen.queryByText('P123456')).not.toBeInTheDocument()
+  expect(screen.queryByText('dcclt')).not.toBeInTheDocument()
 })
 
 test.each([
