@@ -76,10 +76,10 @@ export function isFindspotMapLocationFields(
 ): value is FindspotMapLocationFields {
   if (!value || typeof value !== 'object') return false
   const dto = value as Record<string, unknown>
+  if (!isMapFindspotId(dto.findspotId) || !hasValidPolygonIds(dto.polygonIds))
+    return false
   return (
-    isMapFindspotId(dto.findspotId) &&
     [dto.siteId, dto.siteName].every(isNonblankString) &&
-    hasValidPolygonIds(dto.polygonIds) &&
     hasValidEvidence(dto) &&
     hasValidLocationMetadata(dto)
   )

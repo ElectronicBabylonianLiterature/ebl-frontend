@@ -1,4 +1,8 @@
-import { excavationSites, PartialDate } from 'fragmentarium/domain/archaeology'
+import {
+  excavationSites,
+  Findspot,
+  PartialDate,
+} from 'fragmentarium/domain/archaeology'
 import {
   createArchaeology,
   fromFindspotDto,
@@ -6,6 +10,22 @@ import {
   toArchaeologyDto,
 } from 'fragmentarium/domain/archaeologyDtos'
 import { findspotFactory } from 'test-support/archaeology-fixtures'
+
+it('preserves empty findspot defaults when writing a record with only an ID', () => {
+  const findspot = new Findspot(42)
+
+  expect(toFindspotDto(findspot)).toMatchObject({
+    _id: 42,
+    site: '',
+    sector: '',
+    area: '',
+    building: '',
+    buildingType: null,
+    date: null,
+    plans: [],
+    primaryContext: null,
+  })
+})
 
 describe('createArchaeology', () => {
   it('leaves a missing excavation number and findspot empty', () => {

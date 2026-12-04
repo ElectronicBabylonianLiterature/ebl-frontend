@@ -64,7 +64,7 @@ const CuneiformFragment: FunctionComponent<CuneiformFragmentProps> = ({
   return (
     <Container fluid>
       <Row>
-        <Col xs={12} md={2} className={'CuneiformFragment__info'}>
+        <Col xs={12} md={3} xl={2} className="CuneiformFragment__info">
           {withErrorBoundary(
             <Info
               fragment={fragment}
@@ -77,7 +77,7 @@ const CuneiformFragment: FunctionComponent<CuneiformFragmentProps> = ({
             />,
           )}
         </Col>
-        <Col xs={12} md={isColumnVisible ? 5 : 10}>
+        <Col xs={12} md={isColumnVisible ? 5 : 9} xl={isColumnVisible ? 5 : 10}>
           {withErrorBoundary(
             <>
               <FragmentInCorpus
@@ -102,7 +102,7 @@ const CuneiformFragment: FunctionComponent<CuneiformFragmentProps> = ({
           )}
         </Col>
         {isColumnVisible && (
-          <Col xs={12} md={5}>
+          <Col xs={12} md={4} xl={5}>
             {withErrorBoundary(
               <Images
                 key={fragment.number}

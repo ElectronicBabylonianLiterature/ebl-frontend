@@ -4,12 +4,14 @@ import type { Geometry, Position } from 'geojson'
 import type { FindspotMapLocation } from 'fragmentarium/domain/findspotMapLocation'
 import type { ExcavationPolygon } from 'map/domain/excavationPolygonIndex'
 import type { BoundingBox } from 'map/domain/mapGeometry'
+import { boundingBoxesIntersect } from 'map/domain/spatialPredicates'
 import { toRadians } from 'map/domain/geodesy'
 import { excavationAreaSelection } from 'map/domain/mapSelection'
 import {
   DEFAULT_MAP_URL_STATE,
   serializeMapUrlState,
 } from 'map/domain/mapUrlState'
+import useTabletMapReturnFocus from 'fragmentarium/ui/info/useTabletMapReturnFocus'
 import 'fragmentarium/ui/info/TabletFindspotMapPreview.sass'
 
 interface Props {
@@ -48,6 +50,12 @@ function createMapProjection([west, south, east, north]: BoundingBox): {
   const scale = 25 / span
   const latitudeMargin = VIEW_BOX[3] / scale
   const longitudeMargin = latitudeMargin / longitudeScale
+  const frame: BoundingBox = [
+    longitude - longitudeMargin,
+    latitude - latitudeMargin,
+    longitude + longitudeMargin,
+    latitude + latitudeMargin,
+  ]
   return {
     project: ([x, y]) =>
       `${((x - longitude) * longitudeScale * scale).toFixed(3)},${(
@@ -56,10 +64,8 @@ function createMapProjection([west, south, east, north]: BoundingBox): {
       ).toFixed(3)}`,
     includes: (bounds) =>
       bounds !== null &&
-      bounds[0] <= longitude + longitudeMargin &&
-      bounds[1] <= latitude + latitudeMargin &&
-      bounds[2] >= longitude - longitudeMargin &&
-      bounds[3] >= latitude - latitudeMargin,
+      bounds.every(Number.isFinite) &&
+      boundingBoxesIntersect(bounds, frame),
   }
 }
 
@@ -71,6 +77,9 @@ export default function TabletFindspotMapPreview({
   isFindspotUncertain,
 }: Props): JSX.Element | null {
   const descriptionId = useId()
+  const { linkRef, rememberFocus } = useTabletMapReturnFocus(
+    location.findspotId,
+  )
   const selection = excavationAreaSelection(location.polygonIds)
   const projection = createMapProjection(bounds)
   if (!selection || !projection || polygons.length === 0) return null
@@ -82,16 +91,22 @@ export default function TabletFindspotMapPreview({
       projection.includes(polygon.bounds),
   )
   const search = serializeMapUrlState({ ...DEFAULT_MAP_URL_STATE, selection })
+  const legendId =
+    surroundingAreas.length > 0 ? `${descriptionId}-legend` : null
   const mappedAreas = `${polygons.length} highlighted excavation ${
     polygons.length === 1 ? 'area' : 'areas'
   }`
 
   return (
     <Link
+      ref={linkRef}
+      onClick={rememberFocus}
       to={`/tools/map?${search}`}
       className="TabletFindspotMapPreview"
       aria-label={`Open in map for ${location.siteName}`}
-      aria-describedby={descriptionId}
+      aria-describedby={
+        legendId ? `${descriptionId} ${legendId}` : descriptionId
+      }
     >
       <span className="TabletFindspotMapPreview__map">
         <svg
@@ -129,6 +144,11 @@ export default function TabletFindspotMapPreview({
         </span>
       </span>
       <span className="TabletFindspotMapPreview__caption">
+        {legendId && (
+          <span id={legendId} className="TabletFindspotMapPreview__legend">
+            Nearby excavation areas
+          </span>
+        )}
         <strong className="TabletFindspotMapPreview__site">
           {location.siteName}
         </strong>

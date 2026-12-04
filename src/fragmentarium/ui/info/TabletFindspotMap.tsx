@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import type { FindspotService } from 'fragmentarium/application/FindspotService'
+import type { FindspotMapLocation } from 'fragmentarium/domain/findspotMapLocation'
 import type TabletFindspotMapPreview from 'fragmentarium/ui/info/TabletFindspotMapPreview'
 
 interface Props {
@@ -15,6 +16,58 @@ interface LoadedPreview {
   readonly service: FindspotService
 }
 
+type PreviewQuery = Omit<Props, 'isFindspotUncertain'>
+type IsCancelled = () => boolean
+
+function matchesSite(siteId: string, expectedSiteId?: string | null): boolean {
+  return expectedSiteId == null || expectedSiteId === siteId
+}
+
+async function loadPreviewGeometry(
+  location: FindspotMapLocation,
+  isCancelled: IsCancelled,
+) {
+  const { loadExcavationPolygonIndex, resolveExcavationAreaGroup } =
+    await import('map/domain/excavationPolygonIndex')
+  if (isCancelled()) return null
+  const index = await loadExcavationPolygonIndex()
+  return isCancelled()
+    ? null
+    : resolveExcavationAreaGroup(index, location.siteSlug, location.polygonIds)
+}
+
+async function loadPreview(
+  { findspotId, expectedSiteId, findspotService }: PreviewQuery,
+  isCancelled: IsCancelled,
+): Promise<LoadedPreview | null> {
+  const location = await findspotService.fetchMapLocation(findspotId)
+  if (
+    isCancelled() ||
+    !location ||
+    !matchesSite(location.siteId, expectedSiteId)
+  )
+    return null
+
+  const group = await loadPreviewGeometry(location, isCancelled)
+  if (!group || isCancelled()) return null
+
+  const { default: Preview } =
+    await import('fragmentarium/ui/info/TabletFindspotMapPreview')
+  return { Preview, props: { location, ...group }, service: findspotService }
+}
+
+function currentPreview(
+  loaded: LoadedPreview | null,
+  query: PreviewQuery,
+): LoadedPreview | null {
+  if (!loaded || loaded.service !== query.findspotService) return null
+  const { location } = loaded.props
+  return location.findspotId === query.findspotId &&
+    matchesSite(location.siteId, query.expectedSiteId)
+    ? loaded
+    : null
+}
+
 export default function TabletFindspotMap({
   findspotId,
   expectedSiteId,
@@ -24,59 +77,27 @@ export default function TabletFindspotMap({
   const [loaded, setLoaded] = useState<LoadedPreview | null>(null)
 
   useEffect(() => {
-    let ignore = false
-
-    async function loadPreview(): Promise<void> {
-      try {
-        const location = await findspotService.fetchMapLocation(findspotId)
-        if (
-          ignore ||
-          !location ||
-          (expectedSiteId != null && location.siteId !== expectedSiteId)
-        )
-          return
-
-        const { loadExcavationPolygonIndex, resolveExcavationAreaGroup } =
-          await import('map/domain/excavationPolygonIndex')
-        if (ignore) return
-
-        const index = await loadExcavationPolygonIndex()
-        if (ignore) return
-        const group = resolveExcavationAreaGroup(
-          index,
-          location.siteSlug,
-          location.polygonIds,
-        )
-        if (!group) return
-
-        const { default: Preview } =
-          await import('fragmentarium/ui/info/TabletFindspotMapPreview')
-        if (!ignore) {
-          setLoaded({
-            Preview,
-            props: { location, ...group },
-            service: findspotService,
-          })
-        }
-      } catch {
-        return
-      }
-    }
-
-    void loadPreview()
+    let cancelled = false
+    void loadPreview(
+      { findspotId, expectedSiteId, findspotService },
+      () => cancelled,
+    ).then(
+      (preview) => {
+        if (!cancelled && preview) setLoaded(preview)
+      },
+      () => undefined,
+    )
     return () => {
-      ignore = true
+      cancelled = true
     }
   }, [findspotId, expectedSiteId, findspotService])
 
-  if (
-    loaded?.props.location.findspotId !== findspotId ||
-    (expectedSiteId != null &&
-      loaded.props.location.siteId !== expectedSiteId) ||
-    loaded.service !== findspotService
-  )
-    return null
-
-  const { Preview, props } = loaded
+  const preview = currentPreview(loaded, {
+    findspotId,
+    expectedSiteId,
+    findspotService,
+  })
+  if (!preview) return null
+  const { Preview, props } = preview
   return <Preview {...props} isFindspotUncertain={isFindspotUncertain} />
 }

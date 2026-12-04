@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { requireFindspotMapLocation } from 'fragmentarium/domain/findspotMapLocation'
 import TabletFindspotMapPreview from 'fragmentarium/ui/info/TabletFindspotMapPreview'
 import type { ExcavationPolygon } from 'map/domain/excavationPolygonIndex'
@@ -55,12 +55,26 @@ const SECOND: ExcavationPolygon = {
   },
 }
 
+function MapPage(): JSX.Element {
+  return <h1>Findspot Map</h1>
+}
+
+function BackButton(): JSX.Element {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      Back to tablet
+    </button>
+  )
+}
+
 function renderPreview(
   polygons: readonly ExcavationPolygon[] = [FIRST],
   isFindspotUncertain = false,
   overrides: Partial<
     React.ComponentProps<typeof TabletFindspotMapPreview>
   > = {},
+  preserveBackButton = false,
 ): void {
   const location = requireFindspotMapLocation(
     {
@@ -97,8 +111,17 @@ function renderPreview(
             </>
           }
         />
-        <Route path="/tools/map" element={<h1>Findspot Map</h1>} />
+        <Route
+          path="/tools/map"
+          element={
+            <>
+              <MapPage />
+              {!preserveBackButton && <BackButton />}
+            </>
+          }
+        />
       </Routes>
+      {preserveBackButton && <BackButton />}
     </MemoryRouter>,
   )
 }
@@ -120,6 +143,15 @@ it('keeps the selection visible when a neighboring shape has unsupported geometr
   expect(screen.getAllByTestId('tablet-findspot-highlight')).toHaveLength(1)
 })
 
+it('omits contextual polygons with invalid bounds', () => {
+  renderPreview([FIRST], false, {
+    context: [{ ...SECOND, bounds: [43.252, 35.45, Infinity, 35.451] }],
+  })
+
+  expect(screen.getAllByTestId('tablet-findspot-highlight')).toHaveLength(1)
+  expect(screen.queryByText('Nearby excavation areas')).not.toBeInTheDocument()
+})
+
 it('displays the mapped area, site, precision, and attribution', () => {
   renderPreview()
 
@@ -128,13 +160,16 @@ it('displays the mapped area, site, precision, and attribution', () => {
     'href',
     '/tools/map?mv=1&selected=area%3Aassur-area-1',
   )
-  expect(link).toHaveAccessibleDescription('Excavation-area precision')
+  expect(link).toHaveAccessibleDescription(
+    'Excavation-area precision Nearby excavation areas',
+  )
   expect(
     within(link).getByRole('img', {
       name: 'Aššur, 1 highlighted excavation area',
     }),
   ).toBeInTheDocument()
   expect(within(link).getByText('eBL map data')).toBeInTheDocument()
+  expect(within(link).getByText('Nearby excavation areas')).toBeVisible()
   expect(within(link).queryByText('Uncertain findspot')).not.toBeInTheDocument()
 })
 
@@ -155,13 +190,16 @@ it('draws and links all associated areas while surfacing findspot uncertainty', 
   expect(link).toHaveAccessibleDescription(
     'Excavation-area precision 2 mapped areas Uncertain findspot',
   )
+  expect(
+    within(link).queryByText('Nearby excavation areas'),
+  ).not.toBeInTheDocument()
   expect(parseMapUrlState(new URL(link.href).search).selection).toEqual({
     type: 'excavation-areas',
     polygonIds: [FIRST.polygonId, SECOND.polygonId],
   })
 })
 
-it('uses one keyboard stop and opens the full map with Enter', async () => {
+it('uses one keyboard stop and restores focus after a keyboard round trip', async () => {
   renderPreview()
 
   const link = screen.getByRole('link', { name: 'Open in map for Aššur' })
@@ -173,6 +211,11 @@ it('uses one keyboard stop and opens the full map with Enter', async () => {
   await userEvent.keyboard('{Enter}')
 
   expect(screen.getByRole('heading', { name: 'Findspot Map' })).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: 'Back to tablet' }))
+
+  expect(screen.getByRole('link')).toHaveFocus()
+  await userEvent.tab()
+  expect(screen.getByRole('button', { name: 'Next action' })).toHaveFocus()
 })
 
 it('lets a researcher open the full map by clicking the graphic', async () => {
@@ -181,4 +224,23 @@ it('lets a researcher open the full map by clicking the graphic', async () => {
   await userEvent.click(screen.getByRole('img'))
 
   expect(screen.getByRole('heading', { name: 'Findspot Map' })).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: 'Back to tablet' }))
+  expect(
+    screen.getByRole('link', { name: 'Open in map for Aššur' }),
+  ).not.toHaveFocus()
+})
+
+it('keeps existing focus when returning to the tablet', async () => {
+  renderPreview([FIRST], false, {}, true)
+
+  await userEvent.tab()
+  expect(
+    screen.getByRole('link', { name: 'Open in map for Aššur' }),
+  ).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  const back = screen.getByRole('button', { name: 'Back to tablet' })
+  await userEvent.click(back)
+
+  expect(screen.getByRole('link')).toBeVisible()
+  expect(back).toHaveFocus()
 })

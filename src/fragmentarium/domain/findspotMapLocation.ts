@@ -23,12 +23,15 @@ export function requireFindspotMapLocation(
 ): FindspotMapLocation {
   if (
     !isFindspotMapLocationFields(value) ||
-    value.findspotId !== expectedFindspotId ||
-    !('source' in value) ||
-    !isNonblankString(value.source) ||
-    !('sourceRevision' in value) ||
-    !isNonblankString(value.sourceRevision)
+    value.findspotId !== expectedFindspotId
   ) {
+    throw new Error('Invalid findspot map location response')
+  }
+  const { source, sourceRevision } = value as FindspotMapLocationFields & {
+    readonly source?: unknown
+    readonly sourceRevision?: unknown
+  }
+  if (!isNonblankString(source) || !isNonblankString(sourceRevision)) {
     throw new Error('Invalid findspot map location response')
   }
 
@@ -44,8 +47,6 @@ export function requireFindspotMapLocation(
     polygonIds,
     locationPrecision,
     matchMethod,
-    source,
-    sourceRevision,
     sector,
     area,
     building,

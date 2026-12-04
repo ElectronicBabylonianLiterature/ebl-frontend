@@ -105,23 +105,55 @@ function addFullstop(s: Stringlike): string {
   return padRight(_.trimEnd(`${s}`, ' .'), '.')
 }
 
+type FindspotOptions = {
+  readonly site?: ExcavationSite
+  readonly sector?: string
+  readonly area?: string
+  readonly building?: string
+  readonly buildingType?: BuildingType | null
+  readonly levelLayerPhase?: string
+  readonly date?: DateRange | null
+  readonly plans?: readonly ExcavationPlan[]
+  readonly room?: string
+  readonly context?: string
+  readonly primaryContext?: boolean | null
+  readonly notes?: string
+  readonly siteId?: string | null
+}
+
 export class Findspot {
+  readonly site: ExcavationSite
+  readonly sector: string
+  readonly area: string
+  readonly building: string
+  readonly buildingType: BuildingType | null
+  readonly levelLayerPhase: string
+  readonly date: DateRange | null
+  readonly plans: readonly ExcavationPlan[]
+  readonly room: string
+  readonly context: string
+  readonly primaryContext: boolean | null
+  readonly notes: string
+  readonly siteId?: string | null
+
   constructor(
     readonly id: number,
-    readonly site: ExcavationSite = excavationSites[''],
-    readonly sector: string = '',
-    readonly area: string = '',
-    readonly building: string = '',
-    readonly buildingType: BuildingType | null = null,
-    readonly levelLayerPhase: string = '',
-    readonly date: DateRange | null = null,
-    readonly plans: readonly ExcavationPlan[] = [],
-    readonly room: string = '',
-    readonly context: string = '',
-    readonly primaryContext: boolean | null = null,
-    readonly notes: string = '',
-    readonly siteId?: string | null,
-  ) {}
+    options: FindspotOptions = {},
+  ) {
+    this.site = options.site ?? excavationSites['']
+    this.sector = options.sector ?? ''
+    this.area = options.area ?? ''
+    this.building = options.building ?? ''
+    this.buildingType = options.buildingType ?? null
+    this.levelLayerPhase = options.levelLayerPhase ?? ''
+    this.date = options.date ?? null
+    this.plans = options.plans ?? []
+    this.room = options.room ?? ''
+    this.context = options.context ?? ''
+    this.primaryContext = options.primaryContext ?? null
+    this.notes = options.notes ?? ''
+    this.siteId = options.siteId
+  }
 
   private dateString(): string {
     const start = this.date?.start.toString()

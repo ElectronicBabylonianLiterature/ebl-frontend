@@ -62,6 +62,20 @@
   &__site
     color: $ebl-color-text-corpus-body
 
+  &__legend
+    display: flex
+    align-items: baseline
+    gap: 0.35rem
+    color: $ebl-color-text-corpus-subtle
+    font-size: 0.68rem
+
+    &::before
+      content: ''
+      flex: 0 0 0.65rem
+      height: 0.65rem
+      border: 1px solid $ebl-color-divider
+      background-color: $ebl-color-border-corpus-subtle
+
   &__precision
     color: $ebl-color-text-corpus-subtle
     font-size: 0.75rem
@@ -91,7 +105,3 @@
   @media (max-width: $ebl-breakpoint-md-max)
     &__map
       height: 165px
-
-  @media (min-width: $ebl-breakpoint-md) and (max-width: $ebl-breakpoint-lg-max)
-    &__caption
-      padding-inline: 0.25rem

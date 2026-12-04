@@ -139,22 +139,12 @@ function fromDateRangeDto(dto: DateRangeDto): DateRange {
 }
 
 export function fromFindspotDto(dto: FindspotReadDto): Findspot {
-  return new Findspot(
-    dto._id,
-    getExcavationSite(dto.site),
-    dto.sector,
-    dto.area,
-    dto.building,
-    dto.buildingType,
-    dto.levelLayerPhase,
-    dto.date && fromDateRangeDto(dto.date),
-    dto.plans.map(fromPlanDto),
-    dto.room,
-    dto.context,
-    dto.primaryContext,
-    dto.notes,
-    dto.siteId,
-  )
+  return new Findspot(dto._id, {
+    ...dto,
+    site: getExcavationSite(dto.site),
+    date: dto.date && fromDateRangeDto(dto.date),
+    plans: dto.plans.map(fromPlanDto),
+  })
 }
 
 export function toFindspotDto(findspot: Findspot): FindspotDto {

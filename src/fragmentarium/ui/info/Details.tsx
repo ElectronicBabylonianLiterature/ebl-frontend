@@ -1,5 +1,6 @@
 import React from 'react'
 import { Fragment, Script } from 'fragmentarium/domain/fragment'
+import type { Archaeology } from 'fragmentarium/domain/archaeology'
 import 'fragmentarium/ui/info/Details.sass'
 import GenreSelection from 'fragmentarium/ui/info/GenreEditor'
 import { Genres } from 'fragmentarium/domain/Genres'
@@ -40,6 +41,27 @@ interface DetailsProps {
   readonly dossiersService: DossiersService
 }
 
+function previewFindspot(archaeology: Archaeology | undefined): {
+  readonly findspotId: number
+  readonly expectedSiteId?: string | null
+} | null {
+  const { findspotId, siteId: tabletSiteId, findspot } = archaeology ?? {}
+  if (tabletSiteId === undefined || !isMapFindspotId(findspotId)) return null
+  const embeddedFindspotId = findspot?.id
+  if (embeddedFindspotId !== undefined && embeddedFindspotId !== findspotId)
+    return null
+
+  const findspotSiteId = findspot?.siteId
+  const expectedSiteId = tabletSiteId ?? findspotSiteId
+  const conflicts = [tabletSiteId, findspotSiteId].some(
+    (id) => id != null && id !== expectedSiteId,
+  )
+  if (conflicts) return null
+  return expectedSiteId == null || findMapSiteByDataParam(expectedSiteId)
+    ? { findspotId, expectedSiteId }
+    : null
+}
+
 function Details({
   fragment,
   updateGenres,
@@ -51,25 +73,11 @@ function Details({
   dossiersService,
 }: DetailsProps): JSX.Element {
   const findspotString = fragment.archaeology?.findspot?.toString()
-  const findspotId = fragment.archaeology?.findspotId
-  const tabletSiteId = fragment.archaeology?.siteId
-  const findspotSiteId = fragment.archaeology?.findspot?.siteId
-  const siteId = tabletSiteId ?? findspotSiteId
-  const sitesAgree =
-    tabletSiteId == null ||
-    findspotSiteId == null ||
-    tabletSiteId === findspotSiteId
-  const embeddedFindspotId = fragment.archaeology?.findspot?.id
   const isFindspotUncertain = fragment.archaeology?.isFindspotUncertain
   const findspotDisplay = findspotString
     ? `${findspotString}${isFindspotUncertain ? ' (?)' : ''}`
     : null
-  const canLoadPreview =
-    tabletSiteId !== undefined &&
-    isMapFindspotId(findspotId) &&
-    sitesAgree &&
-    (siteId == null || findMapSiteByDataParam(siteId) !== undefined) &&
-    (embeddedFindspotId === undefined || embeddedFindspotId === findspotId)
+  const findspot = previewFindspot(fragment.archaeology)
   return (
     <ul className="Details">
       <li className="Details__item">
@@ -100,11 +108,10 @@ function Details({
           )}
           <li>{`Findspot: ${findspotDisplay || '-'}`}</li>
         </ul>
-        {canLoadPreview && (
+        {findspot && (
           <TabletFindspotMap
-            key={`${fragment.number}:${findspotId}:${siteId ?? ''}`}
-            findspotId={findspotId}
-            expectedSiteId={siteId}
+            key={`${fragment.number}:${findspot.findspotId}:${findspot.expectedSiteId ?? ''}`}
+            {...findspot}
             findspotService={findspotService}
             isFindspotUncertain={isFindspotUncertain}
           />

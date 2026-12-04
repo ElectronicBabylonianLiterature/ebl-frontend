@@ -1,12 +1,17 @@
+import React from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { FindspotService } from 'fragmentarium/application/FindspotService'
 import {
   fromFindspotDto,
   toFindspotDto,
 } from 'fragmentarium/domain/archaeologyDtos'
+import { Fragment } from 'fragmentarium/domain/fragment'
 import {
   location,
   setup,
 } from 'fragmentarium/ui/info/Details.findspotMap.testSupport'
+import TabletFindspotMap from 'fragmentarium/ui/info/TabletFindspotMap'
 import { findspotFactory } from 'test-support/archaeology-fixtures'
 import { loadExcavationPolygonIndex } from 'map/domain/excavationPolygonIndex'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
@@ -88,14 +93,17 @@ it('skips the map lookup when the tablet has an unsupported canonical site', asy
   expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
 })
 
-it('keeps legacy tablet metadata usable before canonical site IDs are deployed', async () => {
-  const { view, fetchMapLocation } = setup()
-  render(view(fragmentFactory.build({ archaeology: { findspotId: 42 } })))
+it.each([undefined, { findspotId: 42 }])(
+  'keeps tablet metadata usable without canonical site IDs (%j)',
+  async (archaeology) => {
+    const { view, fetchMapLocation } = setup()
+    render(view(new Fragment({ ...fragmentFactory.build(), archaeology })))
 
-  await waitForSpinnerToBeRemoved(screen)
-  expect(screen.getByText('Findspot: -')).toBeInTheDocument()
-  expect(fetchMapLocation).not.toHaveBeenCalled()
-})
+    await waitForSpinnerToBeRemoved(screen)
+    expect(screen.getByText('Findspot: -')).toBeInTheDocument()
+    expect(fetchMapLocation).not.toHaveBeenCalled()
+  },
+)
 
 it.each([
   [42, 'NIPPUR'],
@@ -150,6 +158,27 @@ it('refreshes uncertainty and removes the preview when a findspot is cleared', a
       }),
     ),
   )
+  expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
+})
+
+it('hides already loaded geometry when the preview receives a different findspot', async () => {
+  const service = new FindspotService({
+    fetchMapLocation: jest
+      .fn()
+      .mockResolvedValueOnce(location)
+      .mockResolvedValue(null),
+    fetchFindspots: jest.fn(),
+    fetchMapData: jest.fn(),
+  })
+  const preview = (findspotId: number): JSX.Element => (
+    <MemoryRouter>
+      <TabletFindspotMap findspotId={findspotId} findspotService={service} />
+    </MemoryRouter>
+  )
+  const { rerender } = render(preview(42))
+  await screen.findByRole('link', mappedLink)
+
+  rerender(preview(43))
   expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
 })
 
