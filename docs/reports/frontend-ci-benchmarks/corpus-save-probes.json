@@ -1,0 +1,26 @@
+{
+  "sourceBase": "2d8782b76101567c70ff2ab8ef67c4fb34ed10f4",
+  "environment": "Network-disabled Linux Docker container, four CPU quota, 16 GiB memory limit",
+  "scope": "Focused diagnostics with coverage disabled. Stress probes replace the case with 60 consecutive copies and retain nine surrounding cases. Worker probes additionally select the eight-case editing sibling and observe two Jest child workers.",
+  "case": "unsaved manuscripts warn until they are saved",
+  "probes": [
+    {"id":"originalSerial","mode":"diagnostic serial, natural exit","jestSeconds":21.839,"passed":10,"failed":0,"observedWorkers":0},
+    {"id":"negativeSerial","mode":"diagnostic serial, natural exit","jestSeconds":2.236,"passed":0,"failed":1,"skippedByProbeNameFilter":9,"observedWorkers":0,"expectedNotes":"!","actualNotes":""},
+    {"id":"stressSerial","mode":"diagnostic serial, natural exit","jestSeconds":18.516,"passed":66,"failed":3,"targetPasses":57,"targetFailures":3,"observedWorkers":0},
+    {"id":"stressWorker","mode":"two workers, natural exit","jestSeconds":22.111,"passed":74,"failed":3,"targetPasses":57,"targetFailures":3,"observedWorkers":2},
+    {"id":"positiveSerial","mode":"diagnostic serial, natural exit","jestSeconds":3.209,"passed":10,"failed":0,"observedWorkers":0},
+    {"id":"positiveWorker","mode":"two workers, natural exit","jestSeconds":3.766,"passed":18,"failed":0,"observedWorkers":2},
+    {"id":"positiveStressSerial","mode":"diagnostic serial, natural exit","jestSeconds":18.692,"passed":69,"failed":0,"targetPasses":60,"targetFailures":0,"observedWorkers":0},
+    {"id":"positiveStressWorker","mode":"two workers, natural exit","jestSeconds":17.886,"passed":77,"failed":0,"targetPasses":60,"targetFailures":0,"observedWorkers":2}
+  ],
+  "observedAtEachOriginalStressFailure": {
+    "cases": 6,
+    "saveCalls": 1,
+    "saveResults": ["fulfilled"],
+    "manuscriptReadCalls": 2,
+    "openNotesInput": "!",
+    "beforeUnloadWarning": ""
+  },
+  "candidate": "Update the per-test fake manuscript GET after the original fake save succeeds. Assert the original warning/clearance and clean status, save payload, re-read count, and persisted Notes. Production code remains unchanged.",
+  "limitation": "The probes confirm an inconsistent fake read-after-write contract and reproduce the visible symptom. Exact React commit scheduling and behavior with a stale production response were not established."
+}
