@@ -1,6 +1,6 @@
 import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LemmaPopover } from 'transliteration/ui/WordInfo'
 import { LineLemmasContext } from 'transliteration/ui/LineLemmasContext'
@@ -162,6 +162,24 @@ test.each(['{Enter}', '{Enter}{Tab}'])(
     )
   },
 )
+
+test('opening the overlay does not reclaim focus from another control', async () => {
+  const user = userEvent.setup()
+  renderPopover()
+  await user.tab()
+  await user.tab()
+  const otherControl = screen.getByRole('button', { name: 'Another action' })
+  expect(otherControl).toHaveFocus()
+
+  await act(async () => {
+    fireEvent.keyDown(screen.getByRole('button', { name: 'test word' }), {
+      key: 'Enter',
+    })
+  })
+
+  expect(await screen.findByRole('dialog', { name: 'test word' })).toBeVisible()
+  expect(otherControl).toHaveFocus()
+})
 
 test('does not open the dialog on a click after selecting the word', () => {
   renderPopover()
