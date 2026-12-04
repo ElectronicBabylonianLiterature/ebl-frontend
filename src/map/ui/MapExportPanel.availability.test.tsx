@@ -80,3 +80,55 @@ it.each(['loading', 'error', 'not-configured', 'loaded-empty'] as const)(
     )
   },
 )
+
+it('downloads a selected group with consistent GeoJSON and CSV scope', async () => {
+  const polygonIds = ['assur-a', 'assur-b']
+  const scope = { type: 'selection', polygonIds } as const
+  const rows = toExportRows(
+    polygonIds.map((polygonId) => excavationPolygon({ polygonId })),
+    new Map(),
+  )
+  const context: MapExportContext = {
+    visualization: 'mapped',
+    siteFilter: '',
+    shareUrl: 'https://www.ebl.lmu.de/tools/map',
+    exportedAt: '2026-10-21T12:00:00.000Z',
+    scope,
+    dataStatuses: {},
+  }
+  const panel = (exportRows: typeof rows) => (
+    <MemoryRouter>
+      <MapExportPanel
+        rows={exportRows}
+        scope={scope}
+        buildContext={() => context}
+      />
+    </MemoryRouter>
+  )
+  const { rerender } = render(panel([]))
+  expect(
+    screen.getByText('The selected excavation areas are not ready to export.'),
+  ).toHaveAttribute('role', 'status')
+  expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled()
+
+  rerender(panel(rows))
+  expect(
+    screen.getByText('2 selected excavation areas will be exported.'),
+  ).toHaveAttribute('role', 'status')
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Download GeoJSON' }),
+  )
+  const collection = JSON.parse(await downloadedText())
+  expect(collection.metadata.scope).toEqual(scope)
+  expect(collection.features.map(({ id }: { id: string }) => id)).toEqual(
+    polygonIds,
+  )
+
+  jest.clearAllMocks()
+  await userEvent.click(screen.getByRole('button', { name: 'Download CSV' }))
+  const csvRows = (await downloadedText()).split('\r\n').slice(1)
+  expect(csvRows.map((row) => row.split(',').slice(10, 13))).toEqual([
+    ['selection', '', 'assur-a'],
+    ['selection', '', 'assur-b'],
+  ])
+})

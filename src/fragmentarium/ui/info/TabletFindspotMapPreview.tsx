@@ -41,8 +41,6 @@ function createMapProjection([west, south, east, north]: BoundingBox): {
 } | null {
   const longitude = (west + east) / 2
   const latitude = (south + north) / 2
-  // At excavation scale, a local equirectangular projection preserves the
-  // site's shape and orientation without a map engine.
   const longitudeScale = Math.cos(toRadians(latitude))
   const span = Math.max((east - west) * longitudeScale, north - south)
   if (!Number.isFinite(span) || span <= 0) return null

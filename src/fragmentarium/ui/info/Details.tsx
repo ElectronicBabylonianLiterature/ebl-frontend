@@ -64,7 +64,6 @@ function Details({
   const findspotDisplay = findspotString
     ? `${findspotString}${isFindspotUncertain ? ' (?)' : ''}`
     : null
-  // An older fragment response can omit a conflicting tablet site.
   const canLoadPreview =
     tabletSiteId !== undefined &&
     isMapFindspotId(findspotId) &&

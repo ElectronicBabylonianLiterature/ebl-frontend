@@ -19,6 +19,7 @@ import type {
 
 export type MapExportScope =
   | { readonly type: 'selection'; readonly polygonId: string }
+  | { readonly type: 'selection'; readonly polygonIds: readonly string[] }
   | { readonly type: 'viewport'; readonly bounds: readonly BoundingBox[] }
 
 export interface MapExportContext {

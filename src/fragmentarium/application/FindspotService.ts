@@ -21,7 +21,6 @@ export class UnsupportedMapDataSiteError extends Error {
 }
 
 export class FindspotService {
-  // This route only returns public findspot metadata, independent of fragment access.
   private readonly mapLocations = new Map<number, CachedMapLocation>()
 
   constructor(private readonly findspotRepository: FindspotRepository) {}

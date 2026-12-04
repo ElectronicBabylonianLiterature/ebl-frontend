@@ -173,8 +173,12 @@ function validateCanonicalCollection(
   }
 }
 
-export async function fetchExcavationPolygonIndex(): Promise<ExcavationPolygonIndex> {
-  const response = await fetch(EXCAVATION_POLYGON_GEOJSON_URL)
+export async function fetchExcavationPolygonIndex(
+  reload = false,
+): Promise<ExcavationPolygonIndex> {
+  const response = reload
+    ? await fetch(EXCAVATION_POLYGON_GEOJSON_URL, { cache: 'reload' })
+    : await fetch(EXCAVATION_POLYGON_GEOJSON_URL)
   if (!response.ok) {
     throw new Error(
       `Excavation polygon assets unavailable (${response.status})`,
@@ -188,11 +192,23 @@ export async function fetchExcavationPolygonIndex(): Promise<ExcavationPolygonIn
 }
 
 let indexRequest: Promise<ExcavationPolygonIndex> | undefined
+let refreshRequest: Promise<ExcavationPolygonIndex> | undefined
 
-export function loadExcavationPolygonIndex(): Promise<ExcavationPolygonIndex> {
-  indexRequest ??= fetchExcavationPolygonIndex().catch((error: unknown) => {
-    indexRequest = undefined
-    throw error
-  })
-  return indexRequest
+export function loadExcavationPolygonIndex(
+  reload = false,
+): Promise<ExcavationPolygonIndex> {
+  const existing = reload ? refreshRequest : indexRequest
+  if (existing) return existing
+
+  const request = fetchExcavationPolygonIndex(reload)
+    .catch((error: unknown) => {
+      if (indexRequest === request) indexRequest = undefined
+      throw error
+    })
+    .finally(() => {
+      if (refreshRequest === request) refreshRequest = undefined
+    })
+  indexRequest = request
+  if (reload) refreshRequest = request
+  return request
 }

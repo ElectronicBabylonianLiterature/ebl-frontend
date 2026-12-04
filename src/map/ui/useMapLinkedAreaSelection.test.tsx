@@ -29,7 +29,7 @@ const EMPTY: ExcavationPolygonIndex = new Map()
 const SEARCH = { current: null }
 type LinkedProps = Pick<
   Parameters<typeof useMapLinkedAreaSelection>[0],
-  'polygonIndex' | 'isLoaded' | 'error' | 'onSelectFromUrl'
+  'polygonIndex' | 'isLoaded' | 'error' | 'refreshIndex' | 'onSelectFromUrl'
 >
 
 function renderLinked(
@@ -201,3 +201,35 @@ it('clears the whole group when one linked area cannot be resolved', () => {
   expect(result.current.research.selectedAreaIds).toEqual([])
   expect(onSelectFromUrl).not.toHaveBeenCalled()
 })
+
+it.each([true, false])(
+  'revalidates missing group geometry once, then resolves the URL only if present: %s',
+  (recovered) => {
+    const refreshIndex = jest.fn()
+    const staleIndex = new Map([['assur', [excavationPolygon()]]])
+    const props: LinkedProps = {
+      polygonIndex: staleIndex,
+      isLoaded: true,
+      error: null,
+      refreshIndex,
+    }
+    const { result, rerender } = renderLinked(areasLink([FIRST, SECOND]), props)
+
+    expect(refreshIndex).toHaveBeenCalledTimes(1)
+    expect(result.current.experience.selection).not.toBeNull()
+    rerender({ ...props, isLoaded: false })
+    expect(result.current.experience.selection).not.toBeNull()
+    rerender({ ...props, error: new Error('offline') })
+    expect(result.current.experience.selection).not.toBeNull()
+    rerender({
+      ...props,
+      polygonIndex: recovered ? INDEX : new Map(staleIndex),
+    })
+
+    expect(refreshIndex).toHaveBeenCalledTimes(1)
+    expect(result.current.research.selectedAreaIds).toEqual(
+      recovered ? [FIRST, SECOND] : [],
+    )
+    if (!recovered) expect(result.current.experience.selection).toBeNull()
+  },
+)

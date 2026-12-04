@@ -13,7 +13,6 @@ jest.mock('map/domain/excavationPolygonIndex', () => {
     typeof import('map/domain/excavationPolygonIndex')
   >('map/domain/excavationPolygonIndex')
 
-  // Each test controls the response for an independent visit to the map.
   return {
     ...index,
     loadExcavationPolygonIndex: index.fetchExcavationPolygonIndex,

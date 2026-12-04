@@ -58,6 +58,9 @@ const SECOND: ExcavationPolygon = {
 function renderPreview(
   polygons: readonly ExcavationPolygon[] = [FIRST],
   isFindspotUncertain = false,
+  overrides: Partial<
+    React.ComponentProps<typeof TabletFindspotMapPreview>
+  > = {},
 ): void {
   const location = requireFindspotMapLocation(
     {
@@ -88,6 +91,7 @@ function renderPreview(
                 context={[FIRST, SECOND]}
                 bounds={bounds}
                 isFindspotUncertain={isFindspotUncertain}
+                {...overrides}
               />
               <button>Next action</button>
             </>
@@ -98,6 +102,23 @@ function renderPreview(
     </MemoryRouter>,
   )
 }
+
+it.each([{ polygons: [] }, { bounds: [43.25, 35.45, 43.25, 35.45] as const }])(
+  'omits a preview with no drawable selection: %j',
+  (overrides) => {
+    renderPreview([FIRST], false, overrides)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  },
+)
+
+it('keeps the selection visible when a neighboring shape has unsupported geometry', () => {
+  renderPreview([FIRST], false, {
+    context: [
+      { ...SECOND, geometry: { type: 'Point', coordinates: [43.252, 35.45] } },
+    ],
+  })
+  expect(screen.getAllByTestId('tablet-findspot-highlight')).toHaveLength(1)
+})
 
 it('displays the mapped area, site, precision, and attribution', () => {
   renderPreview()

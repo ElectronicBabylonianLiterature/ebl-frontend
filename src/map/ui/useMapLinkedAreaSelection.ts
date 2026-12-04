@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import {
   type ExcavationPolygonIndex,
   findExcavationPolygon,
@@ -20,6 +20,7 @@ interface Options {
   readonly polygonIndex: ExcavationPolygonIndex
   readonly isLoaded: boolean
   readonly error: Error | null
+  readonly refreshIndex?: () => void
   readonly onSelectFromUrl?: (bounds: BoundingBox) => void
 }
 
@@ -40,6 +41,7 @@ function synchronizeLinkedArea(
   polygonIds: readonly string[],
   setSelection: MapExperience['setSelection'],
   research: LinkedResearch,
+  refreshMissingGeometry: () => boolean,
   {
     polygonIndex,
     isLoaded,
@@ -52,29 +54,33 @@ function synchronizeLinkedArea(
     return
   }
   if (!isLoaded || error !== null) return
+  const selected = research.selectedAreaIds
+  const isCurrentSelection =
+    polygonIds.length === selected.length &&
+    polygonIds.every((id, index) => id === selected[index])
   const firstPolygon = findExcavationPolygon(polygonIndex, polygonIds[0])
-  const group =
+  const target =
     firstPolygon && polygonIds.length > 1
       ? resolveExcavationAreaGroup(
           polygonIndex,
           firstPolygon.siteId,
           polygonIds,
         )
-      : null
-  if (!firstPolygon || (polygonIds.length > 1 && !group)) {
+      : firstPolygon
+  if (!target) {
+    if (
+      !isCurrentSelection &&
+      polygonIds.some((id) => !findExcavationPolygon(polygonIndex, id)) &&
+      refreshMissingGeometry()
+    )
+      return
     setSelection(null)
     if (research.selectedAreaIds.length) clearLinkedResearch(research)
     return
   }
-  const selected = research.selectedAreaIds
-  if (
-    polygonIds.length !== selected.length ||
-    polygonIds.some((id, index) => id !== selected[index])
-  ) {
-    const bounds = group?.bounds ?? firstPolygon.bounds
-    if (bounds) onSelectFromUrl?.(bounds)
-    research.selectAreas(polygonIds, document.body, false)
-  }
+  if (isCurrentSelection) return
+  if (target.bounds) onSelectFromUrl?.(target.bounds)
+  research.selectAreas(polygonIds, document.body, false)
 }
 
 export default function useMapLinkedAreaSelection({
@@ -83,32 +89,48 @@ export default function useMapLinkedAreaSelection({
   polygonIndex,
   isLoaded,
   error,
+  refreshIndex,
   onSelectFromUrl,
 }: Options) {
   const { selection, setSelection } = experience
   const { selectedAreaIds, selectArea, selectAreas, selectSite, close, clear } =
     research
-  useEffect(
-    () =>
-      synchronizeLinkedArea(
-        mapSelectionPolygonIds(selection),
-        setSelection,
-        { selectedAreaIds, selectAreas, close, clear },
-        { polygonIndex, isLoaded, error, onSelectFromUrl },
-      ),
-    [
-      selection,
+  const refreshAttempt = useRef<{
+    readonly selectionKey: string
+    readonly previousIndex: ExcavationPolygonIndex
+  } | null>(null)
+  useEffect(() => {
+    const polygonIds = mapSelectionPolygonIds(selection)
+    const selectionKey = JSON.stringify(polygonIds)
+    if (refreshAttempt.current?.selectionKey !== selectionKey)
+      refreshAttempt.current = null
+    synchronizeLinkedArea(
+      polygonIds,
       setSelection,
-      selectedAreaIds,
-      selectAreas,
-      close,
-      clear,
-      polygonIndex,
-      isLoaded,
-      error,
-      onSelectFromUrl,
-    ],
-  )
+      { selectedAreaIds, selectAreas, close, clear },
+      () => {
+        if (!refreshIndex) return false
+        if (refreshAttempt.current)
+          return refreshAttempt.current.previousIndex === polygonIndex
+        refreshAttempt.current = { selectionKey, previousIndex: polygonIndex }
+        refreshIndex()
+        return true
+      },
+      { polygonIndex, isLoaded, error, onSelectFromUrl },
+    )
+  }, [
+    selection,
+    setSelection,
+    selectedAreaIds,
+    selectAreas,
+    close,
+    clear,
+    polygonIndex,
+    isLoaded,
+    error,
+    refreshIndex,
+    onSelectFromUrl,
+  ])
   return {
     selectSite: useCallback(
       (id: string, trigger?: HTMLElement) => {

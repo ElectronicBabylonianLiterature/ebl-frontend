@@ -28,7 +28,7 @@ export default function useExcavationPolygonIndex(): ExcavationPolygonIndexState
   useEffect(() => {
     let ignore = false
 
-    loadExcavationPolygonIndex()
+    loadExcavationPolygonIndex(requestVersion > 0)
       .then((index) => {
         if (!ignore) setState({ index, isLoaded: true, error: null })
       })

@@ -59,7 +59,7 @@ export default function TabletFindspotMap({
           })
         }
       } catch {
-        // The metadata panel remains usable if optional map assets cannot load.
+        return
       }
     }
 

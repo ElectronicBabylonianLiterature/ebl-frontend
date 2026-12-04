@@ -33,7 +33,6 @@ import type { BoundingBox } from 'map/domain/mapGeometry'
 import { filterProvenances } from 'map/domain/findspotFilter'
 import { provenanceToGeoJson } from 'map/domain/provenanceToGeoJson'
 import {
-  findExcavationPolygon,
   sortedExcavationPolygons,
   usablePolygonIndex,
 } from 'map/domain/excavationPolygonIndex'
@@ -98,6 +97,7 @@ export default function useMapTabState(
     polygonIndex,
     isLoaded,
     error,
+    refreshIndex: retry,
     onSelectFromUrl: selectAreaFromUrl,
   })
   const research = { ...researchState, ...areaSelection }
@@ -180,7 +180,7 @@ export default function useMapTabState(
     mapRef,
     experience.showExcavationAreas && canShowExcavationAreas,
     excavationPolygons,
-    findExcavationPolygon(polygonIndex, research.selectedAreaId),
+    research.selectedAreaIds,
     fragmentMapData,
   )
   const resetView = useCallback(() => {

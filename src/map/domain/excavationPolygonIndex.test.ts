@@ -192,6 +192,10 @@ describe('resolveExcavationAreaGroup', () => {
       ).toBeNull()
     },
   )
+
+  it('rejects a mapping for a site absent from the geometry index', () => {
+    expect(resolveExcavationAreaGroup(index, 'nippur', ['nippur-a'])).toBeNull()
+  })
 })
 
 it.each([

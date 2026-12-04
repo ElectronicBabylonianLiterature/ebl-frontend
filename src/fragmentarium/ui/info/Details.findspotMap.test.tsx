@@ -1,15 +1,12 @@
-import React from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { FindspotService } from 'fragmentarium/application/FindspotService'
 import {
   fromFindspotDto,
   toFindspotDto,
 } from 'fragmentarium/domain/archaeologyDtos'
-import type { FindspotMapLocation } from 'fragmentarium/domain/findspotMapLocation'
-import type { Fragment } from 'fragmentarium/domain/fragment'
-import Details from 'fragmentarium/ui/info/Details'
-import { createDetailsTestContext } from 'fragmentarium/ui/info/Details.testSupport'
+import {
+  location,
+  setup,
+} from 'fragmentarium/ui/info/Details.findspotMap.testSupport'
 import { findspotFactory } from 'test-support/archaeology-fixtures'
 import { loadExcavationPolygonIndex } from 'map/domain/excavationPolygonIndex'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
@@ -27,45 +24,6 @@ const loadIndex = loadExcavationPolygonIndex as jest.MockedFunction<
   typeof loadExcavationPolygonIndex
 >
 const mappedLink = { name: /open in map for uruk/i }
-const location: FindspotMapLocation = {
-  findspotId: 42,
-  siteId: 'URUK',
-  siteSlug: 'uruk',
-  siteName: 'Uruk',
-  polygonIds: ['uruk-a'],
-  locationPrecision: 'excavation-area',
-  matchMethod: 'curated',
-  source: 'Uruk map',
-  sourceRevision: '2026-06',
-}
-
-function setup() {
-  const { fragmentService, dossiersService } = createDetailsTestContext()
-  fragmentService.fetchGenres.mockResolvedValue([])
-  fragmentService.fetchPeriods.mockResolvedValue([])
-  const fetchMapLocation = jest.fn().mockResolvedValue(location)
-  const findspotService = new FindspotService({
-    fetchMapLocation,
-    fetchFindspots: jest.fn(),
-    fetchMapData: jest.fn(),
-  })
-
-  const view = (fragment: Fragment) => (
-    <MemoryRouter>
-      <Details
-        fragment={fragment}
-        fragmentService={fragmentService}
-        findspotService={findspotService}
-        dossiersService={dossiersService}
-        updateGenres={jest.fn()}
-        updateScript={jest.fn()}
-        updateDate={jest.fn()}
-        updateDatesInText={jest.fn()}
-      />
-    </MemoryRouter>
-  )
-  return { view, fetchMapLocation }
-}
 
 beforeEach(() => {
   loadIndex
@@ -139,11 +97,14 @@ it('keeps legacy tablet metadata usable before canonical site IDs are deployed',
   expect(fetchMapLocation).not.toHaveBeenCalled()
 })
 
-it('skips the preview when the embedded findspot site contradicts the tablet site', async () => {
+it.each([
+  [42, 'NIPPUR'],
+  [43, 'URUK'],
+])('skips a contradictory embedded findspot (%s, %s)', async (id, siteId) => {
   const { view, fetchMapLocation } = setup()
   const findspot = fromFindspotDto({
-    ...toFindspotDto(findspotFactory.build({ id: 42, plans: [] })),
-    siteId: 'NIPPUR',
+    ...toFindspotDto(findspotFactory.build({ id, plans: [] })),
+    siteId,
   })
   render(
     view(
@@ -192,39 +153,69 @@ it('refreshes uncertainty and removes the preview when a findspot is cleared', a
   expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
 })
 
-it('disregards the previous tablet response after navigating to an unmapped tablet', async () => {
-  const { view, fetchMapLocation } = setup()
-  let resolveFirst!: (result: FindspotMapLocation) => void
-  fetchMapLocation
-    .mockReturnValueOnce(new Promise((resolve) => (resolveFirst = resolve)))
-    .mockResolvedValueOnce(null)
-  const { rerender } = render(
-    view(
-      fragmentFactory.build({ archaeology: { findspotId: 42, siteId: null } }),
-    ),
-  )
-  rerender(
-    view(
-      fragmentFactory.build({ archaeology: { findspotId: 43, siteId: null } }),
-    ),
-  )
-  await act(async () => resolveFirst(location))
+it.each(['lookup', 'geometry'] as const)(
+  'disregards the previous tablet when %s is pending during navigation',
+  async (pending) => {
+    const { view, fetchMapLocation } = setup()
+    let release!: () => void
+    if (pending === 'lookup') {
+      fetchMapLocation.mockReturnValueOnce(
+        new Promise((resolve) => {
+          release = () => resolve(location)
+        }),
+      )
+    } else {
+      const index = await loadIndex()
+      loadIndex.mockClear().mockReturnValueOnce(
+        new Promise((resolve) => {
+          release = () => resolve(index)
+        }),
+      )
+    }
+    fetchMapLocation.mockImplementation((id) =>
+      Promise.resolve(id === 42 ? location : null),
+    )
+    const { rerender } = render(
+      view(
+        fragmentFactory.build({
+          archaeology: { findspotId: 42, siteId: null },
+        }),
+      ),
+    )
+    if (pending === 'geometry')
+      await waitFor(() => expect(loadIndex).toHaveBeenCalledTimes(1))
+    rerender(
+      view(
+        fragmentFactory.build({
+          archaeology: { findspotId: 43, siteId: null },
+        }),
+      ),
+    )
+    await act(async () => release())
 
-  expect(fetchMapLocation.mock.calls).toEqual([[42], [43]])
-  expect(loadIndex).not.toHaveBeenCalled()
-  expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
-})
+    expect(fetchMapLocation.mock.calls).toEqual([[42], [43]])
+    expect(loadIndex).toHaveBeenCalledTimes(pending === 'lookup' ? 0 : 1)
+    expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
+  },
+)
 
-it('keeps tablet metadata visible when the geometry is unavailable', async () => {
-  const { view } = setup()
-  loadIndex.mockRejectedValueOnce(new Error('offline'))
-  render(
-    view(
-      fragmentFactory.build({ archaeology: { findspotId: 42, siteId: null } }),
-    ),
-  )
+it.each(['unavailable', 'missing'] as const)(
+  'keeps tablet metadata visible when geometry is %s',
+  async (problem) => {
+    const { view } = setup()
+    if (problem === 'unavailable')
+      loadIndex.mockRejectedValueOnce(new Error('offline'))
+    else loadIndex.mockResolvedValueOnce(new Map())
+    render(
+      view(
+        fragmentFactory.build({
+          archaeology: { findspotId: 42, siteId: null },
+        }),
+      ),
+    )
 
-  await waitFor(() => expect(loadIndex).toHaveBeenCalledTimes(1))
-  expect(screen.getByText('Findspot: -')).toBeInTheDocument()
-  expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
-})
+    await waitFor(() => expect(loadIndex).toHaveBeenCalledTimes(1))
+    expect(screen.getByText('Findspot: -')).toBeInTheDocument()
+    expect(screen.queryByRole('link', mappedLink)).not.toBeInTheDocument()
+  },
+)

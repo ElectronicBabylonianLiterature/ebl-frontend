@@ -117,4 +117,41 @@ describe('fetchExcavationPolygonIndex', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(json).toHaveBeenCalledTimes(1)
   })
+
+  it('revalidates the shared index once and replaces the previous snapshot', async () => {
+    const previous = await loadExcavationPolygonIndex()
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(canonicalCollection),
+    })
+
+    const refresh = loadExcavationPolygonIndex(true)
+    expect(loadExcavationPolygonIndex(true)).toBe(refresh)
+    expect(loadExcavationPolygonIndex()).toBe(refresh)
+    expect(await refresh).not.toBe(previous)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(EXCAVATION_POLYGON_GEOJSON_URL, {
+      cache: 'reload',
+    })
+  })
+
+  it('keeps a refreshed asset when the superseded request fails', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 503 })
+    await expect(loadExcavationPolygonIndex(true)).rejects.toThrow('503')
+
+    let finishPrevious!: (response: { ok: boolean; status: number }) => void
+    fetchMock
+      .mockReturnValueOnce(new Promise((resolve) => (finishPrevious = resolve)))
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve(canonicalCollection),
+      })
+    const previous = loadExcavationPolygonIndex()
+    const refreshed = loadExcavationPolygonIndex(true)
+    finishPrevious({ ok: false, status: 503 })
+
+    await expect(previous).rejects.toThrow('503')
+    await expect(refreshed).resolves.toBe(await loadExcavationPolygonIndex())
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
 })
