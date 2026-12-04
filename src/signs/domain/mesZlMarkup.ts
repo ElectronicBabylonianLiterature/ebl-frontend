@@ -83,8 +83,27 @@ function referenceLink(label: string, number: string): string {
   )}">${label}</a>`
 }
 
+// A number earlier in the same list of references, with what joins it to the
+// next one: "n348 und ", "349, ", "12–".
+const CHAINED_REFERENCE = new RegExp(
+  String.raw`(?<=^|[\s(;“„"]|\\\[)n?\d+[\p{L}′']*(?:\s*(?:,|und|bzw\.)\s*|[-–])$`,
+  'u',
+)
+
+// The text before a reference, without the references listed before it, so
+// that in "Rosengarten n348 und n349" n349 also belongs to Rosengarten.
+function textBeforeList(text: string, offset: number): string {
+  let before = text.slice(0, offset)
+  let shorter = before.replace(CHAINED_REFERENCE, '')
+  while (shorter !== before) {
+    before = shorter
+    shorter = before.replace(CHAINED_REFERENCE, '')
+  }
+  return before
+}
+
 function precedingWord(text: string, offset: number): string {
-  const words = text.slice(0, offset).trimEnd().split(/\s+/)
+  const words = textBeforeList(text, offset).trimEnd().split(/\s+/)
   return (
     words[words.length - 1]
       .split(';')
@@ -103,7 +122,7 @@ function isOtherCatalogue(word: string): boolean {
 }
 
 function isMesZlChapter(text: string, offset: number): boolean {
-  return /Kap\.\s+II\s*$/.test(text.slice(0, offset))
+  return /Kap\.\s+II\s*$/.test(textBeforeList(text, offset))
 }
 
 function isListItem(text: string, offset: number, match: string): boolean {

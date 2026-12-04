@@ -6,6 +6,7 @@ import { installMockIntersectionObserver } from 'test-support/intersectionObserv
 import {
   fullEditor,
   kap2,
+  kap3,
   renderSignPage,
   setUpSignService,
   sign,
@@ -261,5 +262,35 @@ describe('a sign without a MesZL number', () => {
       screen.queryByRole('region', { name: 'Mesopotamisches Zeichenlexikon' }),
     ).not.toBeInTheDocument()
     expect(screen.queryByText(/Kapitel Ⅱ/)).not.toBeInTheDocument()
+  })
+
+  it('keeps keyboard focus when the 2. Anhang turns Kapitel III into tabs', async () => {
+    let resolveKap2: (
+      entries: { number: string; text: string }[],
+    ) => void = () => undefined
+    setUpSignService(
+      signService,
+      new Sign({ ...signWithoutMesZl, mesZl: kap3 }),
+    )
+    signService.findMesZlKap2.mockReturnValue(
+      new Promise((resolve) => {
+        resolveKap2 = resolve
+      }),
+    )
+    await renderSignPage(signService, fullEditor)
+    const reference = await screen.findByRole('link', { name: 'n117' })
+    reference.focus()
+    expect(reference).toHaveFocus()
+
+    await act(async () =>
+      resolveKap2([
+        {
+          number: '2. Anhang p1080 n35104',
+          text: '2. Anhang: Weitere bei Fossey vorhandene Zeichen\np1080 n35104) LAK n85.',
+        },
+      ]),
+    )
+
+    expect(screen.getByRole('tab', { name: kap3TabName })).toHaveFocus()
   })
 })

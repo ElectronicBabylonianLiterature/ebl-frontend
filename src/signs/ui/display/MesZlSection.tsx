@@ -18,12 +18,13 @@ import {
   mesZlToMarkup,
 } from 'signs/domain/mesZlMarkup'
 
+function withAppendixHeading(text: string): string {
+  return text.startsWith(SECOND_APPENDIX) ? text : `${SECOND_APPENDIX}\n${text}`
+}
+
 function appendixHeading(entries: readonly MesZlKap2Entry[]): string {
-  const [firstLine] = entries[0].text.split('\n')
-  return mesZlToMarkup(
-    firstLine.startsWith(SECOND_APPENDIX) ? firstLine : SECOND_APPENDIX,
-    { linkReferences: false },
-  ).head
+  const [firstLine] = withAppendixHeading(entries[0].text).split('\n')
+  return mesZlToMarkup(firstLine, { linkReferences: false }).head
 }
 
 function SecondAppendix({
@@ -33,16 +34,16 @@ function SecondAppendix({
 }): JSX.Element {
   return (
     <section className="MesZl__appendix" aria-label="MesZL Kap. II, 2. Anhang">
-      <h4 className="MesZl__appendix-heading" lang="de">
+      <h3 className="MesZl__appendix-heading" lang="de">
         <MarkdownAndHtmlToHtml
           container="span"
           markdownAndHtml={appendixHeading(entries)}
         />
-      </h4>
+      </h3>
       {entries.map((entry) => (
         <MesZlText
           key={entry.number}
-          text={entry.text}
+          text={withAppendixHeading(entry.text)}
           chapter="kap2"
           showHead={false}
         />
@@ -50,6 +51,10 @@ function SecondAppendix({
     </section>
   )
 }
+
+const tabsId = 'sign-meszl'
+// The id react-bootstrap gives the tab of the chapter shown first.
+const activeKap3TabId = `${tabsId}-tab-kap3`
 
 function Kap2Entries({ state }: { state: MesZlKap2State }): JSX.Element {
   switch (state.status) {
@@ -101,6 +106,21 @@ function ChapterContent({
   )
 }
 
+function useFocusLossReport(
+  onRemovedWithFocus: () => void,
+): React.MutableRefObject<HTMLDivElement | null> {
+  const container = useRef<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    const element = container.current
+    return () => {
+      if (element?.contains(document.activeElement)) {
+        onRemovedWithFocus()
+      }
+    }
+  }, [onRemovedWithFocus])
+  return container
+}
+
 function ChapterTabs({
   kap3,
   kap2,
@@ -111,19 +131,11 @@ function ChapterTabs({
   onRemovedWithFocus: () => void
 }): JSX.Element {
   const chapters: readonly MesZlChapter[] = ['kap3', 'kap2']
-  const container = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const element = container.current
-    return () => {
-      if (element?.contains(document.activeElement)) {
-        onRemovedWithFocus()
-      }
-    }
-  }, [onRemovedWithFocus])
+  const container = useFocusLossReport(onRemovedWithFocus)
   return (
     <div ref={container}>
       <Tab.Container
-        id="sign-meszl"
+        id={tabsId}
         defaultActiveKey="kap3"
         transition={false}
         mountOnEnter
@@ -154,6 +166,38 @@ function ChapterTabs({
   )
 }
 
+function SingleChapter({
+  kap3,
+  kap2,
+  body,
+  onRemovedWithFocus,
+}: {
+  kap3: string
+  kap2: MesZlKap2State
+  body: React.MutableRefObject<HTMLDivElement | null>
+  onRemovedWithFocus: () => void
+}): JSX.Element {
+  const container = useFocusLossReport(onRemovedWithFocus)
+  return (
+    <div
+      className="SignPage__meszl-body"
+      ref={(element): void => {
+        container.current = element
+        body.current = element
+      }}
+      tabIndex={-1}
+      role="region"
+      aria-label="MesZL"
+    >
+      <ChapterContent
+        chapter={kap3 ? 'kap3' : 'kap2'}
+        kap3={kap3}
+        kap2={kap2}
+      />
+    </div>
+  )
+}
+
 export default function MesZlSection({
   kap3,
   kap2,
@@ -162,7 +206,7 @@ export default function MesZlSection({
   kap2: MesZlKap2State
 }): JSX.Element | null {
   const showKap2 = isPendingOrNonEmpty(kap2)
-  const body = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement | null>(null)
   const focusLost = useRef(false)
   const onRemovedWithFocus = useRef(() => {
     focusLost.current = true
@@ -170,7 +214,8 @@ export default function MesZlSection({
   useLayoutEffect(() => {
     if (focusLost.current) {
       focusLost.current = false
-      body.current?.focus()
+      const target = body.current ?? document.getElementById(activeKap3TabId)
+      target?.focus()
     }
   })
   if (kap3 && showKap2) {
@@ -186,18 +231,11 @@ export default function MesZlSection({
     return null
   }
   return (
-    <div
-      className="SignPage__meszl-body"
-      ref={body}
-      tabIndex={-1}
-      role="region"
-      aria-label="MesZL"
-    >
-      <ChapterContent
-        chapter={kap3 ? 'kap3' : 'kap2'}
-        kap3={kap3}
-        kap2={kap2}
-      />
-    </div>
+    <SingleChapter
+      kap3={kap3}
+      kap2={kap2}
+      body={body}
+      onRemovedWithFocus={onRemovedWithFocus}
+    />
   )
 }

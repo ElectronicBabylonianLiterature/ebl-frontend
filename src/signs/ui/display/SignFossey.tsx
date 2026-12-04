@@ -12,6 +12,7 @@ export interface FosseyRange {
   readonly first: number
   readonly last: number
   readonly isCf?: boolean
+  readonly suffix?: string
 }
 
 export function fosseyLabel(fossey: Fossey): string {
@@ -44,8 +45,13 @@ export function groupFossey(fosseys: readonly Fossey[]): {
     withImages: sorted.filter((fossey) => fossey.sign !== ''),
     ranges: [
       ...mergeIntoRanges(plain.map(({ number }) => number)),
-      ..._.uniq(cf.map(({ number }) => number)).map(
-        (number): FosseyRange => ({ first: number, last: number, isCf: true }),
+      ..._.uniqBy(cf, ({ number, suffix }) => `${number}${suffix ?? ''}`).map(
+        ({ number, suffix }): FosseyRange => ({
+          first: number,
+          last: number,
+          isCf: true,
+          ...(suffix ? { suffix } : {}),
+        }),
       ),
     ],
   }
@@ -177,14 +183,14 @@ export default function FosseyDisplay({
       {withImages.length > 0 && <FosseyCards fosseys={withImages} />}
       {ranges.length > 0 && (
         <ul className="SignPage__fossey-ranges">
-          {ranges.map(({ first, last, isCf }) => (
+          {ranges.map(({ first, last, isCf, suffix = '' }) => (
             <li
-              key={`${isCf ? 'cf-' : ''}${first}`}
+              key={`${isCf ? 'cf-' : ''}${first}${suffix}`}
               className="SignPage__fossey-range"
             >
               <strong>
                 {isCf ? 'cf. ' : ''}
-                {first === last ? first : `${first} – ${last}`}
+                {first === last ? `${first}${suffix}` : `${first} – ${last}`}
               </strong>
               <span>
                 {last - first + 1} number{last === first ? '' : 's'}

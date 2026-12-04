@@ -62,8 +62,14 @@ it('shows only the 2. Anhang for a sign without MesZL entry', async () => {
 })
 
 it('names the 2. Anhang if its paragraphs have no heading', async () => {
-  renderKap2([{ number: '2. Anhang p1 n1', text: 'p1 n1) Text.\nZweite.' }])
+  renderKap2([
+    { number: '2. Anhang p1 n1', text: 'p1 n1) Text.\nZweite.' },
+    { number: '2. Anhang p2 n2', text: 'p2 n2) Einzeilig.' },
+  ])
   expect(
-    await screen.findByRole('heading', { name: '2. Anhang' }),
+    await screen.findByRole('heading', { level: 3, name: '2. Anhang' }),
   ).toBeVisible()
+  expect(await screen.findByText('p1 n1) Text.')).toBeVisible()
+  expect(screen.getByText('Zweite.')).toBeVisible()
+  expect(await screen.findByText('p2 n2) Einzeilig.')).toBeVisible()
 })

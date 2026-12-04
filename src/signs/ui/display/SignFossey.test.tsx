@@ -69,6 +69,28 @@ test('groupFossey keeps cf. numbers out of the ranges of the other numbers', () 
   })
 })
 
+test('groupFossey keeps the suffixes of cf. numbers apart', () => {
+  expect(
+    groupFossey([
+      fossey(123, { isCf: true, suffix: 'a' }),
+      fossey(123, { isCf: true, suffix: 'b' }),
+      fossey(123, { isCf: true, suffix: 'b' }),
+    ]).ranges,
+  ).toEqual([
+    { first: 123, last: 123, isCf: true, suffix: 'a' },
+    { first: 123, last: 123, isCf: true, suffix: 'b' },
+  ])
+})
+
+test('shows cf. numbers with their suffixes', () => {
+  renderFossey([
+    fossey(123, { isCf: true, suffix: 'a' }),
+    fossey(123, { isCf: true, suffix: 'b' }),
+  ])
+  expect(screen.getByText('cf. 123a')).toBeInTheDocument()
+  expect(screen.getByText('cf. 123b')).toBeInTheDocument()
+})
+
 test('shows cf. numbers as cf.', () => {
   renderFossey([
     fossey(10),

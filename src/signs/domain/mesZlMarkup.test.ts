@@ -42,6 +42,18 @@ describe('linkMesZlReferences', () => {
     ['n5; n6', `${link('n5', '5')}; ${link('n6', '6')}`],
     ['siehe n05', `siehe ${link('n05', '5')}`],
     [
+      'siehe n94 und n95',
+      `siehe ${link('n94', '94')} und ${link('n95', '95')}`,
+    ],
+    [
+      'Kap. II n10, n293',
+      `Kap. II ${link('n10', '10')}, ${link('n293', '293')}`,
+    ],
+    [
+      'Rosengarten n348 und n349; siehe n12',
+      `Rosengarten n348 und n349; siehe ${link('n12', '12')}`,
+    ],
+    [
       'Zu oben n882 und 741 PÉŠ.',
       `Zu oben ${link('n882', '882')} und ${link('741', '741')} PÉŠ.`,
     ],
@@ -51,6 +63,9 @@ describe('linkMesZlReferences', () => {
 
   test.each([
     'Rosengarten n348 und 349.',
+    'Rosengarten n348 und n349.',
+    'Rosengarten n348, 349 und n350.',
+    'Schneider n433-n434, n435 bzw. n436.',
     'Fales + Postgate, SAA 11 n80 Rs. 8’',
     'Gelb n227a. HethZL n328.',
     'SpTU II n51 I 24',
