@@ -6,7 +6,16 @@ import HelpTrigger from 'common/ui/HelpTrigger'
 import { SignQuery } from 'signs/domain/Sign'
 import replaceTransliteration from 'fragmentarium/domain/replaceTransliteration'
 import { normalizeSignListNumber } from 'signs/domain/mesZlNumber'
+import { getDisplayName } from 'signs/domain/signListNames'
 import SignsSearchHelpPopover from 'signs/ui/search/SignsSearchHelpPopover'
+
+export const signSearchLists: readonly {
+  readonly name: string
+  readonly label: string
+}[] = ['MZL', 'SLLHA', 'ABZ', 'OBZL', 'KWU', 'LAK', 'HZL'].map((name) => ({
+  name,
+  label: getDisplayName(name),
+}))
 
 interface Props {
   signQuery: Partial<SignQuery>
@@ -164,11 +173,11 @@ function SignsSearchForm({ sign, signQuery }: Props): JSX.Element {
               }}
             >
               <option defaultValue={''} />
-              <option value={'MZL'}>MesZL</option>
-              <option value={'SLLHA'}>ŠL/MÉA</option>
-              <option value={'OBZL'}>aBZL</option>
-              <option>KWU</option>
-              <option>HZL</option>
+              {signSearchLists.map(({ name, label }) => (
+                <option key={name} value={name}>
+                  {label}
+                </option>
+              ))}
             </Form.Control>
           </Col>
           <Col className="ml-0 pl-0">

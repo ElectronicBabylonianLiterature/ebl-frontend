@@ -5,6 +5,7 @@ import { render, RenderResult, screen } from '@testing-library/react'
 import SignsSearchForm from 'signs/ui/search/SignsSearchForm'
 import userEvent from '@testing-library/user-event'
 import { SignQuery } from 'signs/domain/Sign'
+import signSearchHelpList from 'signs/ui/search/signSearchHelpList.json'
 
 const mockNavigate = jest.fn()
 jest.mock('react-router-dom', () => ({
@@ -142,6 +143,38 @@ it('Leaves the numbers of other sign lists unchanged', async () => {
 
   expect(mockNavigate).toHaveBeenCalledWith(
     '?listsName=SLLHA&listsNumber=125%27',
+  )
+})
+
+it.each([
+  ['LAK', ' 036 ', '?listsName=LAK&listsNumber=036'],
+  ['ABZ', "367'", '?listsName=ABZ&listsNumber=367%E2%80%B2'],
+])('Queries %s numbers like MesZL numbers', async (list, number, expected) => {
+  renderSignsSearchForm()
+  await userEvent.selectOptions(screen.getByRole('combobox'), list)
+  await userEvent.type(screen.getByPlaceholderText('Number'), number)
+  await userEvent.click(screen.getAllByRole('button')[1])
+
+  expect(mockNavigate).toHaveBeenCalledWith(expected)
+})
+
+it('Offers the sign lists the help explains, in the same order', () => {
+  renderSignsSearchForm()
+  const options = screen
+    .getAllByRole('option')
+    .map((option) => option.textContent)
+    .filter((label) => label !== '')
+  expect(options).toEqual(signSearchHelpList.map(([label]) => label))
+  expect(options).toEqual(
+    expect.arrayContaining([
+      'MesZL',
+      'ŠL/MÉA',
+      'aBZL',
+      'KWU',
+      'HZL',
+      'LAK',
+      'ABZ',
+    ]),
   )
 })
 
