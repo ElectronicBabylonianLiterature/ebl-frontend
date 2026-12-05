@@ -1,4 +1,5 @@
 import {
+  isSecondAppendixParagraph,
   linkMesZlReferences,
   mesZlParagraphsMarkup,
   mesZlSearchUrl,
@@ -27,6 +28,8 @@ describe('linkMesZlReferences', () => {
     ],
     ['(n134 (NAM)', `(${link('n134', '134')} (NAM)`],
     ['(n12)', `(${link('n12', '12')})`],
+    ['siehe (n12)', `siehe (${link('n12', '12')})`],
+    ['ŠE ( n12 )', `ŠE ( ${link('n12', '12')} )`],
     ['AN n5', `AN ${link('n5', '5')}`],
     ['(BAD, n113)', `(BAD, ${link('n113', '113')})`],
     ['vgl. n1 und 2 Zeichen', `vgl. ${link('n1', '1')} und 2 Zeichen`],
@@ -41,6 +44,18 @@ describe('linkMesZlReferences', () => {
     ['n5; n6', `${link('n5', '5')}; ${link('n6', '6')}`],
     ['siehe n05', `siehe ${link('n05', '5')}`],
     [
+      'siehe n94 und n95',
+      `siehe ${link('n94', '94')} und ${link('n95', '95')}`,
+    ],
+    [
+      'Kap. II n10, n293',
+      `Kap. II ${link('n10', '10')}, ${link('n293', '293')}`,
+    ],
+    [
+      'Rosengarten n348 und n349; siehe n12',
+      `Rosengarten n348 und n349; siehe ${link('n12', '12')}`,
+    ],
+    [
       'Zu oben n882 und 741 PÉŠ.',
       `Zu oben ${link('n882', '882')} und ${link('741', '741')} PÉŠ.`,
     ],
@@ -50,6 +65,12 @@ describe('linkMesZlReferences', () => {
 
   test.each([
     'Rosengarten n348 und 349.',
+    'Rosengarten n348 und n349.',
+    'Fossey (n12)',
+    'Fossey („n12“)',
+    'Schneider \\[n43\\]',
+    'Rosengarten n348, 349 und n350.',
+    'Schneider n433-n434, n435 bzw. n436.',
     'Fales + Postgate, SAA 11 n80 Rs. 8’',
     'Gelb n227a. HethZL n328.',
     'SpTU II n51 I 24',
@@ -100,6 +121,22 @@ describe('mesZlToMarkup', () => {
         `${cuneiform('𒊺𒆰')} siehe ${link('n117', '117')} \\[sic\\].`,
       ],
     })
+  })
+
+  test.each([
+    [
+      '115a\t𒋓\tSiehe n115',
+      `115a${tab}${cuneiform('𒋓')}${tab}Siehe ${link('n115', '115')}`,
+    ],
+    ['952\ts. n746.', `952${tab}s. ${link('n746', '746')}.`],
+  ])('links cross-references in the head %p', (head, expected) => {
+    expect(mesZlToMarkup(head).head).toEqual(expected)
+  })
+
+  test('does not link Fossey or other catalogues in the head', () => {
+    const head =
+      '189\tUnsicheres Material: Fossey p281 (n9269 und) n9272ff.; Fossey (n12); Rosengarten n195; Schneider n433.'
+    expect(mesZlToMarkup(head).head).not.toContain('<a')
   })
 
   test('can leave references unlinked', () => {
@@ -156,4 +193,13 @@ describe('mesZlParagraphsMarkup', () => {
       '<div class="MesZl__body">\n\na\n\nb\n\n</div>',
     )
   })
+})
+
+test.each([
+  ['2. Anhang p1080 n35104', true],
+  ['2. Anhang p400f. n13123-13134', true],
+  ['951', false],
+  ['579', false],
+])('isSecondAppendixParagraph(%p)', (number, expected) => {
+  expect(isSecondAppendixParagraph(number)).toBe(expected)
 })

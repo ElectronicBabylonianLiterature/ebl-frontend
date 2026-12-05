@@ -24,15 +24,10 @@ export interface Fossey {
   number: number
   suffix?: string
   reference: string
-  newEdition: string
-  secondaryLiterature: string
-  cdliNumber: string
   museumNumber: MuseumNumber | null
-  externalProject: string
-  notes: string
-  transliteration: string
   sign: string
   king?: FosseyKing | null
+  isCf?: boolean
 }
 
 export interface FosseyKing {

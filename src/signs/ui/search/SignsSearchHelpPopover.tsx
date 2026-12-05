@@ -1,7 +1,7 @@
 import { Popover } from 'react-bootstrap'
 import _ from 'lodash'
 import React from 'react'
-import signSearchHelpList from 'signs/ui/search/signSearchHelpList.json'
+import { signSearchCatalogues } from 'signs/ui/search/signSearchCatalogues'
 import InlineMarkdown from 'common/ui/InlineMarkdown'
 
 export default function SignsSearchHelp(): JSX.Element {
@@ -22,8 +22,8 @@ export default function SignsSearchHelp(): JSX.Element {
     >
       <Popover.Body>
         <ul>
-          {signSearchHelpList.map((help, index) => (
-            <Section key={index} label={help[0]} text={help[1]} />
+          {signSearchCatalogues.map(({ name, label, reference }) => (
+            <Section key={name} label={label} text={reference} />
           ))}
         </ul>
       </Popover.Body>

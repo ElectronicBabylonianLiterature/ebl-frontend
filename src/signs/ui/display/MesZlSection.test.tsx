@@ -1,10 +1,77 @@
 import React from 'react'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import MesZlSection from 'signs/ui/display/MesZlSection'
 
 it('renders nothing without either chapter', () => {
   const { container } = render(
-    <MesZlSection kap3="" kap2={{ status: 'unavailable' }} />,
+    <MemoryRouter>
+      <MesZlSection kap3="" kap2={{ status: 'unavailable' }} />
+    </MemoryRouter>,
   )
   expect(container).toBeEmptyDOMElement()
+})
+
+const appendixHead = '2. Anhang: Weitere bei Fossey vorhandene Zeichen'
+const appendix = [
+  {
+    number: '2. Anhang p1080 n35104',
+    text: `${appendixHead}\np1080 n35104) LAK n85. Cf Krebernik.`,
+  },
+  {
+    number: '2. Anhang p121 n3884',
+    text: `${appendixHead}\np121 n3884) Siehe oben n585.`,
+  },
+]
+const entry = { number: '579', text: '579\t𒊺\t**— ŠE —**\nErster Eintrag.' }
+
+function renderKap2(data: { number: string; text: string }[]): void {
+  render(
+    <MemoryRouter>
+      <MesZlSection kap3="" kap2={{ status: 'loaded', data }} />
+    </MemoryRouter>,
+  )
+}
+
+it('shows the 2. Anhang after the Kapitel II entries, under one heading', async () => {
+  renderKap2([...appendix, entry])
+  const heading = await screen.findByRole('heading', { name: appendixHead })
+  expect(screen.getAllByRole('heading', { name: appendixHead })).toHaveLength(1)
+  const first = await screen.findByText('Erster Eintrag.')
+  const paragraph = await screen.findByText(/p1080 n35104\) LAK n85\./)
+  expect(
+    first.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  expect(
+    heading.compareDocumentPosition(paragraph) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'n85' })).not.toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'n585' })).toHaveAttribute(
+    'href',
+    '/tools/signs?listsName=MZL&listsNumber=585',
+  )
+})
+
+it('shows only the 2. Anhang for a sign without MesZL entry', async () => {
+  renderKap2(appendix)
+  expect(
+    await screen.findByRole('heading', { name: appendixHead }),
+  ).toBeVisible()
+  expect(screen.getByRole('region', { name: 'MesZL' })).toBeVisible()
+  expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  expect(await screen.findByText(/p121 n3884\)/)).toBeVisible()
+})
+
+it('names the 2. Anhang if its paragraphs have no heading', async () => {
+  renderKap2([
+    { number: '2. Anhang p1 n1', text: 'p1 n1) Text.\nZweite.' },
+    { number: '2. Anhang p2 n2', text: 'p2 n2) Einzeilig.' },
+  ])
+  expect(
+    await screen.findByRole('heading', { level: 3, name: '2. Anhang' }),
+  ).toBeVisible()
+  expect(await screen.findByText('p1 n1) Text.')).toBeVisible()
+  expect(screen.getByText('Zweite.')).toBeVisible()
+  expect(await screen.findByText('p2 n2) Einzeilig.')).toBeVisible()
 })

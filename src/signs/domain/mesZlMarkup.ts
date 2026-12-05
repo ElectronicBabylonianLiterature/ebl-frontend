@@ -83,10 +83,30 @@ function referenceLink(label: string, number: string): string {
   )}">${label}</a>`
 }
 
+const CHAINED_REFERENCE = new RegExp(
+  String.raw`(?<=^|[\s(;“„"]|\\\[)n?\d+[\p{L}′']*(?:\s*(?:,|und|bzw\.)\s*|[-–])$`,
+  'u',
+)
+
+function textBeforeList(text: string, offset: number): string {
+  let before = text.slice(0, offset)
+  let shorter = before.replace(CHAINED_REFERENCE, '')
+  while (shorter !== before) {
+    before = shorter
+    shorter = before.replace(CHAINED_REFERENCE, '')
+  }
+  return before
+}
+
+const OPENING_PUNCTUATION = /^(?:[(“„"]|\\\[)+$/
+
 function precedingWord(text: string, offset: number): string {
-  const words = text.slice(0, offset).trimEnd().split(/\s+/)
+  const words = textBeforeList(text, offset)
+    .trimEnd()
+    .split(/\s+/)
+    .filter((word) => !OPENING_PUNCTUATION.test(word))
   return (
-    words[words.length - 1]
+    (words[words.length - 1] ?? '')
       .split(';')
       .filter((part) => part !== '')
       .slice(-1)[0]
@@ -103,7 +123,7 @@ function isOtherCatalogue(word: string): boolean {
 }
 
 function isMesZlChapter(text: string, offset: number): boolean {
-  return /Kap\.\s+II\s*$/.test(text.slice(0, offset))
+  return /Kap\.\s+II\s*$/.test(textBeforeList(text, offset))
 }
 
 function isListItem(text: string, offset: number, match: string): boolean {
@@ -199,11 +219,17 @@ export function mesZlToMarkup(
     .split('\n')
     .filter((line) => line.trim() !== '---')
   return {
-    head: formatLine(head, false),
+    head: formatLine(head, linkReferences),
     paragraphs: body
       .filter((line) => line.trim() !== '')
       .map((line) => formatLine(line, linkReferences)),
   }
+}
+
+export const SECOND_APPENDIX = '2. Anhang'
+
+export function isSecondAppendixParagraph(number: string): boolean {
+  return number.startsWith(`${SECOND_APPENDIX} `)
 }
 
 export function mesZlParagraphsMarkup(paragraphs: readonly string[]): string {
