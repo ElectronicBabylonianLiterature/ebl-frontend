@@ -4,7 +4,7 @@ import MarkdownAndHtmlToHtml from 'common/utils/MarkdownAndHtmlToHtml'
 import { mesZlParagraphsMarkup, mesZlToMarkup } from 'signs/domain/mesZlMarkup'
 import { MesZlChapter } from 'signs/ui/display/mesZlChapter'
 import useMesZlLocationState from 'signs/ui/display/useMesZlLocationState'
-import { citationIndex } from 'signs/ui/display/useCitationFocus'
+import { citationHref, citationIndex } from 'signs/ui/display/useCitationFocus'
 import 'signs/ui/display/MesZl.sass'
 
 export type { MesZlChapter } from 'signs/ui/display/mesZlChapter'
@@ -47,7 +47,7 @@ export default function MesZlText({
           mesZlCitation: {
             chapter,
             index,
-            href: reference.getAttribute('href') ?? '',
+            href: citationHref(reference),
           },
         })
       }

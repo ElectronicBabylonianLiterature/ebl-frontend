@@ -1,7 +1,7 @@
 import React from 'react'
 import { Nav, Tab } from 'react-bootstrap'
 import MesZlText from 'signs/ui/display/MesZlText'
-import { MesZlChapter, isMesZlChapter } from 'signs/ui/display/mesZlChapter'
+import { MesZlChapter } from 'signs/ui/display/mesZlChapter'
 import {
   BorgerFontCredit,
   MesZlSourceCard,
@@ -59,11 +59,7 @@ export default function MesZlChapterTabs({
       <Tab.Container
         id={tabsId}
         activeKey={activeChapter}
-        onSelect={(key): void => {
-          if (isMesZlChapter(key)) {
-            onSelect(key)
-          }
-        }}
+        onSelect={(key): void => onSelect(key as MesZlChapter)}
         transition={false}
         mountOnEnter
         unmountOnExit

@@ -3,6 +3,10 @@ import { MesZlCitation } from 'signs/ui/display/useMesZlLocationState'
 
 export const mesZlRootClass = 'SignPage__meszl'
 
+export function citationHref(reference: HTMLAnchorElement): string {
+  return `${reference.pathname}${reference.search}`
+}
+
 export function citationIndex(reference: HTMLAnchorElement): number | null {
   const root = reference.closest(`.${mesZlRootClass}`)
   return root
@@ -19,7 +23,7 @@ function findCitation(
       citation.index
     ]
   return link &&
-    link.getAttribute('href') === citation.href &&
+    citationHref(link) === citation.href &&
     link.closest(`.MesZl--${citation.chapter}`)
     ? link
     : null
