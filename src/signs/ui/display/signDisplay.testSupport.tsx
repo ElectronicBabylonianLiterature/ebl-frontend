@@ -120,6 +120,7 @@ export function renderSignDisplay(
   signService: SignService,
   session: Session,
   path: string,
+  extra: React.ReactNode = null,
 ): ReturnType<typeof render> {
   return render(
     <HelmetProvider context={helmetContext}>
@@ -136,6 +137,7 @@ export function renderSignDisplay(
             )}
           />
           <LocationDisplay />
+          {extra}
         </SessionContext.Provider>
       </MemoryRouter>
     </HelmetProvider>,

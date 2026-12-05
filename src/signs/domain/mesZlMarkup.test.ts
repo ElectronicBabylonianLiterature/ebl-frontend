@@ -28,6 +28,8 @@ describe('linkMesZlReferences', () => {
     ],
     ['(n134 (NAM)', `(${link('n134', '134')} (NAM)`],
     ['(n12)', `(${link('n12', '12')})`],
+    ['siehe (n12)', `siehe (${link('n12', '12')})`],
+    ['ŠE ( n12 )', `ŠE ( ${link('n12', '12')} )`],
     ['AN n5', `AN ${link('n5', '5')}`],
     ['(BAD, n113)', `(BAD, ${link('n113', '113')})`],
     ['vgl. n1 und 2 Zeichen', `vgl. ${link('n1', '1')} und 2 Zeichen`],
@@ -64,6 +66,9 @@ describe('linkMesZlReferences', () => {
   test.each([
     'Rosengarten n348 und 349.',
     'Rosengarten n348 und n349.',
+    'Fossey (n12)',
+    'Fossey („n12“)',
+    'Schneider \\[n43\\]',
     'Rosengarten n348, 349 und n350.',
     'Schneider n433-n434, n435 bzw. n436.',
     'Fales + Postgate, SAA 11 n80 Rs. 8’',
@@ -130,7 +135,7 @@ describe('mesZlToMarkup', () => {
 
   test('does not link Fossey or other catalogues in the head', () => {
     const head =
-      '189\tUnsicheres Material: Fossey p281 (n9269 und) n9272ff.; Fossey n12; Rosengarten n195; Schneider n433.'
+      '189\tUnsicheres Material: Fossey p281 (n9269 und) n9272ff.; Fossey (n12); Rosengarten n195; Schneider n433.'
     expect(mesZlToMarkup(head).head).not.toContain('<a')
   })
 

@@ -5,7 +5,9 @@ import MesZlSection from 'signs/ui/display/MesZlSection'
 
 it('renders nothing without either chapter', () => {
   const { container } = render(
-    <MesZlSection kap3="" kap2={{ status: 'unavailable' }} />,
+    <MemoryRouter>
+      <MesZlSection kap3="" kap2={{ status: 'unavailable' }} />
+    </MemoryRouter>,
   )
   expect(container).toBeEmptyDOMElement()
 })

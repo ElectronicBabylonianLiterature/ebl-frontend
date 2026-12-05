@@ -83,15 +83,11 @@ function referenceLink(label: string, number: string): string {
   )}">${label}</a>`
 }
 
-// A number earlier in the same list of references, with what joins it to the
-// next one: "n348 und ", "349, ", "12–".
 const CHAINED_REFERENCE = new RegExp(
   String.raw`(?<=^|[\s(;“„"]|\\\[)n?\d+[\p{L}′']*(?:\s*(?:,|und|bzw\.)\s*|[-–])$`,
   'u',
 )
 
-// The text before a reference, without the references listed before it, so
-// that in "Rosengarten n348 und n349" n349 also belongs to Rosengarten.
 function textBeforeList(text: string, offset: number): string {
   let before = text.slice(0, offset)
   let shorter = before.replace(CHAINED_REFERENCE, '')
@@ -102,10 +98,15 @@ function textBeforeList(text: string, offset: number): string {
   return before
 }
 
+const OPENING_PUNCTUATION = /^(?:[(“„"]|\\\[)+$/
+
 function precedingWord(text: string, offset: number): string {
-  const words = textBeforeList(text, offset).trimEnd().split(/\s+/)
+  const words = textBeforeList(text, offset)
+    .trimEnd()
+    .split(/\s+/)
+    .filter((word) => !OPENING_PUNCTUATION.test(word))
   return (
-    words[words.length - 1]
+    (words[words.length - 1] ?? '')
       .split(';')
       .filter((part) => part !== '')
       .slice(-1)[0]

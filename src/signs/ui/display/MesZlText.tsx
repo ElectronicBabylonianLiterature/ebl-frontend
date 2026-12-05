@@ -2,9 +2,12 @@ import React from 'react'
 import { useHistory } from 'router/compat'
 import MarkdownAndHtmlToHtml from 'common/utils/MarkdownAndHtmlToHtml'
 import { mesZlParagraphsMarkup, mesZlToMarkup } from 'signs/domain/mesZlMarkup'
+import { MesZlChapter } from 'signs/ui/display/mesZlChapter'
+import useMesZlLocationState from 'signs/ui/display/useMesZlLocationState'
+import { citationIndex } from 'signs/ui/display/useCitationFocus'
 import 'signs/ui/display/MesZl.sass'
 
-export type MesZlChapter = 'kap3' | 'kap2'
+export type { MesZlChapter } from 'signs/ui/display/mesZlChapter'
 
 const MODIFIER_KEYS = ['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const
 
@@ -31,11 +34,23 @@ export default function MesZlText({
   showHead?: boolean
 }): JSX.Element {
   const history = useHistory()
+  const { remember } = useMesZlLocationState()
   const { head, paragraphs } = mesZlToMarkup(text)
   const followReference = (event: React.MouseEvent<HTMLElement>): void => {
     const reference = internalReference(event)
     if (reference && isPlainLeftClick(event)) {
       event.preventDefault()
+      const index = citationIndex(reference)
+      if (index !== null) {
+        remember({
+          mesZlChapter: chapter,
+          mesZlCitation: {
+            chapter,
+            index,
+            href: reference.getAttribute('href') ?? '',
+          },
+        })
+      }
       history.push({
         pathname: reference.pathname,
         search: reference.search,
