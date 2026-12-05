@@ -29,6 +29,16 @@ function findCitation(
     : null
 }
 
+function toCitation(
+  chapter: MesZlCitation['chapter'] | undefined,
+  index: number | undefined,
+  href: string | undefined,
+): MesZlCitation | null {
+  return chapter === undefined || index === undefined || href === undefined
+    ? null
+    : { chapter, index, href }
+}
+
 function isFocusFree(): boolean {
   return (
     document.activeElement === null || document.activeElement === document.body
@@ -45,17 +55,12 @@ export default function useCitationFocus(
   const index = citation?.index
   const href = citation?.href
   useEffect(() => {
-    if (
-      root === null ||
-      chapter === undefined ||
-      index === undefined ||
-      href === undefined ||
-      handled.current === locationKey
-    ) {
+    const target = toCitation(chapter, index, href)
+    if (root === null || target === null || handled.current === locationKey) {
       return
     }
     const focusCitation = (): boolean => {
-      const link = findCitation(root, { chapter, index, href })
+      const link = findCitation(root, target)
       if (link === null) {
         return false
       }
