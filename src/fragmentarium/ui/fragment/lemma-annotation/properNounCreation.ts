@@ -59,7 +59,8 @@ export function findMatchState(
   words: readonly Word[],
 ): MatchState {
   const exact = words.find(
-    (word) => word.lemma.join(' ').normalize('NFC') === inputValue.normalize('NFC'),
+    (word) =>
+      word.lemma.join(' ').normalize('NFC') === inputValue.normalize('NFC'),
   )
   if (exact) {
     return {
