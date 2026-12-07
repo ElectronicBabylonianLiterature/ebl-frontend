@@ -119,3 +119,21 @@ it('loads existing lemmas', async () => {
   await setup()
   expect(wordServiceMock.findAll).toBeCalledWith(['aklu I'])
 })
+
+
+it('preserves a missing dictionary ID in the lemmatizer', async () => {
+  wordServiceMock.findAll.mockResolvedValue([])
+  render(
+    <InitializeLemmatizer
+      text={text}
+      museumNumber={fragmentNumber}
+      wordService={wordServiceMock}
+      fragmentService={fragmentServiceMock}
+      updateAnnotation={updateLemmaAnnotation}
+    />,
+  )
+  expect(
+    await screen.findByText('aklu I (unresolved dictionary entry)'),
+  ).toBeVisible()
+  expect(updateLemmaAnnotation).not.toHaveBeenCalled()
+})
