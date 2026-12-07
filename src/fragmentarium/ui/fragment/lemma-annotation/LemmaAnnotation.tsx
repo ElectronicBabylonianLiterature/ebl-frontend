@@ -38,7 +38,10 @@ export type LemmaAnnotatorProps = {
   fragmentService: FragmentService
   editableTokens: EditableToken[]
   setText: TextSetter
-  updateAnnotation: (annotations: LineLemmaAnnotations) => Promise<Fragment>
+  updateAnnotation: (
+    annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
+  ) => Promise<Fragment>
 }
 
 export default class LemmaAnnotation extends TokenAnnotation {
@@ -50,6 +53,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
   private editorRef = createRef<SelectInstance<LemmaOption, true>>()
   private updateAnnotation: (
     annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
   ) => Promise<Fragment>
 
   constructor(props: LemmaAnnotatorProps) {
@@ -190,10 +194,21 @@ export default class LemmaAnnotation extends TokenAnnotation {
     this.operationError = null
     this.setState({ process: 'saving' })
     const annotations = this.aggregateAnnotations()
-    this.updateAnnotation(annotations)
+    let acknowledged = false
+    this.updateAnnotation(annotations, () => {
+      acknowledged = true
+    })
       .then((fragment) => this.setText(fragment.text))
       .then(() => this.setState({ process: null }))
-      .catch(this.handleOperationError)
+      .catch((error: Error) =>
+        this.handleOperationError(
+          acknowledged
+            ? new Error(
+                'Lemmatization was saved, but refreshing failed. Reload the tablet before retrying.',
+              )
+            : error,
+        ),
+      )
   }
 
   onCorrectProperNoun = (word: Word): void => {
