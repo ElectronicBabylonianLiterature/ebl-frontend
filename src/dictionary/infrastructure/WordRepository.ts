@@ -26,7 +26,11 @@ class WordRepository {
       return []
     }
     const path = `/words?lemmas=${encodeURIComponent(ids.join(','))}`
-    if (ids.length <= 200 && path.length <= 1500 && ids.every((id) => !id.includes(','))) {
+    if (
+      ids.length <= 200 &&
+      path.length <= 1500 &&
+      ids.every((id) => !id.includes(','))
+    ) {
       return this.apiClient.fetchJson(path, false, signal)
     }
 
@@ -44,7 +48,11 @@ class WordRepository {
     return words
   }
 
-  correctProperNoun(id: string, expectedLemma: string, lemma: string): Promise<Word> {
+  correctProperNoun(
+    id: string,
+    expectedLemma: string,
+    lemma: string,
+  ): Promise<Word> {
     return this.apiClient.postJson('/words/correct-proper-noun', {
       id,
       expectedLemma,
