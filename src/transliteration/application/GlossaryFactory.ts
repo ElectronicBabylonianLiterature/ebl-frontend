@@ -89,15 +89,15 @@ export default class GlossaryFactory {
       lemma: string
     }[],
   ): Promise<GlossaryToken[]> {
-    const lemmas = tokens.map((token) => token.lemma)
+    const lemmas = [...new Set(tokens.map((token) => token.lemma))]
     return this.dictionary.findAll(lemmas).then((dictionaryWords) => {
+      const byId = new Map(dictionaryWords.map((word) => [word._id, word]))
       return tokens.map((token) => ({
         label: token.label,
         value: token.token.value,
         word: token.token,
         uniqueLemma: token.lemma,
-        dictionaryWord:
-          dictionaryWords.find((word) => word._id === token.lemma) ?? null,
+        dictionaryWord: byId.get(token.lemma) ?? null,
       }))
     })
   }
