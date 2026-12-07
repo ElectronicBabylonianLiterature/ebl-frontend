@@ -16,15 +16,40 @@ class WordRepository {
     )
   }
 
-  findAll(
+  async findAll(
     lemmas: readonly string[],
     signal?: AbortSignal,
   ): Promise<readonly Word[]> {
-    return this.apiClient.fetchJson(
-      `/words?lemmas=${encodeURIComponent(lemmas.join(','))}`,
-      false,
-      signal,
-    )
+    const ids = [...new Set(lemmas)]
+    signal?.throwIfAborted()
+    if (ids.length === 0) {
+      return []
+    }
+    const path = `/words?lemmas=${encodeURIComponent(ids.join(','))}`
+    if (ids.length <= 200 && path.length <= 1500 && ids.every((id) => !id.includes(','))) {
+      return this.apiClient.fetchJson(path, false, signal)
+    }
+
+    const words: Word[] = []
+    for (let offset = 0; offset < ids.length; offset += 100) {
+      signal?.throwIfAborted()
+      const batch = await this.apiClient.postJson<readonly Word[]>(
+        '/words/batch',
+        { ids: ids.slice(offset, offset + 100) },
+        false,
+      )
+      signal?.throwIfAborted()
+      words.push(...batch)
+    }
+    return words
+  }
+
+  correctProperNoun(id: string, expectedLemma: string, lemma: string): Promise<Word> {
+    return this.apiClient.postJson('/words/correct-proper-noun', {
+      id,
+      expectedLemma,
+      lemma,
+    })
   }
 
   search(query: string, signal?: AbortSignal): Promise<Word[]> {
