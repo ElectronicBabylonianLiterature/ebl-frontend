@@ -25,7 +25,7 @@ const createEditableTokens = (
     line.content.forEach((token, indexInLine) => {
       if (token.lemmatizable) {
         const lemmas = token.uniqueLemma.map((lemma) => {
-          return new LemmaOption(words.get(lemma) as Word)
+          return new LemmaOption(words.get(lemma) ?? lemma)
         })
         tokens.push(
           new EditableToken(token, indexInText, indexInLine, lineIndex, lemmas),
@@ -59,6 +59,7 @@ const LoadWords = withData<
   },
   {
     watch: (props) => [props.text],
+    retry: true,
   },
 )
 
