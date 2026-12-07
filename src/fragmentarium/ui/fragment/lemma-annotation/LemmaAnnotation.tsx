@@ -20,6 +20,7 @@ import lineNumberToString from 'transliteration/domain/lineNumberToString'
 import TokenAnnotation from 'fragmentarium/ui/fragment/linguistic-annotation/TokenAnnotation'
 import LemmaEditorModal from 'fragmentarium/ui/fragment/lemma-annotation/LemmaEditorModal'
 import Word from 'dictionary/domain/Word'
+import ErrorAlert from 'common/errors/ErrorAlert'
 
 type TextSetter = React.Dispatch<React.SetStateAction<Text>>
 type LineLemmaUpdate = {
@@ -45,6 +46,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
   private wordService: WordService
   private fragmentService: FragmentService
   private setText: TextSetter
+  private operationError: Error | null = null
   private editorRef = createRef<SelectInstance<LemmaOption, true>>()
   private updateAnnotation: (
     annotations: LineLemmaAnnotations,
@@ -143,6 +145,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
   }
 
   autofillLemmas(): void {
+    this.operationError = null
     this.setState({ process: 'loadingLemmas' })
     this.fragmentService
       .collectLemmaSuggestions(this.museumNumber)
@@ -157,6 +160,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
       })
       .then(() => this.setState({ process: null }))
       .then(() => this.editorRef.current?.focus())
+      .catch(this.handleOperationError)
   }
 
   aggregateAnnotations(): LineLemmaAnnotations {
@@ -177,12 +181,27 @@ export default class LemmaAnnotation extends TokenAnnotation {
     return annotations
   }
 
+  private handleOperationError = (error: Error): void => {
+    this.operationError = error
+    this.setState({ process: null })
+  }
+
   saveUpdates = (): void => {
+    this.operationError = null
     this.setState({ process: 'saving' })
     const annotations = this.aggregateAnnotations()
     this.updateAnnotation(annotations)
       .then((fragment) => this.setText(fragment.text))
       .then(() => this.setState({ process: null }))
+      .catch(this.handleOperationError)
+  }
+
+  onCorrectProperNoun = (word: Word): void => {
+    const affected = new Set<number>()
+    this.tokens.forEach((token) => {
+      if (token.refreshDictionaryWord(word)) affected.add(token.lineIndex)
+    })
+    this.setState({ pendingLines: affected })
   }
 
   onCreateProperNoun = (createdWord: Word): void => {
@@ -212,6 +231,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
     onMultiApply: this.applyToPendingInstances,
     onMultiReset: this.undoPendingInstances,
     onProperNounCreated: this.onCreateProperNoun,
+    onProperNounCorrected: this.onCorrectProperNoun,
   }
 
   render(): React.ReactNode {
@@ -226,6 +246,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
       <Container fluid className="lemmatizer__anno-tool">
         <Row>
           <Col>
+            <ErrorAlert error={this.operationError} />
             <LemmaEditorModal
               token={token}
               title={
