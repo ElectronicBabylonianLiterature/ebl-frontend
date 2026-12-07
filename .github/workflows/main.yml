@@ -115,6 +115,7 @@ jobs:
       - uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5.4.0
         with:
           build-args: |
+            REACT_APP_MEDIA_GALLERY_ENABLED=true
             REACT_APP_DICTIONARY_API_URL=/api
           context: .
           file: ./Dockerfile
@@ -143,6 +144,7 @@ jobs:
       - uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5.4.0
         with:
           build-args: |
+            REACT_APP_MEDIA_GALLERY_ENABLED=true
             REACT_APP_AUTH0_DOMAIN=auth.ebl.lmu.de
             REACT_APP_CORRECTIONS_EMAIL=ebl-support+corrections@culture.lmu.de
             REACT_APP_INFO_EMAIL=ebl-info@culture.lmu.de
