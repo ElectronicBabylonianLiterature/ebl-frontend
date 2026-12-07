@@ -238,11 +238,11 @@ it('preserves pending annotations and identity when a personal name is corrected
     homonym: 'I',
     namedEntityTags: ['PN'],
   })
-  const token = new EditableToken(kurToken, 0, 0, 0, [
-    new LemmaOption(word),
-  ])
+  const token = new EditableToken(kurToken, 0, 0, 0, [new LemmaOption(word)])
   token.updateLemmas([new LemmaOption(word), new LemmaOption('unresolved I')])
-  expect(token.refreshDictionaryWord({ ...word, lemma: ['Sîn-nāṣir'] })).toBe(true)
+  expect(
+    token.refreshDictionaryWord({ ...word, lemma: ['Sîn-nāṣir'] }),
+  ).toBe(true)
   expect(token.isDirty).toBe(true)
   expect(token.lemmas.map((lemma) => lemma.value)).toEqual([
     'Sin-naṣir I',
