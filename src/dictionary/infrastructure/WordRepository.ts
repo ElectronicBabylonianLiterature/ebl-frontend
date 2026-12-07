@@ -1,8 +1,9 @@
 import ApiClient from 'http/ApiClient'
 import Word from 'dictionary/domain/Word'
+import { createAbortError } from 'common/utils/abortError'
 
 class WordRepository {
-  private readonly apiClient
+  private readonly apiClient: ApiClient
 
   constructor(apiClient: ApiClient) {
     this.apiClient = apiClient
@@ -21,7 +22,7 @@ class WordRepository {
     signal?: AbortSignal,
   ): Promise<readonly Word[]> {
     const ids = [...new Set(lemmas)]
-    signal?.throwIfAborted()
+    if (signal?.aborted) throw createAbortError(signal)
     if (ids.length === 0) {
       return []
     }
@@ -36,13 +37,12 @@ class WordRepository {
 
     const words: Word[] = []
     for (let offset = 0; offset < ids.length; offset += 100) {
-      signal?.throwIfAborted()
       const batch = await this.apiClient.postJson<readonly Word[]>(
         '/words/batch',
         { ids: ids.slice(offset, offset + 100) },
         false,
       )
-      signal?.throwIfAborted()
+      if (signal?.aborted) throw createAbortError(signal)
       words.push(...batch)
     }
     return words

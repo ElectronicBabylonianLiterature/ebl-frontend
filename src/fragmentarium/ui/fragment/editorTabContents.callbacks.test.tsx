@@ -20,7 +20,7 @@ import {
   toArchaeologyDto,
 } from 'fragmentarium/domain/archaeologyDtos'
 import { archaeologyFactory } from 'test-support/archaeology-fixtures'
-import { LineLemmaAnnotations } from 'fragmentarium/ui/fragment/lemma-annotation/LemmaAnnotation'
+import { LemmaAnnotatorProps } from 'fragmentarium/ui/fragment/lemma-annotation/LemmaAnnotation'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { referenceFactory } from 'test-support/bibliography-fixtures'
 import serializeReference from 'bibliography/application/serializeReference'
@@ -76,20 +76,23 @@ describe('every editor tab routes its save through onSave', () => {
     expect(onSave).toHaveBeenCalledWith(expect.any(Function))
   })
 
-  it('LemmatizationContents saves the lemma annotation', () => {
-    fragmentServiceMock.updateLemmaAnnotation.mockReturnValue(saved)
-    const annotations: LineLemmaAnnotations = {}
+  it.each([undefined, jest.fn()])(
+    'saves lemma annotations with optional acknowledgment %p',
+    (onPersisted) => {
+      fragmentServiceMock.updateLemmaAnnotation.mockReturnValue(saved)
+      const annotations = {}
+      propsOf<Pick<LemmaAnnotatorProps, 'updateAnnotation'>>(
+        LemmatizationContents(props),
+      ).updateAnnotation(annotations, onPersisted)
 
-    propsOf<{
-      updateAnnotation: (annotations: LineLemmaAnnotations) => unknown
-    }>(LemmatizationContents(props)).updateAnnotation(annotations)
-
-    expect(fragmentServiceMock.updateLemmaAnnotation).toHaveBeenCalledWith(
-      fragment.number,
-      annotations,
-    )
-    expect(onSave).toHaveBeenCalledWith(expect.any(Function))
-  })
+      expect(fragmentServiceMock.updateLemmaAnnotation).toHaveBeenCalledWith(
+        fragment.number,
+        annotations,
+        ...(onPersisted ? [onPersisted] : []),
+      )
+      expect(onSave).toHaveBeenCalledWith(expect.any(Function))
+    },
+  )
 
   it('ArchaeologyContents saves the archaeology', () => {
     fragmentServiceMock.updateArchaeology.mockReturnValue(saved)

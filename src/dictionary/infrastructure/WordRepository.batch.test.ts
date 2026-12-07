@@ -1,5 +1,7 @@
 import ApiClient from 'http/ApiClient'
 import WordRepository from 'dictionary/infrastructure/WordRepository'
+import WordService from 'dictionary/application/WordService'
+import { wordFactory } from 'test-support/word-fixtures'
 
 jest.mock('http/ApiClient')
 
@@ -34,4 +36,52 @@ it('does not make a request for an empty list', async () => {
   await expect(repository.findAll([])).resolves.toEqual([])
   expect(apiClient.fetchJson).not.toHaveBeenCalled()
   expect(apiClient.postJson).not.toHaveBeenCalled()
+})
+
+it('sends an authenticated correction for the existing dictionary ID', async () => {
+  const updated = wordFactory.build({ _id: 'Name I', lemma: ['Corrected'] })
+  apiClient.postJson.mockResolvedValueOnce(updated)
+  await expect(
+    new WordService(repository).correctProperNoun(
+      'Name I',
+      'Name',
+      'Corrected',
+    ),
+  ).resolves.toBe(updated)
+  expect(apiClient.postJson).toHaveBeenCalledWith(
+    '/words/correct-proper-noun',
+    { id: 'Name I', expectedLemma: 'Name', lemma: 'Corrected' },
+  )
+})
+
+it('does not start an already cancelled lookup', async () => {
+  const controller = new AbortController()
+  controller.abort()
+
+  await expect(
+    repository.findAll(['Name I'], controller.signal),
+  ).rejects.toMatchObject({
+    name: 'AbortError',
+  })
+  expect(apiClient.fetchJson).not.toHaveBeenCalled()
+  expect(apiClient.postJson).not.toHaveBeenCalled()
+})
+
+it('stops issuing batches when the caller cancels an outstanding lookup', async () => {
+  const ids = Array.from({ length: 205 }, (_, i) => `Name, ${i} I`)
+  const controller = new AbortController()
+  const { promise, resolve } = Promise.withResolvers<[]>()
+  apiClient.postJson.mockReturnValueOnce(promise)
+
+  const lookup = repository.findAll(ids, controller.signal)
+  controller.abort()
+  resolve([])
+
+  await expect(lookup).rejects.toMatchObject({ name: 'AbortError' })
+  expect(apiClient.postJson).toHaveBeenCalledTimes(1)
+  expect(apiClient.postJson).toHaveBeenCalledWith(
+    '/words/batch',
+    { ids: ids.slice(0, 100) },
+    false,
+  )
 })

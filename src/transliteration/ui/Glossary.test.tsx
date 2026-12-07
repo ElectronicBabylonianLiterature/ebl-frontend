@@ -18,12 +18,14 @@ async function setup(missing = false): Promise<RenderResult> {
     lines: [firstLine, object, surface, column, secondLine],
   })
   const wordService = new (WordService as jest.Mock<WordService>)()
-  jest.spyOn(wordService, 'findAll').mockImplementation((ids) => {
-    const words = [...new Set(ids)]
-      .filter((id) => !missing || id !== 'hepû II')
-      .map((id) => createDictionaryWord(id))
-    return Promise.resolve(words)
-  })
+  const findAll = jest
+    .spyOn(wordService, 'findAll')
+    .mockImplementation((ids) => {
+      const words = [...new Set(ids)]
+        .filter((id) => !missing || id !== 'hepû II')
+        .map((id) => createDictionaryWord(id))
+      return Promise.resolve(words)
+    })
 
   const view = render(
     <MemoryRouter>
@@ -33,6 +35,10 @@ async function setup(missing = false): Promise<RenderResult> {
     </MemoryRouter>,
   )
   await waitForSpinnerToBeRemoved(screen)
+  expect(findAll).toHaveBeenCalledWith(
+    expect.arrayContaining(['hepû I']),
+    expect.any(AbortSignal),
+  )
   return view
 }
 
@@ -41,7 +47,6 @@ test('Glossary snapshot', async () => {
   await screen.findByText('Glossary')
   expect(view.container).toMatchSnapshot()
 })
-
 
 test('retains unresolved lemma IDs without crashing the glossary', async () => {
   await setup(true)

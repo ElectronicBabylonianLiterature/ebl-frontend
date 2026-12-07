@@ -178,10 +178,9 @@ describe('LemmaEditorModal', () => {
   })
 })
 
-
 it.each([true, false])(
   'shows personal-name correction only when dictionary editing is allowed (%s)',
-  (allowed) => {
+  async (allowed) => {
     const personalName = wordFactory.build({
       _id: 'Sin-naṣir I',
       lemma: ['Sin-naṣir'],
@@ -210,7 +209,33 @@ it.each([true, false])(
     if (allowed) {
       expect(correction).toBeVisible()
       fireEvent.click(correction!)
-      expect(screen.getByLabelText('Correct existing personal name')).toBeVisible()
+      expect(
+        screen.getByLabelText('Correct existing personal name'),
+      ).toBeVisible()
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(
+        screen.queryByLabelText('Correct existing personal name'),
+      ).not.toBeInTheDocument()
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Correct personal name Sin-naṣir' }),
+      )
+      const corrected = { ...personalName, lemma: ['Corrected'] }
+      wordServiceMock.correctProperNoun.mockResolvedValueOnce(corrected)
+      fireEvent.change(
+        screen.getByLabelText('Correct existing personal name'),
+        {
+          target: { value: 'Corrected' },
+        },
+      )
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Save correction' }),
+      )
+      expect(mockCallbacks.onProperNounCorrected).toHaveBeenCalledWith(
+        corrected,
+      )
+      expect(
+        screen.queryByLabelText('Correct existing personal name'),
+      ).not.toBeInTheDocument()
     } else {
       expect(correction).not.toBeInTheDocument()
     }

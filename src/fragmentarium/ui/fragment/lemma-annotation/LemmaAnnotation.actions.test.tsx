@@ -1,5 +1,5 @@
 import React, { act } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import LemmaAnnotation, {
   LemmaAnnotatorProps,
@@ -10,6 +10,7 @@ import WordService from 'dictionary/application/WordService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { wordFactory } from 'test-support/word-fixtures'
+import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import {
   createEditableTokens,
   mockWord,
@@ -132,6 +133,40 @@ it('explains when there are no lemmatizable tokens', async () => {
   expect(screen.getByText('No Lemmatizable Tokens Found')).toBeVisible()
 })
 
+it('refreshes both visible occurrences after repeated corrections without discarding pending edits', async () => {
+  const word = wordFactory.build({
+    _id: 'Original I',
+    lemma: ['Original'],
+    homonym: 'I',
+    namedEntityTags: ['PN'],
+  })
+  const [unrelated, active, inactive] = editableTokens
+  active.initialLemmas = [new LemmaOption(word)]
+  inactive.initialLemmas = [new LemmaOption(word)]
+  unrelated.newLemmas = [new LemmaOption('unresolved I')]
+  renderAnnotation()
+  await userEvent.click(screen.getByText('kur'))
+  const rows = screen
+    .getAllByRole('row')
+    .filter((row) => within(row).queryByText('Original I'))
+  expect(rows).toHaveLength(2)
+  const annotation = annotationRef.current
+
+  for (const spelling of ['First', 'Second']) {
+    act(() =>
+      annotation?.editHandlers.onProperNounCorrected({
+        ...word,
+        lemma: [spelling],
+      }),
+    )
+    rows.forEach((row) => {
+      expect(within(row).getByText(`${spelling} I`)).toBeVisible()
+    })
+  }
+  expect(inactive.lemmas.map((lemma) => lemma.value)).toEqual([word._id])
+  expect(unrelated.isDirty).toBe(true)
+  expect(unrelated.lemmas.map((lemma) => lemma.value)).toEqual(['unresolved I'])
+})
 
 it('retains pending annotations and enables retry after a save rejects', async () => {
   updateAnnotation.mockRejectedValueOnce(new Error('Save failed'))

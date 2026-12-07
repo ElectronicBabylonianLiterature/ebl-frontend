@@ -93,7 +93,12 @@ export class ApiFragmentUpdates extends ApiFragmentInfo {
   ): Promise<Fragment> {
     const path = createFragmentPath(number, 'lemma-annotation')
     const response = onPersisted
-      ? this.apiClient.postJson<FragmentDto>(path, annotations, true, onPersisted)
+      ? this.apiClient.postJson<FragmentDto>(
+          path,
+          annotations,
+          true,
+          onPersisted,
+        )
       : this.apiClient.postJson<FragmentDto>(path, annotations)
     return response.then(createFragment)
   }

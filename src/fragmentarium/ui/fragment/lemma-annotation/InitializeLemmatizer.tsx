@@ -6,6 +6,7 @@ import WordService from 'dictionary/application/WordService'
 import EditableToken from 'fragmentarium/ui/fragment/linguistic-annotation/EditableToken'
 import Word from 'dictionary/domain/Word'
 import withData from 'http/withData'
+import { isCancellation } from 'common/utils/abortError'
 import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import LemmaAnnotation, {
   LemmaAnnotatorProps,
@@ -46,7 +47,7 @@ const LoadWords = withData<
   EditableToken[]
 >(
   ({ data, ...props }) => <LemmaAnnotation {...props} editableTokens={data} />,
-  (props) => {
+  (props, signal) => {
     const tokens: Set<string> = new Set(
       props.text.allLines
         .flatMap((line) => line.content)
@@ -54,11 +55,11 @@ const LoadWords = withData<
     )
 
     return props.wordService
-      .findAll([...tokens])
+      .findAll([...tokens], signal)
       .then((words) => new Map(words.map((word) => [word._id, word])))
       .then((wordMap) => createEditableTokens(props.text, wordMap))
       .catch((error: Error) => {
-        if (props.savedText) {
+        if (props.savedText && !isCancellation(error, signal)) {
           throw new Error(
             'Lemmatization was saved, but the dictionary could not reload. Retry loading the dictionary.',
           )
@@ -77,13 +78,12 @@ export const InitializeLemmatizer = (
 ): JSX.Element => {
   const [text, setText] = useState<Text>(props.text)
   const [savedText, setSavedText] = useState(false)
-  const updateSavedText = useCallback<React.Dispatch<React.SetStateAction<Text>>>(
-    (next) => {
-      setSavedText(true)
-      setText(next)
-    },
-    [],
-  )
+  const updateSavedText = useCallback<
+    React.Dispatch<React.SetStateAction<Text>>
+  >((next) => {
+    setSavedText(true)
+    setText(next)
+  }, [])
 
   return (
     <LoadWords

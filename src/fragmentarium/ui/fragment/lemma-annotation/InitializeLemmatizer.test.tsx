@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, RenderResult, screen } from '@testing-library/react'
 import { InitializeLemmatizer } from 'fragmentarium/ui/fragment/lemma-annotation/InitializeLemmatizer'
 import { Text } from 'transliteration/domain/text'
 import { AbstractLine } from 'transliteration/domain/abstract-line'
@@ -10,6 +10,7 @@ import textLine from 'test-support/lines/text-line'
 import { TextLine } from 'transliteration/domain/text-line'
 import { AkkadianWord } from 'transliteration/domain/token'
 import { wordFactory } from 'test-support/word-fixtures'
+import { fragmentFactory } from 'test-support/fragment-fixtures'
 
 const token: AkkadianWord = {
   enclosureType: [],
@@ -87,17 +88,26 @@ const MockWordService = WordService as jest.Mock<jest.Mocked<WordService>>
 const wordServiceMock = new MockWordService()
 const updateLemmaAnnotation = jest.fn()
 
-const setup = async () => {
-  wordServiceMock.findAll.mockReturnValue(Promise.resolve(words))
-  container = render(
+beforeEach(() => {
+  wordServiceMock.findAll.mockReset()
+  updateLemmaAnnotation.mockReset()
+})
+
+function renderLemmatizer(textToEdit = text): RenderResult {
+  return render(
     <InitializeLemmatizer
-      text={text}
+      text={textToEdit}
       museumNumber={fragmentNumber}
       wordService={wordServiceMock}
       fragmentService={fragmentServiceMock}
       updateAnnotation={updateLemmaAnnotation}
     />,
-  ).container
+  )
+}
+
+const setup = async () => {
+  wordServiceMock.findAll.mockResolvedValue(words)
+  container = renderLemmatizer().container
   await screen.findByText('aklu I')
 }
 
@@ -117,23 +127,72 @@ it('displays the existing lemmas', async () => {
 })
 it('loads existing lemmas', async () => {
   await setup()
-  expect(wordServiceMock.findAll).toBeCalledWith(['aklu I'])
+  expect(wordServiceMock.findAll).toBeCalledWith(
+    ['aklu I'],
+    expect.any(AbortSignal),
+  )
 })
-
 
 it('preserves a missing dictionary ID in the lemmatizer', async () => {
   wordServiceMock.findAll.mockResolvedValue([])
-  render(
-    <InitializeLemmatizer
-      text={text}
-      museumNumber={fragmentNumber}
-      wordService={wordServiceMock}
-      fragmentService={fragmentServiceMock}
-      updateAnnotation={updateLemmaAnnotation}
-    />,
-  )
+  renderLemmatizer()
   expect(
     await screen.findByText('aklu I (unresolved dictionary entry)'),
   ).toBeVisible()
   expect(updateLemmaAnnotation).not.toHaveBeenCalled()
+})
+
+it('treats a legacy token with no lemma field as unannotated', async () => {
+  const legacyToken = { ...token }
+  Reflect.deleteProperty(legacyToken, 'uniqueLemma')
+  const line = new TextLine({ ...partlyLemmatizedLine, content: [legacyToken] })
+  wordServiceMock.findAll.mockResolvedValue([])
+  renderLemmatizer(new Text({ lines: [line] }))
+
+  expect(await screen.findByText('Empty')).toBeVisible()
+  expect(wordServiceMock.findAll).toHaveBeenCalledWith(
+    [],
+    expect.any(AbortSignal),
+  )
+})
+
+it('retries the dictionary load after a save without resubmitting the annotations', async () => {
+  await setup()
+  const replacement = wordFactory.build({
+    _id: 'Replacement I',
+    lemma: ['Replacement'],
+    homonym: 'I',
+  })
+  wordServiceMock.searchLemma.mockResolvedValue([replacement])
+  wordServiceMock.findAll.mockRejectedValueOnce(new Error('Dictionary offline'))
+  updateLemmaAnnotation.mockResolvedValue(
+    fragmentFactory.build({}, { associations: { text: new Text({ lines }) } }),
+  )
+
+  fireEvent.change(screen.getByLabelText('edit-token-lemmas'), {
+    target: { value: 'Replacement' },
+  })
+  fireEvent.click(await screen.findByText('Replacement'))
+  fireEvent.click(screen.getByLabelText('save-updates'))
+  expect(
+    await screen.findByText(
+      'Lemmatization was saved, but the dictionary could not reload. Retry loading the dictionary.',
+    ),
+  ).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+
+  expect(await screen.findByText('aklu I')).toBeVisible()
+  expect(wordServiceMock.findAll).toHaveBeenCalledTimes(3)
+  expect(updateLemmaAnnotation).toHaveBeenCalledTimes(1)
+})
+
+it('aborts an in-progress dictionary load on unmount', () => {
+  const { promise, reject } = Promise.withResolvers<readonly Word[]>()
+  wordServiceMock.findAll.mockReturnValue(promise)
+  const { unmount } = renderLemmatizer()
+  const signal = wordServiceMock.findAll.mock.calls[0][1]
+  unmount()
+
+  expect(signal?.aborted).toBe(true)
+  reject(signal?.reason)
 })

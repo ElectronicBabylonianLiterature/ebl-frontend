@@ -41,7 +41,7 @@ export default withData<
   GlossaryData
 >(
   Glossary,
-  ({ text, wordService: dictionary }) =>
-    new GlossaryFactory(dictionary).createGlossary(text),
+  ({ text, wordService: dictionary }, signal) =>
+    new GlossaryFactory(dictionary).createGlossary(text, signal),
   { watch: (props) => [props.text], retry: true },
 )

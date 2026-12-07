@@ -49,3 +49,9 @@ it('retains the input when a correction conflicts', async () => {
   expect(save).toBeEnabled()
   expect(onCorrected).not.toHaveBeenCalled()
 })
+
+it('ignores a form submission with the original spelling', () => {
+  const { input, correctProperNoun } = setup()
+  fireEvent.submit(input)
+  expect(correctProperNoun).not.toHaveBeenCalled()
+})

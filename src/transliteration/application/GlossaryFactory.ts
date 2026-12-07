@@ -57,12 +57,12 @@ export default class GlossaryFactory {
     this.dictionary = dictionary
   }
 
-  createGlossary(text: Text): Promise<GlossaryData> {
+  createGlossary(text: Text, signal?: AbortSignal): Promise<GlossaryData> {
     const labeledLines = labelLines(text)
     const tokensMap = labeledLines.flatMap((line) =>
       this.createTokensMapForLine(line),
     )
-    return this.createTokens(tokensMap).then(createGlossaryData)
+    return this.createTokens(tokensMap, signal).then(createGlossaryData)
   }
 
   private createTokensMapForLine([label, line]: LabeledLine): {
@@ -88,9 +88,10 @@ export default class GlossaryFactory {
       token: AnyWord
       lemma: string
     }[],
+    signal?: AbortSignal,
   ): Promise<GlossaryToken[]> {
     const lemmas = [...new Set(tokens.map((token) => token.lemma))]
-    return this.dictionary.findAll(lemmas).then((dictionaryWords) => {
+    return this.dictionary.findAll(lemmas, signal).then((dictionaryWords) => {
       const byId = new Map(dictionaryWords.map((word) => [word._id, word]))
       return tokens.map((token) => ({
         label: token.label,
