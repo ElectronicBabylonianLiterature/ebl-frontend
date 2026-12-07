@@ -13,5 +13,6 @@ export type JsonApiClient = {
     url: string,
     body: Record<string, unknown>,
     authorize?: boolean,
+    onHttpSuccess?: () => void,
   ) => Promise<T>
 }
