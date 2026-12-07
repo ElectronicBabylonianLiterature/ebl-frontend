@@ -96,10 +96,26 @@ export class FragmentServiceBase {
   updateLemmaAnnotation(
     number: string,
     annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
   ): Promise<Fragment> {
+    if (!onPersisted) {
+      return this.refresh(
+        this.fragmentRepository.updateLemmaAnnotation(number, annotations),
+      )
+    }
+    let acknowledged = false
     return this.refresh(
-      this.fragmentRepository.updateLemmaAnnotation(number, annotations),
-    )
+      this.fragmentRepository.updateLemmaAnnotation(number, annotations, () => {
+        acknowledged = true
+        onPersisted()
+      }),
+    ).catch((error: Error) => {
+      if (acknowledged) {
+        this.cache.clearFragments(number)
+        this.cache.clearQueryResults()
+      }
+      throw error
+    })
   }
 
   updateReferences(
