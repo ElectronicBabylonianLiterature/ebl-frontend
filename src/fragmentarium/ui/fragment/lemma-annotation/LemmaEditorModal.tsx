@@ -94,15 +94,19 @@ export default function LemmaEditorModal({
 
   const personalNames = (token?.lemmas ?? [])
     .map((lemma) => lemma.word)
-    .filter((word): word is Word =>
-      word !== null && word.lemma.length === 1 &&
-      (word.namedEntityTags?.includes('PN') === true || word.pos.includes('PN')),
+    .filter(
+      (word): word is Word =>
+        word !== null &&
+        word.lemma.length === 1 &&
+        (word.namedEntityTags?.includes('PN') === true ||
+          word.pos?.includes('PN') === true),
     )
 
   const body = (
     <div className="p-3">
       {formBody}
-      {session.isAllowedToWriteWords() && callbacks.onProperNounCorrected &&
+      {session.isAllowedToWriteWords() &&
+        callbacks.onProperNounCorrected &&
         personalNames.map((word) => (
           <Button
             key={word._id}
