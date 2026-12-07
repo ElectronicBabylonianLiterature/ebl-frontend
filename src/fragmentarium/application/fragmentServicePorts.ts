@@ -103,6 +103,7 @@ export interface FragmentRepository {
   updateLemmaAnnotation(
     number: string,
     annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
   ): Promise<Fragment>
   updateReferences(
     number: string,
