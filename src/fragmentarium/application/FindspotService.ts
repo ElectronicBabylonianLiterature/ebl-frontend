@@ -35,8 +35,8 @@ export class FindspotService {
 
     this.mapLocations.delete(findspotId)
     if (this.mapLocations.size >= MAP_LOCATION_CACHE_LIMIT) {
-      const oldest = this.mapLocations.keys().next()
-      if (!oldest.done) this.mapLocations.delete(oldest.value)
+      const [oldest] = this.mapLocations.keys()
+      this.mapLocations.delete(oldest)
     }
 
     const entry: CachedMapLocation = {

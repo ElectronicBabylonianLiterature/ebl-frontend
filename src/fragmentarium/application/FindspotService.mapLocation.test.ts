@@ -45,3 +45,21 @@ it('evicts old entries when the cache is full', async () => {
   await service.fetchMapLocation(0)
   expect(repository.fetchMapLocation).toHaveBeenCalledTimes(66)
 })
+
+it('keeps the replacement cached when an evicted request rejects', async () => {
+  const { service, repository } = setup()
+  const { promise, reject } = Promise.withResolvers<null>()
+  repository.fetchMapLocation.mockReturnValueOnce(promise)
+  const stale = service.fetchMapLocation(0)
+  const rejected = expect(stale).rejects.toThrow('offline')
+  await Promise.all(
+    Array.from({ length: 64 }, (_, id) => service.fetchMapLocation(id + 1)),
+  )
+
+  const replacement = service.fetchMapLocation(0)
+  reject(new Error('offline'))
+  await rejected
+  await expect(replacement).resolves.toBeNull()
+  expect(service.fetchMapLocation(0)).toBe(replacement)
+  expect(repository.fetchMapLocation).toHaveBeenCalledTimes(66)
+})

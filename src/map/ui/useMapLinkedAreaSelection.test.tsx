@@ -105,6 +105,19 @@ it('preserves a URL selection while assets are loading or unavailable and clears
   expect(result.current.research.selectedAreaId).toBeNull()
 })
 
+it('restores a valid area without fitting the camera when it has no bounds', () => {
+  const onSelectFromUrl = jest.fn()
+  const { result } = renderLinked(`/tools/map?selected=area%3A${FIRST}`, {
+    polygonIndex: new Map([['assur', [excavationPolygon({ bounds: null })]]]),
+    isLoaded: true,
+    error: null,
+    onSelectFromUrl,
+  })
+
+  expect(result.current.research.selectedAreaId).toBe(FIRST)
+  expect(onSelectFromUrl).not.toHaveBeenCalled()
+})
+
 it('keeps native area focus policy and lets site inspection replace the area URL without losing the site', () => {
   const { result } = renderLinked()
   const select = document.createElement('select')
