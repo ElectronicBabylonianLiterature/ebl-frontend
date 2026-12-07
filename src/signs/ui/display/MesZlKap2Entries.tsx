@@ -1,14 +1,9 @@
-import _ from 'lodash'
 import React from 'react'
 import { Alert, Button } from 'react-bootstrap'
 import Spinner from 'common/ui/Spinner'
 import MarkdownAndHtmlToHtml from 'common/utils/MarkdownAndHtmlToHtml'
 import { MesZlKap2Entry } from 'signs/domain/Sign'
-import {
-  SECOND_APPENDIX,
-  isSecondAppendixParagraph,
-  mesZlToMarkup,
-} from 'signs/domain/mesZlMarkup'
+import { SECOND_APPENDIX, mesZlToMarkup } from 'signs/domain/mesZlMarkup'
 import MesZlText from 'signs/ui/display/MesZlText'
 import { MesZlKap2State } from 'signs/ui/display/useMesZlKap2'
 
@@ -74,9 +69,7 @@ export default function MesZlKap2Entries({
 }): JSX.Element {
   switch (state.status) {
     case 'loaded': {
-      const [appendix, entries] = _.partition(state.data, (entry) =>
-        isSecondAppendixParagraph(entry.number),
-      )
+      const { entries, appendix } = state.data
       return (
         <>
           {entries.map((entry) => (

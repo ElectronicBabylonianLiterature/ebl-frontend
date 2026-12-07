@@ -1,5 +1,4 @@
 import {
-  isSecondAppendixParagraph,
   linkMesZlReferences,
   mesZlParagraphsMarkup,
   mesZlSearchUrl,
@@ -29,6 +28,12 @@ describe('linkMesZlReferences', () => {
     ['(n134 (NAM)', `(${link('n134', '134')} (NAM)`],
     ['(n12)', `(${link('n12', '12')})`],
     ['siehe (n12)', `siehe (${link('n12', '12')})`],
+    ['Kap. II (n12)', `Kap. II (${link('n12', '12')})`],
+    ['Kap. II („n12“)', `Kap. II („${link('n12', '12')}“)`],
+    [
+      'siehe (n12) und (n13)',
+      `siehe (${link('n12', '12')}) und (${link('n13', '13')})`,
+    ],
     ['ŠE ( n12 )', `ŠE ( ${link('n12', '12')} )`],
     ['AN n5', `AN ${link('n5', '5')}`],
     ['(BAD, n113)', `(BAD, ${link('n113', '113')})`],
@@ -67,6 +72,9 @@ describe('linkMesZlReferences', () => {
     'Rosengarten n348 und 349.',
     'Rosengarten n348 und n349.',
     'Fossey (n12)',
+    'Fossey (n12) und (n13)',
+    'Fossey (n12 und n13)',
+    'Fossey p294 (n12), (n13)',
     'Fossey („n12“)',
     'Schneider \\[n43\\]',
     'Rosengarten n348, 349 und n350.',
@@ -133,6 +141,21 @@ describe('mesZlToMarkup', () => {
     expect(mesZlToMarkup(head).head).toEqual(expected)
   })
 
+  test.each([
+    ['12\t𒈦\tSiehe Kap. II (n12).', 'n12', '12'],
+    ['12\t𒈦\tFossey (n9) und siehe (n13).', 'n13', '13'],
+  ])(
+    'links MesZL citations after punctuation in the head %p',
+    (head, label, number) => {
+      expect(mesZlToMarkup(head).head).toContain(link(label, number))
+    },
+  )
+
+  test('leaves Fossey citations after punctuation in the head plain', () => {
+    const head = '12\t𒈦\tFossey (n12) und (n13); Fossey („n14“).'
+    expect(mesZlToMarkup(head).head).not.toContain('<a')
+  })
+
   test('does not link Fossey or other catalogues in the head', () => {
     const head =
       '189\tUnsicheres Material: Fossey p281 (n9269 und) n9272ff.; Fossey (n12); Rosengarten n195; Schneider n433.'
@@ -193,13 +216,4 @@ describe('mesZlParagraphsMarkup', () => {
       '<div class="MesZl__body">\n\na\n\nb\n\n</div>',
     )
   })
-})
-
-test.each([
-  ['2. Anhang p1080 n35104', true],
-  ['2. Anhang p400f. n13123-13134', true],
-  ['951', false],
-  ['579', false],
-])('isSecondAppendixParagraph(%p)', (number, expected) => {
-  expect(isSecondAppendixParagraph(number)).toBe(expected)
 })

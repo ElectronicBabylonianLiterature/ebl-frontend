@@ -88,6 +88,7 @@ export function setUpSignService(
   signService.search.mockResolvedValue([compositeSign])
   signService.getCentroidImages.mockResolvedValue([croppedAnnotation])
   signService.findMesZlKap2.mockResolvedValue([{ number: '579', text: kap2 }])
+  signService.findMesZlAnhang2.mockResolvedValue([])
   wordService.findAll.mockResolvedValue([barley])
 }
 

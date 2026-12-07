@@ -73,16 +73,17 @@ it('hides the composite signs when there are none', async () => {
   expect(navigationLinks()).toContain('Palaeography')
 })
 
-it('requests Kapitel II for a sign without MesZL number, for the 2. Anhang', async () => {
+it('requests only the 2. Anhang for a sign without MesZL number', async () => {
   setUpSignService(
     signService,
     new Sign({ ...sign, lists: [{ name: 'ABZ', number: '367' }] }),
   )
   await renderSignPage(signService, fullEditor)
-  expect(signService.findMesZlKap2).toHaveBeenCalledWith(
+  expect(signService.findMesZlAnhang2).toHaveBeenCalledWith(
     'ŠE',
     expect.any(AbortSignal),
   )
+  expect(signService.findMesZlKap2).not.toHaveBeenCalled()
 })
 
 it('keeps an unknown anchor in the address', async () => {

@@ -37,25 +37,28 @@ describe('a sign without a MesZL number', () => {
 
   it('shows its paragraphs of the 2. Anhang', async () => {
     setUpSignService(signService, signWithoutMesZl)
-    signService.findMesZlKap2.mockResolvedValue([appendixParagraph])
+    signService.findMesZlAnhang2.mockResolvedValue([appendixParagraph])
     await renderSignPage(signService, fullEditor)
     expect(await screen.findByText(/p1080 n35104\) LAK n85\./)).toBeVisible()
-    expect(signService.findMesZlKap2).toHaveBeenCalledWith(
+    expect(signService.findMesZlAnhang2).toHaveBeenCalledWith(
       'ŠE',
       expect.any(AbortSignal),
     )
+    expect(signService.findMesZlKap2).not.toHaveBeenCalled()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 
   it.each([
     [
       'there are none',
-      (): unknown => signService.findMesZlKap2.mockResolvedValue([]),
+      (): unknown => signService.findMesZlAnhang2.mockResolvedValue([]),
     ],
     [
       'they are loading',
       (): unknown =>
-        signService.findMesZlKap2.mockReturnValue(new Promise(() => undefined)),
+        signService.findMesZlAnhang2.mockReturnValue(
+          new Promise(() => undefined),
+        ),
     ],
   ])('shows no MesZL section when %s', async (_, mock) => {
     setUpSignService(signService, signWithoutMesZl)
@@ -79,7 +82,7 @@ describe('a sign without a MesZL number', () => {
       signService,
       new Sign({ ...signWithoutMesZl, mesZl: kap3 }),
     )
-    signService.findMesZlKap2.mockReturnValue(
+    signService.findMesZlAnhang2.mockReturnValue(
       new Promise((resolve) => {
         resolveKap2 = resolve
       }),
@@ -96,7 +99,7 @@ describe('a sign without a MesZL number', () => {
 
   it('offers a retry when they cannot be loaded', async () => {
     setUpSignService(signService, signWithoutMesZl)
-    signService.findMesZlKap2
+    signService.findMesZlAnhang2
       .mockRejectedValueOnce(new Error('Server error'))
       .mockResolvedValueOnce([appendixParagraph])
     await renderSignPage(signService, fullEditor)
@@ -107,7 +110,7 @@ describe('a sign without a MesZL number', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByText(/p1080 n35104\) LAK n85\./)).toBeVisible()
-    expect(signService.findMesZlKap2).toHaveBeenCalledTimes(2)
+    expect(signService.findMesZlAnhang2).toHaveBeenCalledTimes(2)
     expect(screen.getByRole('region', { name: 'MesZL' })).toHaveFocus()
   })
 
@@ -125,4 +128,14 @@ describe('a sign without a MesZL number', () => {
     ).toBeVisible()
     expect(screen.getByRole('tabpanel', { name: kap2TabName })).toHaveFocus()
   })
+})
+
+it('shows the 2. Anhang from its own route after the Kapitel II entries', async () => {
+  signService.findMesZlAnhang2.mockResolvedValue([appendixParagraph])
+  await renderSignPage(signService, fullEditor)
+  await userEvent.click(await screen.findByRole('tab', { name: kap2TabName }))
+  expect(await screen.findByText('Erfundene Zeile für den Test.')).toBeVisible()
+  expect(await screen.findByText(/p1080 n35104\) LAK n85\./)).toBeVisible()
+  expect(signService.findMesZlKap2).toHaveBeenCalledTimes(1)
+  expect(signService.findMesZlAnhang2).toHaveBeenCalledTimes(1)
 })

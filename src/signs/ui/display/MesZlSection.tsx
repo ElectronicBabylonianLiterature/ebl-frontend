@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { isPendingOrNonEmpty } from 'common/hooks/useRequestState'
-import { MesZlKap2State } from 'signs/ui/display/useMesZlKap2'
+import { MesZlKap2State, hasKap2Content } from 'signs/ui/display/useMesZlKap2'
 import MesZlChapterTabs, {
   ChapterContent,
   chapterTabId,
@@ -51,7 +50,7 @@ export default function MesZlSection({
   kap3: string
   kap2: MesZlKap2State
 }): JSX.Element | null {
-  const showKap2 = isPendingOrNonEmpty(kap2)
+  const showKap2 = hasKap2Content(kap2)
   const { chapter, citation, locationKey, remember } = useMesZlLocationState()
   const [activeChapter, setActiveChapter] = useState<MesZlChapter>(
     chapter ?? 'kap3',

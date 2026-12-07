@@ -39,10 +39,9 @@ function toCitation(
     : { chapter, index, href }
 }
 
-function isFocusFree(): boolean {
-  return (
-    document.activeElement === null || document.activeElement === document.body
-  )
+function isFocusFree(root: HTMLElement): boolean {
+  const focused = document.activeElement
+  return focused === null || focused.contains(root)
 }
 
 export default function useCitationFocus(
@@ -65,7 +64,7 @@ export default function useCitationFocus(
         return false
       }
       handled.current = locationKey
-      if (isFocusFree()) {
+      if (isFocusFree(root)) {
         link.focus()
       }
       return true

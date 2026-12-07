@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useNavigate } from 'react-router-dom'
 import SignService from 'signs/application/SignService'
@@ -92,4 +92,23 @@ it('keeps the section in place when switching chapters', async () => {
   expect(scrollToSection).toHaveBeenCalledTimes(calls)
   expect(kap2Tab).toHaveFocus()
   expect(screen.getByTestId('location')).toHaveTextContent('#sign-meszl')
+})
+
+it('restores the citation on Back when the address points to the section', async () => {
+  await renderPage(`${signPath}#sign-meszl`)
+  await userEvent.click(await screen.findByRole('tab', { name: kap2TabName }))
+  await userEvent.click(await screen.findByRole('link', { name: 'n117' }))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Go back' }))
+
+  expect(screen.getByTestId('location')).toHaveTextContent('#sign-meszl')
+  const citation = await screen.findByRole('link', { name: 'n117' })
+  await waitFor(() => expect(citation).toHaveFocus())
+  await act(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  )
+  expect(citation).toHaveFocus()
 })

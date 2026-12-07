@@ -1,32 +1,65 @@
-import { Popover } from 'react-bootstrap'
-import _ from 'lodash'
-import React from 'react'
-import { signSearchCatalogues } from 'signs/ui/search/signSearchCatalogues'
+import React, { useRef, useState } from 'react'
+import { CloseButton, OverlayTrigger, Popover } from 'react-bootstrap'
+import { OverlayInjectedProps } from 'react-bootstrap/Overlay'
 import InlineMarkdown from 'common/ui/InlineMarkdown'
+import { signSearchCatalogues } from 'signs/ui/search/signSearchCatalogues'
 
-export default function SignsSearchHelp(): JSX.Element {
-  const Section = ({ label, text }: { label: string; text: string }) => (
-    <li className="signs__help__list">
-      <div className="signs__help__list__label">{label}</div>
-      <div>&nbsp;=&nbsp;</div>
-      <div className="ml-2">
-        <InlineMarkdown source={text} />
-      </div>
-    </li>
-  )
+const popoverId = 'signs-search-catalogue-help'
+
+export function SignsSearchHelp({
+  onClose,
+  ...props
+}: Partial<OverlayInjectedProps> & { onClose: () => void }): JSX.Element {
   return (
-    <Popover
-      id={_.uniqueId('SignsSearchHelp-')}
-      title="Search transliterations"
-      className="signs__help__popover"
-    >
+    <Popover {...props} id={popoverId} className="signs__help__popover">
+      <Popover.Header className="signs__help__header">
+        <span>Catalogue abbreviations</span>
+        <CloseButton aria-label="Close" onClick={onClose} />
+      </Popover.Header>
       <Popover.Body>
-        <ul>
+        <ul className="signs__help__lists">
           {signSearchCatalogues.map(({ name, label, reference }) => (
-            <Section key={name} label={label} text={reference} />
+            <li className="signs__help__list" key={name}>
+              <span className="signs__help__list__label">{label}</span>
+              <span className="signs__help__list__reference">
+                <InlineMarkdown source={reference} />
+              </span>
+            </li>
           ))}
         </ul>
       </Popover.Body>
     </Popover>
+  )
+}
+
+export default function CatalogueHelpButton(): JSX.Element {
+  const [show, setShow] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const close = (): void => {
+    setShow(false)
+    trigger.current?.focus()
+  }
+  return (
+    <OverlayTrigger
+      trigger="click"
+      placement="bottom"
+      rootClose
+      show={show}
+      onToggle={setShow}
+      overlay={(props): JSX.Element =>
+        SignsSearchHelp({ ...props, onClose: close })
+      }
+    >
+      <button
+        ref={trigger}
+        type="button"
+        aria-label="Catalogue abbreviations"
+        aria-expanded={show}
+        aria-controls={show ? popoverId : undefined}
+        className="btn btn-link p-0 border-0 align-baseline"
+      >
+        <i className="fas fa-info-circle" aria-hidden="true" />
+      </button>
+    </OverlayTrigger>
   )
 }

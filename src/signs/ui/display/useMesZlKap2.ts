@@ -1,13 +1,19 @@
 import { useCallback, useState } from 'react'
 import SignService from 'signs/application/SignService'
-import Sign, { MesZlKap2Entry } from 'signs/domain/Sign'
+import Sign, { MesZlKap2Content } from 'signs/domain/Sign'
 import useRequestState, { RequestState } from 'common/hooks/useRequestState'
 
-type Kap2Request = RequestState<readonly MesZlKap2Entry[]>
+type Kap2Request = RequestState<MesZlKap2Content>
 
 export type MesZlKap2State =
   | Exclude<Kap2Request, { status: 'error' }>
   | { readonly status: 'error'; readonly retry?: () => void }
+
+export function hasKap2Content(state: MesZlKap2State): boolean {
+  return state.status === 'loaded'
+    ? state.data.entries.length > 0 || state.data.appendix.length > 0
+    : state.status === 'loading' || state.status === 'error'
+}
 
 function isShown(
   state: Kap2Request,
@@ -15,6 +21,20 @@ function isShown(
   isRetrying: boolean,
 ): boolean {
   return hasMesZlNumber || state.status !== 'loading' || isRetrying
+}
+
+async function findKap2Content(
+  sign: Sign,
+  signService: SignService,
+  signal: AbortSignal,
+): Promise<MesZlKap2Content> {
+  const [entries, appendix] = await Promise.all([
+    sign.mesZlNumbers.length > 0
+      ? signService.findMesZlKap2(sign.name, signal)
+      : [],
+    signService.findMesZlAnhang2(sign.name, signal),
+  ])
+  return { entries, appendix }
 }
 
 export default function useMesZlKap2(
@@ -26,7 +46,7 @@ export default function useMesZlKap2(
   const count = attempt.signName === sign.name ? attempt.count : 0
   const state = useRequestState(
     allowed ? `${count}:${sign.name}` : null,
-    (signal) => signService.findMesZlKap2(sign.name, signal),
+    (signal) => findKap2Content(sign, signService, signal),
   )
   const retry = useCallback(
     () => setAttempt({ signName: sign.name, count: count + 1 }),

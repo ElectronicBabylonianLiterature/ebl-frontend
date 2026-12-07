@@ -40,6 +40,11 @@ export interface MesZlKap2Entry {
   readonly text: string
 }
 
+export interface MesZlKap2Content {
+  readonly entries: readonly MesZlKap2Entry[]
+  readonly appendix: readonly MesZlKap2Entry[]
+}
+
 export interface SignListRecord {
   name: string
   number: string

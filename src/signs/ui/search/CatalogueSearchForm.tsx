@@ -1,32 +1,11 @@
 import React, { useState } from 'react'
-import {
-  Button,
-  Col,
-  Form,
-  FormControl,
-  OverlayTrigger,
-  Row,
-} from 'react-bootstrap'
+import { Button, Col, Form, FormControl, Row } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
 import { stringify } from 'common/utils/queryString'
 import { SignQuery } from 'signs/domain/Sign'
 import { normalizeSignListNumber } from 'signs/domain/mesZlNumber'
-import SignsSearchHelpPopover from 'signs/ui/search/SignsSearchHelpPopover'
+import CatalogueHelpButton from 'signs/ui/search/SignsSearchHelpPopover'
 import { signSearchCatalogues } from 'signs/ui/search/signSearchCatalogues'
-
-function CatalogueHelpButton(): JSX.Element {
-  return (
-    <OverlayTrigger placement="right" overlay={SignsSearchHelpPopover()}>
-      <button
-        type="button"
-        aria-label="Catalogue abbreviations"
-        className="btn btn-link p-0 border-0 align-baseline"
-      >
-        <i className="fas fa-info-circle" aria-hidden="true" />
-      </button>
-    </OverlayTrigger>
-  )
-}
 
 export default function CatalogueSearchForm({
   signQuery,
