@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
+import SessionContext from 'auth/SessionContext'
+import ProperNounCorrectionPanel from 'fragmentarium/ui/fragment/lemma-annotation/ProperNounCorrectionPanel'
 import ExternalLink from 'common/ui/ExternalLink'
 import WordService from 'dictionary/application/WordService'
 import LemmaActionButton, {
@@ -19,6 +21,7 @@ interface Callbacks extends Omit<LemmaActionCallbacks, 'onCreateProperNoun'> {
   autofillLemmas: () => void
   saveUpdates: () => void
   onProperNounCreated: (word: Word) => void
+  onProperNounCorrected?: (word: Word) => void
 }
 
 export default function LemmaEditorModal({
@@ -36,10 +39,13 @@ export default function LemmaEditorModal({
   wordService: WordService
 } & Callbacks): JSX.Element {
   const [showProperNamePanel, setShowProperNamePanel] = useState(false)
+  const [correctingWord, setCorrectingWord] = useState<Word | null>(null)
+  const session = useContext(SessionContext)
 
   useEffect(() => {
     setShowProperNamePanel(false)
-  }, [token?.token.value])
+    setCorrectingWord(null)
+  }, [token?.indexInText])
 
   const isProcessing = process !== null
   const header = (
@@ -86,7 +92,30 @@ export default function LemmaEditorModal({
     </Form>
   )
 
-  const body = <div className="p-3">{formBody}</div>
+  const personalNames = (token?.lemmas ?? [])
+    .map((lemma) => lemma.word)
+    .filter((word): word is Word =>
+      word !== null && word.lemma.length === 1 &&
+      (word.namedEntityTags?.includes('PN') === true || word.pos.includes('PN')),
+    )
+
+  const body = (
+    <div className="p-3">
+      {formBody}
+      {session.isAllowedToWriteWords() && callbacks.onProperNounCorrected &&
+        personalNames.map((word) => (
+          <Button
+            key={word._id}
+            variant="link"
+            size="sm"
+            disabled={isProcessing}
+            onClick={() => setCorrectingWord(word)}
+          >
+            Correct personal name {word.lemma[0]}
+          </Button>
+        ))}
+    </div>
+  )
 
   const properNounCreationPanel =
     showProperNamePanel && token ? (
@@ -145,7 +174,7 @@ export default function LemmaEditorModal({
 
   const footer = token ? (
     <div className="border-top p-3 d-flex justify-content-between lemmatizer__editor__footer">
-      {!showProperNamePanel && (
+      {!showProperNamePanel && !correctingWord && (
         <>
           {autofillButton}
           {saveButton}
@@ -159,8 +188,20 @@ export default function LemmaEditorModal({
       <div className="lemmatizer__modal">
         <div className="border rounded">
           {header}
-          {!showProperNamePanel && body}
+          {!showProperNamePanel && !correctingWord && body}
           {properNounCreationPanel}
+          {correctingWord && (
+            <ProperNounCorrectionPanel
+              key={correctingWord._id}
+              word={correctingWord}
+              wordService={wordService}
+              onClose={() => setCorrectingWord(null)}
+              onCorrected={(word) => {
+                callbacks.onProperNounCorrected?.(word)
+                setCorrectingWord(null)
+              }}
+            />
+          )}
           {footer}
         </div>
       </div>
