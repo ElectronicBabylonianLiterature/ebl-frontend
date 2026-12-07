@@ -180,7 +180,8 @@ export default class EditableToken {
             >
               {lemma.word === null
                 ? `${lemma.value} (unresolved dictionary entry)`
-                : lemma.word.namedEntityTags?.includes('PN') || lemma.word.pos?.includes('PN')
+                : lemma.word.namedEntityTags?.includes('PN') ||
+                    lemma.word.pos?.includes('PN')
                   ? `${lemma.word.lemma.join(' ')} ${lemma.word.homonym}`
                   : lemma.value}
             </DisplayLemmaEntry>
