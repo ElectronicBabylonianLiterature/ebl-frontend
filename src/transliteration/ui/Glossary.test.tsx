@@ -12,14 +12,16 @@ import { waitForSpinnerToBeRemoved } from 'test-support/waitForSpinnerToBeRemove
 
 jest.mock('dictionary/application/WordService')
 
-async function setup(): Promise<RenderResult> {
+async function setup(missing = false): Promise<RenderResult> {
   const [firstLine, secondLine] = lemmatized
   const text = new Text({
     lines: [firstLine, object, surface, column, secondLine],
   })
   const wordService = new (WordService as jest.Mock<WordService>)()
   jest.spyOn(wordService, 'findAll').mockImplementation((ids) => {
-    const words = [...new Set(ids)].map((id) => createDictionaryWord(id))
+    const words = [...new Set(ids)]
+      .filter((id) => !missing || id !== 'hepû II')
+      .map((id) => createDictionaryWord(id))
     return Promise.resolve(words)
   })
 
@@ -38,4 +40,14 @@ test('Glossary snapshot', async () => {
   const view = await setup()
   await screen.findByText('Glossary')
   expect(view.container).toMatchSnapshot()
+})
+
+
+test('retains unresolved lemma IDs without crashing the glossary', async () => {
+  await setup(true)
+  expect(await screen.findByText('Glossary')).toBeVisible()
+  expect(
+    screen.getByText('hepû II (unresolved dictionary entry)'),
+  ).toBeVisible()
+  expect(screen.queryByText("Something's gone wrong.")).not.toBeInTheDocument()
 })
