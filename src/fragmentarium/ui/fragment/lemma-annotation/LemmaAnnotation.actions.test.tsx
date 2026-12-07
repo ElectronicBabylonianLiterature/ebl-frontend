@@ -25,7 +25,10 @@ const wordServiceMock = new (WordService as jest.Mock<
 const fragmentServiceMock = new (FragmentService as jest.Mock<
   jest.Mocked<FragmentService>
 >)()
-const updateAnnotation = jest.fn<Promise<Fragment>, [LineLemmaAnnotations]>()
+const updateAnnotation = jest.fn<
+  Promise<Fragment>,
+  [LineLemmaAnnotations, (() => void)?]
+>()
 
 let editableTokens: EditableToken[]
 let annotationRef: React.RefObject<LemmaAnnotation>
@@ -142,4 +145,21 @@ it('retains pending annotations and enables retry after a save rejects', async (
   expect(editableTokens[0].lemmas.map((lemma) => lemma.value)).toEqual([
     'mockLemma',
   ])
+})
+
+it('reports a committed save separately from a failed response refresh', async () => {
+  updateAnnotation.mockImplementationOnce((_annotations, acknowledged) => {
+    acknowledged?.()
+    return Promise.reject(new Error('Response could not be loaded'))
+  })
+  renderAnnotation()
+  await lemmatizeActiveToken()
+  await userEvent.click(screen.getByLabelText('save-updates'))
+
+  expect(
+    await screen.findByText(
+      'Lemmatization was saved, but refreshing failed. Reload the tablet before retrying.',
+    ),
+  ).toBeVisible()
+  expect(editableTokens[0].isDirty).toBe(true)
 })
