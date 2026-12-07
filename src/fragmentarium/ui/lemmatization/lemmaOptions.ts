@@ -4,18 +4,18 @@ import Lemma from 'transliteration/domain/Lemma'
 
 export class LemmaOption extends Lemma {
   readonly id?: string
-  word: Word
+  word: Word | null
   isSuggestion?: boolean
 
-  constructor(word: Word, isSuggestion = false) {
+  constructor(word: Word | string, isSuggestion = false) {
     super(word)
-    this.word = word
+    this.word = typeof word === 'string' ? null : word
     this.id = _.uniqueId('lemmaoption-')
     this.isSuggestion = isSuggestion
   }
 
   unsetSuggestion = (): LemmaOption => {
-    return new LemmaOption(this.word)
+    return new LemmaOption(this.word ?? this.value)
   }
 }
 
