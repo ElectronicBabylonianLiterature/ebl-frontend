@@ -58,6 +58,7 @@ async function chooseAction(action: RegExp): Promise<void> {
 }
 
 beforeEach(() => {
+  updateAnnotation.mockReset()
   editableTokens = createEditableTokens()
   annotationRef = React.createRef<LemmaAnnotation>()
   wordServiceMock.searchLemma.mockResolvedValue([mockWord])
@@ -126,4 +127,19 @@ it('explains when there are no lemmatizable tokens', async () => {
   renderAnnotation([])
 
   expect(screen.getByText('No Lemmatizable Tokens Found')).toBeVisible()
+})
+
+
+it('retains pending annotations and enables retry after a save rejects', async () => {
+  updateAnnotation.mockRejectedValueOnce(new Error('Save failed'))
+  renderAnnotation()
+  await lemmatizeActiveToken()
+  await userEvent.click(screen.getByLabelText('save-updates'))
+
+  expect(await screen.findByText('Save failed')).toBeVisible()
+  expect(screen.getByLabelText('save-updates')).toBeEnabled()
+  expect(editableTokens[0].isDirty).toBe(true)
+  expect(editableTokens[0].lemmas.map((lemma) => lemma.value)).toEqual([
+    'mockLemma',
+  ])
 })
