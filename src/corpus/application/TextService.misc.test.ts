@@ -4,9 +4,7 @@ import {
   chapterId,
   chapterUrl,
   createTextServiceTestContext,
-  word,
 } from 'corpus/application/TextService.testSupport'
-import { lemmatization } from 'corpus/application/TextService.update.testSupport'
 
 jest.mock('bibliography/application/BibliographyService')
 jest.mock('dictionary/application/WordService')
@@ -14,24 +12,11 @@ jest.mock('fragmentarium/application/FragmentService')
 jest.mock('http/ApiClient')
 jest.mock('common/errors/SentryErrorReporter')
 
-const {
-  apiClient,
-  fragmentServiceMock,
-  wordServiceMock,
-  textService,
-  createService,
-} = createTextServiceTestContext()
+const { apiClient, fragmentServiceMock, textService, createService } =
+  createTextServiceTestContext()
 
 beforeEach(() => {
   fragmentServiceMock.fetchProvenances.mockReturnValue(Promise.resolve([]))
-})
-
-test('findSuggestions', async () => {
-  wordServiceMock.find.mockReturnValue(Promise.resolve(word))
-  fragmentServiceMock.findSuggestions.mockReturnValue(Promise.resolve([]))
-  await expect(textService.findSuggestions(chapter)).resolves.toEqual(
-    lemmatization,
-  )
 })
 
 test('listAllTexts', async () => {
@@ -107,6 +92,25 @@ test('query', async () => {
   )
   expect(apiClient.fetchJson).toHaveBeenCalledWith(
     '/corpus/query?lemmas=foo',
+    false,
+    undefined,
+  )
+})
+
+test('query sends the bounded Corpus pagination contract', async () => {
+  const queryResult = {
+    items: [],
+    totalChapters: 237,
+    matchCountTotal: 0,
+    hasNextPage: true,
+  }
+  apiClient.fetchJson.mockResolvedValueOnce(queryResult)
+
+  await expect(
+    textService.query({ lemmas: 'foo', limit: 25, offset: 50 }),
+  ).resolves.toEqual(queryResult)
+  expect(apiClient.fetchJson).toHaveBeenCalledWith(
+    '/corpus/query?lemmas=foo&limit=25&offset=50',
     false,
     undefined,
   )

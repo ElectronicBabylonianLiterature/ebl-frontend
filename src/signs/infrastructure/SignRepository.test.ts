@@ -1,5 +1,5 @@
 import { testDelegation, TestData } from 'test-support/utils'
-import ApiClient from 'http/ApiClient'
+import ApiClient, { isNotFoundError } from 'http/ApiClient'
 import SignRepository from 'signs/infrastructure/SignRepository'
 import Sign from 'signs/domain/Sign'
 import { stringify } from 'common/utils/queryString'
@@ -48,6 +48,22 @@ const testData: TestData<SignRepository>[] = [
     [resultStub],
     [`/signs?${stringify(query)}`, false, undefined],
     Promise.resolve([resultStub]),
+  ),
+  new TestData(
+    'findMesZlKap2',
+    [signName],
+    apiClient.fetchJson,
+    [{ number: '579', text: 'text' }],
+    [`/signs/${encodeURIComponent(signName)}/meszl-kap2`, true, undefined],
+    Promise.resolve([{ number: '579', text: 'text' }]),
+  ),
+  new TestData(
+    'findMesZlAnhang2',
+    [signName],
+    apiClient.fetchJson,
+    [{ number: '2. Anhang p1080 n35104', text: 'text' }],
+    [`/signs/${encodeURIComponent(signName)}/meszl-anhang2`, true, undefined],
+    Promise.resolve([{ number: '2. Anhang p1080 n35104', text: 'text' }]),
   ),
   new TestData(
     'getCentroidImages',
@@ -194,3 +210,26 @@ describe('associate signs', () => {
     search.mock.calls.forEach(([, signal]) => expect(signal).toBe(abortSignal))
   })
 })
+
+describe.each([['findMesZlKap2' as const], ['findMesZlAnhang2' as const]])(
+  '%s',
+  (method) => {
+    const error = new Error('request failed')
+    const mockIsNotFoundError = isNotFoundError as jest.MockedFunction<
+      typeof isNotFoundError
+    >
+
+    it('returns no entries when the sign is not found', async () => {
+      apiClient.fetchJson.mockReturnValueOnce(Promise.reject(error))
+      mockIsNotFoundError.mockReturnValueOnce(true)
+      await expect(signsRepository[method](signName)).resolves.toEqual([])
+      expect(isNotFoundError).toHaveBeenCalledWith(error)
+    })
+
+    it('passes on other errors', async () => {
+      apiClient.fetchJson.mockReturnValueOnce(Promise.reject(error))
+      mockIsNotFoundError.mockReturnValueOnce(false)
+      await expect(signsRepository[method](signName)).rejects.toBe(error)
+    })
+  },
+)

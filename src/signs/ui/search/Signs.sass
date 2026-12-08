@@ -39,24 +39,50 @@
   border-width: 0 0 0.5px
 
 .signs__sign
-  padding-left: 44px
-  text-indent: -44px
+  display: flex
+  align-items: flex-start
+  gap: 0.9rem
 
-.signs__sign__name
-  font-style: normal
-  font-variant: all-small-caps
+.signs__meszl-link
+  color: $ebl-color-brand-primary-dark
+  padding: 0
+  border: 0
+  font-size: inherit
+  line-height: inherit
+  vertical-align: baseline
+
+.signs__sign__details
+  flex: 1 1 auto
+  min-width: 0
+  padding-top: 0.4rem
+
+.signs__help__popover
+  width: min(36rem, calc(100vw - 1rem))
+  max-width: none
+
+.signs__help__header
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 0.5rem
+
+.signs__help__lists
+  margin: 0
+  padding: 0
+  list-style: none
 
 .signs__help__list
   display: flex
+  gap: 0.75rem
+  margin-bottom: 0.35rem
 
 .signs__help__list__label
-  min-width: 60px
+  flex: 0 0 3.5rem
+  font-weight: 600
 
-.signs__help__popover
-  min-width: min(600px, 100vw)
-
-.signs__sign__cuneiform
-  font-size: 150%
+.signs__help__list__reference
+  min-width: 0
+  overflow-wrap: anywhere
 
 .Neo-Assyrian
   font-size: 150%
@@ -90,3 +116,23 @@
 span a:hover
   text-decoration: underline
   -webkit-text-fill-color: $ebl-color-brand-primary-hover
+.signs__form + .signs__form
+  margin-top: -1em
+
+.signs__catalogue-label
+  display: flex
+  align-items: center
+  gap: 0.25rem
+
+.signs__catalogue-row
+  row-gap: 0.5rem
+  align-items: center
+
+.signs__help-button
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  min-width: 1.5rem
+  min-height: 1.5rem
+  padding: 0.25rem
+  border: 0

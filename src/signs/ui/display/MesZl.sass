@@ -1,0 +1,56 @@
+@use 'src/design-tokens' as *
+@use 'src/signs/ui/display/borger-fonts' as *
+
+.MesZl
+    text-align: justify
+    hyphens: auto
+
+    @media (max-width: $ebl-breakpoint-md-max)
+        text-align: left
+
+    p
+        margin: 0 0 0.45rem
+
+.MesZl__tab
+    display: inline-block
+    width: 1.5em
+
+.MesZl__head
+    display: block
+    margin-bottom: 0.6rem
+    padding-bottom: 0.4rem
+    font-size: 1.05rem
+    border-bottom: 1px solid $ebl-color-border-light
+
+    .MesZl__tab
+        width: 0.75em
+
+.MesZl__cuneiform
+    font-size: 1.35em
+    line-height: 1
+
+.MesZl--kap3 .MesZl__cuneiform
+    font-family: $borger-white-heads
+
+.MesZl--kap2 .MesZl__cuneiform
+    font-family: $borger-black-heads
+
+.MesZl + .MesZl
+    margin-top: 1.1rem
+
+.MesZl__reference
+    text-decoration: none
+    border-bottom: 1px dotted currentColor
+
+.MesZl__appendix
+    margin-top: 1.5rem
+
+.MesZl__appendix-heading
+    margin-bottom: 0.6rem
+    padding-bottom: 0.4rem
+    font-size: 1.05rem
+    font-weight: 600
+    border-bottom: 1px solid $ebl-color-border-light
+
+.MesZl__appendix .MesZl + .MesZl
+    margin-top: 0.45rem

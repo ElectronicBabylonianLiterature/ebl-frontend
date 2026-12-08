@@ -2,18 +2,14 @@ import { produce, castDraft } from 'immer'
 import _ from 'lodash'
 import { stringify } from 'common/utils/queryString'
 
-import { Chapter, ChapterDisplay } from 'corpus/domain/chapter'
+import { ChapterDisplay } from 'corpus/domain/chapter'
 import { ChapterId } from 'transliteration/domain/chapter-id'
 
 import { Text } from 'corpus/domain/text'
 import { TextId } from 'transliteration/domain/text-id'
-import {
-  ChapterDisplayDto,
-  fromChapterDto,
-  fromDto,
-} from 'corpus/application/dtos'
+import { ChapterDisplayDto, fromDto } from 'corpus/application/dtos'
 import TranslationLine from 'transliteration/domain/translation-line'
-import getOrFetchCachedValue from 'common/utils/getOrFetchCachedValue'
+import getOrFetchAbortableCachedValue from 'common/utils/getOrFetchAbortableCachedValue'
 
 import { createTextUrl, createChapterUrl } from 'corpus/application/chapterUrls'
 import TextServiceBase from 'corpus/application/TextServiceBase'
@@ -53,37 +49,29 @@ export class TextReadService extends TextServiceBase {
       )
   }
 
-  findChapter(id: ChapterId, signal?: AbortSignal): Promise<Chapter> {
-    return Promise.all([
-      this.loadProvenances(),
-      this.apiClient.fetchJson<Record<string, unknown>>(
-        createChapterUrl(id),
-        false,
-        signal,
-      ),
-    ]).then(([, dto]) => fromChapterDto(dto))
-  }
-
   findChapterDisplay(
     id: ChapterId,
     lines: readonly number[] = [],
     variants: readonly number[] = [],
+    signal?: AbortSignal,
   ): Promise<ChapterDisplay> {
     this.clearCachesWhenScopeChanges()
 
     const cacheKey = this.createChapterDisplayCacheKey(id, lines, variants)
 
-    return getOrFetchCachedValue({
+    return getOrFetchAbortableCachedValue({
       cache: this.cachedChapterDisplays,
       requests: this.cachedChapterDisplayRequests,
       key: cacheKey,
       maximumCacheSize: maximumCachedChapterDisplays,
       cacheEntryLifetimeInMilliseconds:
         chapterDisplayCacheEntryLifetimeInMilliseconds,
-      fetchValue: () =>
-        this.chapterDisplayFetchLimiter.run(() =>
-          this.fetchChapterDisplay(id, lines, variants),
+      fetchValue: (requestSignal) =>
+        this.chapterDisplayFetchLimiter.run(
+          () => this.fetchChapterDisplay(id, lines, variants, requestSignal),
+          requestSignal,
         ),
+      signal,
     })
   }
 
@@ -91,6 +79,7 @@ export class TextReadService extends TextServiceBase {
     id: ChapterId,
     lines: readonly number[],
     variants: readonly number[],
+    signal?: AbortSignal,
   ): Promise<ChapterDisplay> {
     const lineParams = _.isEmpty(lines)
       ? ''
@@ -100,6 +89,7 @@ export class TextReadService extends TextServiceBase {
       this.apiClient.fetchJson<ChapterDisplayDto>(
         `${createChapterUrl(id)}/display${lineParams}`,
         false,
+        signal,
       ),
     ]).then(([, chapter]) =>
       Promise.all(

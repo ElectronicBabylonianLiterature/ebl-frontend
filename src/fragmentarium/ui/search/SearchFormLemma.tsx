@@ -6,10 +6,10 @@ import _ from 'lodash'
 import WordService from 'dictionary/application/WordService'
 import { QueryType } from 'query/FragmentQuery'
 import Word from 'dictionary/domain/Word'
-import { LemmaOption } from 'fragmentarium/ui/lemmatization/LemmaSelectionForm'
+import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import LemmaSelectionForm from 'fragmentarium/ui/lemmatization/LemmaSelectionForm'
 import { HelpCol, LemmaSearchHelp } from 'fragmentarium/ui/SearchHelp'
-import { helpColSize } from 'fragmentarium/ui/SearchForm'
+import { helpColSize } from 'fragmentarium/ui/search/searchFormLayout'
 
 interface LemmaSearchFormGroupProps {
   lemmas: string | null
@@ -96,7 +96,7 @@ const LemmaSearchFormGroup = withData<
     )
   },
   ({ wordService, lemmas }) => {
-    const lemmaIds = lemmas ? lemmas.split('+') : []
+    const lemmaIds = _.split(lemmas, '+')
     return wordService
       .findAll(lemmaIds)
       .then(_.partial(createOptions, lemmaIds))

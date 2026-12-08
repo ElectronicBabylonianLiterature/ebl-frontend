@@ -1,3 +1,4 @@
+import { MES_ZL_LIST } from 'signs/domain/mesZlNumber'
 import { produce, immerable } from 'immer'
 import { compareCleanedAkkadianString } from 'dictionary/domain/compareAkkadianStrings'
 import { subscriptNumbers } from 'transliteration/application/SubIndex'
@@ -21,16 +22,27 @@ export interface UnicodeAtf {
 export interface Fossey {
   page: number
   number: number
+  suffix?: string
   reference: string
-  newEdition: string
-  secondaryLiterature: string
-  cdliNumber: string
   museumNumber: MuseumNumber | null
-  externalProject: string
-  notes: string
-  date: string
-  transliteration: string
   sign: string
+  king?: FosseyKing | null
+  isCf?: boolean
+}
+
+export interface FosseyKing {
+  orderGlobal: number
+  isUncertain?: boolean
+}
+
+export interface MesZlKap2Entry {
+  readonly number: string
+  readonly text: string
+}
+
+export interface MesZlKap2Content {
+  readonly entries: readonly MesZlKap2Entry[]
+  readonly appendix: readonly MesZlKap2Entry[]
 }
 
 export interface SignListRecord {
@@ -138,6 +150,17 @@ export default class Sign {
   }
   get displaySignName(): string {
     return this.name.replace(/\|/g, '')
+  }
+
+  get mesZlNumbers(): readonly string[] {
+    return this.lists
+      .filter((record) => record.name === MES_ZL_LIST)
+      .map((record) => record.number)
+  }
+
+  get mesZlLabel(): string | null {
+    const numbers = this.mesZlNumbers
+    return numbers.length > 0 ? `MesZL ${numbers.join(', ')}` : null
   }
 
   static fromDto(signDto: SignDto): Sign {
