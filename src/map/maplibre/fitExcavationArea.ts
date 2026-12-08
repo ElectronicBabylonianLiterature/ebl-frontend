@@ -3,6 +3,14 @@ import {
   type ExcavationPolygonIndex,
   findExcavationPolygon,
 } from 'map/domain/excavationPolygonIndex'
+import type { BoundingBox } from 'map/domain/mapGeometry'
+
+export function fitExcavationBounds(
+  map: MapLibreMap | null,
+  bounds: BoundingBox,
+): void {
+  map?.fitBounds([...bounds], { padding: 40, maxZoom: 17 })
+}
 
 export function fitExcavationArea(
   map: MapLibreMap | null,
@@ -10,10 +18,5 @@ export function fitExcavationArea(
   polygonId: string,
 ): void {
   const polygon = findExcavationPolygon(polygonIndex, polygonId)
-  if (polygon?.bounds && map) {
-    map.fitBounds([...polygon.bounds] as [number, number, number, number], {
-      padding: 40,
-      maxZoom: 17,
-    })
-  }
+  if (polygon?.bounds) fitExcavationBounds(map, polygon.bounds)
 }

@@ -33,7 +33,7 @@ const setup = async ({ hasFindspot } = { hasFindspot: true }) => {
   updateArchaeology = jest
     .fn<Promise<Fragment>, [ArchaeologyDto]>()
     .mockResolvedValue(fragmentFactory.build())
-  findspot = new Findspot(42, undefined, 'some area')
+  findspot = new Findspot(42, { sector: 'some area' })
   archaeology = archaeologyFactory.build({
     site: excavationSites[defaultSite],
     findspot: hasFindspot ? findspot : null,

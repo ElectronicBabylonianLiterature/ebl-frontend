@@ -24,23 +24,42 @@ export default function MapSelectionInspector({
   readonly showOverlayContext?: boolean
   readonly researchFilters?: MapResearchFilters
 }): JSX.Element | null {
-  const { selection, selectedSiteId, selectedAreaId, close, focusInspector } =
-    research
+  const {
+    selection,
+    selectedSiteId,
+    selectedAreaId,
+    selectedAreaIds,
+    close,
+    focusInspector,
+  } = research
   const polygon = selectedAreaId
     ? findExcavationPolygon(polygonIndex, selectedAreaId)
     : undefined
+  const polygons = selectedAreaId
+    ? []
+    : selectedAreaIds
+        .map((id) => findExcavationPolygon(polygonIndex, id))
+        .filter((area): area is ExcavationPolygon => area !== null)
+  const areaGroup =
+    polygons.length > 1 && polygons.length === selectedAreaIds.length
+      ? polygons
+      : undefined
   return (
     <>
       <span role="status" className="visually-hidden">
-        {!focusInspector && polygon
-          ? `Showing details for ${polygon.name ?? 'the selected excavation area'}.`
-          : ''}
+        {!focusInspector &&
+          (areaGroup
+            ? `Showing ${areaGroup.length} selected excavation areas.`
+            : polygon
+              ? `Showing details for ${polygon.name ?? 'the selected excavation area'}.`
+              : '')}
       </span>
       {selection ? (
         <MapResearchInspector
           selectionId={`${selection.kind}:${selection.id}`}
           provenance={provenances.find(({ id }) => id === selectedSiteId)}
           polygon={polygon ?? undefined}
+          areaGroup={areaGroup}
           focusHeading={focusInspector}
           showOverlayContext={showOverlayContext}
           researchFilters={researchFilters}

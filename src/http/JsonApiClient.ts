@@ -1,8 +1,13 @@
+export interface FetchJsonOptions {
+  readonly reportNotFound?: boolean
+}
+
 export type JsonApiClient = {
   fetchJson: <T = unknown>(
     url: string,
     authorize: boolean,
     signal?: AbortSignal,
+    options?: FetchJsonOptions,
   ) => Promise<T>
   fetchBlob: (
     url: string,

@@ -1,6 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { ExcavationPolygon } from 'map/domain/excavationPolygonIndex'
 import { aggregateFindspotMapData } from 'fragmentarium/domain/findspotMapDataSanitizer'
 import { EXCAVATION_AREA_FILL_LAYER_ID } from 'map/domain/mapLayerIds'
 import {
@@ -27,7 +26,7 @@ jest.mock('maplibre-gl')
 
 const FIRST = excavationPolygon({ polygonId: 'assur-a', name: 'Area A' })
 const SECOND = excavationPolygon({ polygonId: 'assur-b', name: 'Area B' })
-const POLYGONS = [FIRST, SECOND]
+const POLYGONS = [FIRST, SECOND, excavationPolygon({ polygonId: 'assur-c' })]
 const mapRef: { current: MapLibreMap | null } = {
   current: mockMapInstance as unknown as MapLibreMap,
 }
@@ -58,11 +57,11 @@ function fragmentData(
 
 function renderExportView({
   visible = true,
-  selected = null,
+  selected = [],
   data = fragmentData(),
 }: {
   visible?: boolean
-  selected?: ExcavationPolygon | null
+  selected?: readonly string[]
   data?: FragmentMapDataState
 } = {}) {
   return renderHook(
@@ -87,7 +86,7 @@ describe('useMapExportView', () => {
   it('exports only the selected canonical polygon even when the layer is hidden', () => {
     const { result } = renderExportView({
       visible: false,
-      selected: SECOND,
+      selected: [SECOND.polygonId],
     })
 
     expect(result.current.scope).toEqual({
@@ -97,6 +96,32 @@ describe('useMapExportView', () => {
     expect(result.current.rows.map(({ polygonId }) => polygonId)).toEqual([
       SECOND.polygonId,
     ])
+    expect(mockQueryRenderedFeatures).not.toHaveBeenCalled()
+  })
+
+  it('exports exactly the selected group even with the layer hidden', () => {
+    const selected = [FIRST.polygonId, SECOND.polygonId]
+    const { result } = renderExportView({ visible: false, selected })
+
+    expect(result.current.scope).toEqual({
+      type: 'selection',
+      polygonIds: selected,
+    })
+    expect(result.current.rows.map(({ polygonId }) => polygonId)).toEqual(
+      selected,
+    )
+    expect(mockQueryRenderedFeatures).not.toHaveBeenCalled()
+  })
+
+  it('does not export a partial group or the viewport when an area is missing', () => {
+    const selected = [FIRST.polygonId, 'missing']
+    const { result } = renderExportView({ selected })
+
+    expect(result.current.scope).toEqual({
+      type: 'selection',
+      polygonIds: selected,
+    })
+    expect(result.current.rows).toEqual([])
     expect(mockQueryRenderedFeatures).not.toHaveBeenCalled()
   })
 
@@ -175,7 +200,7 @@ describe('useMapExportView', () => {
     expect(result.current.rows[0].mappedFindspotCount).toBe(1)
     rerender({
       isVisible: true,
-      selection: null,
+      selection: [],
       mapData: fragmentData('error'),
     })
     expect(result.current.rows[0]).toMatchObject({

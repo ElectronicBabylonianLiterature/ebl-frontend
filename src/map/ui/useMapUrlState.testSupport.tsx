@@ -33,7 +33,11 @@ function Harness(): JSX.Element {
     <div>
       <div data-testid={FILTER_TEST_ID}>{state.filter}</div>
       <div data-testid={AREAS_TEST_ID}>{String(state.showExcavationAreas)}</div>
-      <div data-testid={SELECTION_TEST_ID}>{state.selection?.polygonId}</div>
+      <div data-testid={SELECTION_TEST_ID}>
+        {state.selection?.type === 'excavation-area'
+          ? state.selection.polygonId
+          : null}
+      </div>
       <button
         onClick={() =>
           update({

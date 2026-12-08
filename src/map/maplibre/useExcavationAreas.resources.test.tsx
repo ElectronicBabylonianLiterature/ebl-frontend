@@ -25,7 +25,7 @@ it('waits for a map owner before accessing resources', () => {
       { current: null },
       {
         isVisible: true,
-        selectedPolygonId: null,
+        selectedPolygonIds: [],
         onSelectPolygon: jest.fn(),
         polygonIndex: new Map(),
       },
@@ -70,6 +70,28 @@ it('clears the previous selected feature when changing or hiding selection', () 
   rerender(<Harness isVisible={false} selectedPolygonId="area-b" />)
   expect(mockSetFeatureState).toHaveBeenCalledWith(
     { source: 'excavation-areas', id: 'area-b' },
+    { selected: false },
+  )
+})
+
+it('reapplies all selected areas after a style change and clears removed areas', () => {
+  mockGetSource.mockReturnValue({})
+  const { rerender } = render(
+    <Harness selectedPolygonIds={['area-a', 'area-b']} />,
+  )
+
+  mockSetFeatureState.mockClear()
+  act(() => triggerMapEvent('style.load'))
+  for (const id of ['area-a', 'area-b']) {
+    expect(mockSetFeatureState).toHaveBeenCalledWith(
+      { source: 'excavation-areas', id },
+      { selected: true },
+    )
+  }
+
+  rerender(<Harness selectedPolygonId="area-b" />)
+  expect(mockSetFeatureState).toHaveBeenCalledWith(
+    { source: 'excavation-areas', id: 'area-a' },
     { selected: false },
   )
 })

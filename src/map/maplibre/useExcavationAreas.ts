@@ -23,7 +23,7 @@ import useExcavationAreaVisualization from 'map/maplibre/useExcavationAreaVisual
 export interface ExcavationAreaOptions {
   readonly polygonIndex: ExcavationPolygonIndex | null
   readonly isVisible: boolean
-  readonly selectedPolygonId: string | null
+  readonly selectedPolygonIds: readonly string[]
   readonly paint?: ExcavationPaint
   readonly values?: PolygonVisualizationValues
   readonly onSelectPolygon?: (polygonId: string) => void
@@ -135,11 +135,11 @@ function useExcavationAreaVisibility(
 function useExcavationAreaSelection(
   mapRef: MutableRefObject<MapLibreMap | null>,
   isVisible: boolean,
-  selectedPolygonId: string | null,
+  selectedPolygonIds: readonly string[],
   polygonIndex: ExcavationPolygonIndex | null,
   retryVersion: number,
 ): void {
-  const previousSelectedIdRef = useRef<string | null>(null)
+  const previousSelectedIds = useRef<readonly string[]>([])
 
   useEffect(() => {
     const map = mapRef.current
@@ -154,9 +154,9 @@ function useExcavationAreaSelection(
         !map.getSource(EXCAVATION_AREAS_SOURCE_ID)
       )
         return
-      const nextId = isVisible ? selectedPolygonId : null
-      applySelection(map, previousSelectedIdRef.current, nextId)
-      previousSelectedIdRef.current = nextId
+      const nextIds = isVisible ? selectedPolygonIds : []
+      applySelection(map, previousSelectedIds.current, nextIds)
+      previousSelectedIds.current = nextIds
     }
     map.on(MAP_STYLE_LOAD_EVENT, updateSelection)
     updateSelection()
@@ -165,7 +165,7 @@ function useExcavationAreaSelection(
       isActive = false
       map.off(MAP_STYLE_LOAD_EVENT, updateSelection)
     }
-  }, [mapRef, isVisible, selectedPolygonId, polygonIndex, retryVersion])
+  }, [mapRef, isVisible, selectedPolygonIds, polygonIndex, retryVersion])
 }
 
 export default function useExcavationAreas(
@@ -182,7 +182,7 @@ export default function useExcavationAreas(
   useExcavationAreaSelection(
     mapRef,
     options.isVisible,
-    options.selectedPolygonId,
+    options.selectedPolygonIds,
     options.polygonIndex,
     options.retryVersion ?? 0,
   )

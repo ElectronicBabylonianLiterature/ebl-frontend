@@ -29,7 +29,7 @@ it('ignores stale style events after the map owner replaces its instance', () =>
     useExcavationAreas(mapRef, {
       isVisible: true,
       polygonIndex: POLYGON_INDEX,
-      selectedPolygonId: null,
+      selectedPolygonIds: [],
     }),
   )
   clearMockStyleResources()
@@ -56,7 +56,7 @@ it('ignores callbacks captured before the hook unmounts', () => {
     useExcavationAreas(mapRef, {
       isVisible: true,
       polygonIndex: POLYGON_INDEX,
-      selectedPolygonId: null,
+      selectedPolygonIds: [],
     }),
   )
   const callbacks = mockOn.mock.calls
@@ -78,7 +78,7 @@ it('waits for a map owner before registering listeners', () => {
   renderHook(() =>
     useExcavationAreas(
       { current: null },
-      { isVisible: true, polygonIndex: POLYGON_INDEX, selectedPolygonId: null },
+      { isVisible: true, polygonIndex: POLYGON_INDEX, selectedPolygonIds: [] },
     ),
   )
 
@@ -96,7 +96,7 @@ it('reuses source and layers already installed when the style event repeats', ()
     useExcavationAreas(mapRef, {
       isVisible: false,
       polygonIndex: POLYGON_INDEX,
-      selectedPolygonId: null,
+      selectedPolygonIds: [],
     }),
   )
   act(() => triggerMapEvent('style.load'))

@@ -1,5 +1,9 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
-import { type BoundingBox, boundingBoxOfGeometry } from 'map/domain/mapGeometry'
+import {
+  type BoundingBox,
+  boundingBoxOfGeometry,
+  unionBoundingBoxes,
+} from 'map/domain/mapGeometry'
 import { geodesicAreaSquareKm } from 'map/domain/geodesicArea'
 import {
   MAP_SITE_IDS,
@@ -22,6 +26,33 @@ export type ExcavationPolygonIndex = ReadonlyMap<
   string,
   readonly ExcavationPolygon[]
 >
+
+interface ExcavationAreaGroup {
+  readonly polygons: readonly ExcavationPolygon[]
+  readonly context: readonly ExcavationPolygon[]
+  readonly bounds: BoundingBox
+}
+
+export function resolveExcavationAreaGroup(
+  index: ExcavationPolygonIndex,
+  siteId: string,
+  polygonIds: readonly string[],
+): ExcavationAreaGroup | null {
+  const context = (index.get(siteId) ?? []).filter(
+    (polygon) =>
+      polygon.siteId === siteId &&
+      polygon.areaSquareKm !== null &&
+      polygon.bounds !== null,
+  )
+  const requestedIds = new Set(polygonIds)
+  const polygons = context.filter((polygon) =>
+    requestedIds.has(polygon.polygonId),
+  )
+  if (polygons.length !== polygonIds.length) return null
+
+  const bounds = unionBoundingBoxes(polygons.map((polygon) => polygon.bounds))
+  return bounds && { polygons, context, bounds }
+}
 
 export function usablePolygonIndex(state: {
   readonly index: ExcavationPolygonIndex
@@ -142,8 +173,12 @@ function validateCanonicalCollection(
   }
 }
 
-export async function fetchExcavationPolygonIndex(): Promise<ExcavationPolygonIndex> {
-  const response = await fetch(EXCAVATION_POLYGON_GEOJSON_URL)
+export async function fetchExcavationPolygonIndex(
+  reload = false,
+): Promise<ExcavationPolygonIndex> {
+  const response = reload
+    ? await fetch(EXCAVATION_POLYGON_GEOJSON_URL, { cache: 'reload' })
+    : await fetch(EXCAVATION_POLYGON_GEOJSON_URL)
   if (!response.ok) {
     throw new Error(
       `Excavation polygon assets unavailable (${response.status})`,
@@ -154,4 +189,26 @@ export async function fetchExcavationPolygonIndex(): Promise<ExcavationPolygonIn
   const index = buildExcavationPolygonIndex(collection)
   validateCanonicalCollection(collection, index)
   return index
+}
+
+let indexRequest: Promise<ExcavationPolygonIndex> | undefined
+let refreshRequest: Promise<ExcavationPolygonIndex> | undefined
+
+export function loadExcavationPolygonIndex(
+  reload = false,
+): Promise<ExcavationPolygonIndex> {
+  const existing = reload ? refreshRequest : indexRequest
+  if (existing) return existing
+
+  const request = fetchExcavationPolygonIndex(reload)
+    .catch((error: unknown) => {
+      if (indexRequest === request) indexRequest = undefined
+      throw error
+    })
+    .finally(() => {
+      if (refreshRequest === request) refreshRequest = undefined
+    })
+  indexRequest = request
+  if (reload) refreshRequest = request
+  return request
 }

@@ -5,6 +5,7 @@ import { screen, render } from '@testing-library/react'
 import Details, { formatMeasurements } from 'fragmentarium/ui/info/Details'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import FragmentService from 'fragmentarium/application/FragmentService'
+import { FindspotService } from 'fragmentarium/application/FindspotService'
 import DossiersService from 'dossiers/application/DossiersService'
 
 export interface DetailsTestContext {
@@ -20,6 +21,11 @@ export function createDetailsTestContext(): DetailsTestContext {
   const dossiersService = new (DossiersService as jest.Mock<
     jest.Mocked<DossiersService>
   >)()
+  const findspotService = new FindspotService({
+    fetchFindspots: jest.fn(),
+    fetchMapData: jest.fn(),
+    fetchMapLocation: jest.fn().mockResolvedValue(null),
+  })
 
   return {
     fragmentService: fragmentService,
@@ -34,6 +40,7 @@ export function createDetailsTestContext(): DetailsTestContext {
             updateDate={jest.fn()}
             updateDatesInText={jest.fn()}
             fragmentService={fragmentService}
+            findspotService={findspotService}
             dossiersService={dossiersService}
           />
         </MemoryRouter>,

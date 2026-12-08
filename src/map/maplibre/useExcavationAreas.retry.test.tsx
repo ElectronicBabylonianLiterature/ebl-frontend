@@ -38,7 +38,7 @@ function Harness({
     isVisible,
     onAvailabilityChange: onUnavailable,
     polygonIndex: index,
-    selectedPolygonId: 'uruk-area',
+    selectedPolygonIds: ['uruk-area'],
     retryVersion,
   })
   return null

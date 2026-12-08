@@ -63,6 +63,16 @@ describe('HTTP Status Code Handling', () => {
     })
   })
 
+  test('allows callers to handle expected 404 responses without reporting', async () => {
+    const { apiClient, errorReporter } = context
+    fetchMock.mockResponseOnce('', { status: 404 })
+
+    await expect(
+      apiClient.fetchJson(path, false, undefined, { reportNotFound: false }),
+    ).rejects.toMatchObject({ status: 404 })
+    expect(errorReporter.captureException).not.toHaveBeenCalled()
+  })
+
   test('500 Internal Server Error - captures stack trace', async () => {
     const { apiClient, errorReporter } = context
     fetchMock.mockResponseOnce('', {
