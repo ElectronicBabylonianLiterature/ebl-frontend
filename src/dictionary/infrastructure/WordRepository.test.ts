@@ -77,3 +77,18 @@ const testData: TestData<WordRepository>[] = [
 describe('test word repository', () => {
   testDelegation(wordRepository, testData)
 })
+
+test('reloads the word when the previous API returns no representation', async () => {
+  jest.clearAllMocks()
+  apiClient.postJson.mockResolvedValueOnce(null)
+  const saved = { ...word, spellingRevision: 1 }
+  apiClient.fetchJson.mockResolvedValueOnce(saved)
+  await expect(
+    wordRepository.update(word as Parameters<WordRepository['update']>[0]),
+  ).resolves.toEqual(saved)
+  expect(apiClient.fetchJson).toHaveBeenCalledWith(
+    `/words/${encodeURIComponent(word._id)}`,
+    false,
+    undefined,
+  )
+})
