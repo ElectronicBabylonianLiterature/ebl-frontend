@@ -88,7 +88,7 @@ describe('every editor tab routes its save through onSave', () => {
       expect(fragmentServiceMock.updateLemmaAnnotation).toHaveBeenCalledWith(
         fragment.number,
         annotations,
-        ...(onPersisted ? [onPersisted] : []),
+        onPersisted,
       )
       expect(onSave).toHaveBeenCalledWith(expect.any(Function))
     },

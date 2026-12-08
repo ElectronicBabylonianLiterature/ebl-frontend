@@ -20,7 +20,7 @@ it('deduplicates small lookups', async () => {
   )
 })
 
-it('uses bounded body-based requests for long lists and comma-bearing IDs', async () => {
+it('uses bounded body-based requests for comma-bearing IDs', async () => {
   const ids = Array.from({ length: 205 }, (_, i) => `Sîn-nāṣir, ${i} I`)
   apiClient.postJson.mockResolvedValue([])
   await repository.findAll([...ids, ids[0]])
@@ -84,4 +84,33 @@ it('stops issuing batches when the caller cancels an outstanding lookup', async 
     { ids: ids.slice(0, 100) },
     false,
   )
+})
+
+it('uses bounded GET requests for long comma-free lists', async () => {
+  const ids = Array.from({ length: 205 }, (_, i) => `Name ${i} I`)
+  apiClient.fetchJson.mockResolvedValue([])
+  await repository.findAll(ids)
+  expect(apiClient.postJson).not.toHaveBeenCalled()
+  expect(apiClient.fetchJson.mock.calls).toEqual(
+    [ids.slice(0, 100), ids.slice(100, 200), ids.slice(200)].map((chunk) => [
+      `/words?lemmas=${encodeURIComponent(chunk.join(','))}`,
+      false,
+      undefined,
+    ]),
+  )
+})
+
+it('splits GET requests by encoded URL length as well as ID count', async () => {
+  const ids = Array.from({ length: 40 }, (_, i) => `${'š'.repeat(20)} ${i} I`)
+  apiClient.fetchJson.mockResolvedValue([])
+  await repository.findAll(ids)
+  expect(apiClient.postJson).not.toHaveBeenCalled()
+  const paths = apiClient.fetchJson.mock.calls.map(([path]) => path)
+  expect(paths.length).toBeGreaterThan(1)
+  expect(paths.every((path) => path.length <= 1500)).toBe(true)
+  expect(
+    paths.flatMap((path) =>
+      decodeURIComponent(path.split('=')[1]).split(','),
+    ),
+  ).toEqual(ids)
 })

@@ -48,7 +48,7 @@ const testData: TestData<FragmentRepository>[] = [
     [fragmentId, lemmaAnnotations],
     apiClient.postJson,
     fragment,
-    [path('lemma-annotation'), lemmaAnnotations],
+    [path('lemma-annotation'), lemmaAnnotations, true, undefined],
     Promise.resolve(fragmentDto),
   ),
   new TestData(

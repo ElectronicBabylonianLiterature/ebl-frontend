@@ -36,10 +36,33 @@ class WordRepository {
     }
 
     const words: Word[] = []
-    for (let offset = 0; offset < ids.length; offset += 100) {
+    const plainIds = ids.filter((id) => !id.includes(','))
+    const commaIds = ids.filter((id) => id.includes(','))
+    let offset = 0
+    while (offset < plainIds.length) {
+      let end = offset + 1
+      while (
+        end < plainIds.length &&
+        end - offset < 100 &&
+        `/words?lemmas=${encodeURIComponent(plainIds.slice(offset, end + 1).join(','))}`
+          .length <= 1500
+      ) {
+        end += 1
+      }
+      const chunk = plainIds.slice(offset, end)
+      const batch = await this.apiClient.fetchJson<readonly Word[]>(
+        `/words?lemmas=${encodeURIComponent(chunk.join(','))}`,
+        false,
+        signal,
+      )
+      if (signal?.aborted) throw createAbortError(signal)
+      words.push(...batch)
+      offset = end
+    }
+    for (let start = 0; start < commaIds.length; start += 100) {
       const batch = await this.apiClient.postJson<readonly Word[]>(
         '/words/batch',
-        { ids: ids.slice(offset, offset + 100) },
+        { ids: commaIds.slice(start, start + 100) },
         false,
       )
       if (signal?.aborted) throw createAbortError(signal)
@@ -85,7 +108,6 @@ class WordRepository {
       `/words/${encodeURIComponent(word._id)}?returnWord=true`,
       word,
     )
-    // A previous API release can still return 204.
     return savedWord ?? this.find(word._id)
   }
 

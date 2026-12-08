@@ -65,16 +65,11 @@ export function LemmatizationContents(props: TabsProps): JSX.Element {
     onPersisted?: () => void,
   ) =>
     props.onSave(() =>
-      onPersisted
-        ? props.fragmentService.updateLemmaAnnotation(
-            props.fragment.number,
-            annotations,
-            onPersisted,
-          )
-        : props.fragmentService.updateLemmaAnnotation(
-            props.fragment.number,
-            annotations,
-          ),
+      props.fragmentService.updateLemmaAnnotation(
+        props.fragment.number,
+        annotations,
+        onPersisted,
+      ),
     )
   return (
     <InitializeLemmatizer
