@@ -51,7 +51,7 @@ const testData: TestData<WordRepository>[] = [
     [word],
     apiClient.postJson,
     resultStub,
-    [`/words/${encodeURIComponent(word._id)}`, word],
+    [`/words/${encodeURIComponent(word._id)}?returnWord=true`, word],
     Promise.resolve(resultStub),
   ),
   new TestData(
