@@ -33,12 +33,12 @@ export default function CatalogueSearchForm({
       onSubmit={query}
       aria-label="Catalogue search"
     >
-      <Form.Group as={Row} className="mb-2" controlId="signs-search-catalogue">
-        <Col sm={2} className="signs__catalogue-label">
-          <Form.Label className="mb-0">Catalogue</Form.Label>
-          <CatalogueHelpButton />
-        </Col>
-        <Col sm={6}>
+      <Row className="signs__catalogue-row">
+        <Form.Group as={Col} xs={6} md={5} controlId="signs-search-catalogue">
+          <div className="signs__catalogue-label">
+            <Form.Label className="mb-0">Catalogue</Form.Label>
+            <CatalogueHelpButton />
+          </div>
           <Form.Select
             value={listsName}
             onChange={(event): void => setListsName(event.target.value)}
@@ -50,26 +50,27 @@ export default function CatalogueSearchForm({
               </option>
             ))}
           </Form.Select>
-        </Col>
-      </Form.Group>
-      <Form.Group as={Row} controlId="signs-search-catalogue-number">
-        <Form.Label column sm={2}>
-          Catalogue number
-        </Form.Label>
-        <Col sm={6}>
+        </Form.Group>
+        <Form.Group
+          as={Col}
+          xs={6}
+          md={4}
+          controlId="signs-search-catalogue-number"
+        >
+          <Form.Label className="mb-0">Catalogue number</Form.Label>
           <FormControl
             type="text"
             value={listsNumber}
             placeholder="Number"
             onChange={(event): void => setListsNumber(event.target.value)}
           />
-        </Col>
-        <Col sm={4}>
+        </Form.Group>
+        <Col xs={12} md={3} className="signs__catalogue-submit">
           <Button type="submit" variant="primary">
             Query catalogue
           </Button>
         </Col>
-      </Form.Group>
+      </Row>
     </Form>
   )
 }
