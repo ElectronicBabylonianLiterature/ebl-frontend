@@ -82,7 +82,7 @@ class WordRepository {
 
   update(word: Word): Promise<Word> {
     return this.apiClient.postJson(
-      `/words/${encodeURIComponent(word._id)}`,
+      `/words/${encodeURIComponent(word._id)}?returnWord=true`,
       word,
     )
   }
