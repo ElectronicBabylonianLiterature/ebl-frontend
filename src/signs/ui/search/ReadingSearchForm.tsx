@@ -57,7 +57,7 @@ export default function ReadingSearchForm({
             }}
           />
         </Col>
-        <Col sm={4}>
+        <Col sm={4} className="d-grid d-sm-block mt-2 mt-sm-0">
           <Button type="submit" variant="primary">
             Query
           </Button>

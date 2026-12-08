@@ -56,7 +56,7 @@ export default function CatalogueHelpButton(): JSX.Element {
         aria-label="Catalogue abbreviations"
         aria-expanded={show}
         aria-controls={show ? popoverId : undefined}
-        className="btn btn-link p-0 border-0 align-baseline"
+        className="btn btn-link signs__help-button"
       >
         <i className="fas fa-info-circle" aria-hidden="true" />
       </button>
