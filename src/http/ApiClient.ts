@@ -95,6 +95,10 @@ export function isNotFoundError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
 
+function isUnreportedError(error: unknown, reportNotFound: boolean): boolean {
+  return isAbortError(error) || (!reportNotFound && isNotFoundError(error))
+}
+
 export default class ApiClient {
   private readonly auth: AccessTokenProvider
   private readonly errorReporter: ErrorCapturer
@@ -172,7 +176,7 @@ export default class ApiClient {
       }
       throw await ApiError.fromResponse(response)
     } catch (error) {
-      if (isAbortError(error) || (!reportNotFound && isNotFoundError(error))) {
+      if (isUnreportedError(error, reportNotFound)) {
         throw error
       }
       const capturedError = error as Error & { __captured?: boolean }
