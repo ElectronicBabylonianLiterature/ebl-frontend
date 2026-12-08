@@ -87,7 +87,7 @@ it('stops issuing batches when the caller cancels an outstanding lookup', async 
 })
 
 it('uses bounded GET requests for long comma-free lists', async () => {
-  const ids = Array.from({ length: 205 }, (_, i) => `Name ${i} I`)
+  const ids = Array.from({ length: 205 }, (_, i) => `N${i}`)
   apiClient.fetchJson.mockResolvedValue([])
   await repository.findAll(ids)
   expect(apiClient.postJson).not.toHaveBeenCalled()
