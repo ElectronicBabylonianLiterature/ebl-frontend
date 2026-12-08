@@ -41,13 +41,14 @@ function exportRowNearPageEnd(...cells: string[]): jsPDF {
     cell(words(60)),
     ...cells.map((content) => cell(content)),
   )
+  const rowStartNearPageEnd = doc.internal.pageSize.getHeight() - 13
   const container = $('<div></div>').appendTo(document.body)
   try {
     addMainTableWithFootnotes(
       $(table(row)),
       $(),
       container,
-      doc.internal.pageSize.getHeight() - 13,
+      rowStartNearPageEnd,
       doc,
     )
     return doc
