@@ -1,10 +1,14 @@
-import React, { useLayoutEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useLayoutEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import _ from 'lodash'
 import { Button } from 'react-bootstrap'
 import { museumNumberToString } from 'fragmentarium/domain/MuseumNumber'
 import { Fossey } from 'signs/domain/Sign'
-import { fosseyKingLabel } from 'signs/domain/fosseyKing'
+import {
+  FosseyDynasty,
+  fosseyDynasties,
+  fosseyKingLabel,
+} from 'signs/domain/fosseyKing'
 
 export const fosseyMaxRows = 3
 
@@ -120,27 +124,99 @@ function FosseyCard({ fossey }: { fossey: Fossey }): JSX.Element {
   )
 }
 
+function FosseyDynastyLinks({
+  dynasties,
+  onJump,
+}: {
+  dynasties: readonly FosseyDynasty[]
+  onJump: (dynasty: FosseyDynasty) => void
+}): JSX.Element {
+  return (
+    <nav
+      className="SignPage__fossey-dynasties"
+      aria-label="Fossey forms by dynasty"
+    >
+      <span>Jump to: </span>
+      <ul>
+        {dynasties.map((dynasty) => (
+          <li key={dynasty.anchor}>
+            <a
+              href={`#${dynasty.anchor}`}
+              onClick={(event): void => {
+                event.preventDefault()
+                onJump(dynasty)
+              }}
+            >
+              {dynasty.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
 function FosseyCards({ fosseys }: { fosseys: readonly Fossey[] }): JSX.Element {
   const [container, setContainer] = useState<HTMLUListElement | null>(null)
   const [expanded, setExpanded] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
   const columns = useGridColumns(container)
   const fitting =
     columns === null
       ? fosseys.length
       : Math.min(fosseys.length, columns * fosseyMaxRows)
   const hasMore = fitting < fosseys.length
+  const dynasties = fosseyDynasties(fosseys)
+  const anchors = new Map(dynasties.map(({ first, anchor }) => [first, anchor]))
+  const target = dynasties.find(({ anchor }) => location.hash === `#${anchor}`)
+  const targetHidden =
+    target !== undefined && !expanded && target.first >= fitting
+
+  useEffect(() => {
+    if (targetHidden) {
+      setExpanded(true)
+    }
+  }, [targetHidden])
+
+  useEffect(() => {
+    if (target && !targetHidden) {
+      const element = document.getElementById(target.anchor)
+      element?.scrollIntoView?.({ block: 'start' })
+      element?.focus({ preventScroll: true })
+    }
+  }, [target, targetHidden, location.key])
+
+  const jump = (dynasty: FosseyDynasty): void => {
+    void navigate(
+      {
+        pathname: location.pathname,
+        search: location.search,
+        hash: dynasty.anchor,
+      },
+      { replace: true, state: location.state },
+    )
+  }
+
   return (
     <>
+      {dynasties.length > 1 && (
+        <FosseyDynastyLinks dynasties={dynasties} onJump={jump} />
+      )}
       <ul className="SignPage__fossey-cards" ref={setContainer}>
-        {fosseys.slice(0, expanded ? fosseys.length : fitting).map((fossey) => (
-          <li
-            key={`${fossey.page}-${fossey.number}${fossey.suffix ?? ''}${
-              fossey.isCf ? '-cf' : ''
-            }`}
-          >
-            <FosseyCard fossey={fossey} />
-          </li>
-        ))}
+        {fosseys
+          .slice(0, expanded ? fosseys.length : fitting)
+          .map((fossey, index) => (
+            <li
+              key={`${fossey.page}-${fossey.number}${fossey.suffix ?? ''}${
+                fossey.isCf ? '-cf' : ''
+              }`}
+              id={anchors.get(index)}
+              tabIndex={anchors.has(index) ? -1 : undefined}
+            >
+              <FosseyCard fossey={fossey} />
+            </li>
+          ))}
       </ul>
       {hasMore && (
         <div className="SignPage__show-more">

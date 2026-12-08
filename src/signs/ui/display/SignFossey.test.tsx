@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import FosseyDisplay, {
@@ -235,4 +235,39 @@ describe('with more than three rows of cards', () => {
     renderFossey(nineCards())
     expect(screen.getAllByRole('img')).toHaveLength(9)
   })
+
+  test('jumps to the first form of a dynasty, showing hidden cards', async () => {
+    const cards = nineCards().map((card, index) =>
+      index === 0
+        ? card
+        : { ...card, king: { orderGlobal: index < 7 ? 1 : 87 } },
+    )
+    renderFossey(cards)
+    expect(screen.getAllByRole('img')).toHaveLength(6)
+    const links = screen.getByRole('navigation', {
+      name: 'Fossey forms by dynasty',
+    })
+    expect(
+      within(links)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Dynasty of Akkad', 'Kassite Dynasty', 'No king given'])
+
+    await userEvent.click(screen.getByRole('link', { name: 'Kassite Dynasty' }))
+
+    expect(screen.getAllByRole('img')).toHaveLength(9)
+    const first = screen
+      .getAllByRole('listitem')
+      .find((item) => within(item).queryByText('107'))
+    expect(first).toHaveAttribute('id', 'fossey-kassite-dynasty')
+    expect(first).toHaveFocus()
+  })
+})
+
+test('has no dynasty links when all forms are of one dynasty', () => {
+  renderFossey([
+    fossey(1, { sign: image, king: { orderGlobal: 1 } }),
+    fossey(2, { sign: image, king: { orderGlobal: 1 } }),
+  ])
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
 })
