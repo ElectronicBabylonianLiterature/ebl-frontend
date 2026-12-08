@@ -80,11 +80,13 @@ class WordRepository {
     return this.apiClient.fetchJson(`/words/all`, false, signal)
   }
 
-  update(word: Word): Promise<Word> {
-    return this.apiClient.postJson(
+  async update(word: Word): Promise<Word> {
+    const savedWord = await this.apiClient.postJson<Word | null>(
       `/words/${encodeURIComponent(word._id)}?returnWord=true`,
       word,
     )
+    // A previous API release can still return 204.
+    return savedWord ?? this.find(word._id)
   }
 
   createProperNoun(lemma: string, namedEntityTag: string): Promise<Word> {
