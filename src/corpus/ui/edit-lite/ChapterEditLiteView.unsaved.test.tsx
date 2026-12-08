@@ -139,8 +139,8 @@ test('unsaved manuscripts warn until they are saved', async () => {
   expect(countRequests(fakeApi, manuscriptsUrl)).toBe(2)
   expect(leavePage()).toBe('')
 
-  const savedEditor =
-    queryEditor(firstSiglum) ?? (await openManuscript(firstSiglum))
+  expect(queryEditor(firstSiglum)).toBeNull()
+  const savedEditor = await openManuscript(firstSiglum)
   expect(within(savedEditor).getByLabelText('Notes')).toHaveValue('!')
 })
 
