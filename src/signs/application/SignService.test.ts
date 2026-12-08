@@ -46,6 +46,13 @@ const testData: TestData<SignService>[] = [
     ['signName', undefined],
   ),
   new TestData(
+    'findMesZlAnhang2',
+    ['signName'],
+    signRepository.findMesZlAnhang2,
+    [{ number: '2. Anhang p1080 n35104', text: 'text' }],
+    ['signName', undefined],
+  ),
+  new TestData(
     'findSignsByOrder',
     ['signName', 'neoBabylonianOnset'],
     signRepository.findSignsByOrder,

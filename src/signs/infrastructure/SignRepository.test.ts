@@ -58,6 +58,14 @@ const testData: TestData<SignRepository>[] = [
     Promise.resolve([{ number: '579', text: 'text' }]),
   ),
   new TestData(
+    'findMesZlAnhang2',
+    [signName],
+    apiClient.fetchJson,
+    [{ number: '2. Anhang p1080 n35104', text: 'text' }],
+    [`/signs/${encodeURIComponent(signName)}/meszl-anhang2`, true, undefined],
+    Promise.resolve([{ number: '2. Anhang p1080 n35104', text: 'text' }]),
+  ),
+  new TestData(
     'getCentroidImages',
     [signName],
     apiClient.fetchJson,
@@ -203,22 +211,25 @@ describe('associate signs', () => {
   })
 })
 
-describe('findMesZlKap2', () => {
-  const error = new Error('request failed')
-  const mockIsNotFoundError = isNotFoundError as jest.MockedFunction<
-    typeof isNotFoundError
-  >
+describe.each([['findMesZlKap2' as const], ['findMesZlAnhang2' as const]])(
+  '%s',
+  (method) => {
+    const error = new Error('request failed')
+    const mockIsNotFoundError = isNotFoundError as jest.MockedFunction<
+      typeof isNotFoundError
+    >
 
-  it('returns no entries when the sign is not found', async () => {
-    apiClient.fetchJson.mockReturnValueOnce(Promise.reject(error))
-    mockIsNotFoundError.mockReturnValueOnce(true)
-    await expect(signsRepository.findMesZlKap2(signName)).resolves.toEqual([])
-    expect(isNotFoundError).toHaveBeenCalledWith(error)
-  })
+    it('returns no entries when the sign is not found', async () => {
+      apiClient.fetchJson.mockReturnValueOnce(Promise.reject(error))
+      mockIsNotFoundError.mockReturnValueOnce(true)
+      await expect(signsRepository[method](signName)).resolves.toEqual([])
+      expect(isNotFoundError).toHaveBeenCalledWith(error)
+    })
 
-  it('passes on other errors', async () => {
-    apiClient.fetchJson.mockReturnValueOnce(Promise.reject(error))
-    mockIsNotFoundError.mockReturnValueOnce(false)
-    await expect(signsRepository.findMesZlKap2(signName)).rejects.toBe(error)
-  })
-})
+    it('passes on other errors', async () => {
+      apiClient.fetchJson.mockReturnValueOnce(Promise.reject(error))
+      mockIsNotFoundError.mockReturnValueOnce(false)
+      await expect(signsRepository[method](signName)).rejects.toBe(error)
+    })
+  },
+)

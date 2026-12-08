@@ -65,8 +65,11 @@ const OTHER_CATALOGUES = new Set([
 
 const NUMBER_END = String.raw`(?![\d\p{L}′']|[.,]\d)`
 const FOLLOWING_NUMBER = String.raw`(?:\s*(?:,|und|bzw\.)\s*|[-–])\d{1,3}${NUMBER_END}(?!\s+\p{Lu}\p{Ll})`
+const OPENING_MARKS = '(„“"‚‘«»‹›'
+const CLOSING_MARKS = ')“”"‘’»«›‹'
+const BEFORE_REFERENCE = String.raw`(?<=^|[\s;${OPENING_MARKS}]|\\\[)`
 const REFERENCE = new RegExp(
-  String.raw`(?<=^|[\s(;“„"]|\\\[)n(\d{1,3})${NUMBER_END}((?:${FOLLOWING_NUMBER})*)`,
+  String.raw`${BEFORE_REFERENCE}n(\d{1,3})${NUMBER_END}((?:${FOLLOWING_NUMBER})*)`,
   'gu',
 )
 
@@ -83,14 +86,36 @@ function referenceLink(label: string, number: string): string {
   )}">${label}</a>`
 }
 
-function precedingWord(text: string, offset: number): string {
-  const words = text.slice(0, offset).trimEnd().split(/\s+/)
+const OPENING = String.raw`(?:[${OPENING_MARKS}]|\\\[)`
+const CLOSING = String.raw`(?:[${CLOSING_MARKS}]|\\\])`
+const TRAILING_OPENING = new RegExp(String.raw`(?:\s|${OPENING})+$`, 'u')
+const CHAINED_REFERENCE = new RegExp(
+  String.raw`${BEFORE_REFERENCE}n?\d+[\p{L}′']*(?:\s*${CLOSING})*\s*(?:,|und|bzw\.|[-–])$`,
+  'u',
+)
+
+function citationContext(text: string, offset: number): string {
+  let context = text.slice(0, offset)
+  let shorter = context
+    .replace(TRAILING_OPENING, '')
+    .replace(CHAINED_REFERENCE, '')
+  while (shorter !== context) {
+    context = shorter
+    shorter = context
+      .replace(TRAILING_OPENING, '')
+      .replace(CHAINED_REFERENCE, '')
+  }
+  return context
+}
+
+function precedingWord(context: string): string {
+  const words = context.split(/\s+/)
   return (
     words[words.length - 1]
       .split(';')
       .filter((part) => part !== '')
       .slice(-1)[0]
-      ?.replace(/^[(“„"]+|\\\[|[,:.]+$/g, '') ?? ''
+      ?.replace(new RegExp(String.raw`^${OPENING}+|[,:.]+$`, 'gu'), '') ?? ''
   )
 }
 
@@ -102,8 +127,8 @@ function isOtherCatalogue(word: string): boolean {
   )
 }
 
-function isMesZlChapter(text: string, offset: number): boolean {
-  return /Kap\.\s+II\s*$/.test(text.slice(0, offset))
+function isMesZlChapter(context: string): boolean {
+  return /Kap\.\s+II$/.test(context)
 }
 
 function isListItem(text: string, offset: number, match: string): boolean {
@@ -116,10 +141,8 @@ function isReference(text: string, offset: number, match: string): boolean {
   if (isListItem(text, offset, match)) {
     return false
   }
-  return (
-    isMesZlChapter(text, offset) ||
-    !isOtherCatalogue(precedingWord(text, offset))
-  )
+  const context = citationContext(text, offset)
+  return isMesZlChapter(context) || !isOtherCatalogue(precedingWord(context))
 }
 
 export function linkMesZlReferences(text: string): string {
@@ -199,12 +222,14 @@ export function mesZlToMarkup(
     .split('\n')
     .filter((line) => line.trim() !== '---')
   return {
-    head: formatLine(head, false),
+    head: formatLine(head, linkReferences),
     paragraphs: body
       .filter((line) => line.trim() !== '')
       .map((line) => formatLine(line, linkReferences)),
   }
 }
+
+export const SECOND_APPENDIX = '2. Anhang'
 
 export function mesZlParagraphsMarkup(paragraphs: readonly string[]): string {
   return ['<div class="MesZl__body">', ...paragraphs, '</div>'].join('\n\n')
