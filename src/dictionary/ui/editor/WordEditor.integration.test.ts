@@ -38,7 +38,6 @@ test('Edit', async () => {
   )
 })
 
-
 test('saves consecutive edits using the server-issued spelling revision', async () => {
   const submitted = { ...word, legacyLemma: 'First correction' }
   const saved = { ...submitted, spellingRevision: 1 }
