@@ -65,8 +65,11 @@ const OTHER_CATALOGUES = new Set([
 
 const NUMBER_END = String.raw`(?![\d\p{L}′']|[.,]\d)`
 const FOLLOWING_NUMBER = String.raw`(?:\s*(?:,|und|bzw\.)\s*|[-–])\d{1,3}${NUMBER_END}(?!\s+\p{Lu}\p{Ll})`
+const OPENING_MARKS = '(„“"‚‘«»‹›'
+const CLOSING_MARKS = ')“”"‘’»«›‹'
+const BEFORE_REFERENCE = String.raw`(?<=^|[\s;${OPENING_MARKS}]|\\\[)`
 const REFERENCE = new RegExp(
-  String.raw`(?<=^|[\s(;“„"]|\\\[)n(\d{1,3})${NUMBER_END}((?:${FOLLOWING_NUMBER})*)`,
+  String.raw`${BEFORE_REFERENCE}n(\d{1,3})${NUMBER_END}((?:${FOLLOWING_NUMBER})*)`,
   'gu',
 )
 
@@ -83,11 +86,11 @@ function referenceLink(label: string, number: string): string {
   )}">${label}</a>`
 }
 
-const OPENING = String.raw`(?:[(“„"]|\\\[)`
-const CLOSING = String.raw`(?:[)”"]|\\\])`
+const OPENING = String.raw`(?:[${OPENING_MARKS}]|\\\[)`
+const CLOSING = String.raw`(?:[${CLOSING_MARKS}]|\\\])`
 const TRAILING_OPENING = new RegExp(String.raw`(?:\s|${OPENING})+$`, 'u')
 const CHAINED_REFERENCE = new RegExp(
-  String.raw`(?<=^|[\s(;“„"]|\\\[)n?\d+[\p{L}′']*${CLOSING}*(?:\s*(?:,|und|bzw\.)|[-–])$`,
+  String.raw`${BEFORE_REFERENCE}n?\d+[\p{L}′']*(?:\s*${CLOSING})*\s*(?:,|und|bzw\.|[-–])$`,
   'u',
 )
 

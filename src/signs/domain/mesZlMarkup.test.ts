@@ -29,6 +29,18 @@ describe('linkMesZlReferences', () => {
     ['(n12)', `(${link('n12', '12')})`],
     ['siehe (n12)', `siehe (${link('n12', '12')})`],
     ['Kap. II (n12)', `Kap. II (${link('n12', '12')})`],
+    [
+      'siehe „n12“ und „n13“',
+      `siehe „${link('n12', '12')}“ und „${link('n13', '13')}“`,
+    ],
+    [
+      'siehe «n12» und ‚n13‘',
+      `siehe «${link('n12', '12')}» und ‚${link('n13', '13')}‘`,
+    ],
+    [
+      'siehe (n12 ) und (n13)',
+      `siehe (${link('n12', '12')} ) und (${link('n13', '13')})`,
+    ],
     ['Kap. II („n12“)', `Kap. II („${link('n12', '12')}“)`],
     [
       'siehe (n12) und (n13)',
@@ -73,6 +85,12 @@ describe('linkMesZlReferences', () => {
     'Rosengarten n348 und n349.',
     'Fossey (n12)',
     'Fossey (n12) und (n13)',
+    'Fossey „n12“ und „n13“',
+    'Fossey “n12” und “n13”',
+    'Fossey ‚n12‘, ‚n13‘',
+    'Fossey «n12» bzw. «n13»',
+    'Fossey "n12" und "n13"',
+    'Fossey (n12 ) und ( n13 )',
     'Fossey (n12 und n13)',
     'Fossey p294 (n12), (n13)',
     'Fossey („n12“)',
@@ -144,6 +162,7 @@ describe('mesZlToMarkup', () => {
   test.each([
     ['12\t𒈦\tSiehe Kap. II (n12).', 'n12', '12'],
     ['12\t𒈦\tFossey (n9) und siehe (n13).', 'n13', '13'],
+    ['12\t𒈦\tSiehe „n11“ und „n13“.', 'n13', '13'],
   ])(
     'links MesZL citations after punctuation in the head %p',
     (head, label, number) => {
@@ -152,7 +171,8 @@ describe('mesZlToMarkup', () => {
   )
 
   test('leaves Fossey citations after punctuation in the head plain', () => {
-    const head = '12\t𒈦\tFossey (n12) und (n13); Fossey („n14“).'
+    const head =
+      '12\t𒈦\tFossey (n12) und (n13); Fossey („n14“ und „n15“); Fossey «n16» , «n17».'
     expect(mesZlToMarkup(head).head).not.toContain('<a')
   })
 

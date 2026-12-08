@@ -104,7 +104,9 @@ describe('a sign without a MesZL number', () => {
       .mockResolvedValueOnce([appendixParagraph])
     await renderSignPage(signService, fullEditor)
     expect(
-      await screen.findByText('MesZL Kapitel Ⅱ could not be loaded.'),
+      await screen.findByText(
+        'MesZL Kapitel Ⅱ, 2. Anhang could not be loaded.',
+      ),
     ).toBeVisible()
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))

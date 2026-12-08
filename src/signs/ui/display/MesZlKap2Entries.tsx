@@ -5,7 +5,7 @@ import MarkdownAndHtmlToHtml from 'common/utils/MarkdownAndHtmlToHtml'
 import { MesZlKap2Entry } from 'signs/domain/Sign'
 import { SECOND_APPENDIX, mesZlToMarkup } from 'signs/domain/mesZlMarkup'
 import MesZlText from 'signs/ui/display/MesZlText'
-import { MesZlKap2State } from 'signs/ui/display/useMesZlKap2'
+import { MesZlKap2Part, MesZlKap2State } from 'signs/ui/display/useMesZlKap2'
 
 function withAppendixHeading(text: string): string {
   return text.startsWith(SECOND_APPENDIX) ? text : `${SECOND_APPENDIX}\n${text}`
@@ -41,7 +41,13 @@ function SecondAppendix({
   )
 }
 
-function Kap2Error({ retry }: { retry?: () => void }): JSX.Element {
+function PartError({
+  label,
+  retry,
+}: {
+  label: string
+  retry?: () => void
+}): JSX.Element {
   const retryKeepingFocus = (
     event: React.MouseEvent<HTMLButtonElement>,
   ): void => {
@@ -52,7 +58,7 @@ function Kap2Error({ retry }: { retry?: () => void }): JSX.Element {
   }
   return (
     <Alert variant="danger" className="SignPage__meszl-error">
-      <span>MesZL Kapitel Ⅱ could not be loaded.</span>
+      <span>MesZL {label} could not be loaded.</span>
       {retry && (
         <Button variant="outline-danger" size="sm" onClick={retryKeepingFocus}>
           Try again
@@ -62,30 +68,52 @@ function Kap2Error({ retry }: { retry?: () => void }): JSX.Element {
   )
 }
 
+function Part({
+  part,
+  label,
+  children,
+}: {
+  part: MesZlKap2Part
+  label: string
+  children: (entries: readonly MesZlKap2Entry[]) => JSX.Element | null
+}): JSX.Element | null {
+  switch (part.status) {
+    case 'loaded':
+      return children(part.data)
+    case 'error':
+      return <PartError label={label} retry={part.retry} />
+    case 'loading':
+      return (
+        <p className="SignPage__note">
+          <Spinner>Loading {label}…</Spinner>
+        </p>
+      )
+    default:
+      return null
+  }
+}
+
 export default function MesZlKap2Entries({
   state,
 }: {
   state: MesZlKap2State
 }): JSX.Element {
-  switch (state.status) {
-    case 'loaded': {
-      const { entries, appendix } = state.data
-      return (
-        <>
-          {entries.map((entry) => (
-            <MesZlText key={entry.number} text={entry.text} chapter="kap2" />
-          ))}
-          {appendix.length > 0 && <SecondAppendix entries={appendix} />}
-        </>
-      )
-    }
-    case 'error':
-      return <Kap2Error retry={state.retry} />
-    default:
-      return (
-        <p className="SignPage__note">
-          <Spinner>Loading Kapitel Ⅱ…</Spinner>
-        </p>
-      )
-  }
+  return (
+    <>
+      <Part part={state.entries} label="Kapitel Ⅱ">
+        {(entries): JSX.Element => (
+          <>
+            {entries.map((entry) => (
+              <MesZlText key={entry.number} text={entry.text} chapter="kap2" />
+            ))}
+          </>
+        )}
+      </Part>
+      <Part part={state.appendix} label="Kapitel Ⅱ, 2. Anhang">
+        {(appendix): JSX.Element | null =>
+          appendix.length > 0 ? <SecondAppendix entries={appendix} /> : null
+        }
+      </Part>
+    </>
+  )
 }

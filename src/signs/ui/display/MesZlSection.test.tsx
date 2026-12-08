@@ -3,11 +3,12 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import MesZlSection from 'signs/ui/display/MesZlSection'
 import { MesZlKap2Entry } from 'signs/domain/Sign'
+import { noKap2 } from 'signs/ui/display/useMesZlKap2'
 
 it('renders nothing without either chapter', () => {
   const { container } = render(
     <MemoryRouter>
-      <MesZlSection kap3="" kap2={{ status: 'unavailable' }} />
+      <MesZlSection kap3="" kap2={noKap2} />
     </MemoryRouter>,
   )
   expect(container).toBeEmptyDOMElement()
@@ -35,8 +36,8 @@ function renderKap2(
       <MesZlSection
         kap3=""
         kap2={{
-          status: 'loaded',
-          data: { entries, appendix: appendixEntries },
+          entries: { status: 'loaded', data: entries },
+          appendix: { status: 'loaded', data: appendixEntries },
         }}
       />
     </MemoryRouter>,

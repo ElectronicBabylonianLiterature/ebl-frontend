@@ -1,40 +1,29 @@
-import { useCallback, useState } from 'react'
 import SignService from 'signs/application/SignService'
-import Sign, { MesZlKap2Content } from 'signs/domain/Sign'
-import useRequestState, { RequestState } from 'common/hooks/useRequestState'
+import Sign, { MesZlKap2Entry } from 'signs/domain/Sign'
+import useRetryableRequest, {
+  RetryableState,
+} from 'signs/ui/display/useRetryableRequest'
 
-type Kap2Request = RequestState<MesZlKap2Content>
+export type MesZlKap2Part = RetryableState<readonly MesZlKap2Entry[]>
 
-export type MesZlKap2State =
-  | Exclude<Kap2Request, { status: 'error' }>
-  | { readonly status: 'error'; readonly retry?: () => void }
+export interface MesZlKap2State {
+  readonly entries: MesZlKap2Part
+  readonly appendix: MesZlKap2Part
+}
+
+export const noKap2: MesZlKap2State = {
+  entries: { status: 'unavailable' },
+  appendix: { status: 'unavailable' },
+}
+
+export function isPartShown(part: MesZlKap2Part): boolean {
+  return part.status === 'loaded'
+    ? part.data.length > 0
+    : part.status === 'loading' || part.status === 'error'
+}
 
 export function hasKap2Content(state: MesZlKap2State): boolean {
-  return state.status === 'loaded'
-    ? state.data.entries.length > 0 || state.data.appendix.length > 0
-    : state.status === 'loading' || state.status === 'error'
-}
-
-function isShown(
-  state: Kap2Request,
-  hasMesZlNumber: boolean,
-  isRetrying: boolean,
-): boolean {
-  return hasMesZlNumber || state.status !== 'loading' || isRetrying
-}
-
-async function findKap2Content(
-  sign: Sign,
-  signService: SignService,
-  signal: AbortSignal,
-): Promise<MesZlKap2Content> {
-  const [entries, appendix] = await Promise.all([
-    sign.mesZlNumbers.length > 0
-      ? signService.findMesZlKap2(sign.name, signal)
-      : [],
-    signService.findMesZlAnhang2(sign.name, signal),
-  ])
-  return { entries, appendix }
+  return isPartShown(state.entries) || isPartShown(state.appendix)
 }
 
 export default function useMesZlKap2(
@@ -42,18 +31,18 @@ export default function useMesZlKap2(
   signService: SignService,
   allowed: boolean,
 ): MesZlKap2State {
-  const [attempt, setAttempt] = useState({ signName: '', count: 0 })
-  const count = attempt.signName === sign.name ? attempt.count : 0
-  const state = useRequestState(
-    allowed ? `${count}:${sign.name}` : null,
-    (signal) => findKap2Content(sign, signService, signal),
+  const entries = useRetryableRequest(
+    allowed && sign.mesZlNumbers.length > 0 ? sign.name : null,
+    (signal) => signService.findMesZlKap2(sign.name, signal),
   )
-  const retry = useCallback(
-    () => setAttempt({ signName: sign.name, count: count + 1 }),
-    [sign.name, count],
+  const appendix = useRetryableRequest(allowed ? sign.name : null, (signal) =>
+    signService.findMesZlAnhang2(sign.name, signal),
   )
-  if (!isShown(state, sign.mesZlNumbers.length > 0, count > 0)) {
-    return { status: 'unavailable' }
+  return {
+    entries: entries.state,
+    appendix:
+      appendix.state.status === 'loading' && !appendix.isRetrying
+        ? { status: 'unavailable' }
+        : appendix.state,
   }
-  return state.status === 'error' ? { status: 'error', retry } : state
 }
