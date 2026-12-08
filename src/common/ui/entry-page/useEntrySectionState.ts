@@ -42,11 +42,26 @@ function moveFocusTo(element: HTMLElement | null): void {
   element.focus({ preventScroll: true })
 }
 
+function focusedDescendant(element: HTMLElement | null): HTMLElement | null {
+  const focused = document.activeElement
+  return element &&
+    focused instanceof HTMLElement &&
+    focused !== element &&
+    element.contains(focused)
+    ? focused
+    : null
+}
+
 export function scrollToSection(id: string): void {
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       const element = document.getElementById(id)
+      const focused = focusedDescendant(element)
+      if (focused) {
+        focused.scrollIntoView({ behavior, block: 'center' })
+        return
+      }
       element?.scrollIntoView({ behavior })
       moveFocusTo(element)
     })
