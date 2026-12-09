@@ -8,7 +8,7 @@ it('Convert Akkadian transcription to IPA (basic)', () => {
 
 it('Convert Akkadian transcription to IPA (affricative)', () => {
   expect(transcriptionToIpa(transcription, { isAffricative: true })).toEqual(
-    'ᵵt̴͡t͡s̴ʃmaxxkʔ',
+    'ᵵt̴͡s̴ʃmaxxkʔ',
   )
 })
 
@@ -24,7 +24,7 @@ it('Convert Akkadian transcription to IPA (affricative & pharyngealized)', () =>
       isAffricative: true,
       isPharyngealized: true,
     }),
-  ).toEqual('tˤt͡t͡sˤʃmaxxkʔ')
+  ).toEqual('tˤt͡sˤʃmaxxkʔ')
 })
 
 it('Convert Akkadian transcription to IPA (stressed syllable)', () => {
@@ -42,7 +42,8 @@ describe('replaces every occurrence of a letter', () => {
     ['ṣuṣ', {}, 'ᵴuᵴ'],
     ['ṭaṭ', {}, 'ᵵaᵵ'],
     ['sas', { isAffricative: true }, 't͡sat͡s'],
-    ['ṣaṣ', { isAffricative: true, isPharyngealized: true }, 't͡t͡sˤat͡t͡sˤ'],
+    ['ṣaṣ', { isAffricative: true, isPharyngealized: true }, 't͡sˤat͡sˤ'],
+    ['ṣas', { isAffricative: true }, 't̴͡s̴at͡s'],
     ['ʾaʾ', {}, 'ʔaʔ'],
   ])('%s %o → %s', (transcription, options, expected) => {
     expect(transcriptionToIpa(transcription, options)).toEqual(expected)

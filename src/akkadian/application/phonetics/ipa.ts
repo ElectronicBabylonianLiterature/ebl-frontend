@@ -41,9 +41,15 @@ export function transcriptionToIpa(
     options.isAffricative ?? false,
     options.isPharyngealized ?? false,
   )
-  const ipa = Object.entries(map).reduce(
-    (prev, [from, to]) => prev.replaceAll(from, to),
-    transcription,
+  // One pass over the text: chaining replacements would convert the output of one rule again by a
+  // later one (affricative ṣ → t͡s… → t͡t͡s…).
+  const table = map as Record<string, string>
+  const keys = Object.keys(table)
+    .sort((a, b) => b.length - a.length)
+    .map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const ipa = transcription.replace(
+    new RegExp(keys.join('|'), 'gu'),
+    (letter) => table[letter],
   )
   return options.isStressed ? `ˈ${ipa}` : ipa
 }
