@@ -109,8 +109,6 @@ it('splits GET requests by encoded URL length as well as ID count', async () => 
   expect(paths.length).toBeGreaterThan(1)
   expect(paths.every((path) => path.length <= 1500)).toBe(true)
   expect(
-    paths.flatMap((path) =>
-      decodeURIComponent(path.split('=')[1]).split(','),
-    ),
+    paths.flatMap((path) => decodeURIComponent(path.split('=')[1]).split(',')),
   ).toEqual(ids)
 })
