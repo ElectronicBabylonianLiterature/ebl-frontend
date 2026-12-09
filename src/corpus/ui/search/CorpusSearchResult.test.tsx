@@ -9,6 +9,7 @@ import { LineDetails } from 'corpus/domain/line-details'
 import { chapterDisplayFactory } from 'test-support/chapter-fixtures'
 import { corpusQueryItemFactory } from 'test-support/query-item-factory'
 import { lineVariantDisplayFactory } from 'test-support/dictionary-line-fixtures'
+import { chapterWithPairs } from 'corpus/ui/search/CorpusChapterMatches.testSupport'
 
 jest.mock('corpus/application/TextService')
 
@@ -30,7 +31,13 @@ function itemOf(
   chapter = chapterDisplayFactory.build(),
   lines: readonly number[] = [0],
 ) {
-  textService.findChapterDisplay.mockResolvedValue(chapter)
+  textService.findChapterDisplay.mockImplementation(
+    async (_id, requested = []) =>
+      chapterDisplayFactory.build({
+        ...chapter,
+        lines: chapterWithPairs(requested.map((index) => [index, 0])).lines,
+      }),
+  )
   return corpusQueryItemFactory.build({
     textId: chapter.id.textId,
     stage: chapter.id.stage,
@@ -117,8 +124,11 @@ it('renders visible chapter details in query order', async () => {
   })
   const chapters = [first, second]
   textService.findChapterDisplay.mockImplementation(
-    async (chapterId) =>
-      chapters.find((chapter) => chapter.id.name === chapterId.name)!,
+    async (id, requested = []) =>
+      chapterDisplayFactory.build({
+        ...chapters.find((chapter) => chapter.id.name === id.name)!,
+        lines: chapterWithPairs(requested.map((index) => [index, 0])).lines,
+      }),
   )
   renderResult({
     items: chapters.map((chapter) =>

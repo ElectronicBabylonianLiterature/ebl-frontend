@@ -1,4 +1,5 @@
 import React from 'react'
+import { useSearchCacheScope } from 'auth/searchCacheScope'
 import _ from 'lodash'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import withData, { DataLoadingContext } from 'http/withData'
@@ -232,12 +233,13 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
 )
 
 export function SearchResult(props: SearchResultProps): JSX.Element {
+  const scope = useSearchCacheScope()
   const requestKey = stringify(
     createPagedFragmentQuery(props.fragmentQuery, props.pagination),
   )
   return (
     <DataLoadingContext.Provider value={props.active !== false}>
-      <PagedSearchResult key={requestKey} {...props} />
+      <PagedSearchResult key={JSON.stringify([scope, requestKey])} {...props} />
     </DataLoadingContext.Provider>
   )
 }

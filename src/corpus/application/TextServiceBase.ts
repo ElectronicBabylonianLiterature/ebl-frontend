@@ -145,7 +145,7 @@ export class TextServiceBase extends TextServiceCore {
     this.cachedChapterDisplayRequests.clear()
   }
 
-  protected invalidateChapterDisplayCache(id: ChapterId): void {
+  invalidateChapterDisplayCache(id: ChapterId): void {
     this.clearCachesWhenScopeChanges()
     this.clearQueryResults()
     const chapterPrefix = this.createChapterDisplayCachePrefix(id)

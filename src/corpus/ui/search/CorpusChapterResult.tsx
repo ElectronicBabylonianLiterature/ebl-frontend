@@ -8,6 +8,8 @@ import { ChapterDisplay } from 'corpus/domain/chapter'
 import { Markdown } from 'common/ui/Markdown'
 import { genreFromAbbr } from 'corpus/ui/Corpus'
 import CorpusChapterMatches from 'corpus/ui/search/CorpusChapterMatches'
+import { RefreshCorpusMatches } from 'corpus/ui/search/CorpusSearchRecovery'
+import fetchCorpusMatchBatch from 'corpus/ui/search/fetchCorpusMatchBatch'
 import {
   CorpusMatchPair,
   uniqueCorpusMatchPairs,
@@ -56,15 +58,22 @@ const ChapterResult = withData<
     textService: TextService
     active: number
   },
-  ChapterDisplay
+  { chapter: ChapterDisplay | null }
 >(
   ({
-    data: chapterDisplay,
+    data: { chapter: chapterDisplay },
     chapterId,
     pairs,
     textService,
     variantsToShow,
   }): JSX.Element => {
+    if (!chapterDisplay)
+      return (
+        <div role="alert">
+          Chapter matches are unavailable for {chapterIdToString(chapterId)}.{' '}
+          <RefreshCorpusMatches chapterId={chapterId} />
+        </div>
+      )
     return (
       <>
         <GenreInfoRow
@@ -83,13 +92,14 @@ const ChapterResult = withData<
       </>
     )
   },
-  ({ textService, chapterId, pairs, variantsToShow }, signal) =>
-    textService.findChapterDisplay(
+  async ({ textService, chapterId, pairs, variantsToShow }, signal) => ({
+    chapter: await fetchCorpusMatchBatch(
+      textService,
       chapterId,
-      pairs.slice(0, variantsToShow).map((pair) => pair.line),
-      pairs.slice(0, variantsToShow).map((pair) => pair.variant),
+      pairs.slice(0, variantsToShow),
       signal,
     ),
+  }),
   {
     watch: ({ active }) => [active],
     retry: true,

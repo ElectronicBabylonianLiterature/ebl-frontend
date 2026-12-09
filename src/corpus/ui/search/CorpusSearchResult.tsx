@@ -8,6 +8,7 @@ import _ from 'lodash'
 import { chapterIdToString } from 'transliteration/domain/chapter-id'
 import { CORPUS_MATCH_BATCH_SIZE } from 'corpus/ui/search/CorpusChapterMatches'
 import LazyChapterResult from 'corpus/ui/search/CorpusChapterResult'
+import { CorpusSearchRecovery } from 'corpus/ui/search/CorpusSearchRecovery'
 import PaginationItems, {
   PaginationPosition,
 } from 'fragmentarium/ui/search/PaginationItems'
@@ -222,13 +223,18 @@ export function CorpusSearchResult({
   )
   return (
     <DataLoadingContext.Provider value={active !== false}>
-      <PagedCorpusSearchResult
+      <CorpusSearchRecovery
         key={requestKey}
         textService={textService}
-        corpusQuery={corpusQuery}
-        pagination={pagination}
-        pageChanged={pageChanged}
-      />
+        focusSummaryOnLoad={pageChanged}
+      >
+        <PagedCorpusSearchResult
+          textService={textService}
+          corpusQuery={corpusQuery}
+          pagination={pagination}
+          pageChanged={pageChanged}
+        />
+      </CorpusSearchRecovery>
     </DataLoadingContext.Provider>
   )
 }

@@ -79,6 +79,7 @@ export class FragmentCache {
   }
 
   get currentGeneration(): number {
+    this.scoped.clearWhenScopeChanges()
     return this.scoped.currentGeneration
   }
 
@@ -173,10 +174,7 @@ export class FragmentCache {
     })
   }
 
-  storeUpdatedFragment(fragment: Fragment): Fragment {
-    this.scoped.clearWhenScopeChanges()
-    this.clearFragments(fragment.number)
-    this.clearQueryResults()
+  storeUpdatedFragment(fragment: Fragment): void {
     setCachedValue({
       cache: this.fragments,
       key: fragmentKey(fragment.number),
@@ -184,13 +182,18 @@ export class FragmentCache {
       maximumCacheSize: maximumCachedFragments,
       cacheEntryLifetimeInMilliseconds,
     })
-    return fragment
   }
 
   clearFragments(number: string): void {
     const prefix = fragmentKeyPrefix(number)
     deleteByPrefix(this.fragments, prefix)
     deleteByPrefix(this.fragmentRequests, prefix)
+  }
+
+  clearThumbnails(number: string): void {
+    const prefix = fragmentKeyPrefix(number)
+    deleteByPrefix(this.thumbnails, prefix)
+    deleteByPrefix(this.thumbnailRequests, prefix)
   }
 
   clearQueryResults(): void {

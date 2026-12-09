@@ -61,7 +61,12 @@ export class FragmentServiceBase {
   }
 
   updateScopes(number: string, scopes: string[]): Promise<Fragment> {
-    return this.refresh(this.fragmentRepository.updateScopes(number, scopes))
+    return this.fragmentRepository
+      .updateScopes(number, scopes)
+      .then((fragment) => {
+        this.cache.clearThumbnails(number)
+        return this.afterPersistence(fragment, null)
+      })
   }
 
   updateDate(
@@ -143,12 +148,13 @@ export class FragmentServiceBase {
     number: string,
     annotations: AnnotationSpans,
   ): Promise<AnnotationSaveResult> {
+    const generation = this.cache.currentGeneration
     return this.fragmentRepository
       .updateNamedEntityAnnotations(number, annotations)
       .then((persisted: Fragment) =>
-        this.injectReferences(persisted)
+        this.afterPersistence(persisted, generation)
           .then((fragment: Fragment) => ({
-            fragment: this.cache.storeUpdatedFragment(fragment),
+            fragment,
             refreshError: null,
           }))
           .catch((error: Error) => ({
@@ -159,9 +165,25 @@ export class FragmentServiceBase {
   }
 
   protected refresh(updated: Promise<Fragment>): Promise<Fragment> {
-    return updated
-      .then((fragment: Fragment) => this.injectReferences(fragment))
-      .then((fragment: Fragment) => this.cache.storeUpdatedFragment(fragment))
+    const generation = this.cache.currentGeneration
+    return updated.then((fragment) =>
+      this.afterPersistence(fragment, generation),
+    )
+  }
+
+  private async afterPersistence(
+    persisted: Fragment,
+    requestGeneration: number | null,
+  ): Promise<Fragment> {
+    const canPublish = requestGeneration === this.cache.currentGeneration
+    this.cache.clearFragments(persisted.number)
+    this.cache.clearQueryResults()
+    const generation = this.cache.currentGeneration
+    const fragment = await this.injectReferences(persisted)
+    if (canPublish && generation === this.cache.currentGeneration) {
+      this.cache.storeUpdatedFragment(fragment)
+    }
+    return fragment
   }
 
   protected injectReferences(fragment: Fragment): Promise<Fragment> {

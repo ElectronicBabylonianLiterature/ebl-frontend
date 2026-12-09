@@ -117,7 +117,6 @@ function FragmentariumSearch({
                   <Tab eventKey="library" title="Library">
                     {isValidLibraryQuery ? (
                       <SearchResult
-                        key={getSearchCacheScope(authentication)}
                         active={selectedTab === 'library'}
                         fragmentService={fragmentService}
                         dossiersService={dossiersService}
