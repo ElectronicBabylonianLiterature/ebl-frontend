@@ -117,6 +117,12 @@ describe('Fetch word', () => {
       screen.getByText(new RegExp(word.lemma.join(' '))),
     ).toBeInTheDocument()
   })
+  it('displays the pronunciation button next to the IPA', async () => {
+    await setup()
+    expect(
+      screen.getByRole('button', { name: 'Play pronunciation' }),
+    ).toBeInTheDocument()
+  })
   it('displays the matching lines', async () => {
     await setup()
     expect(screen.getAllByText('10')).toHaveLength(2)

@@ -4,6 +4,7 @@ import { Markdown } from 'common/ui/Markdown'
 import { Col, Row } from 'react-bootstrap'
 import transcriptionsToPhoneticSegments from 'akkadian/application/phonetics/segments'
 import { Ipa } from 'akkadian/ui/akkadianWordAnalysis'
+import WordPronunciation from 'dictionary/ui/display/WordPronunciation'
 
 function wordIpa(word: Word): JSX.Element {
   try {
@@ -44,6 +45,7 @@ export default function WordTitle({ word }: { word: Word }): JSX.Element {
         )}
         <Col xs="auto" className="ipaTranscription pr-5 mr-5">
           {wordIpa(word)}
+          <WordPronunciation word={word} />
         </Col>
       </Row>
       {word.arabicGuideWord.length > 0 && (

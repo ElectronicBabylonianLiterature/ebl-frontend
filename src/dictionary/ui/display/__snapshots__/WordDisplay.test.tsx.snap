@@ -85,6 +85,17 @@ exports[`Fetch word correctly displays word parts 1`] = `
               >
                 [ˈu.xe.tu ˈu.pu.bum]
               </div>
+              <button
+                aria-label="Play pronunciation"
+                class="word-pronunciation btn btn-link"
+                title="Synthetic pronunciation (Microsoft Azure neural voice)"
+                type="button"
+              >
+                <i
+                  aria-hidden="true"
+                  class="fas fa-volume-high"
+                />
+              </button>
             </div>
           </div>
           <div
