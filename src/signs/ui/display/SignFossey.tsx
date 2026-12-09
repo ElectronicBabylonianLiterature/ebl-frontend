@@ -5,7 +5,12 @@ import React, {
   useRef,
   useState,
 } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from 'react-router-dom'
 import _ from 'lodash'
 import { Button } from 'react-bootstrap'
 import { museumNumberToString } from 'fragmentarium/domain/MuseumNumber'
@@ -185,17 +190,32 @@ function FosseyCards({ fosseys }: { fosseys: readonly Fossey[] }): JSX.Element {
   const dynasties = useMemo(() => fosseyDynasties(fosseys), [fosseys])
   const firsts = new Map(dynasties.map((dynasty) => [dynasty.first, dynasty]))
   const target = dynasties.find(({ anchor }) => location.hash === `#${anchor}`)
+  const navigationType = useNavigationType()
   const handledJump = useRef<string | null>(null)
+  const handledHash = useRef<string | null>(null)
+  const requestedJump = useRef(false)
 
-  // A jump is one navigation (location.key): it opens the hidden cards if it
-  // needs them, then scrolls to and focuses the first form, once. A later
-  // "Show less" or "Show more" does not repeat it; clicking the link again does.
+  // A jump is one navigation to a dynasty anchor (a click on its link, a
+  // shared link, or Back/Forward to it): it opens the hidden cards if it needs
+  // them, then scrolls to and focuses the first form, once. A later "Show
+  // less" or "Show more" does not repeat it. Leaving the anchor forgets the
+  // jump, so Back to it jumps again. A replace that only updates the page's
+  // state (same hash, not from a link here) is not a jump.
   useEffect(() => {
+    if (target === undefined) {
+      handledJump.current = null
+      handledHash.current = null
+      return
+    }
+    if (columns === undefined || handledJump.current === location.key) {
+      return
+    }
     if (
-      target === undefined ||
-      columns === undefined ||
-      handledJump.current === location.key
+      navigationType === 'REPLACE' &&
+      handledHash.current === location.hash &&
+      !requestedJump.current
     ) {
+      handledJump.current = location.key
       return
     }
     if (!expanded && target.first >= fitting) {
@@ -205,12 +225,23 @@ function FosseyCards({ fosseys }: { fosseys: readonly Fossey[] }): JSX.Element {
     const element = document.getElementById(target.anchor)
     if (element) {
       handledJump.current = location.key
+      handledHash.current = location.hash
+      requestedJump.current = false
       element.scrollIntoView?.({ block: 'start' })
       element.focus({ preventScroll: true })
     }
-  }, [target, columns, fitting, expanded, location.key])
+  }, [
+    target,
+    columns,
+    fitting,
+    expanded,
+    location.key,
+    location.hash,
+    navigationType,
+  ])
 
   const jump = (dynasty: FosseyDynasty): void => {
+    requestedJump.current = true
     void navigate(
       {
         pathname: location.pathname,

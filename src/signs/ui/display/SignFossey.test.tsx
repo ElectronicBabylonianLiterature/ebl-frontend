@@ -1,7 +1,7 @@
 import React from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import FosseyDisplay, {
   fosseySummary,
   groupFossey,
@@ -25,6 +25,48 @@ function fossey(number: number, overrides: Partial<Fossey> = {}): Fossey {
     sign: '',
     ...overrides,
   }
+}
+
+function PageNavigation(): JSX.Element {
+  const navigate = useNavigate()
+  const location = useLocation()
+  return (
+    <>
+      <button
+        onClick={(): void => {
+          void navigate({ hash: 'meszl' })
+        }}
+      >
+        MesZL
+      </button>
+      <button
+        onClick={(): void => {
+          void navigate(-1)
+        }}
+      >
+        Back
+      </button>
+      <button
+        onClick={(): void => {
+          void navigate(
+            { hash: location.hash },
+            { replace: true, state: { tab: 'kap2' } },
+          )
+        }}
+      >
+        Update state
+      </button>
+    </>
+  )
+}
+
+function renderFosseyWithNavigation(fosseys: readonly Fossey[]): void {
+  render(
+    <MemoryRouter>
+      <PageNavigation />
+      <FosseyDisplay fosseys={fosseys} />
+    </MemoryRouter>,
+  )
 }
 
 function renderFossey(fosseys: readonly Fossey[]): void {
@@ -310,6 +352,30 @@ describe('with more than three rows of cards', () => {
     const showMore = screen.getByRole('button', { name: 'Show more (3 more)' })
     await userEvent.click(showMore)
     expect(screen.getByRole('button', { name: 'Show less' })).toHaveFocus()
+  })
+
+  test('jumps again when Back returns to a dynasty', async () => {
+    renderFosseyWithNavigation(cardsWithKings())
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Kassite Dynasty (2)' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Show less' }))
+    await userEvent.click(screen.getByRole('button', { name: 'MesZL' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+    expect(screen.getAllByRole('img')).toHaveLength(9)
+    expect(cardOf('107')).toHaveFocus()
+  })
+
+  test('does not jump when only the state of the page changes', async () => {
+    renderFosseyWithNavigation(cardsWithKings())
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Kassite Dynasty (2)' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Show less' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Update state' }))
+
+    expect(screen.getAllByRole('img')).toHaveLength(6)
   })
 
   test('jumps again when the same link is clicked again', async () => {
