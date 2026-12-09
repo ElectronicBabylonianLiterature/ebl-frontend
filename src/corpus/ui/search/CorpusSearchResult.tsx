@@ -89,6 +89,7 @@ function ResultPages({
 }
 
 type CorpusSearchResultProps = {
+  active?: boolean
   textService: TextService
   corpusQuery: CorpusQuery
   pagination: SearchPagination
@@ -195,6 +196,8 @@ const PagedCorpusSearchResult = withData<
   ({ textService, corpusQuery, pagination }, signal) =>
     textService.query(createPagedCorpusQuery(corpusQuery, pagination), signal),
   {
+    loadingMessage: 'Loading Corpus results...',
+    active: ({ active }) => active !== false,
     watch: ({ corpusQuery, pagination }) => [
       stringify(createPagedCorpusQuery(corpusQuery, pagination)),
     ],
@@ -203,6 +206,7 @@ const PagedCorpusSearchResult = withData<
 )
 
 export function CorpusSearchResult({
+  active,
   textService,
   corpusQuery,
 }: Omit<CorpusSearchResultProps, 'pagination' | 'pageChanged'>): JSX.Element {
@@ -220,6 +224,7 @@ export function CorpusSearchResult({
   return (
     <PagedCorpusSearchResult
       key={requestKey}
+      active={active}
       textService={textService}
       corpusQuery={corpusQuery}
       pagination={pagination}

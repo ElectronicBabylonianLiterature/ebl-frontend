@@ -80,7 +80,7 @@ describe('every cache-scoped service resolves the same scope', () => {
       renderInjectedApp()
 
       expect(cacheScopeResolverOf(mockClass, argumentIndex)()).toBe(
-        'authenticated:auth0|subject-a',
+        'authenticated:["auth0|subject-a","guest"]',
       )
     },
   )

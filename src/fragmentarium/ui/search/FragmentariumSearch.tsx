@@ -2,6 +2,8 @@ import React, { useMemo } from 'react'
 import _ from 'lodash'
 import AppContent from 'common/ui/AppContent'
 import AboutInlineLink from 'common/ui/AboutInlineLink'
+import { useAuthentication } from 'auth/Auth'
+import getSearchCacheScope from 'auth/searchCacheScope'
 import SessionContext from 'auth/SessionContext'
 import SearchForm, {
   SearchFormProps,
@@ -57,6 +59,7 @@ function FragmentariumSearch({
   textService,
   activeTab,
 }: Props): JSX.Element {
+  const searchScope = getSearchCacheScope(useAuthentication())
   const { selectedTab, selectTab } = useSearchTab(activeTab)
   const { lemmas, lemmaOperator, transliteration } = fragmentQuery
   const corpusQuery: CorpusQuery = useMemo(
@@ -114,6 +117,8 @@ function FragmentariumSearch({
                   <Tab eventKey="library" title="Library">
                     {isValidLibraryQuery ? (
                       <SearchResult
+                        key={searchScope}
+                        active={selectedTab === 'library'}
                         fragmentService={fragmentService}
                         dossiersService={dossiersService}
                         fragmentQuery={fragmentQuery}
@@ -124,6 +129,8 @@ function FragmentariumSearch({
                   <Tab eventKey="corpus" title="Corpus">
                     {hasCorpusCriteria ? (
                       <CorpusSearchResult
+                        key={searchScope}
+                        active={selectedTab === 'corpus'}
                         textService={textService}
                         corpusQuery={corpusQuery}
                       />

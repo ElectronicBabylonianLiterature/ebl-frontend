@@ -44,11 +44,6 @@ const reads: [
     (service, signal) => service.findChapterLine(chapterId, 2, 0, signal),
     `${chapterUrl}/lines/2`,
   ],
-  [
-    'query',
-    (service, signal) => service.query({ lemmas: 'kur' }, signal),
-    '/corpus/query?lemmas=kur',
-  ],
 ]
 
 beforeEach(() => {

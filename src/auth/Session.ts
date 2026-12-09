@@ -2,6 +2,8 @@ import Folio from 'fragmentarium/domain/Folio'
 import applicationScopes from 'auth/applicationScopes.json'
 
 export interface Session {
+  readonly permissionKey: string
+
   isAllowedToReadWords(): boolean
 
   isAllowedToWriteWords(): boolean
@@ -36,6 +38,8 @@ export interface Session {
 }
 
 class GuestSession implements Session {
+  readonly permissionKey: string = 'guest'
+
   isAllowedToReadWords(): boolean {
     return true
   }
@@ -104,10 +108,12 @@ class GuestSession implements Session {
 export const guestSession = new GuestSession()
 
 export default class MemorySession implements Session {
+  readonly permissionKey: string
   private readonly scopes: ReadonlySet<string>
 
   constructor(scopes: readonly string[]) {
     this.scopes = new Set(scopes)
+    this.permissionKey = JSON.stringify([...this.scopes].sort())
   }
 
   isAllowedToReadWords(): boolean {

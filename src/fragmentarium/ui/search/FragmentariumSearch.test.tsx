@@ -70,7 +70,7 @@ test('does not refetch on an equivalent query with a new object reference', asyn
   rerender(harness.buildSearchElement({ transliteration }, 'library'))
 
   expect(harness.fragmentService.query).toHaveBeenCalledTimes(1)
-  await screen.findByText('Found 0 chapters')
+  expect(harness.textService.query).not.toHaveBeenCalled()
 })
 
 test('labels inexact line totals without using page size as document total', async () => {
@@ -90,7 +90,7 @@ test('labels inexact line totals without using page size as document total', asy
   expect(
     screen.queryByText(/more results are available/),
   ).not.toBeInTheDocument()
-  await screen.findByText('Found 0 chapters')
+  expect(harness.textService.query).not.toHaveBeenCalled()
 })
 
 test('renders summary-backed rows without hydrating the fragment', async () => {
@@ -105,7 +105,7 @@ test('renders summary-backed rows without hydrating the fragment', async () => {
   expect(harness.fragmentService.find).not.toHaveBeenCalled()
   expect(screen.queryByLabelText('Spinner')).not.toBeInTheDocument()
   expect(screen.getByText(result.items[0].museumNumber)).toBeVisible()
-  await screen.findByText('Found 0 chapters')
+  expect(harness.textService.query).not.toHaveBeenCalled()
 })
 
 test('keeps one bounded query and zero card hydration calls for 50 summaries', async () => {
@@ -138,12 +138,15 @@ test('keeps one bounded query and zero card hydration calls for 50 summaries', a
 
   expect(await screen.findAllByText(summaryFragment.number)).toHaveLength(50)
   expect(harness.fragmentService.query).toHaveBeenCalledTimes(1)
-  expect(harness.fragmentService.query).toHaveBeenCalledWith({
-    number: 'Summary',
-    limit: 51,
-    offset: 0,
-    count: 'exact',
-  })
+  expect(harness.fragmentService.query).toHaveBeenCalledWith(
+    {
+      number: 'Summary',
+      limit: 51,
+      offset: 0,
+      count: 'exact',
+    },
+    expect.any(AbortSignal),
+  )
   expect(harness.fragmentService.find).not.toHaveBeenCalled()
   expect(harness.fragmentService.findThumbnail).not.toHaveBeenCalled()
   expect(harness.bibliographyService.find).not.toHaveBeenCalled()

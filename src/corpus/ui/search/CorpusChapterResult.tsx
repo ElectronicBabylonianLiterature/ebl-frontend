@@ -107,7 +107,7 @@ export default function LazyChapterResult({
   variantsToShow: number
   pageIndex: number
 }): JSX.Element {
-  const { containerRef, isNearViewport } = useNearViewport('400px')
+  const { containerRef, isNearViewport } = useNearViewport('0px')
   const chapterId: ChapterId = {
     textId: chapter.textId,
     name: chapter.name,

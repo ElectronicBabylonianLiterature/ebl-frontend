@@ -1,3 +1,8 @@
+import { CacheEntry } from 'common/utils/cache'
+import getOrFetchAbortableCachedValue, {
+  AbortableRequest,
+} from 'common/utils/getOrFetchAbortableCachedValue'
+import { chapterDisplayCacheEntryLifetimeInMilliseconds } from 'corpus/application/textServiceConstants'
 import { stringify } from 'common/utils/queryString'
 
 import { DictionaryLineDisplay } from 'corpus/domain/chapter'
@@ -23,6 +28,15 @@ import TextServiceCore from 'corpus/application/TextServiceCore'
 import { defaultCacheScope } from 'corpus/application/textServiceConstants'
 
 export class TextServiceBase extends TextServiceCore {
+  private readonly queryResults = new Map<
+    string,
+    CacheEntry<CorpusQueryResult>
+  >()
+  private readonly queryRequests = new Map<
+    string,
+    AbortableRequest<CorpusQueryResult>
+  >()
+
   findColophons(
     id: ChapterId,
     signal?: AbortSignal,
@@ -93,11 +107,22 @@ export class TextServiceBase extends TextServiceCore {
 
   query(query: CorpusQuery, signal?: AbortSignal): Promise<CorpusQueryResult> {
     this.clearCachesWhenScopeChanges()
-    return this.apiClient.fetchJson<CorpusQueryResult>(
-      `/corpus/query?${stringify(query)}`,
-      false,
+    const key = stringify(query)
+    return getOrFetchAbortableCachedValue({
+      cache: this.queryResults,
+      requests: this.queryRequests,
+      key,
+      maximumCacheSize: 25,
+      cacheEntryLifetimeInMilliseconds:
+        chapterDisplayCacheEntryLifetimeInMilliseconds,
       signal,
-    )
+      fetchValue: (requestSignal) =>
+        this.apiClient.fetchJson<CorpusQueryResult>(
+          `/corpus/query?${key}`,
+          false,
+          requestSignal,
+        ),
+    })
   }
 
   listAllTexts(): Promise<TextSlugs> {
@@ -108,7 +133,13 @@ export class TextServiceBase extends TextServiceCore {
     return this.apiClient.fetchJson<ChapterSlugs>('/corpus/chapters/all', false)
   }
 
+  private clearQueryResults(): void {
+    this.queryResults.clear()
+    this.queryRequests.clear()
+  }
+
   protected clearAllCaches(): void {
+    this.clearQueryResults()
     this.cachedTexts = null
     this.cachedChapterDisplays.clear()
     this.cachedChapterDisplayRequests.clear()
@@ -116,6 +147,7 @@ export class TextServiceBase extends TextServiceCore {
 
   protected invalidateChapterDisplayCache(id: ChapterId): void {
     this.clearCachesWhenScopeChanges()
+    this.clearQueryResults()
     const chapterPrefix = this.createChapterDisplayCachePrefix(id)
     const cacheKeys = new Set([
       ...this.cachedChapterDisplays.keys(),

@@ -14,6 +14,8 @@ export type Config<PROPS, DATA> = {
   watch: (props: PROPS) => unknown[]
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
+  loadingMessage?: string
+  active?: (props: PROPS) => boolean
   retry?: boolean
 }
 
@@ -34,6 +36,8 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
     const [error, setError] = useState<Error | null>(null)
     const [retryCount, setRetryCount] = useState(0)
     const requestSequence = useRef(0)
+    // Keep completed, keyed search panels mounted with their expansion state.
+    const load = !fullConfig.active || fullConfig.active(props) || data !== null
 
     useEffect(
       () => {
@@ -44,7 +48,7 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
           requestSequence.current === requestId &&
           !abortController.signal.aborted
         setError(null)
-        if (fullConfig.filter(props)) {
+        if (load && fullConfig.filter(props)) {
           setData(null)
           getter(props, abortController.signal)
             .then((resolvedData) => {
@@ -68,14 +72,17 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
         }
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [...fullConfig.watch(props), retryCount],
+      [...fullConfig.watch(props), load, retryCount],
     )
 
     return (
       <ErrorBoundary>
-        {!data && !error && (
-          <div className="text-center my-5 withData-spinner">
-            <Spinner />
+        {load && !data && !error && (
+          <div
+            className="text-center my-5 withData-spinner"
+            role={fullConfig.loadingMessage ? 'status' : undefined}
+          >
+            <Spinner>{fullConfig.loadingMessage}</Spinner>
           </div>
         )}
         <ErrorAlert

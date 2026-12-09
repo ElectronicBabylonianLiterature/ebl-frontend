@@ -3,6 +3,9 @@ import { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import { QueryResult } from 'query/QueryResult'
 import { hasPrefetchableFullFragment } from 'query/queryItemRenderReady'
 import fragmentPreviewLookup from 'query/fragmentPreviewLookup'
+import getOrFetchAbortableCachedValue, {
+  AbortableRequest,
+} from 'common/utils/getOrFetchAbortableCachedValue'
 import { CacheEntry, setCachedValue } from 'common/utils/cache'
 import { ThumbnailBlob } from 'fragmentarium/application/fragmentServicePorts'
 import {
@@ -54,7 +57,10 @@ export class FragmentCache {
   private readonly fragments: Map<string, CacheEntry<Fragment>>
   private readonly fragmentRequests: Map<string, Promise<Fragment>>
   private readonly queryResults: Map<string, CacheEntry<QueryResult>>
-  private readonly queryResultRequests: Map<string, Promise<QueryResult>>
+  private readonly queryResultRequests: Map<
+    string,
+    AbortableRequest<QueryResult>
+  >
   private readonly prefetchedFragments: Map<string, Fragment>
   private readonly thumbnails: Map<string, CacheEntry<ThumbnailBlob>>
   private readonly thumbnailRequests: Map<string, Promise<ThumbnailBlob>>
@@ -95,15 +101,19 @@ export class FragmentCache {
 
   queryResult(
     key: string,
-    fetchValue: () => Promise<QueryResult>,
+    fetchValue: (signal: AbortSignal) => Promise<QueryResult>,
+    signal?: AbortSignal,
   ): Promise<QueryResult> {
-    return this.scoped.getOrFetch(
-      this.queryResults,
-      this.queryResultRequests,
+    this.scoped.clearWhenScopeChanges()
+    return getOrFetchAbortableCachedValue({
+      cache: this.queryResults,
+      requests: this.queryResultRequests,
       key,
-      maximumCachedQueryResults,
+      maximumCacheSize: maximumCachedQueryResults,
+      cacheEntryLifetimeInMilliseconds,
       fetchValue,
-    )
+      signal,
+    })
   }
 
   thumbnail(

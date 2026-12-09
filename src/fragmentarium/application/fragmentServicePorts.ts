@@ -127,7 +127,10 @@ export interface FragmentRepository {
     number: string,
     signal?: AbortSignal,
   ): Promise<LineToVecRanking>
-  query(fragmentQuery: FragmentQuery): Promise<QueryResult>
+  query(
+    fragmentQuery: FragmentQuery,
+    signal?: AbortSignal,
+  ): Promise<QueryResult>
   queryLatest(): Promise<QueryResult>
   queryByTraditionalReferences(
     traditionalReferences: string[],

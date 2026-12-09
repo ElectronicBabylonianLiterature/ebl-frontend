@@ -1,0 +1,40 @@
+# Search request lifecycle on representative local data
+
+The two frontends used the same local API at 767f45105a3bd9f542e03d3b629f9a2472af8d72. The control used frontend master 633c07e79d9e189134c0583ef741c78d8c0b7391. Both started with `yarn start` in the retained Node 24.22.3 Dev Container environment, with identical dependency lockfiles and Chrome 158.0.8127.108. Each interaction sequence started with a fresh browser context. API and database caches were warm and other backend measurements shared the machine.
+
+The order was control, candidate, candidate, control. Each paired cell lists individual observations. Counts include supporting endpoints and transport failures.
+
+| Desktop workflow | Control | Candidate |
+| --- | ---: | ---: |
+| All API requests | 33 / 23 | 20 / 20 |
+| Library searches | 4 / 4 | 5 / 5 |
+| Corpus searches | 6 / 6 | 1 / 1 |
+| Supporting requests | 23 / 13 | 14 / 14 |
+| Chapter display requests | 4 / 4 | 2 / 2 |
+| Score detail requests | 12 / 3 | 6 / 6 |
+| Repeated URLs | 2 / 2 | 1 / 1 |
+| Browser-aborted requests | 3 / 8 | 2 / 2 |
+| Completed API response body bytes | 5,130,401 / 4,480,961 | 4,480,000 / 4,480,000 |
+| First useful Library preview, ms | 4,097 / 3,928 | 4,208 / 3,916 |
+| Corpus tab summary, ms | 274 / 294 | 920 / 911 |
+| First useful Corpus result, ms | 1,114 / 309 | 965 / 920 |
+| Library tab revisit to usable preview, ms | 340 / 313 | 301 / 400 |
+| Final replacement to usable preview, ms | 5,861 / 6,026 | 5,809 / 5,688 |
+| Back to abandoned query, ms | 713 / 747 | 4,529 / 4,929 |
+| Forward to completed query, ms | 686 / 691 | 675 / 763 |
+| Last observed completed API response from workflow start, ms | 14,526 / 13,835 | 16,411 / 15,995 |
+
+The candidate saved thirteen requests in one run and three in the other. The Corpus summary starts loading on activation. Returning to the canceled Library query incurred a fresh request, while the completed forward page came from cache. Delaying chapter hydration to the viewport preserved automatically expanded scores. Scores fetched for nearby chapters vary with response order and scrolling. Response body bytes exclude incomplete transfers and headers. These four runs support a workload comparison. They do not establish latency percentiles, database cancellation, or production performance.
+
+All four sequences displayed 2,753 Library hits across 1,416 documents for the initial query and 45 Corpus variants across 22 chapters. Expansion, replacement, back and forward displayed the expected results, including 87,628 and 172,662 Library hits on the history pages. The separate 390 by 844 browser run verified a Corpus deep link with zero Library searches, keyboard navigation to Library with focus on the active tab, second Library page and restoration of the first page. Account and permission transitions used service fixtures. Real migrated media and authenticated browser sessions were unavailable.
+
+## Reproduction
+
+Use an isolated representative backend listening on 127.0.0.1:8001. Set the frontend's REACT_APP_DICTIONARY_API_URL to that origin before starting the Dev Container development server. Run each script from an environment with Playwright's chromium API and Chrome available. PLAYWRIGHT_CORE can specify the installed playwright-core package and CHROME_EXECUTABLE the Chrome executable. The scripts allow requests only to the frontend origin and the loopback API.
+
+```sh
+node browser.cjs 3000 desktop-trace.json
+node mobile.cjs mobile-trace.json 3000
+```
+
+`browser.cjs` extends the retained representative follow-up browser sequence with Playwright response body sizes. The JSON files record request paths, errors, request and response times, and visible result summaries. Keep raw traces local to the benchmark.

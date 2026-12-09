@@ -101,6 +101,7 @@ export type SearchResultFragmentService = FragmentLinesService &
   Pick<FragmentService, 'query'>
 
 type SearchResultProps = {
+  active?: boolean
   fragmentService: SearchResultFragmentService
   dossiersService: DossiersService
   fragmentQuery: FragmentSearchCriteria
@@ -216,9 +217,15 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
       </>
     )
   },
-  ({ fragmentService, fragmentQuery, pagination }) =>
-    fragmentService.query(createPagedFragmentQuery(fragmentQuery, pagination)),
+  ({ fragmentService, fragmentQuery, pagination }, signal) =>
+    fragmentService.query(
+      createPagedFragmentQuery(fragmentQuery, pagination),
+      signal,
+    ),
   {
+    loadingMessage: 'Loading Library results...',
+    active: ({ active }) => active !== false,
+    retry: true,
     watch: ({ fragmentQuery, pagination }) => [
       stringify(createPagedFragmentQuery(fragmentQuery, pagination)),
     ],
