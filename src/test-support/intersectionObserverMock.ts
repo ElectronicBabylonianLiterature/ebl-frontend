@@ -1,3 +1,5 @@
+import { act, within } from '@testing-library/react'
+
 type IntersectionCallback = (
   entries: IntersectionObserverEntry[],
   observer: IntersectionObserver,
@@ -7,13 +9,17 @@ export class MockIntersectionObserver implements IntersectionObserver {
   static instances: MockIntersectionObserver[] = []
 
   readonly root: Element | null = null
-  readonly rootMargin: string = ''
+  readonly rootMargin: string
   readonly thresholds: ReadonlyArray<number> = []
   readonly callback: IntersectionCallback
   readonly observedElements: Element[] = []
 
-  constructor(callback: IntersectionCallback) {
+  constructor(
+    callback: IntersectionCallback,
+    options?: IntersectionObserverInit,
+  ) {
     this.callback = callback
+    this.rootMargin = options?.rootMargin ?? ''
     MockIntersectionObserver.instances.push(this)
   }
 
@@ -63,4 +69,52 @@ export function triggerIntersection(
       }) as IntersectionObserverEntry,
   )
   observer.callback(entries, observer)
+}
+
+function observerOf(element: Element): MockIntersectionObserver | undefined {
+  return MockIntersectionObserver.instances.find((instance) =>
+    instance.observedElements.includes(element),
+  )
+}
+
+export function observedElementContaining(text: string): Element {
+  const element = MockIntersectionObserver.instances
+    .flatMap((instance) => instance.observedElements)
+    .find(
+      (observed) => within(observed as HTMLElement).queryByText(text) !== null,
+    )
+  if (!element) {
+    throw new Error(`No observed element contains the text "${text}".`)
+  }
+  return element
+}
+
+export function isObserved(element: Element): boolean {
+  return observerOf(element) !== undefined
+}
+
+export function rootMarginOf(element: Element): string | undefined {
+  return observerOf(element)?.rootMargin
+}
+
+export function reportIntersectionOf(
+  element: Element,
+  isIntersecting = true,
+): void {
+  const observer = observerOf(element)
+  if (!observer) {
+    throw new Error('The element is not observed.')
+  }
+  act(() => {
+    observer.callback(
+      [
+        {
+          target: element,
+          isIntersecting,
+          intersectionRatio: isIntersecting ? 1 : 0,
+        } as IntersectionObserverEntry,
+      ],
+      observer,
+    )
+  })
 }

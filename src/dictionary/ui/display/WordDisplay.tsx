@@ -20,6 +20,8 @@ import FragmentLemmaLines from 'dictionary/ui/search/FragmentLemmaLines'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { HeadTags } from 'router/head'
 import { AfoRegisterRedirectBox } from 'afo-register/ui/AfoRegisterSearch'
+import { useLocation } from 'react-router-dom'
+import LazySection from 'common/ui/LazySection'
 
 const Heading = ({
   number,
@@ -53,6 +55,19 @@ const Sections = [
   { number: 'Ⅵ', title: 'Library Examples' },
   { number: 'Ⅶ', title: 'Corpus Examples' },
 ]
+
+function decodeHash(hash: string): string {
+  const id = hash.replace(/^#/, '')
+  try {
+    return decodeURIComponent(id)
+  } catch {
+    return id
+  }
+}
+
+function LazyExamplesPlaceholder({ name }: { name: string }): JSX.Element {
+  return <p className="ml-5 text-muted">{name} examples load as you scroll.</p>
+}
 
 function WordDisplay({
   word,
@@ -149,12 +164,29 @@ function WordDisplay({
       <EmptySection key="supplementsAkkadianDictionaries" />
     )
 
+  const targetSection = decodeHash(useLocation().hash)
+
   const fragmentarium = (
-    <FragmentLemmaLines lemmaId={word._id} fragmentService={fragmentService} />
+    <LazySection
+      key="fragmentarium"
+      eager={targetSection === Sections[5].number}
+      placeholder={<LazyExamplesPlaceholder name="Library" />}
+    >
+      <FragmentLemmaLines
+        lemmaId={word._id}
+        fragmentService={fragmentService}
+      />
+    </LazySection>
   )
 
   const corpus = (
-    <CorpusLemmaLines textService={textService} lemmaId={word._id} />
+    <LazySection
+      key="corpus"
+      eager={targetSection === Sections[6].number}
+      placeholder={<LazyExamplesPlaceholder name="Corpus" />}
+    >
+      <CorpusLemmaLines textService={textService} lemmaId={word._id} />
+    </LazySection>
   )
   return (
     <AppContent
