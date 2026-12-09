@@ -20,6 +20,8 @@ export interface User {
 export interface AuthenticationService {
   login(): void
   logout(): Promise<void>
+  readonly sessionRevision?: number
+  subscribeSession?: (listener: () => void) => () => void
   getSession(): Session
   isAuthenticated(): boolean
   getAccessToken(): Promise<string>

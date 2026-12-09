@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useSyncExternalStore } from 'react'
 import ReactGA from 'react-ga4'
 
 import SessionContext from 'auth/SessionContext'
@@ -13,10 +13,16 @@ if (process.env.REACT_APP_GA_TRACKING_ID) {
   ReactGA.initialize(process.env.REACT_APP_GA_TRACKING_ID)
 }
 
+const subscribeStaticSession = () => () => undefined
+
 function App(services: Services): JSX.Element {
   const authenticationService = useAuthentication()
+  const session = useSyncExternalStore(
+    authenticationService.subscribeSession ?? subscribeStaticSession,
+    () => authenticationService.getSession(),
+  )
   return (
-    <SessionContext.Provider value={authenticationService.getSession()}>
+    <SessionContext.Provider value={session}>
       <DictionaryContext.Provider value={services.wordService}>
         <ErrorBoundary>
           <Router {...services} />

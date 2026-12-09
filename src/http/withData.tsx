@@ -4,6 +4,8 @@ import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import { isCancellation } from 'common/utils/abortError'
 
+export const DataLoadingContext = React.createContext(true)
+
 export type WithoutData<T> = Omit<T, 'data'>
 
 export type WithData<PROPS, DATA> = PROPS & {
@@ -15,7 +17,6 @@ export type Config<PROPS, DATA> = {
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
   loadingMessage?: string
-  active?: (props: PROPS) => boolean
   retry?: boolean
 }
 
@@ -37,7 +38,8 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
     const [retryCount, setRetryCount] = useState(0)
     const requestSequence = useRef(0)
     // Keep completed, keyed search panels mounted with their expansion state.
-    const load = !fullConfig.active || fullConfig.active(props) || data !== null
+    const active = React.useContext(DataLoadingContext)
+    const load = active || data !== null
 
     useEffect(
       () => {
@@ -48,7 +50,8 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
           requestSequence.current === requestId &&
           !abortController.signal.aborted
         setError(null)
-        if (load && fullConfig.filter(props)) {
+        if (!load) return
+        if (fullConfig.filter(props)) {
           setData(null)
           getter(props, abortController.signal)
             .then((resolvedData) => {

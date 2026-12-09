@@ -1,11 +1,13 @@
 import {
   Dispatch,
+  useContext,
   MutableRefObject,
   SetStateAction,
   useEffect,
   useRef,
   useState,
 } from 'react'
+import { DataLoadingContext } from 'http/withData'
 import TextService from 'corpus/application/TextService'
 import { ChapterDisplay } from 'corpus/domain/chapter'
 import { ChapterId } from 'transliteration/domain/chapter-id'
@@ -133,6 +135,13 @@ export default function useCorpusChapterMatches(
   const [error, setError] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
 
+  const active = useContext(DataLoadingContext)
+  useEffect(() => {
+    if (!active && activeBatch.current) {
+      cancelActiveBatch(requestVersion, activeBatch)
+      setLoading(false)
+    }
+  }, [active])
   useEffect(() => () => cancelActiveBatch(requestVersion, activeBatch), [])
 
   const remaining = Math.max(pairs.length - loadedPairs, 0)

@@ -1,5 +1,5 @@
 import React from 'react'
-import withData from 'http/withData'
+import withData, { DataLoadingContext } from 'http/withData'
 import TextService from 'corpus/application/TextService'
 import { CorpusQuery } from 'query/CorpusQuery'
 import { CorpusQueryItem, CorpusQueryResult } from 'query/QueryResult'
@@ -197,7 +197,6 @@ const PagedCorpusSearchResult = withData<
     textService.query(createPagedCorpusQuery(corpusQuery, pagination), signal),
   {
     loadingMessage: 'Loading Corpus results...',
-    active: ({ active }) => active !== false,
     watch: ({ corpusQuery, pagination }) => [
       stringify(createPagedCorpusQuery(corpusQuery, pagination)),
     ],
@@ -222,13 +221,14 @@ export function CorpusSearchResult({
     stringify(corpusQuery),
   )
   return (
-    <PagedCorpusSearchResult
-      key={requestKey}
-      active={active}
-      textService={textService}
-      corpusQuery={corpusQuery}
-      pagination={pagination}
-      pageChanged={pageChanged}
-    />
+    <DataLoadingContext.Provider value={active !== false}>
+      <PagedCorpusSearchResult
+        key={requestKey}
+        textService={textService}
+        corpusQuery={corpusQuery}
+        pagination={pagination}
+        pageChanged={pageChanged}
+      />
+    </DataLoadingContext.Provider>
   )
 }

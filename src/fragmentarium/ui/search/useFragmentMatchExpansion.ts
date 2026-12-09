@@ -1,4 +1,5 @@
-import { useEffect, useRef, useReducer } from 'react'
+import { useContext, useEffect, useRef, useReducer } from 'react'
+import { DataLoadingContext } from 'http/withData'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { QueryItem } from 'query/QueryResult'
@@ -104,6 +105,15 @@ export default function useFragmentMatchExpansion({
       request.abort()
     }
   }, [queryIdentity, fragmentService, linesToShow])
+
+  const active = useContext(DataLoadingContext)
+  useEffect(() => {
+    if (!active && loading) {
+      requestVersion.current += 1
+      fullFragmentRequest.current.abort()
+      dispatch({ type: 'collapse', linesToShow })
+    }
+  }, [active, loading, linesToShow])
 
   const initialVisibleCount = countVisibleTextLines(fragment, linesToShow)
   const canExpand =

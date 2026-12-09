@@ -82,6 +82,7 @@ describe('FragmentLines', () => {
       fragment.number,
       [0, 1, 2],
       false,
+      expect.any(AbortSignal),
     )
     expect(fragmentService.find).toHaveBeenCalledTimes(1)
   })
@@ -161,7 +162,12 @@ describe('FragmentLines', () => {
       matchCount: 3,
     })
 
-    expect(fragmentService.find).toHaveBeenCalledWith('X.1', [1, 2, 3], false)
+    expect(fragmentService.find).toHaveBeenCalledWith(
+      'X.1',
+      [1, 2, 3],
+      false,
+      expect.any(AbortSignal),
+    )
     expect(await screen.findByLabelText('Spinner')).toBeInTheDocument()
     expect(screen.queryByText('X.1')).not.toBeInTheDocument()
   })

@@ -111,9 +111,15 @@ export default class MemorySession implements Session {
   readonly permissionKey: string
   private readonly scopes: ReadonlySet<string>
 
-  constructor(scopes: readonly string[]) {
+  constructor(
+    scopes: readonly string[],
+    apiScopes: readonly string[] = scopes,
+  ) {
     this.scopes = new Set(scopes)
-    this.permissionKey = JSON.stringify([...this.scopes].sort())
+    this.permissionKey = JSON.stringify([
+      [...this.scopes].sort(),
+      [...new Set(apiScopes)].sort(),
+    ])
   }
 
   isAllowedToReadWords(): boolean {

@@ -1,7 +1,7 @@
 import React from 'react'
 import _ from 'lodash'
 import FragmentService from 'fragmentarium/application/FragmentService'
-import withData from 'http/withData'
+import withData, { DataLoadingContext } from 'http/withData'
 import { QueryItem, QueryResult } from 'query/QueryResult'
 import getLibraryCountUnit from 'fragmentarium/ui/search/getLibraryCountUnit'
 import { matchingLineTotal } from 'query/matchingLineTotals'
@@ -224,7 +224,6 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     ),
   {
     loadingMessage: 'Loading Library results...',
-    active: ({ active }) => active !== false,
     retry: true,
     watch: ({ fragmentQuery, pagination }) => [
       stringify(createPagedFragmentQuery(fragmentQuery, pagination)),
@@ -236,5 +235,9 @@ export function SearchResult(props: SearchResultProps): JSX.Element {
   const requestKey = stringify(
     createPagedFragmentQuery(props.fragmentQuery, props.pagination),
   )
-  return <PagedSearchResult key={requestKey} {...props} />
+  return (
+    <DataLoadingContext.Provider value={props.active !== false}>
+      <PagedSearchResult key={requestKey} {...props} />
+    </DataLoadingContext.Provider>
+  )
 }

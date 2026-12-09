@@ -28,6 +28,12 @@ The candidate saved thirteen requests in one run and three in the other. The Cor
 
 All four sequences displayed 2,753 Library hits across 1,416 documents for the initial query and 45 Corpus variants across 22 chapters. Expansion, replacement, back and forward displayed the expected results, including 87,628 and 172,662 Library hits on the history pages. The separate 390 by 844 browser run verified a Corpus deep link with zero Library searches, keyboard navigation to Library with focus on the active tab, second Library page and restoration of the first page. Account and permission transitions used service fixtures. Real migrated media and authenticated browser sessions were unavailable.
 
+## Review regressions
+
+A separate Chrome check held chapter display responses until after navigating from Corpus back to Library. The prior Library expansion survived navigation, no score requests started while Corpus was hidden, and the chapter display resumed on revisiting Corpus. Affected component tests also verified that hiding a pending display released its subscriber.
+
+Real Auth0 adapter tests with fixture tokens verified that removing an OAuth scope alongside unchanged permissions cleared completed queries and mounted examples in search and Dictionary results. Further cases covered permission removal, idle expiry and narrow-to-broad-to-narrow transitions during an outstanding search. These checks used local tokens and simulated transport.
+
 ## Reproduction
 
 Use an isolated representative backend listening on 127.0.0.1:8001. Set the frontend's REACT_APP_DICTIONARY_API_URL to that origin before starting the Dev Container development server. Run each script from an environment with Playwright's chromium API and Chrome available. PLAYWRIGHT_CORE can specify the installed playwright-core package and CHROME_EXECUTABLE the Chrome executable. The scripts allow requests only to the frontend origin and the loopback API.
@@ -35,6 +41,7 @@ Use an isolated representative backend listening on 127.0.0.1:8001. Set the fron
 ```sh
 node browser.cjs 3000 desktop-trace.json
 node mobile.cjs mobile-trace.json 3000
+node delayed-display.cjs delayed-trace.json 3000
 ```
 
 `browser.cjs` extends the retained representative follow-up browser sequence with Playwright response body sizes. The JSON files record request paths, errors, request and response times, and visible result summaries. Keep raw traces local to the benchmark.

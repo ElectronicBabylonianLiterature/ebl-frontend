@@ -1,9 +1,13 @@
-import { AuthenticationService } from 'auth/Auth'
+import { useContext } from 'react'
+import { AuthenticationService, useAuthentication } from 'auth/Auth'
+import { Session } from 'auth/Session'
+import SessionContext from 'auth/SessionContext'
 
 let uncacheableSession = 0
 
 export default function getSearchCacheScope(
   auth: AuthenticationService,
+  session?: Session,
 ): string {
   if (!auth.isAuthenticated()) return 'guest'
 
@@ -12,10 +16,18 @@ export default function getSearchCacheScope(
     if (subject)
       return (
         'authenticated:' +
-        JSON.stringify([subject, auth.getSession().permissionKey])
+        JSON.stringify([
+          subject,
+          (session ?? auth.getSession()).permissionKey,
+          auth.sessionRevision ?? 0,
+        ])
       )
   } catch {
     // Incomplete authenticated sessions cannot safely share cached reads.
   }
   return `authenticated:uncacheable-session:${++uncacheableSession}`
+}
+
+export function useSearchCacheScope(): string {
+  return getSearchCacheScope(useAuthentication(), useContext(SessionContext))
 }

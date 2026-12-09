@@ -59,7 +59,7 @@ function FragmentariumSearch({
   textService,
   activeTab,
 }: Props): JSX.Element {
-  const searchScope = getSearchCacheScope(useAuthentication())
+  const authentication = useAuthentication()
   const { selectedTab, selectTab } = useSearchTab(activeTab)
   const { lemmas, lemmaOperator, transliteration } = fragmentQuery
   const corpusQuery: CorpusQuery = useMemo(
@@ -117,7 +117,7 @@ function FragmentariumSearch({
                   <Tab eventKey="library" title="Library">
                     {isValidLibraryQuery ? (
                       <SearchResult
-                        key={searchScope}
+                        key={getSearchCacheScope(authentication)}
                         active={selectedTab === 'library'}
                         fragmentService={fragmentService}
                         dossiersService={dossiersService}
@@ -129,7 +129,7 @@ function FragmentariumSearch({
                   <Tab eventKey="corpus" title="Corpus">
                     {hasCorpusCriteria ? (
                       <CorpusSearchResult
-                        key={searchScope}
+                        key={getSearchCacheScope(authentication)}
                         active={selectedTab === 'corpus'}
                         textService={textService}
                         corpusQuery={corpusQuery}
