@@ -81,6 +81,84 @@ describe('About component', () => {
     )
   })
 
+  test('credits current and former developers in separate lists', async () => {
+    await renderAbout()
+
+    const developers = within(screen.getByRole('list', { name: 'Developers' }))
+    const formerDevelopers = within(
+      screen.getByRole('list', { name: 'Former Developers' }),
+    )
+
+    expect(
+      developers.getByRole('link', { name: 'Farhan Abdulla' }),
+    ).toHaveAttribute('href', 'https://github.com/Fabdulla1')
+    expect(developers.getByRole('link', { name: 'Ilya Khait' })).toBeVisible()
+
+    for (const name of ['Jussi Laasonen', 'Fabian Simonjetz']) {
+      expect(formerDevelopers.getByRole('link', { name })).toBeVisible()
+      expect(developers.queryByRole('link', { name })).not.toBeInTheDocument()
+    }
+  })
+
+  test('links collaborators to public profiles and identifies the Heidelberg directory', async () => {
+    await renderAbout()
+
+    const collaborators = within(
+      screen.getByRole('list', { name: 'External Collaborators' }),
+    )
+    const luis = collaborators.getByRole('link', { name: 'Luis Sáenz' })
+
+    expect(luis).toHaveAttribute(
+      'href',
+      'https://www.saw-leipzig.de/en/persons/sainzsantosd',
+    )
+    expect(
+      collaborators.getByText(
+        /(Saxon Academy of Sciences and Humanities in Leipzig)/,
+      ),
+    ).toBeVisible()
+    expect(
+      collaborators.getByRole('link', { name: 'Jeremiah Peterson' }),
+    ).toHaveAttribute('href', 'https://cdli.earth/authors/832')
+    expect(
+      collaborators.getByRole('link', {
+        name: 'Carmen Gütschow (Heidelberg directory)',
+      }),
+    ).toHaveAttribute(
+      'href',
+      'https://www.ufgva.uni-heidelberg.de/en/institute-for-pre-and-early-history-and-near-eastern-archaeology/about-us/people',
+    )
+  })
+
+  test('identifies shared project and LinkedIn links in the student assistants list', async () => {
+    await renderAbout()
+
+    const assistants = within(
+      screen.getByRole('list', { name: 'Student Assistants' }),
+    )
+
+    expect(
+      assistants.getByRole('link', { name: 'Wasim Khatabe (LinkedIn)' }),
+    ).toHaveAttribute(
+      'href',
+      'https://de.linkedin.com/in/wasim-khatabe-895b821a0',
+    )
+    expect(
+      assistants.getByRole('link', {
+        name: 'Ekaterine Gogokhia (ORACC project)',
+      }),
+    ).toHaveAttribute(
+      'href',
+      'https://oracc.museum.upenn.edu/asbp/RLAsb/project/index.html',
+    )
+    expect(
+      assistants.getByText('Alexander Kudriavtcev (until 2021)'),
+    ).toBeVisible()
+    expect(
+      assistants.queryByRole('link', { name: /Alexander Kudriavtcev/ }),
+    ).not.toBeInTheDocument()
+  })
+
   test('updates tab when activeTab prop changes', async () => {
     const view = render(
       <MemoryRouter>
