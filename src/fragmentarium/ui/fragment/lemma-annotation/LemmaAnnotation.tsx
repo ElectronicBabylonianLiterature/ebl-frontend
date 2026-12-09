@@ -21,6 +21,7 @@ import LemmaEditorModal from 'fragmentarium/ui/fragment/lemma-annotation/LemmaEd
 import Word from 'dictionary/domain/Word'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import {
+  LemmaSaveNeedsReload,
   SaveLemmaAnnotations,
   saveLemmaAnnotations,
 } from 'fragmentarium/ui/fragment/lemma-annotation/saveLemmaAnnotations'
@@ -142,6 +143,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
   }
 
   autofillLemmas(): void {
+    if (this.operationError instanceof LemmaSaveNeedsReload) return
     this.operationError = null
     this.setState({ process: 'loadingLemmas' })
     this.fragmentService
@@ -166,6 +168,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
   }
 
   saveUpdates = (): void => {
+    if (this.operationError instanceof LemmaSaveNeedsReload) return
     this.operationError = null
     this.setState({ process: 'saving' })
     saveLemmaAnnotations(this.tokens, this.updateAnnotation)
@@ -225,6 +228,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
               wordService={this.wordService}
               process={this.state.process}
               isDirty={this.isDirty()}
+              needsReload={this.operationError instanceof LemmaSaveNeedsReload}
               {...this.editHandlers}
               {...this.selectionHandlers}
             />

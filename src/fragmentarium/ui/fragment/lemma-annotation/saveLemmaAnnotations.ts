@@ -1,4 +1,5 @@
 import _ from 'lodash'
+import { ApiError } from 'http/ApiClient'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import EditableToken from 'fragmentarium/ui/fragment/linguistic-annotation/EditableToken'
 
@@ -8,6 +9,8 @@ export type SaveLemmaAnnotations = (
   annotations: LineLemmaAnnotations,
   onPersisted?: () => void,
 ) => Promise<Fragment>
+
+export class LemmaSaveNeedsReload extends Error {}
 
 export async function saveLemmaAnnotations(
   tokens: readonly EditableToken[],
@@ -33,10 +36,21 @@ export async function saveLemmaAnnotations(
     })
   } catch (error) {
     if (acknowledged) {
-      throw new Error(
+      throw new LemmaSaveNeedsReload(
         'Lemmatization was saved, but refreshing failed. Reload the tablet before retrying.',
       )
     }
-    throw error
+    if (
+      error instanceof ApiError &&
+      error.status !== undefined &&
+      error.status >= 400 &&
+      error.status < 500 &&
+      error.status !== 408
+    ) {
+      throw error
+    }
+    throw new LemmaSaveNeedsReload(
+      'The lemmatization save could not be confirmed. Reload the tablet before retrying.',
+    )
   }
 }

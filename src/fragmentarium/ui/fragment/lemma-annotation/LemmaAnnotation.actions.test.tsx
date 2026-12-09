@@ -9,6 +9,7 @@ import EditableToken from 'fragmentarium/ui/fragment/linguistic-annotation/Edita
 import WordService from 'dictionary/application/WordService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { Fragment } from 'fragmentarium/domain/fragment'
+import { ApiError } from 'http/ApiClient'
 import { wordFactory } from 'test-support/word-fixtures'
 import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import {
@@ -169,7 +170,7 @@ it('refreshes both visible occurrences after repeated corrections without discar
 })
 
 it('retains pending annotations and enables retry after a save rejects', async () => {
-  updateAnnotation.mockRejectedValueOnce(new Error('Save failed'))
+  updateAnnotation.mockRejectedValueOnce(new ApiError('Save failed', {}, 400))
   renderAnnotation()
   await lemmatizeActiveToken()
   await userEvent.click(screen.getByLabelText('save-updates'))
@@ -197,4 +198,29 @@ it('reports a committed save separately from a failed response refresh', async (
     ),
   ).toBeVisible()
   expect(editableTokens[0].isDirty).toBe(true)
+  expect(screen.getByLabelText('save-updates')).toBeDisabled()
+  act(() => annotationRef.current?.saveUpdates())
+  expect(updateAnnotation).toHaveBeenCalledTimes(1)
 })
+
+it.each([
+  new TypeError('Network response lost'),
+  new ApiError('Request timed out', {}, 408),
+  new ApiError('Refresh failed', {}, 500),
+])(
+  'requires a reload when the save outcome is uncertain (%s)',
+  async (error) => {
+    updateAnnotation.mockRejectedValueOnce(error)
+    renderAnnotation()
+    await lemmatizeActiveToken()
+    await userEvent.click(screen.getByLabelText('save-updates'))
+
+    expect(
+      await screen.findByText(
+        'The lemmatization save could not be confirmed. Reload the tablet before retrying.',
+      ),
+    ).toBeVisible()
+    expect(screen.getByLabelText('save-updates')).toBeDisabled()
+    expect(editableTokens[0].isDirty).toBe(true)
+  },
+)

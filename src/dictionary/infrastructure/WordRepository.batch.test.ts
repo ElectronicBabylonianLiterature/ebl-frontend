@@ -112,3 +112,22 @@ it('splits GET requests by encoded URL length as well as ID count', async () => 
     paths.flatMap((path) => decodeURIComponent(path.split('=')[1]).split(',')),
   ).toEqual(ids)
 })
+
+it('does not request another GET chunk after cancellation', async () => {
+  const ids = Array.from({ length: 205 }, (_, i) => `N${i}`)
+  const controller = new AbortController()
+  const { promise, resolve } = Promise.withResolvers<[]>()
+  apiClient.fetchJson.mockReturnValueOnce(promise)
+
+  const lookup = repository.findAll(ids, controller.signal)
+  controller.abort()
+  resolve([])
+
+  await expect(lookup).rejects.toMatchObject({ name: 'AbortError' })
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(1)
+  expect(apiClient.fetchJson).toHaveBeenCalledWith(
+    `/words?lemmas=${encodeURIComponent(ids.slice(0, 100).join(','))}`,
+    false,
+    controller.signal,
+  )
+})

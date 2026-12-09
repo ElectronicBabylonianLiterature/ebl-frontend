@@ -29,6 +29,7 @@ export default function LemmaEditorModal({
   title,
   process,
   isDirty,
+  needsReload = false,
   wordService,
   ...callbacks
 }: {
@@ -36,15 +37,16 @@ export default function LemmaEditorModal({
   title: string
   process: keyof typeof annotationProcesses | null
   isDirty: boolean
+  needsReload?: boolean
   wordService: WordService
 } & Callbacks): JSX.Element {
   const [showProperNamePanel, setShowProperNamePanel] = useState(false)
-  const [correctingWord, setCorrectingWord] = useState<Word | null>(null)
+  const [correction, setCorrection] = useState<{ word: Word } | null>(null)
   const session = useContext(SessionContext)
 
   useEffect(() => {
     setShowProperNamePanel(false)
-    setCorrectingWord(null)
+    setCorrection(null)
   }, [token?.indexInText])
 
   const isProcessing = process !== null
@@ -113,7 +115,7 @@ export default function LemmaEditorModal({
             variant="link"
             size="sm"
             disabled={isProcessing}
-            onClick={() => setCorrectingWord(word)}
+            onClick={() => setCorrection({ word })}
           >
             Correct personal name {word.lemma[0]}
           </Button>
@@ -133,7 +135,7 @@ export default function LemmaEditorModal({
   const autofillButton = (
     <Button
       variant="outline-primary"
-      disabled={isProcessing || isDirty}
+      disabled={isProcessing || isDirty || needsReload}
       onClick={callbacks.autofillLemmas}
       aria-label="autofill-lemmas"
     >
@@ -158,7 +160,7 @@ export default function LemmaEditorModal({
   const saveButton = (
     <Button
       variant="primary"
-      disabled={isProcessing || !isDirty}
+      disabled={isProcessing || !isDirty || needsReload}
       onClick={callbacks.saveUpdates}
       aria-label="save-updates"
     >
@@ -178,7 +180,7 @@ export default function LemmaEditorModal({
 
   const footer = token ? (
     <div className="border-top p-3 d-flex justify-content-between lemmatizer__editor__footer">
-      {!showProperNamePanel && !correctingWord && (
+      {!showProperNamePanel && !correction && (
         <>
           {autofillButton}
           {saveButton}
@@ -192,17 +194,19 @@ export default function LemmaEditorModal({
       <div className="lemmatizer__modal">
         <div className="border rounded">
           {header}
-          {!showProperNamePanel && !correctingWord && body}
+          {!showProperNamePanel && !correction && body}
           {properNounCreationPanel}
-          {correctingWord && (
+          {correction && (
             <ProperNounCorrectionPanel
-              key={correctingWord._id}
-              word={correctingWord}
+              key={correction.word._id}
+              word={correction.word}
               wordService={wordService}
-              onClose={() => setCorrectingWord(null)}
+              onClose={() => setCorrection(null)}
               onCorrected={(word) => {
                 callbacks.onProperNounCorrected?.(word)
-                setCorrectingWord(null)
+                setCorrection((current) =>
+                  current === correction ? null : current,
+                )
               }}
             />
           )}
