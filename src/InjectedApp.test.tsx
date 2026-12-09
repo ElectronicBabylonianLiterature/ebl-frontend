@@ -132,7 +132,7 @@ describe('InjectedApp', () => {
 
     const getCacheScope = getCacheScopeResolverFromFragmentServiceConstructor()
 
-    expect(getCacheScope()).toBe('authenticated:["auth0|subject-a","guest"]')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-a","guest",0]')
   })
 
   test('uses subject cache scope when profile names are empty', () => {
@@ -147,7 +147,7 @@ describe('InjectedApp', () => {
 
     const getCacheScope = getCacheScopeResolverFromFragmentServiceConstructor()
 
-    expect(getCacheScope()).toBe('authenticated:["auth0|subject-b","guest"]')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-b","guest",0]')
   })
 
   test('uses uncacheable authenticated scope when no identifier is available', () => {
@@ -198,12 +198,12 @@ describe('InjectedApp', () => {
 
     const getCacheScope = getCacheScopeResolverFromFragmentServiceConstructor()
 
-    expect(getCacheScope()).toBe('authenticated:["auth0|subject-a","guest"]')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-a","guest",0]')
     mockAuthService.getUser.mockReturnValue({
       sub: 'auth0|subject-b',
     })
 
-    expect(getCacheScope()).toBe('authenticated:["auth0|subject-b","guest"]')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-b","guest",0]')
   })
 })
 
