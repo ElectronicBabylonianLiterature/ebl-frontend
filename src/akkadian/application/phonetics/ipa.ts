@@ -42,7 +42,7 @@ export function transcriptionToIpa(
     options.isPharyngealized ?? false,
   )
   const ipa = Object.entries(map).reduce(
-    (prev, entry) => prev.replace(...entry),
+    (prev, [from, to]) => prev.replaceAll(from, to),
     transcription,
   )
   return options.isStressed ? `ˈ${ipa}` : ipa
