@@ -71,3 +71,48 @@ export function SealLinks({
     </>
   )
 }
+
+const babmedBaseUrl = 'https://www.geschkult.fu-berlin.de/e/babmed/Corpora/'
+
+function BabMedLink({
+  path,
+  label,
+}: {
+  path: string
+  label: string
+}): JSX.Element {
+  return (
+    <ExternalLink
+      href={`${babmedBaseUrl}${path}/index.html`}
+      aria-label={`BabMed text ${label}`}
+    >
+      {label}
+    </ExternalLink>
+  )
+}
+
+export function BabMedLinks({
+  paths,
+  museumNumber,
+}: {
+  paths: readonly string[]
+  museumNumber: string
+}): JSX.Element {
+  return (
+    <>
+      {'BabMed ('}
+      {paths.map((path, index) => (
+        <Fragment key={index}>
+          {index !== 0 && ', '}
+          <BabMedLink
+            path={path}
+            label={
+              paths.length > 1 ? `${museumNumber} [${index + 1}]` : museumNumber
+            }
+          />
+        </Fragment>
+      ))}
+      {')'}
+    </>
+  )
+}
