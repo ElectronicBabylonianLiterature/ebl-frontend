@@ -34,6 +34,28 @@ A separate Chrome check held chapter display responses until after navigating fr
 
 Real Auth0 adapter tests with fixture tokens verified that removing an OAuth scope alongside unchanged permissions cleared completed queries and mounted examples in search and Dictionary results. Further cases covered permission removal, idle expiry and narrow-to-broad-to-narrow transitions during an outstanding search. These checks used local tokens and simulated transport.
 
+## Final desktop and mobile recheck
+
+After the authorization and hidden-preview corrections at `2cf80c86`, a new
+control, candidate, candidate, control sequence used the same local API. The
+following test-only integration commit preserves that application code.
+
+| Complete workflow metric | Control | Corrected candidate |
+| --- | ---: | ---: |
+| API requests | 33 / 33 | 20 / 20 |
+| Main / supporting requests per run | 10 / 23 | 6 / 14 |
+| Repeated URLs / aborted requests per run | 2 / 3 | 1 / 2 |
+| Completed API response bytes per run | 5,130,401 | 4,480,000 |
+| First useful Library preview, ms | 4,071 / 3,872 | 3,811 / 3,995 |
+| Corpus summary on activation, ms | 320 / 322 | 939 / 939 |
+| First useful Corpus result, ms | 663 / 1,174 | 948 / 946 |
+| Back to abandoned search, ms | 770 / 761 | 4,844 / 4,350 |
+| Forward to completed search, ms | 690 / 677 | 645 / 645 |
+| Last observed completed API response, ms from workflow start | 14,088 / 14,212 | 16,180 / 15,716 |
+
+All expected result summaries matched. The mobile deep link, tab focus,
+pagination and history checks also passed on the corrected candidate.
+
 ## Reproduction
 
 Use an isolated representative backend listening on 127.0.0.1:8001. Set the frontend's REACT_APP_DICTIONARY_API_URL to that origin before starting the Dev Container development server. Run each script from an environment with Playwright's chromium API and Chrome available. PLAYWRIGHT_CORE can specify the installed playwright-core package and CHROME_EXECUTABLE the Chrome executable. The scripts allow requests only to the frontend origin and the loopback API.
