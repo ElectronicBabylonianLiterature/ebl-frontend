@@ -191,3 +191,5 @@ export default class MemorySession implements Session {
     return this.scopes.has(scope)
   }
 }
+
+export const expiredSession = new MemorySession([])

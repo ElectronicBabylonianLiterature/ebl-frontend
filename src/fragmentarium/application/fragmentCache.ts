@@ -1,8 +1,7 @@
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import { QueryResult } from 'query/QueryResult'
-import { hasPrefetchableFullFragment } from 'query/queryItemRenderReady'
-import fragmentPreviewLookup from 'query/fragmentPreviewLookup'
+import { storePrefetchedFragment } from 'fragmentarium/application/fragmentPrefetch'
 import getOrFetchAbortableCachedValue, {
   AbortableRequest,
 } from 'common/utils/getOrFetchAbortableCachedValue'
@@ -27,9 +26,6 @@ export const maximumCachedThumbnails = 250
 export const maximumCachedProvenanceRecords = 250
 export const maximumCachedProvenanceChildren = 250
 export const maximumCachedQueryResults = 250
-const prefetchedFragmentLinesToShow = 3
-
-type QueryItemWithPrefetchedFragment = QueryResult['items'][number]
 
 export class FragmentCache {
   private readonly scoped: ScopedCache
@@ -207,7 +203,7 @@ export class FragmentCache {
   storePrefetchedFragments(queryResult: QueryResult): void {
     this.prefetchedFragments.clear()
     queryResult.items.forEach((queryItem) =>
-      this.storePrefetchedFragment(queryItem),
+      storePrefetchedFragment(this.prefetchedFragments, queryItem),
     )
   }
 
@@ -227,28 +223,5 @@ export class FragmentCache {
     maximumCacheSize: number,
   ): void {
     this.scoped.trimCache(cache, maximumCacheSize)
-  }
-
-  private storePrefetchedFragment(
-    queryItem: QueryItemWithPrefetchedFragment,
-  ): void {
-    if (!hasPrefetchableFullFragment(queryItem)) {
-      return
-    }
-
-    const prefetchedFragment = queryItem.fragment
-    const { lines, excludeLines } = fragmentPreviewLookup(
-      queryItem.matchingLines,
-      prefetchedFragmentLinesToShow,
-    )
-
-    this.prefetchedFragments.set(
-      fragmentKey(queryItem.museumNumber, lines, excludeLines),
-      prefetchedFragment,
-    )
-    this.prefetchedFragments.set(
-      fragmentKey(queryItem.museumNumber),
-      prefetchedFragment,
-    )
   }
 }

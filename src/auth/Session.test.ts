@@ -13,10 +13,12 @@ describe('GuestSession', () => {
     expect(guestSession.isAllowedToWriteBibliography()).toBe(false)
     expect(guestSession.isAllowedToReadTexts()).toBe(true)
     expect(guestSession.isAllowedToWriteTexts()).toBe(false)
+    expect(guestSession.isAllowedToCreateProperNouns()).toBe(false)
     expect(guestSession.hasBetaAccess()).toBe(false)
     expect(guestSession.isAllowedToReadRealia()).toBe(false)
     expect(guestSession.isAllowedToReadMesZlKap2()).toBe(false)
     expect(guestSession.isGuestSession()).toBe(true)
+    expect(new MemorySession([]).isGuestSession()).toBe(false)
   })
 
   test('allows folio access only when folio is open', () => {

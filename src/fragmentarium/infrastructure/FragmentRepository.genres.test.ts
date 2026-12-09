@@ -1,5 +1,19 @@
 import FragmentRepository from 'fragmentarium/infrastructure/FragmentRepository'
 
+it('passes the caller signal to the public period lookup', async () => {
+  const fetchJson = jest.fn().mockResolvedValue(['Old Babylonian'])
+  const repository = new FragmentRepository({
+    fetchJson,
+    postJson: jest.fn(),
+    fetchBlob: jest.fn(),
+  })
+  const { signal } = new AbortController()
+  await expect(repository.fetchPeriods(signal)).resolves.toEqual([
+    'Old Babylonian',
+  ])
+  expect(fetchJson).toHaveBeenCalledWith('/periods', false, signal)
+})
+
 it('shares the public genre lookup with prefetch and subsequent callers', async () => {
   const genres = [['ARCHIVAL']]
   const fetchJson = jest.fn().mockResolvedValue(genres)

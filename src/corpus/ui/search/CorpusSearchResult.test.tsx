@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { CorpusSearchResult } from 'corpus/ui/search/CorpusSearchResult'
 import TextService from 'corpus/application/TextService'
@@ -222,42 +222,4 @@ it('does not fetch a full chapter when a result has no valid match pairs', async
     await screen.findByText(/Matching lines are unavailable for/),
   ).toBeVisible()
   expect(textService.findChapterDisplay).not.toHaveBeenCalled()
-})
-
-it('cancels a pending display when the tab is hidden without starting score requests', async () => {
-  const chapter = chapterDisplayFactory.build({ textName: 'Delayed chapter' })
-  textService.query.mockResolvedValue({
-    items: [itemOf(chapter)],
-    matchCountTotal: 1,
-  })
-  let finish!: (value: typeof chapter) => void
-  textService.findChapterDisplay.mockReturnValueOnce(
-    new Promise((resolve) => {
-      finish = resolve
-    }),
-  )
-  const panel = (active: boolean) => (
-    <MemoryRouter>
-      <CorpusSearchResult
-        active={active}
-        textService={textService}
-        corpusQuery={{ lemmas: 'kur' }}
-      />
-    </MemoryRouter>
-  )
-  const view = render(panel(true))
-  await waitFor(() =>
-    expect(textService.findChapterDisplay).toHaveBeenCalledTimes(1),
-  )
-  const signal = textService.findChapterDisplay.mock.calls[0][3]
-  view.rerender(panel(false))
-  expect(signal?.aborted).toBe(true)
-  await act(async () => {
-    finish(chapter)
-  })
-  expect(textService.findChapterLine).not.toHaveBeenCalled()
-  view.rerender(panel(true))
-  expect(await screen.findByText('Delayed chapter')).toBeVisible()
-  expect(textService.findChapterDisplay).toHaveBeenCalledTimes(2)
-  expect(textService.query).toHaveBeenCalledTimes(1)
 })

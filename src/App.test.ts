@@ -4,6 +4,22 @@ import { statisticsFactory } from 'test-support/fragment-data-fixtures'
 import { tabIds as aboutTabIds } from 'about/ui/about'
 import { tabIds as toolsTabIds } from 'router/Tools'
 
+test('the application can initialize without analytics configuration', () => {
+  const trackingId = process.env.REACT_APP_GA_TRACKING_ID
+  delete process.env.REACT_APP_GA_TRACKING_ID
+  try {
+    jest.isolateModules(() => {
+      const analytics = jest.requireActual('react-ga4').default
+      const initialize = jest.spyOn(analytics, 'initialize')
+      jest.requireActual('App')
+      expect(initialize).not.toHaveBeenCalled()
+    })
+  } finally {
+    if (trackingId !== undefined)
+      process.env.REACT_APP_GA_TRACKING_ID = trackingId
+  }
+})
+
 test.each([
   '/',
   '/bibliography',

@@ -1,5 +1,5 @@
 import { Auth0Client } from '@auth0/auth0-spa-js'
-import MemorySession, { Session, guestSession } from 'auth/Session'
+import { Session, expiredSession, guestSession } from 'auth/Session'
 import { readTokenSession } from 'auth/tokenSession'
 import { AuthenticationService, User } from 'auth/Auth'
 
@@ -15,8 +15,6 @@ export type Auth0ClientApi = Pick<
 >
 
 export type RedirectAppState = { targetUrl?: string }
-
-const expiredSession = new MemorySession([])
 
 export default class Auth0AuthenticationService implements AuthenticationService {
   private readonly auth0Client: Auth0ClientApi
@@ -49,8 +47,9 @@ export default class Auth0AuthenticationService implements AuthenticationService
     this._isAuthenticated = isAuthenticated
   }
   login(): void {
+    const { pathname, search, hash } = window.location
     this.auth0Client.loginWithRedirect({
-      appState: { targetUrl: window.location.pathname },
+      appState: { targetUrl: pathname + search + hash },
     })
   }
   async logout(): Promise<void> {
@@ -82,7 +81,8 @@ export default class Auth0AuthenticationService implements AuthenticationService
   private updateSession(session: Session, expiresAt?: number): void {
     const changed =
       this.session.permissionKey !== session.permissionKey ||
-      this.getSession().permissionKey !== session.permissionKey
+      this.getSession().permissionKey !== session.permissionKey ||
+      (this.session === expiredSession) !== (session === expiredSession)
     if (changed) {
       this.session = session
       this.revision++
@@ -102,7 +102,6 @@ export default class Auth0AuthenticationService implements AuthenticationService
           return
         }
         this.updateSession(expiredSession)
-        // Remove expired results even if every subsequent query would hit the cache.
         void this.getAccessToken().catch(() => undefined)
       },
       Math.min(Math.max(0, this.expiresAt - Date.now()), 2147483647),

@@ -37,7 +37,6 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
     const [error, setError] = useState<Error | null>(null)
     const [retryCount, setRetryCount] = useState(0)
     const requestSequence = useRef(0)
-    // Keep completed, keyed search panels mounted with their expansion state.
     const active = React.useContext(DataLoadingContext)
     const load = active || data !== null
 

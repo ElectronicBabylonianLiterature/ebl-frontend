@@ -23,7 +23,6 @@ function getTokenSession({ permissions, scope }: DecodedAccessToken): Session {
   const claims = Array.isArray(permissions)
     ? permissions.filter((permission) => typeof permission === 'string')
     : undefined
-  // The UI historically prefers permissions. API access also includes OAuth scopes.
   const uiScopes = claims ?? (scopes.length ? scopes : BASIC_GUEST_PERMISSIONS)
   return new MemorySession(uiScopes, [...scopes, ...(claims ?? [])])
 }

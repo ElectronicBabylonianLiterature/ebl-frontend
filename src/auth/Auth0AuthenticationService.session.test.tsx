@@ -87,12 +87,10 @@ describe('Auth0AuthenticationService session', () => {
   })
 
   describe('login', () => {
-    test('calls loginWithRedirect with current pathname', () => {
-      const originalPathname = window.location.pathname
-      Object.defineProperty(window, 'location', {
-        value: { pathname: '/test-path' },
-        writable: true,
-      })
+    test('preserves the query, page and tab when signing in again', () => {
+      const originalUrl = window.location.href
+      const searchUrl = '/library/search/?lemmas=ina+I&paginationIndex=2#corpus'
+      window.history.replaceState(null, '', searchUrl)
 
       authService = new Auth0AuthenticationService(
         mockAuth0Client,
@@ -105,13 +103,10 @@ describe('Auth0AuthenticationService session', () => {
       authService.login()
 
       expect(mockAuth0Client.loginWithRedirect).toHaveBeenCalledWith({
-        appState: { targetUrl: '/test-path' },
+        appState: { targetUrl: searchUrl },
       })
 
-      Object.defineProperty(window, 'location', {
-        value: { pathname: originalPathname },
-        writable: true,
-      })
+      window.history.replaceState(null, '', originalUrl)
     })
   })
 

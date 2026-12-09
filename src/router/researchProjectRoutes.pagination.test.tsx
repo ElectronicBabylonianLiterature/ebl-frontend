@@ -1,17 +1,8 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import LocationDisplay from 'test-support/LocationDisplay'
-import { Switch } from 'router/compat'
-import SessionContext from 'auth/SessionContext'
-import MemorySession from 'auth/Session'
-import ResearchProjectRoutes from 'router/researchProjectRoutes'
+import { renderProjectSearch } from 'router/searchRoutes.testSupport'
 import FragmentService from 'fragmentarium/application/FragmentService'
-import FragmentSearchService from 'fragmentarium/application/FragmentSearchService'
-import BibliographyService from 'bibliography/application/BibliographyService'
-import WordService from 'dictionary/application/WordService'
-import DossiersService from 'dossiers/application/DossiersService'
 import { QueryItem, QueryResult } from 'query/QueryResult'
 import { FragmentQuery } from 'query/FragmentQuery'
 
@@ -47,42 +38,8 @@ function buildQueryResult(query: FragmentQuery): QueryResult {
   }
 }
 
-function renderRoutes(initialEntry: string): jest.Mocked<FragmentService> {
-  const fragmentService = {
-    query: jest.fn((query: FragmentQuery) =>
-      Promise.resolve(buildQueryResult(query)),
-    ),
-    find: jest.fn(),
-    fetchPeriods: jest.fn().mockResolvedValue([]),
-    fetchGenres: jest.fn().mockResolvedValue([]),
-    fetchProvenances: jest.fn().mockResolvedValue([]),
-  } as unknown as jest.Mocked<FragmentService>
-  const dossiersService = {
-    fetchFilteredDossiers: jest.fn().mockResolvedValue([]),
-  } as unknown as jest.Mocked<DossiersService>
-  const wordService = {
-    findAll: jest.fn().mockResolvedValue([]),
-  } as unknown as jest.Mocked<WordService>
-
-  render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <SessionContext.Provider value={new MemorySession(['read:fragments'])}>
-        <LocationDisplay />
-        <Switch>
-          {ResearchProjectRoutes({
-            sitemap: false,
-            fragmentService,
-            fragmentSearchService: {} as FragmentSearchService,
-            wordService,
-            bibliographyService: {} as BibliographyService,
-            dossiersService,
-          })}
-        </Switch>
-      </SessionContext.Provider>
-    </MemoryRouter>,
-  )
-
-  return fragmentService
+function renderRoutes(initialEntry: string): FragmentService {
+  return renderProjectSearch(initialEntry, buildQueryResult)
 }
 
 describe('ResearchProjectRoutes search pagination', () => {

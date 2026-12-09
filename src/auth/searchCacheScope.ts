@@ -23,8 +23,12 @@ export default function getSearchCacheScope(
         ])
       )
   } catch {
-    // Incomplete authenticated sessions cannot safely share cached reads.
+    return uncacheableScope()
   }
+  return uncacheableScope()
+}
+
+function uncacheableScope(): string {
   return `authenticated:uncacheable-session:${++uncacheableSession}`
 }
 

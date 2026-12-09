@@ -1,3 +1,5 @@
+import React from 'react'
+import { DataLoadingContext } from 'http/withData'
 import {
   act,
   renderHook,
@@ -22,7 +24,7 @@ const pairs = [
   { line: 1, variant: 0 },
 ]
 
-function renderMatchesHook(): {
+function renderMatchesHook(active = () => true): {
   initialChapter: ChapterDisplay
   view: RenderHookResult<ReturnType<typeof useCorpusChapterMatches>, void>
 } {
@@ -36,12 +38,37 @@ function renderMatchesHook(): {
         1,
         textService,
       ),
+    {
+      wrapper: ({ children }) => (
+        <DataLoadingContext.Provider value={active()}>
+          {children}
+        </DataLoadingContext.Provider>
+      ),
+    },
   )
   return { initialChapter, view }
 }
 
 beforeEach(() => {
   textService.findChapterDisplay.mockReset()
+})
+
+it('aborts a pending expansion when the tab becomes hidden', async () => {
+  let active = true
+  const pending = deferred<ChapterDisplay>()
+  textService.findChapterDisplay.mockReturnValueOnce(pending.promise)
+  const { view } = renderMatchesHook(() => active)
+  act(() => view.result.current.showMore())
+  const signal = textService.findChapterDisplay.mock.calls[0][3]
+  active = false
+  view.rerender()
+  expect(signal?.aborted).toBe(true)
+  await act(async () => pending.resolve(chapterWithPairs([[0, 2]])))
+  expect(view.result.current).toMatchObject({
+    loading: false,
+    expanded: false,
+    loadedPairs: 1,
+  })
 })
 
 it('ignores another public showMore call while loading and fetches no empty batch after completion', async () => {
