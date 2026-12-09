@@ -57,12 +57,15 @@ describe('FragmentariumRoutes library search pagination', () => {
     const view = renderRoutes('/library/search/?number=000123')
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      number: '000123',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        number: '000123',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('direct navigation to paginationIndex=2 sends offset 100 without normalizing search values', async () => {
@@ -71,13 +74,16 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      number: '000123',
-      genre: 'CANONICAL:Technical:Astronomy:Astronomical Diaries',
-      limit: 51,
-      offset: 100,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        number: '000123',
+        genre: 'CANONICAL:Technical:Astronomy:Astronomical Diaries',
+        limit: 51,
+        offset: 100,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it.each(['abc', '-5', '1.5'])(
@@ -88,12 +94,15 @@ describe('FragmentariumRoutes library search pagination', () => {
       )
 
       expect(await screen.findByText('K.1')).toBeInTheDocument()
-      expect(view.query).toHaveBeenCalledWith({
-        number: 'K.1',
-        limit: 51,
-        offset: 0,
-        count: 'exact',
-      })
+      expect(view.query).toHaveBeenCalledWith(
+        {
+          number: 'K.1',
+          limit: 51,
+          offset: 0,
+          count: 'exact',
+        },
+        expect.any(AbortSignal),
+      )
     },
   )
 
@@ -101,24 +110,30 @@ describe('FragmentariumRoutes library search pagination', () => {
     const view = renderRoutes('/library/search/?transliteration=kur')
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      transliteration: 'kur',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        transliteration: 'kur',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('requests exact counts for lemma line searches', async () => {
     const view = renderRoutes('/library/search/?lemmas=kur')
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      lemmas: 'kur',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        lemmas: 'kur',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('overfetches line searches by one item while offsetting by the visible page size', async () => {
@@ -127,12 +142,15 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.51')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      transliteration: 'kur',
-      limit: 26,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        transliteration: 'kur',
+        limit: 26,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('uses a validated URL result size without fetching every result', async () => {
@@ -141,12 +159,15 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      number: '000123',
-      limit: 101,
-      offset: 100,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        number: '000123',
+        limit: 101,
+        offset: 100,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('uses URL page changes to request the next server page', async () => {
@@ -155,12 +176,15 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.51')).toBeInTheDocument()
-    expect(view.query).toHaveBeenLastCalledWith({
-      number: '000123',
-      limit: 51,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenLastCalledWith(
+      {
+        number: '000123',
+        limit: 51,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
 
     await userEvent.click(screen.getAllByText('Next')[0])
 
@@ -170,12 +194,15 @@ describe('FragmentariumRoutes library search pagination', () => {
       )
     })
     expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(view.query).toHaveBeenLastCalledWith({
-      number: '000123',
-      limit: 51,
-      offset: 100,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenLastCalledWith(
+      {
+        number: '000123',
+        limit: 51,
+        offset: 100,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it.each(['paginationIndex', 'pagination%49ndex'])(
@@ -199,13 +226,16 @@ describe('FragmentariumRoutes library search pagination', () => {
         'number=000123&genre=CANONICAL%3ATechnical&paginationIndex=4',
       )
       expect(screen.getByTestId('location')).toHaveTextContent('#library')
-      expect(view.query).toHaveBeenLastCalledWith({
-        number: '000123',
-        genre: 'CANONICAL:Technical',
-        limit: 51,
-        offset: 200,
-        count: 'exact',
-      })
+      expect(view.query).toHaveBeenLastCalledWith(
+        {
+          number: '000123',
+          genre: 'CANONICAL:Technical',
+          limit: 51,
+          offset: 200,
+          count: 'exact',
+        },
+        expect.any(AbortSignal),
+      )
       expect(view.query).toHaveBeenCalledTimes(2)
     },
   )

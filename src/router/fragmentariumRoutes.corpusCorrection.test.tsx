@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { Switch } from 'router/compat'
 import SessionContext from 'auth/SessionContext'
@@ -27,7 +28,7 @@ it.each([
   { tab: 'Corpus', hash: '#corpus', page: 99, offsets: [2475, 25] },
   { tab: 'Library', hash: '#library', page: 1, offsets: [25] },
 ])(
-  'keeps $tab active while validating Corpus page $page on the shared route',
+  'validates Corpus page $page on activation from the $tab deep link',
   async ({ tab, hash, page, offsets }) => {
     const services = getServices()
     jest.spyOn(services.fragmentService, 'query').mockResolvedValue({
@@ -72,14 +73,24 @@ it.each([
       </MemoryRouter>,
     )
 
+    expect(screen.getByRole('tab', { name: tab, selected: true })).toBeVisible()
+    if (tab === 'Library') {
+      expect(corpusQuery).not.toHaveBeenCalled()
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        `corpusPaginationIndex=${page}&corpusLimit=25#library`,
+      )
+      await userEvent.click(screen.getByRole('tab', { name: 'Corpus' }))
+    }
     expect(
       await screen.findByText(
         'Found 1 matching line variant in 26 chapters. Showing chapters 26-26 of 26',
       ),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: tab, selected: true })).toBeVisible()
+    ).toBeVisible()
+    expect(
+      screen.getByRole('tab', { name: 'Corpus', selected: true }),
+    ).toBeVisible()
     expect(screen.getByTestId('location')).toHaveTextContent(
-      `transliteration=kur&paginationIndex=0&limit=100&corpusPaginationIndex=1&corpusLimit=25${hash}`,
+      'transliteration=kur&paginationIndex=0&limit=100&corpusPaginationIndex=1&corpusLimit=25#corpus',
     )
     expect(corpusQuery.mock.calls.map(([query]) => query.offset)).toEqual(
       offsets,

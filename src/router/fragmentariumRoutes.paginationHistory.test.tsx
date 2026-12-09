@@ -90,11 +90,15 @@ describe('FragmentariumRoutes out-of-range pagination history', () => {
       exactly(lastPageLocation),
     )
     expect(query).toHaveBeenCalledTimes(5)
-    expect(query).toHaveBeenNthCalledWith(4, {
-      number: 'K.1',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(query).toHaveBeenNthCalledWith(
+      4,
+      {
+        number: 'K.1',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 })
