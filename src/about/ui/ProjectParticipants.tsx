@@ -52,6 +52,7 @@ const developers: readonly Participant[] = [
   {
     name: 'Farhan Abdulla',
     href: 'https://github.com/Fabdulla1',
+    detail: ' (since 01.2026)',
   },
 ]
 
