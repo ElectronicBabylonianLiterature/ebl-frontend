@@ -181,8 +181,11 @@
     li
         scroll-margin-top: 4rem
 
-        &:focus
-            outline: none
+        &:focus,
+        &:target
+            outline: 2px solid $ebl-color-brand-primary
+            outline-offset: 3px
+            border-radius: 0.5rem
 
     display: grid
     grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr))
@@ -228,6 +231,11 @@
     strong
         font-size: 0.95rem
         color: $ebl-color-text-primary
+
+.SignPage__fossey-dynasty
+    font-size: 0.75rem
+    font-weight: 600
+    color: $ebl-color-brand-primary
 
 .SignPage__fossey-muted
     color: $ebl-color-text-secondary

@@ -41,8 +41,23 @@ test('fosseyDynasties gives the first form of each dynasty in chronological orde
       fossey(6, 999999),
     ]),
   ).toEqual([
-    { name: 'Dynasty of Akkad', anchor: 'fossey-dynasty-of-akkad', first: 2 },
-    { name: 'Kassite Dynasty', anchor: 'fossey-kassite-dynasty', first: 1 },
-    { name: 'No king given', anchor: 'fossey-no-king-given', first: 0 },
+    {
+      name: 'Dynasty of Akkad',
+      anchor: 'fossey-dynasty-of-akkad',
+      first: 2,
+      count: 2,
+    },
+    {
+      name: 'Kassite Dynasty',
+      anchor: 'fossey-kassite-dynasty',
+      first: 1,
+      count: 2,
+    },
+    {
+      name: 'No king given',
+      anchor: 'fossey-no-king-given',
+      first: 0,
+      count: 2,
+    },
   ])
 })

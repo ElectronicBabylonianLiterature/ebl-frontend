@@ -236,14 +236,20 @@ describe('with more than three rows of cards', () => {
     expect(screen.getAllByRole('img')).toHaveLength(9)
   })
 
-  test('jumps to the first form of a dynasty, showing hidden cards', async () => {
-    const cards = nineCards().map((card, index) =>
+  const cardsWithKings = (): readonly Fossey[] =>
+    nineCards().map((card, index) =>
       index === 0
         ? card
         : { ...card, king: { orderGlobal: index < 7 ? 1 : 87 } },
     )
-    renderFossey(cards)
-    expect(screen.getAllByRole('img')).toHaveLength(6)
+
+  const cardOf = (label: string): HTMLElement | undefined =>
+    screen
+      .getAllByRole('listitem')
+      .find((item) => within(item).queryByText(label))
+
+  test('lists the dynasties with the number of their forms', () => {
+    renderFossey(cardsWithKings())
     const links = screen.getByRole('navigation', {
       name: 'Fossey forms by dynasty',
     })
@@ -251,16 +257,68 @@ describe('with more than three rows of cards', () => {
       within(links)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Dynasty of Akkad', 'Kassite Dynasty', 'No king given'])
+    ).toEqual([
+      'Dynasty of Akkad (6)',
+      'Kassite Dynasty (2)',
+      'No king given (1)',
+    ])
+  })
 
-    await userEvent.click(screen.getByRole('link', { name: 'Kassite Dynasty' }))
+  test('names the dynasty on its first form', () => {
+    renderFossey(cardsWithKings())
+    expect(
+      within(cardOf('101') as HTMLElement).getByText('Dynasty of Akkad'),
+    ).toBeVisible()
+    expect(
+      within(cardOf('102') as HTMLElement).queryByText('Dynasty of Akkad'),
+    ).not.toBeInTheDocument()
+  })
+
+  test('jumps to the first form of a dynasty, showing hidden cards', async () => {
+    renderFossey(cardsWithKings())
+    expect(screen.getAllByRole('img')).toHaveLength(6)
+
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Kassite Dynasty (2)' }),
+    )
 
     expect(screen.getAllByRole('img')).toHaveLength(9)
-    const first = screen
-      .getAllByRole('listitem')
-      .find((item) => within(item).queryByText('107'))
+    const first = cardOf('107')
     expect(first).toHaveAttribute('id', 'fossey-kassite-dynasty')
     expect(first).toHaveFocus()
+    expect(
+      within(first as HTMLElement).getByText('Kassite Dynasty'),
+    ).toBeVisible()
+  })
+
+  test('lets Show less collapse the cards after a jump', async () => {
+    renderFossey(cardsWithKings())
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Kassite Dynasty (2)' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Show less' }))
+    expect(screen.getAllByRole('img')).toHaveLength(6)
+  })
+
+  test('does not repeat a jump when the cards change', async () => {
+    renderFossey(cardsWithKings())
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Dynasty of Akkad (6)' }),
+    )
+    expect(cardOf('101')).toHaveFocus()
+
+    const showMore = screen.getByRole('button', { name: 'Show more (3 more)' })
+    await userEvent.click(showMore)
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveFocus()
+  })
+
+  test('jumps again when the same link is clicked again', async () => {
+    renderFossey(cardsWithKings())
+    const link = screen.getByRole('link', { name: 'Dynasty of Akkad (6)' })
+    await userEvent.click(link)
+    link.focus()
+    await userEvent.click(link)
+    expect(cardOf('101')).toHaveFocus()
   })
 })
 

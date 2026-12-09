@@ -15,6 +15,7 @@ export interface FosseyDynasty {
   readonly name: string
   readonly anchor: string
   readonly first: number
+  readonly count: number
 }
 
 export const fosseyNoKing = 'No king given'
@@ -28,18 +29,22 @@ function dynastyOf(fossey: Fossey): string | null {
 export function fosseyDynasties(
   fosseys: readonly Fossey[],
 ): readonly FosseyDynasty[] {
-  const firsts = new Map<string | null, number>()
+  const groups = new Map<string | null, { first: number; count: number }>()
   fosseys.forEach((fossey, index) => {
     const dynasty = dynastyOf(fossey)
-    if (!firsts.has(dynasty)) {
-      firsts.set(dynasty, index)
+    const group = groups.get(dynasty)
+    if (group) {
+      group.count += 1
+    } else {
+      groups.set(dynasty, { first: index, count: 1 })
     }
   })
-  return _.sortBy([...firsts.entries()], ([dynasty]) =>
+  return _.sortBy([...groups.entries()], ([dynasty]) =>
     dynasty === null ? Infinity : _.findIndex(Kings, ['dynastyName', dynasty]),
-  ).map(([dynasty, first]) => ({
+  ).map(([dynasty, { first, count }]) => ({
     name: dynasty ?? fosseyNoKing,
     anchor: `fossey-${_.kebabCase(dynasty ?? fosseyNoKing)}`,
     first,
+    count,
   }))
 }

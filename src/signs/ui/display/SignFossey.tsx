@@ -1,4 +1,10 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react'
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import _ from 'lodash'
 import { Button } from 'react-bootstrap'
@@ -69,8 +75,10 @@ function gridColumnCount(element: HTMLElement): number | null {
   return tracks.length > 0 ? tracks.length : null
 }
 
-function useGridColumns(element: HTMLElement | null): number | null {
-  const [columns, setColumns] = useState<number | null>(null)
+function useGridColumns(
+  element: HTMLElement | null,
+): number | null | undefined {
+  const [columns, setColumns] = useState<number | null | undefined>(undefined)
   useLayoutEffect(() => {
     if (element === null) {
       return
@@ -91,7 +99,13 @@ function svgDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
-function FosseyCard({ fossey }: { fossey: Fossey }): JSX.Element {
+function FosseyCard({
+  fossey,
+  dynasty,
+}: {
+  fossey: Fossey
+  dynasty?: string
+}): JSX.Element {
   const label = fosseyLabel(fossey)
   const kingLabel = fossey.king ? fosseyKingLabel(fossey.king) : null
   return (
@@ -100,6 +114,7 @@ function FosseyCard({ fossey }: { fossey: Fossey }): JSX.Element {
         <img src={svgDataUrl(fossey.sign)} alt={`Fossey ${label}`} />
       </div>
       <figcaption className="SignPage__fossey-caption">
+        {dynasty && <span className="SignPage__fossey-dynasty">{dynasty}</span>}
         <span className="SignPage__fossey-number">
           <strong>{label}</strong>
           {fossey.page > 0 && (
@@ -147,7 +162,7 @@ function FosseyDynastyLinks({
                 onJump(dynasty)
               }}
             >
-              {dynasty.name}
+              {dynasty.name} ({dynasty.count})
             </a>
           </li>
         ))}
@@ -163,29 +178,37 @@ function FosseyCards({ fosseys }: { fosseys: readonly Fossey[] }): JSX.Element {
   const navigate = useNavigate()
   const columns = useGridColumns(container)
   const fitting =
-    columns === null
+    columns === null || columns === undefined
       ? fosseys.length
       : Math.min(fosseys.length, columns * fosseyMaxRows)
   const hasMore = fitting < fosseys.length
-  const dynasties = fosseyDynasties(fosseys)
-  const anchors = new Map(dynasties.map(({ first, anchor }) => [first, anchor]))
+  const dynasties = useMemo(() => fosseyDynasties(fosseys), [fosseys])
+  const firsts = new Map(dynasties.map((dynasty) => [dynasty.first, dynasty]))
   const target = dynasties.find(({ anchor }) => location.hash === `#${anchor}`)
-  const targetHidden =
-    target !== undefined && !expanded && target.first >= fitting
+  const handledJump = useRef<string | null>(null)
 
+  // A jump is one navigation (location.key): it opens the hidden cards if it
+  // needs them, then scrolls to and focuses the first form, once. A later
+  // "Show less" or "Show more" does not repeat it; clicking the link again does.
   useEffect(() => {
-    if (targetHidden) {
+    if (
+      target === undefined ||
+      columns === undefined ||
+      handledJump.current === location.key
+    ) {
+      return
+    }
+    if (!expanded && target.first >= fitting) {
       setExpanded(true)
+      return
     }
-  }, [targetHidden])
-
-  useEffect(() => {
-    if (target && !targetHidden) {
-      const element = document.getElementById(target.anchor)
-      element?.scrollIntoView?.({ block: 'start' })
-      element?.focus({ preventScroll: true })
+    const element = document.getElementById(target.anchor)
+    if (element) {
+      handledJump.current = location.key
+      element.scrollIntoView?.({ block: 'start' })
+      element.focus({ preventScroll: true })
     }
-  }, [target, targetHidden, location.key])
+  }, [target, columns, fitting, expanded, location.key])
 
   const jump = (dynasty: FosseyDynasty): void => {
     void navigate(
@@ -211,10 +234,10 @@ function FosseyCards({ fosseys }: { fosseys: readonly Fossey[] }): JSX.Element {
               key={`${fossey.page}-${fossey.number}${fossey.suffix ?? ''}${
                 fossey.isCf ? '-cf' : ''
               }`}
-              id={anchors.get(index)}
-              tabIndex={anchors.has(index) ? -1 : undefined}
+              id={firsts.get(index)?.anchor}
+              tabIndex={firsts.has(index) ? -1 : undefined}
             >
-              <FosseyCard fossey={fossey} />
+              <FosseyCard fossey={fossey} dynasty={firsts.get(index)?.name} />
             </li>
           ))}
       </ul>
