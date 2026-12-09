@@ -147,12 +147,6 @@ export default function AboutProject(
                   (since 03.2022)
                 </li>
                 <li>
-                  <a href="https://de.linkedin.com/in/fabian-simonjetz-8a271b182">
-                    Fabian Simonjetz
-                  </a>{' '}
-                  (since 04.2022)
-                </li>
-                <li>
                   <a href="https://de.linkedin.com/in/farhan-abdulla">
                     Farhan Abdulla
                   </a>
@@ -165,6 +159,12 @@ export default function AboutProject(
                     Jussi Laasonen
                   </a>{' '}
                   (until 04.2022)
+                </li>
+                <li>
+                  <a href="https://de.linkedin.com/in/fabian-simonjetz-8a271b182">
+                    Fabian Simonjetz
+                  </a>{' '}
+                  (joined 04.2022)
                 </li>
               </ul>
             </div>
