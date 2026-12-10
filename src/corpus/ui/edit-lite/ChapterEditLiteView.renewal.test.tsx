@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Auth0AuthenticationService from 'auth/Auth0AuthenticationService'
-import { renewingSession } from 'auth/Session'
+import { renewalFailedSession, renewingSession } from 'auth/Session'
 import {
   createMockAuth0Client,
   unsignedAccessToken,
@@ -17,7 +17,6 @@ import {
   writerSession,
 } from 'corpus/ui/edit-lite/ChapterEditLiteView.testSupport'
 import { unsavedChangesMessage } from 'fragmentarium/ui/edition/beforeUnloadWarning'
-import { deferred } from 'test-support/concurrencyLimiterHelpers'
 
 jest.mock('editor/Editor', () =>
   jest.requireActual('editor/Editor.testSupport'),
@@ -28,11 +27,13 @@ const writerPermissions = ['read:texts', 'write:texts']
 
 type ChapterRenewal = {
   receiveToken(permissions: string[], subject?: string): Promise<string>
+  failRenewal(message: string): Promise<string>
+  retry(permissions: string[]): Promise<string>
   unsubscribe(): void
 }
 
 async function openDraftAcrossRenewal(): Promise<ChapterRenewal> {
-  const pendingToken = deferred<string>()
+  const pendingToken = Promise.withResolvers<string>()
   const client = createMockAuth0Client()
   client.getTokenSilently.mockReturnValue(pendingToken.promise)
   const expiresAt = Date.now() + 60000
@@ -69,6 +70,17 @@ async function openDraftAcrossRenewal(): Promise<ChapterRenewal> {
       pendingToken.resolve(unsignedAccessToken({ sub: subject, permissions }))
       return authentication.getAccessToken()
     },
+    failRenewal(message) {
+      pendingToken.reject(new Error(message))
+      return authentication.getAccessToken()
+    },
+    retry(permissions) {
+      expect(authentication.getSession()).toBe(renewalFailedSession)
+      client.getTokenSilently.mockResolvedValue(
+        unsignedAccessToken({ sub: 'researcher-one', permissions }),
+      )
+      return authentication.getAccessToken()
+    },
     unsubscribe,
   }
 }
@@ -100,6 +112,35 @@ test('preserves the draft and pauses writing until the same writer renews', asyn
     renewal.unsubscribe()
   }
 })
+
+test.each(['Login required', 'Consent required'])(
+  'preserves a paused draft after %s and a successful retry',
+  async (message) => {
+    const renewal = await openDraftAcrossRenewal()
+    try {
+      const [sourceParameters] = createSourceMock.mock.calls[0]
+      await act(async () => {
+        await expect(renewal.failRenewal(message)).rejects.toThrow(
+          'Authentication expired',
+        )
+      })
+      expect(sourceParameters.mayWriteNow?.()).toBe(false)
+      expect(screen.getByLabelText('Number')).not.toBeVisible()
+      expect(leavePage()).toBe(unsavedChangesMessage)
+
+      await act(async () => {
+        await renewal.retry(writerPermissions)
+      })
+      expect(screen.getByLabelText('Number')).toHaveValue('1a')
+      expect(screen.getByLabelText('Number')).toBeVisible()
+      expect(leavePage()).toBe(unsavedChangesMessage)
+      expect(sourceParameters.mayWriteNow?.()).toBe(true)
+      expect(createSourceMock).toHaveBeenCalledTimes(1)
+    } finally {
+      renewal.unsubscribe()
+    }
+  },
+)
 
 test.each([
   ['write permission is removed', ['read:texts'], 'researcher-one'],

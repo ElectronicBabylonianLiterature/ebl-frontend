@@ -5,7 +5,7 @@ import SessionContext from 'auth/SessionContext'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 
 import { useAuthentication } from 'auth/Auth'
-import { expiredSession, renewingSession } from 'auth/Session'
+import { expiredSession, isSessionRenewalUnresolved } from 'auth/Session'
 import SessionRecovery from 'auth/SessionRecovery'
 import Router from 'router/router'
 import { DictionaryContext } from 'dictionary/ui/dictionary-context'
@@ -25,7 +25,7 @@ function App(services: Services): JSX.Element {
   )
   return (
     <SessionContext.Provider value={session}>
-      {(session === expiredSession || session === renewingSession) &&
+      {(session === expiredSession || isSessionRenewalUnresolved(session)) &&
         authenticationService.isAuthenticated() && <SessionRecovery />}
       <DictionaryContext.Provider value={services.wordService}>
         <ErrorBoundary>

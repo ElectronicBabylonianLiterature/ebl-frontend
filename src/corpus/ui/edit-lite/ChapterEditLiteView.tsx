@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert } from 'react-bootstrap'
 import { useAuthentication } from 'auth/Auth'
-import { renewingSession } from 'auth/Session'
+import { isSessionRenewalUnresolved } from 'auth/Session'
 import SessionContext from 'auth/SessionContext'
 import { BibliographySearch } from 'bibliography/application/BibliographyService'
 import AppContent from 'common/ui/AppContent'
@@ -53,7 +53,7 @@ export const readOnlyNotice =
   'Editing needs permission to edit texts, so this page is read-only.'
 
 const renewalNotice =
-  'Editing is paused while access is renewed. Your unsaved changes are kept here.'
+  'Editing is paused until access is restored. Your unsaved changes are kept here.'
 
 function EditLiteView({
   data: { text, source, outline, canWrite },
@@ -63,7 +63,7 @@ function EditLiteView({
   bibliographyService,
   search,
 }: ViewProps): JSX.Element {
-  const renewing = useContext(SessionContext) === renewingSession
+  const accessPaused = isSessionRenewalUnresolved(useContext(SessionContext))
   const { state, context } = useEditLite(source, outline, canWrite)
   const lines = state.outline.lines
   const initialLine = useMemo<number | undefined>(
@@ -95,12 +95,12 @@ function EditLiteView({
     >
       <div className="chapter-edit-view ebl-consistent-links">
         <ChapterEditHeader text={text} outline={state.outline} />
-        {(renewing || !canWrite) && (
+        {(accessPaused || !canWrite) && (
           <Alert variant="info" className="chapter-edit-view__notice">
-            {renewing ? renewalNotice : readOnlyNotice}
+            {accessPaused ? renewalNotice : readOnlyNotice}
           </Alert>
         )}
-        <div hidden={renewing}>
+        <div hidden={accessPaused}>
           <EditLiteTabs
             id={id}
             text={text}
@@ -139,12 +139,17 @@ export default function ChapterEditLiteView(props: Props): JSX.Element {
   const authenticated = auth.isAuthenticated()
   const subject = authenticated ? auth.getUser().sub : undefined
   const authorized = session.isAllowedToWriteTexts()
-  const renewing = session === renewingSession
-  const [lastCanWrite, setLastCanWrite] = useState(authorized)
-  if (!renewing && lastCanWrite !== authorized) {
-    setLastCanWrite(authorized)
+  const accessPaused = isSessionRenewalUnresolved(session)
+  const [lastAccess, setLastAccess] = useState({ subject, authorized })
+  if (
+    !accessPaused &&
+    (lastAccess.subject !== subject || lastAccess.authorized !== authorized)
+  ) {
+    setLastAccess({ subject, authorized })
   }
-  const canWrite = renewing ? lastCanWrite : authorized
+  const canWrite = accessPaused
+    ? lastAccess.subject === subject && lastAccess.authorized
+    : authorized
   const key = JSON.stringify([
     createChapterUrl(props.id),
     authenticated,

@@ -3,6 +3,8 @@ import {
   Session,
   expiredSession,
   guestSession,
+  isSessionRenewalUnresolved,
+  renewalFailedSession,
   renewingSession,
 } from 'auth/Session'
 import { readTokenSession } from 'auth/tokenSession'
@@ -141,7 +143,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
           const { session, expiresAt } = readTokenSession(
             token,
             this.user.sub,
-            this.getSession() === renewingSession,
+            isSessionRenewalUnresolved(this.getSession()),
           )
           this.updateSession(session, expiresAt)
         } catch (error) {
@@ -157,7 +159,11 @@ export default class Auth0AuthenticationService implements AuthenticationService
         (err.message.includes('Login required') ||
           err.message.includes('Consent required'))
       ) {
-        this.updateSession(expiredSession)
+        this.updateSession(
+          this._isAuthenticated && this.user.sub
+            ? renewalFailedSession
+            : expiredSession,
+        )
         throw new Error('Authentication expired. Please log in again.')
       }
       throw error
@@ -169,7 +175,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
 }
 
 function sessionAvailability(session: Session): Session | undefined {
-  return session === expiredSession || session === renewingSession
+  return session === expiredSession || isSessionRenewalUnresolved(session)
     ? session
     : undefined
 }
