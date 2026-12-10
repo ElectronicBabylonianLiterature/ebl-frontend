@@ -1,0 +1,269 @@
+{
+  "frontendBase": "633c07e79d9e189134c0583ef741c78d8c0b7391",
+  "reviewedCode": "ff5ac46c489a83da4e1b158dc47eb0068eead6b2",
+  "backend": "325ed59f780c925c0b42956dedf085fa1503f320",
+  "coverageThresholdObjects": 148,
+  "coveragePercent": {
+    "statements": 99.05,
+    "branches": 97.57,
+    "functions": 98.98,
+    "lines": 99.13
+  },
+  "tests": {
+    "craWorkers": {
+      "suites": 1137,
+      "tests": 9423,
+      "snapshots": 46,
+      "seconds": 315.631,
+      "exit": 0
+    },
+    "viteWorkers": {
+      "suites": 1139,
+      "tests": 9414,
+      "snapshots": 46,
+      "seconds": 343.543,
+      "exit": 0
+    },
+    "viteSerialWithHandleDiagnostics": {
+      "suites": 1139,
+      "tests": 9414,
+      "snapshots": 46,
+      "seconds": 1027.824,
+      "exit": 0
+    }
+  },
+  "lcov": {
+    "baseFiles": 1251,
+    "candidateFiles": 1252,
+    "changedRecords": [
+      {
+        "file": "src/fragmentarium/ui/image-annotation/annotation-tool/Annotation.js",
+        "base": {
+          "FNF": 38,
+          "FNH": 24,
+          "LF": 97,
+          "LH": 72,
+          "BRF": 43,
+          "BRH": 25
+        }
+      },
+      {
+        "file": "src/bibliography/domain/cslFormatter.ts",
+        "candidate": {
+          "FNF": 0,
+          "FNH": 0,
+          "LF": 0,
+          "LH": 0,
+          "BRF": 0,
+          "BRH": 0
+        }
+      },
+      {
+        "file": "src/fragmentarium/ui/image-annotation/annotation-tool/Annotation.jsx",
+        "candidate": {
+          "FNF": 38,
+          "FNH": 24,
+          "LF": 97,
+          "LH": 72,
+          "BRF": 43,
+          "BRH": 25
+        }
+      }
+    ]
+  },
+  "productionAssets": {
+    "publicFiles": 2425,
+    "mismatches": [],
+    "imageFiles": 2520
+  },
+  "environmentProbes": {
+    "defaultBuild": {
+      "publicFiles": 2425,
+      "mismatched": [],
+      "html": 1,
+      "sourceMaps": 0,
+      "sentinelHits": [
+        [
+          "static/index-eIzOtBDb.js"
+        ],
+        []
+      ]
+    },
+    "withSourceMaps": {
+      "publicFiles": 2425,
+      "mismatched": [],
+      "html": 1,
+      "sourceMaps": 28,
+      "sentinelHits": [
+        [
+          "static/index-zepaeDb4.js"
+        ],
+        []
+      ]
+    }
+  },
+  "syntheticBrowserScenarios": {
+    "final-chromium-pass-chromium": {
+      "engine": "158.0.8127.108",
+      "scenarios": [
+        {
+          "name": "fragment",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "map",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "fragment-edit",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "bibliography",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "dictionary",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "chapter-read",
+          "pageErrors": 0,
+          "cspEvents": 1
+        },
+        {
+          "name": "chapter-guest",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "chapter-researcher",
+          "pageErrors": 0,
+          "cspEvents": 0
+        }
+      ]
+    },
+    "final-firefox": {
+      "engine": "159.0",
+      "scenarios": [
+        {
+          "name": "fragment",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "map",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "bibliography",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "dictionary",
+          "pageErrors": 0,
+          "cspEvents": 0
+        }
+      ]
+    },
+    "final-webkit-linux": {
+      "engine": "27.2",
+      "scenarios": [
+        {
+          "name": "fragment",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "map",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "bibliography",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "dictionary",
+          "pageErrors": 0,
+          "cspEvents": 0
+        }
+      ]
+    },
+    "final-off-chromium": {
+      "engine": "158.0.8127.108",
+      "scenarios": [
+        {
+          "name": "fragment",
+          "pageErrors": 0,
+          "cspEvents": 0
+        }
+      ]
+    },
+    "researcher-additional-chromium": {
+      "engine": "158.0.8127.108",
+      "scenarios": [
+        {
+          "name": "fragment-search",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "image-annotation",
+          "pageErrors": 0,
+          "cspEvents": 0
+        },
+        {
+          "name": "proper-noun",
+          "pageErrors": 0,
+          "cspEvents": 0
+        }
+      ]
+    },
+    "cdli-fixture-chromium": {
+      "engine": "158.0.8127.108",
+      "scenarios": [
+        {
+          "name": "fragment",
+          "pageErrors": 0,
+          "cspEvents": 0
+        }
+      ]
+    }
+  },
+  "realApiStatus": {
+    "guestWriteDenied": 403,
+    "readOnlyWriteDenied": 403,
+    "invalidBearerDenied": 403,
+    "researcherSave": 200,
+    "staleRevisionDenied": 409,
+    "freshRequestReload": 200,
+    "browserPreflight": 200,
+    "escapedFragment": 200,
+    "encodedSlashInPath": 404,
+    "encodedSlashInMediaQuery": 200,
+    "findspotMap": 200
+  },
+  "browserWithRealApi": {
+    "syntheticIdentity": true,
+    "outcome": "passed",
+    "pkce": true,
+    "verifiedMongoReload": true,
+    "cspEvents": 0,
+    "pageErrors": 0
+  },
+  "release": {
+    "addedLicenseFileBytes": 290545,
+    "hostedIdentityVerified": false,
+    "actualIngressVerified": false,
+    "physicalDevicesVerified": false
+  }
+}
