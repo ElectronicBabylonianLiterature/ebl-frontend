@@ -40,6 +40,7 @@ export default function ProperNounCorrectionPanel({
       <Form.Group controlId="correct-personal-name">
         <Form.Label>Correct existing personal name</Form.Label>
         <Form.Control
+          autoFocus
           value={value}
           onChange={(event) => setValue(event.target.value)}
           disabled={saving}

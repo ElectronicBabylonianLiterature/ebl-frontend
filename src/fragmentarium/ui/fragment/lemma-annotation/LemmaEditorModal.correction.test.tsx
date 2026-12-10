@@ -30,6 +30,41 @@ const mockCallbacks = {
   onProperNounCorrected: jest.fn(),
 }
 
+it('focuses the correction field when opened with the keyboard', async () => {
+  const name = wordFactory.build({
+    _id: 'Original I',
+    lemma: ['Original'],
+    namedEntityTags: ['PN'],
+  })
+  const token = new EditableToken(kurToken, 0, 0, 0, [new LemmaOption(name)])
+  render(
+    <SessionContext.Provider value={new MemorySession(['write:words'])}>
+      <LemmaEditorModal
+        token={token}
+        title="Lemma Editor"
+        process={null}
+        isDirty={false}
+        wordService={wordServiceMock}
+        {...mockCallbacks}
+      />
+    </SessionContext.Provider>,
+  )
+
+  const opener = screen.getByRole('button', {
+    name: 'Correct personal name Original',
+  })
+  act(() => opener.focus())
+  await userEvent.keyboard('{Enter}')
+  expect(screen.getByLabelText('Correct existing personal name')).toHaveFocus()
+
+  const cancel = screen.getByRole('button', { name: 'Cancel' })
+  act(() => cancel.focus())
+  await userEvent.keyboard('{Enter}')
+  expect(
+    screen.getByRole('button', { name: 'Correct personal name Original' }),
+  ).toBeVisible()
+})
+
 it('keeps a reopened correction draft when an earlier save completes', async () => {
   const name = wordFactory.build({
     _id: 'Original I',
