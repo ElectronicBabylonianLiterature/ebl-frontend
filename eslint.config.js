@@ -12,6 +12,7 @@ module.exports = [
   {
     ignores: ['build/**', 'node_modules/**', 'coverage/**'],
   },
+  { files: ['src/**/*.jsx'] },
   ...compat.config({
     extends: [
       'eslint:recommended',

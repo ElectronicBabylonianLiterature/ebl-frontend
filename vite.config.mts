@@ -115,6 +115,7 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     build: {
+      license: { fileName: 'third-party-licenses.md' },
       outDir: 'build',
       assetsDir: 'static',
       assetsInlineLimit: 0,

@@ -1,6 +1,6 @@
 {
   "lint-staged": {
-    "src/**/*.js": [
+    "src/**/*.{js,jsx}": [
       "prettier --write",
       "eslint --fix"
     ],
@@ -36,7 +36,7 @@
     "test:diag:handles": "CI=true NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --runInBand --coverage --detectOpenHandles --watch=false",
     "test:secrets": "bash scripts/test-secret-scanning.sh",
     "lighthouse": "node scripts/lighthouse.js",
-    "lint": "eslint 'src/**/*.{ts,tsx}' 'scripts/**/*.js' && stylelint 'src/**/*.{css,sass}'",
+    "lint": "eslint 'src/**/*.{js,jsx,ts,tsx}' 'scripts/**/*.js' && stylelint 'src/**/*.{css,sass}'",
     "prepare": "husky install",
     "postinstall": "patch-package"
   },

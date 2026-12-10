@@ -20,7 +20,7 @@ test('the development server stops and releases its listening port', async () =>
       cli,
       root,
       '--config',
-      resolve(__dirname, '../vite.config.mjs'),
+      resolve(__dirname, '../vite.config.mts'),
       '--host',
       '127.0.0.1',
       '--port',
