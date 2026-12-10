@@ -40,14 +40,11 @@ export async function saveLemmaAnnotations(
         'Lemmatization was saved, but refreshing failed. Reload the tablet before retrying.',
       )
     }
-    if (
-      error instanceof ApiError &&
-      error.status !== undefined &&
-      error.status >= 400 &&
-      error.status < 500 &&
-      error.status !== 408
-    ) {
-      throw error
+    if (error instanceof ApiError) {
+      const status = error.status ?? 0
+      if (status >= 400 && status < 500 && status !== 408) {
+        throw error
+      }
     }
     throw new LemmaSaveNeedsReload(
       'The lemmatization save could not be confirmed. Reload the tablet before retrying.',

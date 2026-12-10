@@ -201,10 +201,14 @@ it('reports a committed save separately from a failed response refresh', async (
   expect(screen.getByLabelText('save-updates')).toBeDisabled()
   act(() => annotationRef.current?.saveUpdates())
   expect(updateAnnotation).toHaveBeenCalledTimes(1)
+  act(() => annotationRef.current?.autofillLemmas())
+  expect(fragmentServiceMock.collectLemmaSuggestions).not.toHaveBeenCalled()
+  expect(editableTokens[0].isDirty).toBe(true)
 })
 
 it.each([
   new TypeError('Network response lost'),
+  new ApiError('No response status', {}),
   new ApiError('Request timed out', {}, 408),
   new ApiError('Refresh failed', {}, 500),
 ])(
