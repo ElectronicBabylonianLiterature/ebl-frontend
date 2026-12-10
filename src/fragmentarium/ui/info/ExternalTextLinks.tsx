@@ -32,6 +32,29 @@ function SealLink({ sealTextNumber }: { sealTextNumber: string }): JSX.Element {
   )
 }
 
+function ExternalLinkList<Item>({
+  name,
+  items,
+  renderLink,
+}: {
+  name: string
+  items: readonly Item[]
+  renderLink: (item: Item) => JSX.Element
+}): JSX.Element {
+  return (
+    <>
+      {`${name} (`}
+      {items.map((item, index) => (
+        <Fragment key={index}>
+          {index !== 0 && ', '}
+          {renderLink(item)}
+        </Fragment>
+      ))}
+      {')'}
+    </>
+  )
+}
+
 export function OraccLinks({
   projects,
   cdliNumber,
@@ -40,16 +63,13 @@ export function OraccLinks({
   cdliNumber: string
 }): JSX.Element {
   return (
-    <>
-      {'Oracc ('}
-      {projects.map((project, index) => (
-        <Fragment key={index}>
-          {index !== 0 && ', '}
-          <OraccLink project={project} cdliNumber={cdliNumber} />
-        </Fragment>
-      ))}
-      {')'}
-    </>
+    <ExternalLinkList
+      name="Oracc"
+      items={projects}
+      renderLink={(project) => (
+        <OraccLink project={project} cdliNumber={cdliNumber} />
+      )}
+    />
   )
 }
 
@@ -59,16 +79,13 @@ export function SealLinks({
   sealTextNumbers: readonly string[]
 }): JSX.Element {
   return (
-    <>
-      {'SEAL ('}
-      {sealTextNumbers.map((sealTextNumber, index) => (
-        <Fragment key={index}>
-          {index !== 0 && ', '}
-          <SealLink sealTextNumber={sealTextNumber} />
-        </Fragment>
-      ))}
-      {')'}
-    </>
+    <ExternalLinkList
+      name="SEAL"
+      items={sealTextNumbers}
+      renderLink={(sealTextNumber) => (
+        <SealLink sealTextNumber={sealTextNumber} />
+      )}
+    />
   )
 }
 
@@ -81,9 +98,10 @@ function BabMedLink({
   path: string
   label: string
 }): JSX.Element {
+  const encodedPath = path.split('/').map(encodeURIComponent).join('/')
   return (
     <ExternalLink
-      href={`${babmedBaseUrl}${path}/index.html`}
+      href={`${babmedBaseUrl}${encodedPath}/index.html`}
       aria-label={`BabMed text ${label}`}
     >
       {label}
@@ -98,21 +116,15 @@ export function BabMedLinks({
   paths: readonly string[]
   museumNumber: string
 }): JSX.Element {
+  const labelledPaths = paths.map((path, index) => ({
+    path,
+    label: paths.length > 1 ? `${museumNumber} [${index + 1}]` : museumNumber,
+  }))
   return (
-    <>
-      {'BabMed ('}
-      {paths.map((path, index) => (
-        <Fragment key={index}>
-          {index !== 0 && ', '}
-          <BabMedLink
-            path={path}
-            label={
-              paths.length > 1 ? `${museumNumber} [${index + 1}]` : museumNumber
-            }
-          />
-        </Fragment>
-      ))}
-      {')'}
-    </>
+    <ExternalLinkList
+      name="BabMed"
+      items={labelledPaths}
+      renderLink={({ path, label }) => <BabMedLink path={path} label={label} />}
+    />
   )
 }
