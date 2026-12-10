@@ -31,13 +31,10 @@ describe('Auth0AuthenticationService', () => {
   })
 
   function authenticatedService(): Auth0AuthenticationService {
-    return new Auth0AuthenticationService(
-      mockAuth0Client,
-      returnTo,
-      true,
-      testUser,
-      testSession,
-    )
+    return new Auth0AuthenticationService(mockAuth0Client, returnTo, {
+      user: testUser,
+      session: testSession,
+    })
   }
 
   function expectTokenRequestedWithCache(): void {
@@ -109,13 +106,7 @@ describe('Auth0AuthenticationService', () => {
       const expectedToken = 'valid-access-token'
       mockAuth0Client.getTokenSilently.mockResolvedValue(expectedToken)
 
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        false,
-        {},
-        guestSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo)
 
       const token = await authService.getAccessToken()
 
@@ -139,8 +130,8 @@ test.each([
   async (_label, originalClaims) => {
     const subject = 'researcher'
     const client = createMockAuth0Client()
-    const auth = new Auth0AuthenticationService(client, '/', true, {
-      sub: subject,
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: subject },
     })
     client.getTokenSilently.mockResolvedValue(
       unsignedAccessToken({ sub: subject, ...originalClaims }),
@@ -176,14 +167,11 @@ test('expires the mounted session and refreshes it without a new API request', a
     client.getTokenSilently.mockResolvedValue(
       unsignedAccessToken({ sub: 'one', permissions: ['read:words'] }),
     )
-    const auth = new Auth0AuthenticationService(
-      client,
-      '/',
-      true,
-      { sub: 'one' },
-      new MemorySession(['read:fragments']),
-      Date.now() + 1000,
-    )
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'one' },
+      session: new MemorySession(['read:fragments']),
+      expiresAt: Date.now() + 1000,
+    })
     const listener = jest.fn()
     const unsubscribe = auth.subscribeSession(listener)
     jest.advanceTimersByTime(1000)
@@ -201,8 +189,8 @@ test('expires the mounted session and refreshes it without a new API request', a
 test('a request registered before a broader token cannot reappear after permissions return to their original value', async () => {
   const subject = 'researcher'
   const client = createMockAuth0Client()
-  const auth = new Auth0AuthenticationService(client, '/', true, {
-    sub: subject,
+  const auth = new Auth0AuthenticationService(client, '/', {
+    user: { sub: subject },
   })
   const narrow = unsignedAccessToken({
     sub: subject,

@@ -31,14 +31,11 @@ async function createAuthenticationService(
         await auth0Client.getTokenSilently(),
         user?.sub,
       )
-      return new Auth0AuthenticationService(
-        auth0Client,
-        returnTo,
-        true,
+      return new Auth0AuthenticationService(auth0Client, returnTo, {
         user,
         session,
         expiresAt,
-      )
+      })
     } catch (error) {
       console.error('Failed to create authenticated session:', error)
       return new Auth0AuthenticationService(auth0Client, returnTo)

@@ -1,5 +1,10 @@
 import { Auth0Client } from '@auth0/auth0-spa-js'
-import { Session, expiredSession, guestSession } from 'auth/Session'
+import {
+  Session,
+  expiredSession,
+  guestSession,
+  renewingSession,
+} from 'auth/Session'
 import { readTokenSession } from 'auth/tokenSession'
 import { AuthenticationService, User } from 'auth/Auth'
 
@@ -15,6 +20,12 @@ export type Auth0ClientApi = Pick<
 >
 
 export type RedirectAppState = { targetUrl?: string }
+
+interface InitialSession {
+  readonly user: User | undefined
+  readonly session?: Session
+  readonly expiresAt?: number
+}
 
 export default class Auth0AuthenticationService implements AuthenticationService {
   private readonly auth0Client: Auth0ClientApi
@@ -34,17 +45,14 @@ export default class Auth0AuthenticationService implements AuthenticationService
   constructor(
     auth0Client: Auth0ClientApi,
     returnTo: string,
-    isAuthenticated = false,
-    user: User = {},
-    session: Session = guestSession,
-    expiresAt?: number,
+    initial?: InitialSession,
   ) {
     this.auth0Client = auth0Client
-    this.user = user
-    this.session = session
-    this.expiresAt = expiresAt
+    this.user = initial?.user ?? {}
+    this.session = initial?.session ?? guestSession
+    this.expiresAt = initial?.expiresAt
     this.returnTo = returnTo
-    this._isAuthenticated = isAuthenticated
+    this._isAuthenticated = initial !== undefined
   }
   login(): void {
     const { pathname, search, hash } = window.location
@@ -63,8 +71,14 @@ export default class Auth0AuthenticationService implements AuthenticationService
   }
   getSession(): Session {
     return this.expiresAt !== undefined && Date.now() >= this.expiresAt
-      ? expiredSession
+      ? this.expiringSession()
       : this.session
+  }
+
+  private expiringSession(): Session {
+    return this.user.sub && this.listeners.size
+      ? renewingSession
+      : expiredSession
   }
   isAuthenticated(): boolean {
     return this._isAuthenticated
@@ -82,7 +96,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
     const changed =
       this.session.permissionKey !== session.permissionKey ||
       this.getSession().permissionKey !== session.permissionKey ||
-      (this.session === expiredSession) !== (session === expiredSession)
+      sessionAvailability(this.session) !== sessionAvailability(session)
     if (changed) {
       this.session = session
       this.revision++
@@ -101,7 +115,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
           this.scheduleExpiry()
           return
         }
-        this.updateSession(expiredSession)
+        this.updateSession(this.expiringSession())
         void this.getAccessToken().catch(() => undefined)
       },
       Math.min(Math.max(0, this.expiresAt - Date.now()), 2147483647),
@@ -124,7 +138,11 @@ export default class Auth0AuthenticationService implements AuthenticationService
       if (authenticated && !this._isAuthenticated) throw new Error('Logged out')
       if (this._isAuthenticated) {
         try {
-          const { session, expiresAt } = readTokenSession(token, this.user.sub)
+          const { session, expiresAt } = readTokenSession(
+            token,
+            this.user.sub,
+            this.getSession() === renewingSession,
+          )
           this.updateSession(session, expiresAt)
         } catch (error) {
           this.updateSession(expiredSession)
@@ -148,4 +166,10 @@ export default class Auth0AuthenticationService implements AuthenticationService
   getUser(): User {
     return this.user
   }
+}
+
+function sessionAvailability(session: Session): Session | undefined {
+  return session === expiredSession || session === renewingSession
+    ? session
+    : undefined
 }

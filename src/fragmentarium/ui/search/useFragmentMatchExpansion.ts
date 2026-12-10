@@ -35,6 +35,21 @@ function hasMoreMatches(queryItem: QueryItem, visibleCount: number): boolean {
   return hasMoreIndexes && hasMoreTotal
 }
 
+function getQueryIdentity(
+  queryItem: QueryItem,
+  queryLemmas: readonly string[] | undefined,
+  linesToShow: number,
+): string {
+  return JSON.stringify([
+    queryItem.museumNumber,
+    queryItem.matchingLines,
+    queryItem.matchCount,
+    queryItem.totalMatchingLines,
+    queryLemmas,
+    linesToShow,
+  ])
+}
+
 function remainingMatches({
   expanded,
   loadedFragment,
@@ -75,7 +90,6 @@ export default function useFragmentMatchExpansion({
   fragmentService: Pick<FragmentService, 'find'>
   enableExpansion: boolean
 }) {
-  const requestVersion = useRef(0)
   const fullFragmentRequest = useRef(new AbortableOperation())
   const [state, dispatch] = useReducer(
     expansionReducer,
@@ -90,26 +104,17 @@ export default function useFragmentMatchExpansion({
     unavailable,
     visibleCount,
   } = state
-  const queryIdentity = `${queryItem.museumNumber}:${queryItem.matchingLines.join(
-    ',',
-  )}:${queryItem.matchCount}:${queryItem.totalMatchingLines}:${
-    queryLemmas?.join(',') ?? ''
-  }:${linesToShow}`
+  const queryIdentity = getQueryIdentity(queryItem, queryLemmas, linesToShow)
 
   useEffect(() => {
-    requestVersion.current += 1
     dispatch({ type: 'reset', linesToShow })
     const request = fullFragmentRequest.current
-    return () => {
-      requestVersion.current += 1
-      request.abort()
-    }
+    return () => request.abort()
   }, [queryIdentity, fragmentService, linesToShow])
 
   const active = useContext(DataLoadingContext)
   useEffect(() => {
     if (!active && loading) {
-      requestVersion.current += 1
       fullFragmentRequest.current.abort()
       dispatch({ type: 'collapse', linesToShow })
     }
@@ -139,7 +144,6 @@ export default function useFragmentMatchExpansion({
   })
 
   function collapse(): void {
-    requestVersion.current += 1
     fullFragmentRequest.current.abort()
     dispatch({ type: 'collapse', linesToShow })
   }
@@ -148,10 +152,7 @@ export default function useFragmentMatchExpansion({
     dispatch({ type: 'reveal', initialVisibleCount, availableCount })
   }
 
-  function handleLoadedFragment(fullFragment: Fragment, version: number): void {
-    if (version !== requestVersion.current) {
-      return
-    }
+  function handleLoadedFragment(fullFragment: Fragment): void {
     const matchingCount = textLineIndexes(
       fullFragment,
       queryItem.matchingLines,
@@ -168,25 +169,18 @@ export default function useFragmentMatchExpansion({
     )
   }
 
-  function handleLoadError(version: number): void {
-    if (version === requestVersion.current) {
-      dispatch({ type: 'failure' })
-    }
-  }
-
   function requestFullFragment(): void {
-    const version = ++requestVersion.current
+    const signal = fullFragmentRequest.current.start()
     dispatch({ type: 'request' })
     fragmentService
-      .find(
-        queryItem.museumNumber,
-        undefined,
-        undefined,
-        fullFragmentRequest.current.start(),
-      )
+      .find(queryItem.museumNumber, undefined, undefined, signal)
       .then(
-        (fullFragment) => handleLoadedFragment(fullFragment, version),
-        () => handleLoadError(version),
+        (fullFragment) => {
+          if (!signal.aborted) handleLoadedFragment(fullFragment)
+        },
+        () => {
+          if (!signal.aborted) dispatch({ type: 'failure' })
+        },
       )
   }
 

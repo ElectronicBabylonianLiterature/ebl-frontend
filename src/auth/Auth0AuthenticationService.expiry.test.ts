@@ -16,13 +16,10 @@ test.each([
     client.getTokenSilently.mockResolvedValue(
       unsignedAccessToken(claims as Record<string, unknown>),
     )
-    const auth = new Auth0AuthenticationService(
-      client,
-      '/',
-      true,
-      { sub: 'one' },
-      new MemorySession(['read:fragments']),
-    )
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'one' },
+      session: new MemorySession(['read:fragments']),
+    })
     await expect(auth.getAccessToken()).rejects.toThrow(error as RegExp)
     expect(auth.getSession()).toBe(expiredSession)
   },
@@ -32,14 +29,11 @@ test('a session longer than the browser timer limit stays active and unsubscribi
   jest.useFakeTimers()
   try {
     const client = createMockAuth0Client()
-    const auth = new Auth0AuthenticationService(
-      client,
-      '/',
-      true,
-      { sub: 'one' },
-      new MemorySession(['read:fragments']),
-      Date.now() + 2147483647 + 1000,
-    )
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'one' },
+      session: new MemorySession(['read:fragments']),
+      expiresAt: Date.now() + 2147483647 + 1000,
+    })
     const unsubscribe = auth.subscribeSession(jest.fn())
     const second = auth.subscribeSession(jest.fn())
     second()
@@ -58,13 +52,10 @@ test('a pending renewal cannot restore access after logout', async () => {
   const pending = deferred<string>()
   const client = createMockAuth0Client()
   client.getTokenSilently.mockReturnValue(pending.promise)
-  const auth = new Auth0AuthenticationService(
-    client,
-    '/',
-    true,
-    { sub: 'one' },
-    new MemorySession(['read:fragments']),
-  )
+  const auth = new Auth0AuthenticationService(client, '/', {
+    user: { sub: 'one' },
+    session: new MemorySession(['read:fragments']),
+  })
   const renewal = auth.getAccessToken()
   await auth.logout()
   pending.resolve(

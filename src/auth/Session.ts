@@ -193,3 +193,4 @@ export default class MemorySession implements Session {
 }
 
 export const expiredSession = new MemorySession([])
+export const renewingSession = new MemorySession([])

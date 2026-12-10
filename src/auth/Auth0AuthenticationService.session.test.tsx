@@ -22,25 +22,16 @@ describe('Auth0AuthenticationService session', () => {
 
   describe('isAuthenticated', () => {
     test('returns true when authenticated', () => {
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        true,
-        testUser,
-        testSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo, {
+        user: testUser,
+        session: testSession,
+      })
 
       expect(authService.isAuthenticated()).toBe(true)
     })
 
     test('returns false when not authenticated', () => {
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        false,
-        {},
-        guestSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo)
 
       expect(authService.isAuthenticated()).toBe(false)
     })
@@ -48,13 +39,10 @@ describe('Auth0AuthenticationService session', () => {
 
   describe('getSession', () => {
     test('returns correct session', () => {
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        true,
-        testUser,
-        testSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo, {
+        user: testUser,
+        session: testSession,
+      })
 
       expect(authService.getSession()).toBe(testSession)
     })
@@ -62,25 +50,16 @@ describe('Auth0AuthenticationService session', () => {
 
   describe('getUser', () => {
     test('returns correct user', () => {
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        true,
-        testUser,
-        testSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo, {
+        user: testUser,
+        session: testSession,
+      })
 
       expect(authService.getUser()).toBe(testUser)
     })
 
     test('returns empty user object when not authenticated', () => {
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        false,
-        {},
-        guestSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo)
 
       expect(authService.getUser()).toEqual({})
     })
@@ -92,13 +71,7 @@ describe('Auth0AuthenticationService session', () => {
       const searchUrl = '/library/search/?lemmas=ina+I&paginationIndex=2#corpus'
       window.history.replaceState(null, '', searchUrl)
 
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        false,
-        {},
-        guestSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo)
 
       authService.login()
 
@@ -112,13 +85,10 @@ describe('Auth0AuthenticationService session', () => {
 
   describe('logout', () => {
     test('calls auth0Client logout with returnTo parameter', () => {
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        true,
-        testUser,
-        testSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo, {
+        user: testUser,
+        session: testSession,
+      })
 
       authService.logout()
 

@@ -70,14 +70,11 @@ test('a researcher can recover after a failed idle renewal without restoring sta
       .mockResolvedValue(
         unsignedAccessToken({ sub: 'one', permissions: ['read:fragments'] }),
       )
-    const auth = new Auth0AuthenticationService(
-      client,
-      '/',
-      true,
-      { sub: 'one' },
-      new MemorySession(['read:fragments']),
-      Date.now() + 1000,
-    )
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'one' },
+      session: new MemorySession(['read:fragments']),
+      expiresAt: Date.now() + 1000,
+    })
     const services = getServices()
     jest
       .spyOn(services.fragmentService, 'query')
@@ -126,8 +123,8 @@ test.each([
   'removing %s on a same-subject silent refresh clears the mounted old summary',
   async (_label, originalClaims) => {
     const client = createMockAuth0Client()
-    const auth = new Auth0AuthenticationService(client, '/', true, {
-      sub: 'subject',
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'subject' },
     })
     client.getTokenSilently.mockResolvedValue(
       unsignedAccessToken({ sub: 'subject', ...originalClaims }),
@@ -162,7 +159,9 @@ test.each([
 
 test('dictionary exemplars are replaced on a mixed-claim downgrade while the word remains readable', async () => {
   const client = createMockAuth0Client()
-  const auth = new Auth0AuthenticationService(client, '/', true, { sub: 'one' })
+  const auth = new Auth0AuthenticationService(client, '/', {
+    user: { sub: 'one' },
+  })
   const claims = {
     sub: 'one',
     permissions: ['read:words', 'read:fragments', 'read:texts'],

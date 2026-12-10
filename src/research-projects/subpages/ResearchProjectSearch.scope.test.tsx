@@ -48,8 +48,8 @@ it.each(['permission change', 'logout'])(
   'replaces the mounted project results after %s',
   async (transition) => {
     const client = createMockAuth0Client()
-    const auth = new Auth0AuthenticationService(client, '/', true, {
-      sub: 'researcher',
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'researcher' },
     })
     client.getTokenSilently.mockResolvedValueOnce(
       unsignedAccessToken({

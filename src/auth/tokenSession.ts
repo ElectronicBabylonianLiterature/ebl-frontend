@@ -30,9 +30,10 @@ function getTokenSession({ permissions, scope }: DecodedAccessToken): Session {
 export function readTokenSession(
   token: string,
   subject?: string,
+  requireSubject = false,
 ): { session: Session; expiresAt?: number } {
   const claims = decode<DecodedAccessToken>(token)
-  if (subject && claims.sub && claims.sub !== subject)
+  if (subject && (claims.sub || requireSubject) && claims.sub !== subject)
     throw new Error('Authentication identity changed. Please log in again.')
   const expiresAt = claims.exp === undefined ? undefined : claims.exp * 1000
   if (
