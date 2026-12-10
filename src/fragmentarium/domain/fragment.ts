@@ -202,10 +202,14 @@ export class Fragment {
   get sealNumbers(): readonly string[] {
     return this.externalNumbers['sealNumbers'] || []
   }
+  get babmedNumbers(): readonly string[] {
+    return this.externalNumbers['babmedNumbers'] || []
+  }
   get hasExternalResources(): boolean {
     return _.some([
       ...this.oraccNumbers,
       ...this.sealNumbers,
+      ...this.babmedNumbers,
       ...ExternalNumberTypes.map((number) =>
         this.getExternalNumber(number as ExternalNumber),
       ),
