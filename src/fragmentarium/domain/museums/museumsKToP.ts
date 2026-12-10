@@ -118,6 +118,13 @@ export const museumsKToP = {
     country: 'SY',
     url: 'https://dgam.gov.sy/?page_id=10483&lang=en',
   },
+  NATIONAL_MUSEUM_OF_DAMASCUS: {
+    key: 'NATIONAL_MUSEUM_OF_DAMASCUS',
+    name: 'National Museum of Damascus',
+    city: 'Damascus',
+    country: 'SY',
+    url: 'https://dgam.gov.sy/?page_id=10483&lang=en',
+  },
   NATIONAL_MUSEUM_OF_WORLD_WRITING_SYSTEMS: {
     key: 'NATIONAL_MUSEUM_OF_WORLD_WRITING_SYSTEMS',
     name: 'National Museum of World Writing Systems',
