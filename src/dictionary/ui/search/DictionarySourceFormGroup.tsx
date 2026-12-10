@@ -80,7 +80,7 @@ export default function DictionarySourceFormGroup({
       </Form.Label>
       <Col sm={1}>
         {HelpEntry(
-          'Select one or more dictionary sources. Select "All sources" to search across all dictionaries.',
+          'Select one or more dictionary sources. The Concise Dictionary of Akkadian includes its Addenda. Select "All sources" to search across all dictionaries.',
         )}
       </Col>
       <Col sm={8}>
