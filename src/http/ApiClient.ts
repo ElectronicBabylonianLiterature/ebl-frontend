@@ -195,8 +195,9 @@ export default class ApiClient {
     path: string,
     authenticate: boolean,
     signal?: AbortSignal,
+    options: Pick<Options, 'cache'> = {},
   ): Promise<T> {
-    return this.fetch(path, authenticate, {}, signal).then((response) =>
+    return this.fetch(path, authenticate, options, signal).then((response) =>
       response.json(),
     ) as Promise<T>
   }

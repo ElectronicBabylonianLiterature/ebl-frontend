@@ -74,6 +74,7 @@ export interface FragmentRepository {
     excludeLines?: boolean,
     signal?: AbortSignal,
   ): Promise<Fragment>
+  findFresh(number: string, signal?: AbortSignal): Promise<Fragment>
   findInCorpus(
     number: string,
     signal?: AbortSignal,

@@ -8,6 +8,26 @@ import {
 import { createApiClientTestContext } from 'http/ApiClient.testSupport'
 import { fragment, fragmentDto } from 'test-support/test-fragment'
 
+it('checks the current fragment even when an older copy is cached', async () => {
+  const { apiClient } = createApiClientTestContext()
+  const service = new FragmentService(
+    new ApiFragmentRepository(apiClient),
+    imageRepository,
+    wordRepository,
+    bibliographyService,
+  )
+  fetchMock.mockResponseOnce(JSON.stringify(fragmentDto))
+  await service.find(fragment.number)
+  fetchMock.mockResponseOnce(JSON.stringify(fragmentDto))
+
+  await service.reloadFragment(fragment.number)
+
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(fetchMock.mock.calls[1][1]).toEqual(
+    expect.objectContaining({ cache: 'no-store' }),
+  )
+})
+
 it('keeps the existing lemma save when no acknowledgment is requested', async () => {
   const { apiClient } = createApiClientTestContext()
   const service = new FragmentService(

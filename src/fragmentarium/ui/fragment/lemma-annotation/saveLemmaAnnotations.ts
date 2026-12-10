@@ -10,7 +10,14 @@ export type SaveLemmaAnnotations = (
   onPersisted?: () => void,
 ) => Promise<Fragment>
 
-export class LemmaSaveNeedsReload extends Error {}
+export class LemmaSaveNeedsReload extends Error {
+  constructor(
+    message: string,
+    readonly acknowledged = false,
+  ) {
+    super(message)
+  }
+}
 
 export async function saveLemmaAnnotations(
   tokens: readonly EditableToken[],
@@ -38,6 +45,7 @@ export async function saveLemmaAnnotations(
     if (acknowledged) {
       throw new LemmaSaveNeedsReload(
         'Lemmatization was saved, but refreshing failed. Reload the tablet before retrying.',
+        true,
       )
     }
     if (error instanceof ApiError) {

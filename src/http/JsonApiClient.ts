@@ -3,6 +3,7 @@ export type JsonApiClient = {
     url: string,
     authorize: boolean,
     signal?: AbortSignal,
+    options?: Pick<RequestInit, 'cache'>,
   ) => Promise<T>
   fetchBlob: (
     url: string,

@@ -9,6 +9,7 @@ import EditableToken from 'fragmentarium/ui/fragment/linguistic-annotation/Edita
 import WordService from 'dictionary/application/WordService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { Fragment } from 'fragmentarium/domain/fragment'
+import { fragment } from 'test-support/test-fragment'
 import { ApiError } from 'http/ApiClient'
 import { wordFactory } from 'test-support/word-fixtures'
 import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
@@ -204,6 +205,24 @@ it('reports a committed save separately from a failed response refresh', async (
   act(() => annotationRef.current?.autofillLemmas())
   expect(fragmentServiceMock.collectLemmaSuggestions).not.toHaveBeenCalled()
   expect(editableTokens[0].isDirty).toBe(true)
+})
+
+it('keeps unsaved edits and allows retry when a fresh check finds unchanged text', async () => {
+  updateAnnotation.mockRejectedValueOnce(new ApiError('Unavailable', {}, 503))
+  fragmentServiceMock.reloadFragment.mockResolvedValueOnce(
+    Fragment.create({ ...fragment, text }),
+  )
+  renderAnnotation()
+  await lemmatizeActiveToken()
+  await userEvent.click(screen.getByLabelText('save-updates'))
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Check tablet and keep edits' }),
+  )
+  expect(screen.getByLabelText('save-updates')).toBeEnabled()
+  expect(editableTokens[0].lemmas.map(({ value }) => value)).toEqual([
+    'mockLemma',
+  ])
+  expect(updateAnnotation).toHaveBeenCalledTimes(1)
 })
 
 it.each([

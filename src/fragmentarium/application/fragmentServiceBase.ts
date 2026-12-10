@@ -56,6 +56,10 @@ export class FragmentServiceBase {
     return this.refresh(this.fragmentRepository.updateGenres(number, genres))
   }
 
+  reloadFragment(number: string, signal?: AbortSignal): Promise<Fragment> {
+    return this.refresh(this.fragmentRepository.findFresh(number, signal))
+  }
+
   updateScript(number: string, script: Script): Promise<Fragment> {
     return this.refresh(this.fragmentRepository.updateScript(number, script))
   }

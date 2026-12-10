@@ -23,9 +23,9 @@ export default class JsonApiClientAdapter extends ApiClient {
   fetchJson<T = unknown>(
     path: string,
     authenticate: boolean,
-    ...signal: [AbortSignal?]
+    ...request: [AbortSignal?, Pick<RequestInit, 'cache'>?]
   ): Promise<T> {
-    return this.json.fetchJson<T>(path, authenticate, ...signal)
+    return this.json.fetchJson<T>(path, authenticate, ...request)
   }
 
   fetchBlob(

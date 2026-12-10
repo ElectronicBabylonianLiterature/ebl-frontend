@@ -19,7 +19,7 @@ import lineNumberToString from 'transliteration/domain/lineNumberToString'
 import TokenAnnotation from 'fragmentarium/ui/fragment/linguistic-annotation/TokenAnnotation'
 import LemmaEditorModal from 'fragmentarium/ui/fragment/lemma-annotation/LemmaEditorModal'
 import Word from 'dictionary/domain/Word'
-import ErrorAlert from 'common/errors/ErrorAlert'
+import LemmaSaveFeedback from 'fragmentarium/ui/fragment/lemma-annotation/LemmaSaveFeedback'
 import {
   LemmaSaveNeedsReload,
   SaveLemmaAnnotations,
@@ -162,7 +162,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
       .catch(this.handleOperationError)
   }
 
-  private handleOperationError = (error: Error): void => {
+  private handleOperationError = (error: Error | null): void => {
     this.operationError = error
     this.setState({ process: null })
   }
@@ -219,7 +219,14 @@ export default class LemmaAnnotation extends TokenAnnotation {
       <Container fluid className="lemmatizer__anno-tool">
         <Row>
           <Col>
-            <ErrorAlert error={this.operationError} />
+            <LemmaSaveFeedback
+              error={this.operationError}
+              text={this.text}
+              reload={(signal) =>
+                this.fragmentService.reloadFragment(this.museumNumber, signal)
+              }
+              onRecovered={() => this.handleOperationError(null)}
+            />
             <LemmaEditorModal
               token={token}
               title={
