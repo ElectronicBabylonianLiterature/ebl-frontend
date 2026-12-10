@@ -25,9 +25,8 @@ ENV NODE_ENV=development
 ENV YARN_PRODUCTION=false
 RUN yarn install --frozen-lockfile
 
-COPY .eslintrc.json  ./
-COPY craco.config.js ./
-COPY tsconfig.json  ./
+COPY index.html vite.config.mts postcss.config.cjs tsconfig.json ./
+COPY config/load-env.cjs ./config/
 COPY .env ./
 COPY public ./public
 COPY src ./src
@@ -45,8 +44,6 @@ ARG REACT_APP_INFO_EMAIL
 ARG REACT_APP_GA_TRACKING_ID
 
 ENV NODE_ENV=production
-ENV BABEL_ENV=production
-ENV DISABLE_ESLINT_PLUGIN=true
 ENV NODE_OPTIONS=--max_old_space_size=1536
 RUN yarn build
 

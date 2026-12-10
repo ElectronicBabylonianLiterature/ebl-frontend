@@ -1,0 +1,9 @@
+diff --git a/node_modules/docx/build/index.js b/node_modules/docx/build/index.js
+--- a/node_modules/docx/build/index.js
++++ b/node_modules/docx/build/index.js
+@@ -165,4 +165,3 @@
+ try {
+-	// This works if eval is allowed (see CSP)
+-	g = g || Function("return this")() || (1,eval)("this");
++	g = globalThis;
+ } catch(e) {
