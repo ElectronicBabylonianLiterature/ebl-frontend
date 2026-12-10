@@ -92,7 +92,9 @@ describe('About component', () => {
     expect(
       developers.getByRole('link', { name: 'Farhan Abdulla' }),
     ).toHaveAttribute('href', 'https://github.com/Fabdulla1')
-    expect(developers.getByRole('link', { name: 'Ilya Khait' })).toBeVisible()
+    expect(
+      developers.getByRole('link', { name: 'Ilya Khait' }),
+    ).toHaveAttribute('href', 'https://github.com/khoidt')
 
     for (const name of ['Jussi Laasonen', 'Fabian Simonjetz']) {
       expect(formerDevelopers.getByRole('link', { name })).toBeVisible()
@@ -121,6 +123,12 @@ describe('About component', () => {
       collaborators.getByRole('link', { name: 'Jeremiah Peterson' }),
     ).toHaveAttribute('href', 'https://cdli.earth/authors/832')
     expect(
+      collaborators.getByText('Alberto Giannese (British Museum)'),
+    ).toBeVisible()
+    expect(
+      collaborators.queryByRole('link', { name: /Alberto Giannese/ }),
+    ).not.toBeInTheDocument()
+    expect(
       collaborators.getByRole('link', {
         name: 'Carmen Gütschow (Heidelberg directory)',
       }),
@@ -130,19 +138,17 @@ describe('About component', () => {
     )
   })
 
-  test('identifies shared project and LinkedIn links in the student assistants list', async () => {
+  test('identifies shared project links and keeps unconfirmed profiles unlinked', async () => {
     await renderAbout()
 
     const assistants = within(
       screen.getByRole('list', { name: 'Student Assistants' }),
     )
 
-    expect(
-      assistants.getByRole('link', { name: 'Wasim Khatabe (LinkedIn)' }),
-    ).toHaveAttribute(
-      'href',
-      'https://de.linkedin.com/in/wasim-khatabe-895b821a0',
-    )
+    for (const name of ['Wasim Khatabe', 'Wadieh Zerkly']) {
+      expect(assistants.getByText(name)).toBeVisible()
+      expect(assistants.queryByRole('link', { name })).not.toBeInTheDocument()
+    }
     expect(
       assistants.getByRole('link', {
         name: 'Ekaterine Gogokhia (ORACC project)',

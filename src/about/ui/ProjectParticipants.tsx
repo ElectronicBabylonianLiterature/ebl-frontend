@@ -4,6 +4,7 @@ interface Participant {
   readonly name: string
   readonly href?: string
   readonly destination?: string
+  readonly role?: string
   readonly detail?: string
 }
 
@@ -14,45 +15,48 @@ const cuneiformists: readonly Participant[] = [
   {
     name: 'Enrique Jiménez',
     href: 'https://www.kw.lmu.de/de/personen/kontaktseite/enrique-jimenez-611e0efd.html',
-    detail: ', Principal Investigator',
+    role: 'Principal Investigator',
   },
   {
     name: 'Zsombor Földi',
     href: 'https://www.assyriologie.uni-muenchen.de/personen/mitarbeiter/foeldi/index.html',
-    detail: ', Editor',
+    role: 'Editor',
   },
   {
     name: 'Aino Hätinen',
     href: 'https://www.assyriologie.uni-muenchen.de/personen/mitarbeiter/haetinen/index.html',
-    detail: ', Editor',
+    role: 'Editor',
   },
   {
     name: 'Adrian Heinrich',
     href: 'https://www.ag.geschichte.uni-muenchen.de/personen/personal_ehemalig/heinrich/index.html',
-    detail: ', Editor (until 03.2022)',
+    role: 'Editor',
+    detail: 'until 03.2022',
   },
   {
     name: 'Tonio Mitto',
     href: 'https://www.assyriologie.uni-muenchen.de/personen/mitarbeiter/mitto/index.html',
-    detail: ', Editor (PhD student, until 10.2022)',
+    role: 'Editor',
+    detail: 'PhD student, until 10.2022',
   },
   {
     name: 'Geraldina Rozzi',
     href: 'https://www.assyriologie.uni-muenchen.de/personen/assistenz/rozzi/index.html',
-    detail: ', Editor (since 01.2021)',
+    role: 'Editor',
+    detail: 'since 01.2021',
   },
 ]
 
 const developers: readonly Participant[] = [
   {
     name: 'Ilya Khait',
-    href: 'https://www.leibniz-zas.de/en/personen/details/khait-ilya/ilya-khait',
-    detail: ' (since 03.2022)',
+    href: 'https://github.com/khoidt',
+    detail: 'since 03.2022',
   },
   {
     name: 'Farhan Abdulla',
     href: 'https://github.com/Fabdulla1',
-    detail: ' (since 01.2026)',
+    detail: 'since 01.2026',
   },
 ]
 
@@ -60,12 +64,12 @@ const formerDevelopers: readonly Participant[] = [
   {
     name: 'Jussi Laasonen',
     href: 'https://www.ag.geschichte.uni-muenchen.de/personen/personal_ehemalig/laasonen/index.html',
-    detail: ' (until 04.2022)',
+    detail: 'until 04.2022',
   },
   {
     name: 'Fabian Simonjetz',
     href: 'https://orcid.org/0009-0005-2509-7317',
-    detail: ' (joined 04.2022)',
+    detail: 'joined 04.2022',
   },
 ]
 
@@ -73,7 +77,7 @@ const studentAssistants: readonly Participant[] = [
   {
     name: 'Yunus Cobanoglu',
     href: 'https://orcid.org/0009-0003-5715-9979',
-    detail: ' (Computer Science)',
+    detail: 'Computer Science',
   },
   {
     name: 'Cyrill Dankwardt',
@@ -90,12 +94,10 @@ const studentAssistants: readonly Participant[] = [
   },
   {
     name: 'Wasim Khatabe',
-    href: 'https://de.linkedin.com/in/wasim-khatabe-895b821a0',
-    destination: 'LinkedIn',
   },
   {
     name: 'Alexander Kudriavtcev',
-    detail: ' (until 2021)',
+    detail: 'until 2021',
   },
   {
     name: 'Daniel López-Kuczmik',
@@ -108,8 +110,6 @@ const studentAssistants: readonly Participant[] = [
   },
   {
     name: 'Wadieh Zerkly',
-    href: 'https://de.linkedin.com/in/wadieh-zerkly-173989a2',
-    destination: 'LinkedIn',
   },
 ]
 
@@ -117,17 +117,16 @@ const externalCollaborators: readonly Participant[] = [
   {
     name: 'Anmar A. Fadhil',
     href: 'https://repository.uobaghdad.edu.iq/researchers/anmar.fadhil.coart',
-    detail: ' (University of Baghdad)',
+    detail: 'University of Baghdad',
   },
   {
     name: 'Benjamin R. Foster',
     href: 'https://nelc.yale.edu/people/benjamin-foster',
-    detail: ' (Yale University)',
+    detail: 'Yale University',
   },
   {
     name: 'Alberto Giannese',
-    href: 'https://www.albertogiannese.com/resume',
-    detail: ' (British Museum)',
+    detail: 'British Museum',
   },
   {
     name: 'Carmen Gütschow',
@@ -138,12 +137,12 @@ const externalCollaborators: readonly Participant[] = [
     name: 'Ivor Kerslake',
     href: 'https://ahfap.org.uk/ahfap-recognition-1',
     destination: 'AHFAP biography',
-    detail: ' (British Museum)',
+    detail: 'British Museum',
   },
   {
     name: 'Felix Müller',
     href: 'https://wwwt4.uni-goettingen.de/de/667936.html',
-    detail: ' (Universität Göttingen)',
+    detail: 'Universität Göttingen',
   },
   {
     name: 'Jeremiah Peterson',
@@ -152,7 +151,7 @@ const externalCollaborators: readonly Participant[] = [
   {
     name: 'Luis Sáenz',
     href: 'https://www.saw-leipzig.de/en/persons/sainzsantosd',
-    detail: ' (Saxon Academy of Sciences and Humanities in Leipzig)',
+    detail: 'Saxon Academy of Sciences and Humanities in Leipzig',
   },
   {
     name: 'Henry Stadhouders',
@@ -165,7 +164,7 @@ const externalCollaborators: readonly Participant[] = [
   {
     name: 'Abraham Winitzer',
     href: 'https://theology.nd.edu/people/abraham-winitzer/',
-    detail: ' (University of Notre Dame)',
+    detail: 'University of Notre Dame',
   },
 ]
 
@@ -181,8 +180,9 @@ function ParticipantList({
   return (
     <>
       <h4 id={headingId}>{heading}</h4>
-      <ul aria-labelledby={headingId}>
-        {participants.map(({ name, href, destination, detail }) => (
+      {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari omits list semantics when list markers are hidden. */}
+      <ul role="list" aria-labelledby={headingId}>
+        {participants.map(({ name, href, destination, role, detail }) => (
           <li key={name}>
             {href ? (
               <a href={href}>
@@ -192,7 +192,8 @@ function ParticipantList({
             ) : (
               name
             )}
-            {detail}
+            {role ? `, ${role}` : ''}
+            {detail ? ` (${detail})` : ''}
           </li>
         ))}
       </ul>
