@@ -6,11 +6,11 @@
 [![Code style: Prettier](https://img.shields.io/badge/code_style-prettier-ff69b4)](https://prettier.io)
 [![Mozilla HTTP Observatory Grade](https://img.shields.io/mozilla-observatory/grade/www.ebl.lmu.de?publish)](https://observatory.mozilla.org/analyze/www.ebl.lmu.de)
 
-This project was bootstrapped with [Create React App](https://github.com/facebookincubator/create-react-app). You can find the most recent version of the guide in the [Create React App template README](https://github.com/facebook/create-react-app/blob/main/packages/cra-template/template/README.md).
+The electronic Babylonian Library frontend uses React 18, TypeScript, Vite and standalone Jest.
 
 ## Requirements
 
-- yarn
+- Yarn Classic 1.22.22 (pinned in `.yarn/releases/`)
 - Node 24
 - Python 3.11+ (`python3` on PATH) for map-generator tests; CI and the dev container include it.
 - Chrome (for Lighthouse)
@@ -51,7 +51,7 @@ If you prefer to develop locally without using Codespaces, follow these steps:
 **Prerequisites:**
 
 - Install [Node 24](https://nodejs.org/)
-- Install [yarn](https://yarnpkg.com/getting-started/install)
+- Enable Yarn Classic with `corepack enable` and `corepack prepare yarn@1.22.22 --activate`.
 - Install [Git LFS](https://git-lfs.github.com/) (required for the Git hooks)
 - Install [ggshield](https://docs.gitguardian.com/ggshield-docs/getting-started) (required for secret-scanning hook)
 - Set `GITGUARDIAN_API_KEY` in your shell environment (required for secret-scanning hook)
@@ -69,10 +69,10 @@ If you prefer to develop locally without using Codespaces, follow these steps:
 2. Install dependencies:
 
    ```sh
-   yarn install
+   yarn install --frozen-lockfile
    ```
 
-This will automatically patch [history](https://github.com/remix-run/history) in node_modules which is an indirect dependency for [react-router](https://github.com/remix-run/react-router) version 5 because of [https://github.com/remix-run/history/issues/505](https://github.com/remix-run/history/issues/505) (updating react-router to version 6 would fix this issue too).
+   The install applies the versioned DOCX patch needed for Word export under the production Content Security Policy. For a clean installation, run the command in a fresh checkout. If the native `canvas` dependency fails to build locally, use the development container or install the Cairo, Pango and image libraries listed in the CI workflow.
 
 1. Configure environment variables in `.env.local` (see [Running the application](#running-the-application) section)
 
@@ -84,15 +84,19 @@ yarn start
 
 ## Running tests
 
-```sh
-yarn lint
-yarn tsc
-yarn test
-```
+Run commands in the development container or a POSIX shell.
 
-### Running test coverage check
+| Command | Purpose |
+| --- | --- |
+| `yarn lint` | Check application source, scripts and stylesheets. |
+| `yarn tsc` | Type-check the application and Vite configuration. |
+| `yarn test` | Run standalone Jest. An interactive terminal defaults to watch mode. |
+| `yarn test:fast --runTestsByPath src/fragmentarium/ui/FragmentLink.test.tsx` | Run a focused test without collecting coverage. |
+| `yarn test:ci:workers` | Run the covered suite with the two workers used by CI. |
+| `yarn test:ci` | Run the covered suite serially and trace open handles. |
+| `yarn test:diag` | Add per-suite heap measurements to the serial diagnostics. |
 
-`yarn test --coverage --watchAll`
+Coverage thresholds live in `config/jest-coverage.cjs`. CI uploads `coverage/lcov.info` on qualifying branches and treats forced worker shutdown as a failure. Use `yarn test:diag:handles` to investigate. The CI build step runs `yarn build:ci-stable` after separate lint and type-check steps.
 
 ## Secret scanning
 
@@ -144,7 +148,7 @@ An organization and project need to be setup in Sentry. The applications domain 
 
 ### eBL API
 
-In a production environment the api domain must be added to _img-src_ in CSP.
+Start the backend with `task start` in the ebl-api development container, using a development database. For a local frontend, set `REACT_APP_DICTIONARY_API_URL` to the backend URL reachable from the **browser**, for example `http://localhost:8001` when the API port is forwarded to the host. A cross-origin API needs to allow the frontend origin. Production ingress routes the same-origin `/api` or `/test/api` prefix to Falcon.
 
 ### Reallexikon der Assyriologie (RlA)
 
@@ -163,21 +167,40 @@ REACT_APP_SENTRY_DSN=<Sentry DSN>
 REACT_APP_CORRECTIONS_EMAIL=<Email for submitting corrections>
 REACT_APP_INFO_EMAIL=<Email for general questions and contact>
 REACT_APP_GA_TRACKING_ID=<Google Analytics 4 tracking (measurement) Id>
-GITGUARDIAN_API_KEY=<GitGuardian API key for pre-commit secret scanning>
+REACT_APP_MEDIA_GALLERY_ENABLED=<true or false>
+REACT_APP_ENABLE_HISTORICAL_MAPS=<true or false>
 ```
 
-In production environments [INLINE_RUNTIME_CHUNK](https://create-react-app.dev/docs/advanced-configuration) must be set to `false` due to Content Security Policy.
+These ten names are explicitly permitted in browser builds. Values are public once compiled. Keep backend credentials and private keys out of these settings. Source control hooks use their own `GITGUARDIAN_API_KEY`. Rebuild a production image to change its public configuration.
 
-`yarn start` starts the development server. The environment variables are read from `.env.local`.
+For development, copy `.env.test` to `.env.local` if a local file does not exist and set your development values. Shell variables have highest priority, followed by `.env.<mode>.local`, `.env.local`, `.env.<mode>` and `.env`. Jest skips `.env.local` in test mode. Development uses mode `development` and the standard build uses `production`. Restart the dev server after changing configuration.
+
+`yarn start` serves the app on port 3000 with Fast Refresh. `PORT` selects a different port if it is occupied. Codespaces forwards 3000 and its generated hostname is accepted. For local HTTPS, set `HTTPS=true` to generate a development certificate, or set both `SSL_CRT_FILE` and `SSL_KEY_FILE` to the paths of a trusted certificate and key. Register the resulting development origin with your authorized Auth0 tenant. Stop the dev server with Ctrl+C.
+
+## Production builds
+
+`yarn build` checks TypeScript and generates the static site in `build/`. To exercise the production image locally with synthetic public settings, run the following from the frontend root.
+
+```sh
+docker build -t ebl-frontend:local \
+  --build-arg REACT_APP_AUTH0_DOMAIN=auth.example.invalid \
+  --build-arg REACT_APP_AUTH0_CLIENT_ID=test-client \
+  --build-arg REACT_APP_AUTH0_AUDIENCE=fixture-api \
+  --build-arg REACT_APP_DICTIONARY_API_URL=/api \
+  --build-arg REACT_APP_MEDIA_GALLERY_ENABLED=true .
+docker run --rm --name ebl-frontend-local -p 127.0.0.1:5000:5000 ebl-frontend:local
+```
+
+Inspect `http://localhost:5000`. The image serves the SPA and deep links with `serve -s` and the headers from `public/serve.json`. To exercise data and login with this example, supply an isolated API route at `/api` and a synthetic authentication fixture, or rebuild with approved development service settings. Stop the container with `docker stop ebl-frontend-local`.
+
+Production source maps default to off. A local `GENERATE_SOURCEMAP=true yarn build` writes maps alongside the JavaScript. Retain the previous image digest and its hashed assets during a rollout so that active editors can finish their sessions. Restore the earlier image digest to roll back. [Release and rollback checks](docs/reports/vite-migration/implementation/release-and-rollback.md)
 
 ## Updating dependencies
 
-Updating [react-image-annotation](https://github.com/Secretmapper/react-image-annotation) could break `Annotation.js`
+Updating [react-image-annotation](https://github.com/Secretmapper/react-image-annotation) could break `Annotation.jsx`
 in the annotation-tool.
 
-`package.json` forces `webpack-dev-server` 5 through `resolutions`, although `react-scripts` asks for version 4. `configureDevServer` in `craco.config.js` translates the version 4 options that `react-scripts` produces (`https`, `onBeforeSetupMiddleware`, `onAfterSetupMiddleware`) into the version 5 `server` and `setupMiddlewares` options. When updating `react-scripts`, `@craco/craco` or `webpack-dev-server`, check that `yarn start` still compiles and serves the app, including with `HTTPS=true`.
-
-Jest 27, which `react-scripts` 5 pins, can't resolve package `exports`, so `jest.moduleNameMapper` in `package.json` maps `react-router/dom` to react-router's internal `dist/development/dom-export.js`. When updating `react-router` or `react-router-dom`, check that this file still exists and run `yarn test:ci`.
+Jest 27 uses the `react-router/dom` mapping in `jest.config.cjs` to resolve React Router's internal `dist/development/dom-export.js`. When updating React Router, verify this path and run the covered tests. When updating DOCX, recheck the versioned patch and both chapter and fragment Word exports under the image CSP.
 
 Lighthouse 13 depends on `@paulirish/trace_engine`, which asks for `third-party-web` and `legacy-javascript` by the `latest` tag. `resolutions` pins both to the versions in `yarn.lock` (`^0.30.0` and `0.0.3`), so regenerating the lockfile can't silently move them. `yarn install` still prints "Pattern … is trying to unpack in the same destination" for these two packages; that's yarn 1 noticing that the tag and the pinned range resolve to the same version, and it's harmless. When updating `lighthouse`, check whether `@paulirish/trace_engine` still uses `latest` and update or drop these two entries.
 
@@ -292,7 +315,7 @@ Manual update is possible if automation fails.
 - Write [clean code](https://www.amazon.de/Clean-Code-Handbook-Software-Craftsmanship/dp/0132350882).
   Use linters and analysers to find code smells.
 - Write tests for your code. Test Driven Development is recommended but not mandatory.
-  There is no hard requirement for code coverage but it should improve over time.
+  Meet the existing global and per-file coverage thresholds.
 - Use [GitHub Flow](https://guides.github.com/introduction/flow/) for branches..
 - Implement a proper domain model. Avoid passing data around in dictionaries.
 - Prefer immutable value objects.
@@ -335,4 +358,4 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 [Sylvie Vanséveren](https://www.hethport.uni-wuerzburg.de/cuneifont/) are freely available for the scientific community.
 You can get the full distributions from [Download page](https://www.hethport.uni-wuerzburg.de/cuneifont/).
 
-`Annotation.js` in the annotation-tool is from [Arian Allenson Valdez](https://github.com/Secretmapper/react-image-annotation)
+`Annotation.jsx` in the annotation-tool is from [Arian Allenson Valdez](https://github.com/Secretmapper/react-image-annotation)
