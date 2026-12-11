@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import SessionContext from 'auth/SessionContext'
 import ProperNounCorrectionPanel from 'fragmentarium/ui/fragment/lemma-annotation/ProperNounCorrectionPanel'
 import ExternalLink from 'common/ui/ExternalLink'
@@ -42,14 +42,39 @@ export default function LemmaEditorModal({
 } & Callbacks): JSX.Element {
   const [showProperNamePanel, setShowProperNamePanel] = useState(false)
   const [correction, setCorrection] = useState<{ word: Word } | null>(null)
+  const [correctionOpenerId, setCorrectionOpenerId] = useState<string | null>(
+    null,
+  )
+  const correctionOpener = useRef<HTMLButtonElement>(null)
   const session = useContext(SessionContext)
 
   useEffect(() => {
     setShowProperNamePanel(false)
     setCorrection(null)
+    setCorrectionOpenerId(null)
   }, [token?.indexInText])
 
+  useEffect(() => {
+    if (correction === null && correctionOpenerId !== null) {
+      correctionOpener.current?.focus()
+      setCorrectionOpenerId(null)
+    }
+  }, [correction, correctionOpenerId])
+
   const isProcessing = process !== null
+  const personalNames = (token?.lemmas ?? [])
+    .map((lemma) => lemma.word)
+    .filter(
+      (word): word is Word =>
+        word !== null &&
+        word.lemma.length === 1 &&
+        (word.namedEntityTags?.includes('PN') === true ||
+          word.pos?.includes('PN') === true),
+    )
+  const canCorrectPersonalName =
+    session.isAllowedToWriteWords() &&
+    callbacks.onProperNounCorrected !== undefined &&
+    personalNames.length > 0
   const header = (
     <div className="border-bottom p-3 d-flex justify-content-between align-items-center">
       <h6 className="mb-0">{title}</h6>
@@ -80,7 +105,9 @@ export default function LemmaEditorModal({
               token={token}
               wordService={wordService}
               onChange={callbacks.handleChange}
-              onTab={callbacks.selectNextToken}
+              onTab={
+                canCorrectPersonalName ? undefined : callbacks.selectNextToken
+              }
               onShiftTab={callbacks.selectPreviousToken}
             />
             <LemmaActionButton
@@ -94,28 +121,21 @@ export default function LemmaEditorModal({
     </Form>
   )
 
-  const personalNames = (token?.lemmas ?? [])
-    .map((lemma) => lemma.word)
-    .filter(
-      (word): word is Word =>
-        word !== null &&
-        word.lemma.length === 1 &&
-        (word.namedEntityTags?.includes('PN') === true ||
-          word.pos?.includes('PN') === true),
-    )
-
   const body = (
     <div className="p-3">
       {formBody}
-      {session.isAllowedToWriteWords() &&
-        callbacks.onProperNounCorrected &&
+      {canCorrectPersonalName &&
         personalNames.map((word) => (
           <Button
             key={word._id}
+            ref={word._id === correctionOpenerId ? correctionOpener : undefined}
             variant="link"
             size="sm"
             disabled={isProcessing}
-            onClick={() => setCorrection({ word })}
+            onClick={() => {
+              setCorrectionOpenerId(word._id)
+              setCorrection({ word })
+            }}
           >
             Correct personal name {word.lemma[0]}
           </Button>

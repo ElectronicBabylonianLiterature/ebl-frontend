@@ -30,40 +30,64 @@ const mockCallbacks = {
   onProperNounCorrected: jest.fn(),
 }
 
-it('focuses the correction field when opened with the keyboard', async () => {
-  const name = wordFactory.build({
-    _id: 'Original I',
-    lemma: ['Original'],
-    namedEntityTags: ['PN'],
-  })
-  const token = new EditableToken(kurToken, 0, 0, 0, [new LemmaOption(name)])
-  render(
-    <SessionContext.Provider value={new MemorySession(['write:words'])}>
-      <LemmaEditorModal
-        token={token}
-        title="Lemma Editor"
-        process={null}
-        isDirty={false}
-        wordService={wordServiceMock}
-        {...mockCallbacks}
-      />
-    </SessionContext.Provider>,
-  )
+it.each(['Cancel', 'Save correction'])(
+  'reaches correction from the focused lemma field and restores focus after %s',
+  async (closeAction) => {
+    const name = wordFactory.build({
+      _id: 'Original I',
+      lemma: ['Original'],
+      namedEntityTags: ['PN'],
+    })
+    const token = new EditableToken(kurToken, 0, 0, 0, [
+      new LemmaOption(name),
+    ]).select()
+    const keyboard = userEvent.setup()
+    render(
+      <SessionContext.Provider value={new MemorySession(['write:words'])}>
+        <LemmaEditorModal
+          token={token}
+          title="Lemma Editor"
+          process={null}
+          isDirty={false}
+          wordService={wordServiceMock}
+          {...mockCallbacks}
+        />
+      </SessionContext.Provider>,
+    )
 
-  const opener = screen.getByRole('button', {
-    name: 'Correct personal name Original',
-  })
-  act(() => opener.focus())
-  await userEvent.keyboard('{Enter}')
-  expect(screen.getByLabelText('Correct existing personal name')).toHaveFocus()
+    const opener = screen.getByRole('button', {
+      name: 'Correct personal name Original',
+    })
+    expect(
+      screen.getByRole('combobox', { name: 'edit-token-lemmas' }),
+    ).toHaveFocus()
+    await keyboard.tab()
+    expect(
+      screen.getByRole('button', { name: 'Open token actions' }),
+    ).toHaveFocus()
+    await keyboard.tab()
+    expect(opener).toHaveFocus()
+    await keyboard.keyboard('{Enter}')
+    const field = screen.getByLabelText('Correct existing personal name')
+    expect(field).toHaveFocus()
 
-  const cancel = screen.getByRole('button', { name: 'Cancel' })
-  act(() => cancel.focus())
-  await userEvent.keyboard('{Enter}')
-  expect(
-    screen.getByRole('button', { name: 'Correct personal name Original' }),
-  ).toBeVisible()
-})
+    if (closeAction === 'Save correction') {
+      wordServiceMock.correctProperNoun.mockResolvedValueOnce({
+        ...name,
+        lemma: ['Corrected'],
+      })
+      await keyboard.clear(field)
+      await keyboard.type(field, 'Corrected')
+      await keyboard.tab()
+    }
+    await keyboard.tab()
+    expect(screen.getByRole('button', { name: closeAction })).toHaveFocus()
+    await keyboard.keyboard('{Enter}')
+    expect(
+      screen.getByRole('button', { name: 'Correct personal name Original' }),
+    ).toHaveFocus()
+  },
+)
 
 it('keeps a reopened correction draft when an earlier save completes', async () => {
   const name = wordFactory.build({
