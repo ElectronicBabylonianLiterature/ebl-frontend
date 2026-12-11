@@ -8,20 +8,23 @@ export type FragmentMatchPreview = {
   initialLineIndexes: readonly number[]
 }
 
-export default function loadFragmentMatchPreview({
-  fragmentService,
-  queryItem,
-  linesToShow,
-}: {
-  fragmentService: Pick<FragmentService, 'find'>
-  queryItem: QueryItem
-  linesToShow: number
-}): Promise<FragmentMatchPreview> {
+export default function loadFragmentMatchPreview(
+  {
+    fragmentService,
+    queryItem,
+    linesToShow,
+  }: {
+    fragmentService: Pick<FragmentService, 'find'>
+    queryItem: QueryItem
+    linesToShow: number
+  },
+  signal?: AbortSignal,
+): Promise<FragmentMatchPreview> {
   const { lines: initialLineIndexes, excludeLines } = fragmentPreviewLookup(
     queryItem.matchingLines,
     linesToShow,
   )
   return fragmentService
-    .find(queryItem.museumNumber, initialLineIndexes, excludeLines)
+    .find(queryItem.museumNumber, initialLineIndexes, excludeLines, signal)
     .then((fragment) => ({ fragment, initialLineIndexes }))
 }

@@ -160,11 +160,15 @@ class ApiFragmentRepository
       )
   }
 
-  query(fragmentQuery: FragmentQuery): Promise<QueryResult> {
+  query(
+    fragmentQuery: FragmentQuery,
+    signal?: AbortSignal,
+  ): Promise<QueryResult> {
     return this.apiClient
       .fetchJson<QueryResultDto>(
         `/fragments/query?${stringify(fragmentQuery)}`,
         false,
+        signal,
       )
       .then(createQueryResult)
   }

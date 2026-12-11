@@ -38,7 +38,7 @@ test('queries after a throwing cache-scope resolver', async () => {
   expect(apiClient.fetchJson).toHaveBeenCalledWith(
     '/corpus/query?lemmas=ina%20I',
     false,
-    undefined,
+    expect.any(AbortSignal),
   )
 })
 

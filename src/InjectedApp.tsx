@@ -33,10 +33,7 @@ import DossiersService from 'dossiers/application/DossiersService'
 import DossiersRepository from 'dossiers/infrastructure/DossiersRepository'
 import { ErrorReporter } from 'ErrorReporterContext'
 
-const unauthenticatedCacheScope = 'guest'
-const authenticatedCacheScopePrefix = 'authenticated:'
-const uncacheableAuthenticatedScopePrefix = 'authenticated:uncacheable-session:'
-let uncacheableAuthenticatedScopeCounter = 0
+import getFragmentCacheScope from 'auth/searchCacheScope'
 
 function resolveAuthenticatedIdentity(
   authenticationService: AuthenticationService,
@@ -50,25 +47,6 @@ function resolveAuthenticatedIdentity(
   } catch {
     return null
   }
-}
-
-function createUncacheableAuthenticatedScope(): string {
-  uncacheableAuthenticatedScopeCounter += 1
-  return `${uncacheableAuthenticatedScopePrefix}${uncacheableAuthenticatedScopeCounter}`
-}
-
-function getFragmentCacheScope(
-  authenticationService: AuthenticationService,
-): string {
-  if (!authenticationService.isAuthenticated()) {
-    return unauthenticatedCacheScope
-  }
-  const authenticatedIdentity = resolveAuthenticatedIdentity(
-    authenticationService,
-  )
-  return authenticatedIdentity
-    ? `${authenticatedCacheScopePrefix}${authenticatedIdentity}`
-    : createUncacheableAuthenticatedScope()
 }
 
 export default function InjectedApp({

@@ -68,7 +68,7 @@ it.each([
   await screen.findByRole('button', { name: 'Show 10 more matching lines' })
   expect(visibleSourceIndexes()).toEqual(fixture.initialIndexes)
   expect(fragmentService.find.mock.calls).toEqual([
-    ['K.1', fixture.requestIndexes, false],
+    ['K.1', fixture.requestIndexes, false, expect.any(AbortSignal)],
   ])
   const firstExpandedIndexes = [
     ...Array.from({ length: 10 }, (_unused, index) => index),
@@ -115,7 +115,7 @@ it.each([
   )
   expect(visibleSourceIndexes()).toEqual(firstExpandedIndexes)
   expect(fragmentService.find.mock.calls).toEqual([
-    ['K.1', fixture.requestIndexes, false],
+    ['K.1', fixture.requestIndexes, false, expect.any(AbortSignal)],
     ['K.1', undefined, undefined, expect.any(AbortSignal)],
   ])
 })

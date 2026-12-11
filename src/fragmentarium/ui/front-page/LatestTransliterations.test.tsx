@@ -1,6 +1,6 @@
 import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { render, screen } from '@testing-library/react'
+import { render, RenderResult, screen, waitFor } from '@testing-library/react'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import DossiersService from 'dossiers/application/DossiersService'
 import LatestTransliterations from 'fragmentarium/ui/front-page/LatestTransliterations'
@@ -48,10 +48,10 @@ Extra`,
   )
 }
 
-function renderLatest(queryResult: QueryResult, preview = true): void {
+function renderLatest(queryResult: QueryResult, preview = true): RenderResult {
   fragmentService.queryLatest.mockReturnValueOnce(Promise.resolve(queryResult))
 
-  render(
+  return render(
     <MemoryRouter>
       <LatestTransliterations
         fragmentService={fragmentService}
@@ -145,5 +145,21 @@ test('library page hydrates summary items that lack a transliteration record', a
     summaryFragment.number,
     [1, 2, 3],
     false,
+    expect.any(AbortSignal),
   )
+})
+
+test('leaving the library cancels pending latest item hydration', async () => {
+  fragmentService.find.mockReturnValueOnce(new Promise(() => undefined))
+
+  const { unmount } = renderLatest(
+    { items: [latestItem(1)], matchCountTotal: 1 },
+    false,
+  )
+
+  await waitFor(() => expect(fragmentService.find).toHaveBeenCalledTimes(1))
+  const signal = fragmentService.find.mock.calls[0][3]
+  expect(signal?.aborted).toBe(false)
+  unmount()
+  expect(signal?.aborted).toBe(true)
 })

@@ -74,8 +74,12 @@ it.each([
 ])(
   'preserves $tab on actual search submission and history (keyboard=$keyboard, hash=$hash)',
   async ({ tab, hash, keyboard }) => {
-    const { textService } = renderSearch(hash)
-    await screen.findByText('Found 0 matching line variants in 0 chapters')
+    const { textService, fragmentService } = renderSearch(hash)
+    const isCorpus = tab === 'Corpus'
+    const activeQuery = isCorpus ? textService.query : fragmentService.query
+    const inactiveQuery = isCorpus ? fragmentService.query : textService.query
+    await waitFor(() => expect(activeQuery).toHaveBeenCalledTimes(1))
+    expect(inactiveQuery).not.toHaveBeenCalled()
     expect(screen.getByRole('tab', { name: tab, selected: true })).toBeVisible()
     const input = screen.getByLabelText('Transliteration')
     await userEvent.clear(input)
@@ -86,8 +90,13 @@ it.each([
       await userEvent.click(screen.getByRole('button', { name: 'Search' }))
     }
     await waitFor(() =>
-      expect(textService.query).toHaveBeenLastCalledWith(
-        { transliteration: 'a+b &e₂', limit: 51, offset: 0 },
+      expect(activeQuery).toHaveBeenLastCalledWith(
+        {
+          transliteration: 'a+b &e₂',
+          limit: 51,
+          offset: 0,
+          ...(isCorpus ? {} : { count: 'exact' }),
+        },
         expect.any(AbortSignal),
       ),
     )
@@ -111,5 +120,6 @@ it.each([
     )
     expect(screen.getByRole('tab', { name: tab, selected: true })).toBeVisible()
     expect(textService.findChapterDisplay).not.toHaveBeenCalled()
+    expect(inactiveQuery).not.toHaveBeenCalled()
   },
 )

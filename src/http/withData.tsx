@@ -4,6 +4,8 @@ import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import { isCancellation } from 'common/utils/abortError'
 
+export const DataLoadingContext = React.createContext(true)
+
 export type WithoutData<T> = Omit<T, 'data'>
 
 export type WithData<PROPS, DATA> = PROPS & {
@@ -14,6 +16,7 @@ export type Config<PROPS, DATA> = {
   watch: (props: PROPS) => unknown[]
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
+  loadingMessage?: string
   retry?: boolean
 }
 
@@ -34,6 +37,8 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
     const [error, setError] = useState<Error | null>(null)
     const [retryCount, setRetryCount] = useState(0)
     const requestSequence = useRef(0)
+    const active = React.useContext(DataLoadingContext)
+    const load = active || data !== null
 
     useEffect(
       () => {
@@ -44,6 +49,7 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
           requestSequence.current === requestId &&
           !abortController.signal.aborted
         setError(null)
+        if (!load) return
         if (fullConfig.filter(props)) {
           setData(null)
           getter(props, abortController.signal)
@@ -68,14 +74,17 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
         }
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [...fullConfig.watch(props), retryCount],
+      [...fullConfig.watch(props), load, retryCount],
     )
 
     return (
       <ErrorBoundary>
-        {!data && !error && (
-          <div className="text-center my-5 withData-spinner">
-            <Spinner />
+        {load && !data && !error && (
+          <div
+            className="text-center my-5 withData-spinner"
+            role={fullConfig.loadingMessage ? 'status' : undefined}
+          >
+            <Spinner>{fullConfig.loadingMessage}</Spinner>
           </div>
         )}
         <ErrorAlert

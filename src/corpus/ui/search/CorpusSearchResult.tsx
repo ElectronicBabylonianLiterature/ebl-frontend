@@ -1,5 +1,5 @@
 import React from 'react'
-import withData from 'http/withData'
+import withData, { DataLoadingContext } from 'http/withData'
 import TextService from 'corpus/application/TextService'
 import { CorpusQuery } from 'query/CorpusQuery'
 import { CorpusQueryItem, CorpusQueryResult } from 'query/QueryResult'
@@ -8,6 +8,7 @@ import _ from 'lodash'
 import { chapterIdToString } from 'transliteration/domain/chapter-id'
 import { CORPUS_MATCH_BATCH_SIZE } from 'corpus/ui/search/CorpusChapterMatches'
 import LazyChapterResult from 'corpus/ui/search/CorpusChapterResult'
+import { CorpusSearchRecovery } from 'corpus/ui/search/CorpusSearchRecovery'
 import PaginationItems, {
   PaginationPosition,
 } from 'fragmentarium/ui/search/PaginationItems'
@@ -89,6 +90,7 @@ function ResultPages({
 }
 
 type CorpusSearchResultProps = {
+  active?: boolean
   textService: TextService
   corpusQuery: CorpusQuery
   pagination: SearchPagination
@@ -195,6 +197,7 @@ const PagedCorpusSearchResult = withData<
   ({ textService, corpusQuery, pagination }, signal) =>
     textService.query(createPagedCorpusQuery(corpusQuery, pagination), signal),
   {
+    loadingMessage: 'Loading Corpus results...',
     watch: ({ corpusQuery, pagination }) => [
       stringify(createPagedCorpusQuery(corpusQuery, pagination)),
     ],
@@ -203,6 +206,7 @@ const PagedCorpusSearchResult = withData<
 )
 
 export function CorpusSearchResult({
+  active,
   textService,
   corpusQuery,
 }: Omit<CorpusSearchResultProps, 'pagination' | 'pageChanged'>): JSX.Element {
@@ -218,12 +222,19 @@ export function CorpusSearchResult({
     stringify(corpusQuery),
   )
   return (
-    <PagedCorpusSearchResult
-      key={requestKey}
-      textService={textService}
-      corpusQuery={corpusQuery}
-      pagination={pagination}
-      pageChanged={pageChanged}
-    />
+    <DataLoadingContext.Provider value={active !== false}>
+      <CorpusSearchRecovery
+        key={requestKey}
+        textService={textService}
+        focusSummaryOnLoad={pageChanged}
+      >
+        <PagedCorpusSearchResult
+          textService={textService}
+          corpusQuery={corpusQuery}
+          pagination={pagination}
+          pageChanged={pageChanged}
+        />
+      </CorpusSearchRecovery>
+    </DataLoadingContext.Provider>
   )
 }

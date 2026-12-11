@@ -7,6 +7,7 @@ import { CorpusMatchPair } from 'corpus/ui/search/CorpusMatchPairs'
 import useCorpusChapterMatches from 'corpus/ui/search/useCorpusChapterMatches'
 import CorpusMatchControls from 'corpus/ui/search/CorpusMatchControls'
 import CorpusMatchStatus from 'corpus/ui/search/CorpusMatchStatus'
+import { RefreshCorpusMatches } from 'corpus/ui/search/CorpusSearchRecovery'
 import { ChapterViewTable } from 'corpus/ui/ChapterView'
 import RowsContext, { useRowsContext } from 'corpus/ui/RowsContext'
 import TranslationContext, {
@@ -93,6 +94,12 @@ export default function CorpusChapterMatches({
           initiallyVisible={initiallyVisible}
           matchesId={matchesId}
           descriptionId={descriptionId}
+        />
+      )}
+      {(state.unavailable || state.error) && (
+        <RefreshCorpusMatches
+          chapterId={chapterId}
+          automatic={state.unavailable}
         />
       )}
     </div>

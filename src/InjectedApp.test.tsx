@@ -1,3 +1,4 @@
+import MemorySession from 'auth/Session'
 import React from 'react'
 import { screen, waitFor } from '@testing-library/react'
 import { eblNameProperty } from 'auth/Auth'
@@ -131,7 +132,7 @@ describe('InjectedApp', () => {
 
     const getCacheScope = getCacheScopeResolverFromFragmentServiceConstructor()
 
-    expect(getCacheScope()).toBe('authenticated:auth0|subject-a')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-a","guest",0]')
   })
 
   test('uses subject cache scope when profile names are empty', () => {
@@ -146,7 +147,7 @@ describe('InjectedApp', () => {
 
     const getCacheScope = getCacheScopeResolverFromFragmentServiceConstructor()
 
-    expect(getCacheScope()).toBe('authenticated:auth0|subject-b')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-b","guest",0]')
   })
 
   test('uses uncacheable authenticated scope when no identifier is available', () => {
@@ -197,11 +198,25 @@ describe('InjectedApp', () => {
 
     const getCacheScope = getCacheScopeResolverFromFragmentServiceConstructor()
 
-    expect(getCacheScope()).toBe('authenticated:auth0|subject-a')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-a","guest",0]')
     mockAuthService.getUser.mockReturnValue({
       sub: 'auth0|subject-b',
     })
 
-    expect(getCacheScope()).toBe('authenticated:auth0|subject-b')
+    expect(getCacheScope()).toBe('authenticated:["auth0|subject-b","guest",0]')
   })
+})
+
+test('permission changes invalidate a known subject and display names cannot identify a user', () => {
+  mockAuthService.isAuthenticated.mockReturnValue(true)
+  mockAuthService.getUser.mockReturnValue({ sub: 'researcher' })
+  renderInjectedApp()
+  const scope = getCacheScopeResolverFromFragmentServiceConstructor()
+  const initial = scope()
+  mockAuthService.getSession.mockReturnValueOnce(
+    new MemorySession(['read:restricted']),
+  )
+  expect(scope()).not.toBe(initial)
+  mockAuthService.getUser.mockReturnValue({ name: 'Shared display name' })
+  expect(scope()).not.toBe(scope())
 })

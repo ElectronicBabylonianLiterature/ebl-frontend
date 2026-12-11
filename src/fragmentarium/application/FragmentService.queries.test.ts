@@ -37,7 +37,7 @@ const queryTestData: TestData<FragmentService>[] = queryTestCases.map(
       [parameters],
       fragmentRepository.query,
       queryResultStub,
-      [parameters],
+      [parameters, expect.any(AbortSignal)],
       Promise.resolve(queryResultStub),
     ),
 )

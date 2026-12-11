@@ -51,10 +51,12 @@ const FragmentLines = withData<
       lemmaIds={[lemmaId]}
     />
   ),
-  (props) =>
+  (props, signal) =>
     props.fragmentService.find(
       props.museumNumber,
       fragmentPreviewLookup(props.lineIndexes, FRAGMENT_LINES_TO_SHOW).lines,
+      undefined,
+      signal,
     ),
   {
     watch: ({ museumNumber, lineIndexes }) => [
@@ -197,10 +199,13 @@ export default withData<
       </>
     )
   },
-  ({ fragmentService, lemmaId }) =>
-    fragmentService.query({
-      lemmas: lemmaId,
-      limit: FRAGMENT_EXAMPLE_LIMIT,
-      count: 'exact',
-    }),
+  ({ fragmentService, lemmaId }, signal) =>
+    fragmentService.query(
+      {
+        lemmas: lemmaId,
+        limit: FRAGMENT_EXAMPLE_LIMIT,
+        count: 'exact',
+      },
+      signal,
+    ),
 )

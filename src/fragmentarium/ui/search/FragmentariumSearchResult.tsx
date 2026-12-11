@@ -1,7 +1,8 @@
 import React from 'react'
+import { useSearchCacheScope } from 'auth/searchCacheScope'
 import _ from 'lodash'
 import FragmentService from 'fragmentarium/application/FragmentService'
-import withData from 'http/withData'
+import withData, { DataLoadingContext } from 'http/withData'
 import { QueryItem, QueryResult } from 'query/QueryResult'
 import getLibraryCountUnit from 'fragmentarium/ui/search/getLibraryCountUnit'
 import { matchingLineTotal } from 'query/matchingLineTotals'
@@ -101,6 +102,7 @@ export type SearchResultFragmentService = FragmentLinesService &
   Pick<FragmentService, 'query'>
 
 type SearchResultProps = {
+  active?: boolean
   fragmentService: SearchResultFragmentService
   dossiersService: DossiersService
   fragmentQuery: FragmentSearchCriteria
@@ -216,9 +218,14 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
       </>
     )
   },
-  ({ fragmentService, fragmentQuery, pagination }) =>
-    fragmentService.query(createPagedFragmentQuery(fragmentQuery, pagination)),
+  ({ fragmentService, fragmentQuery, pagination }, signal) =>
+    fragmentService.query(
+      createPagedFragmentQuery(fragmentQuery, pagination),
+      signal,
+    ),
   {
+    loadingMessage: 'Loading Library results...',
+    retry: true,
     watch: ({ fragmentQuery, pagination }) => [
       stringify(createPagedFragmentQuery(fragmentQuery, pagination)),
     ],
@@ -226,8 +233,13 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
 )
 
 export function SearchResult(props: SearchResultProps): JSX.Element {
+  const scope = useSearchCacheScope()
   const requestKey = stringify(
     createPagedFragmentQuery(props.fragmentQuery, props.pagination),
   )
-  return <PagedSearchResult key={requestKey} {...props} />
+  return (
+    <DataLoadingContext.Provider value={props.active !== false}>
+      <PagedSearchResult key={JSON.stringify([scope, requestKey])} {...props} />
+    </DataLoadingContext.Provider>
+  )
 }

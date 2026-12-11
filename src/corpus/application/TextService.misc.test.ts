@@ -93,7 +93,7 @@ test('query', async () => {
   expect(apiClient.fetchJson).toHaveBeenCalledWith(
     '/corpus/query?lemmas=foo',
     false,
-    undefined,
+    expect.any(AbortSignal),
   )
 })
 
@@ -112,7 +112,7 @@ test('query sends the bounded Corpus pagination contract', async () => {
   expect(apiClient.fetchJson).toHaveBeenCalledWith(
     '/corpus/query?lemmas=foo&limit=25&offset=50',
     false,
-    undefined,
+    expect.any(AbortSignal),
   )
 })
 
@@ -140,6 +140,29 @@ test('A failing cache scope falls back to the default scope', async () => {
   expect(apiClient.fetchJson).toHaveBeenCalledWith(
     '/corpus/query?lemmas=foo',
     false,
-    undefined,
+    expect.any(AbortSignal),
   )
+})
+
+test('shares Corpus requests, survives one subscriber leaving, and isolates completed pages by scope', async () => {
+  let scope = 'original'
+  const service = createService(() => scope)
+  const first = new AbortController()
+  const second = new AbortController()
+  const result = { items: [], matchCountTotal: 7 }
+  const query = { lemmas: 'ina I', offset: 0 }
+  apiClient.fetchJson.mockResolvedValue(result)
+  const a = service.query(query, first.signal)
+  const b = service.query(query, second.signal)
+  const transport = apiClient.fetchJson.mock.calls[0][2]
+  first.abort()
+  await expect(a).rejects.toMatchObject({ name: 'AbortError' })
+  expect(transport?.aborted).toBe(false)
+  await expect(b).resolves.toBe(result)
+  await expect(service.query(query)).resolves.toBe(result)
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(1)
+  scope = 'changed'
+  const newResult = { items: [], matchCountTotal: 0 }
+  apiClient.fetchJson.mockResolvedValueOnce(newResult)
+  await expect(service.query(query)).resolves.toBe(newResult)
 })

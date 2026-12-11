@@ -43,11 +43,14 @@ describe('Show Library entries', () => {
 
     const view = renderFragmentLemmaLines(fragmentService, wordService)
 
-    expect(fragmentService.query).toBeCalledWith({
-      lemmas: word._id,
-      limit: 10,
-      count: 'exact',
-    })
+    expect(fragmentService.query).toBeCalledWith(
+      {
+        lemmas: word._id,
+        limit: 10,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
     await screen.findByText(fragmentWithLemma.number)
     return view
   }

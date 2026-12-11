@@ -2,6 +2,9 @@ import { getCorpusSearchPresentation } from 'corpus/ui/search/CorpusSearchPresen
 import { corpusQueryItemFactory } from 'test-support/query-item-factory'
 import { CorpusQueryResult } from 'query/QueryResult'
 
+const approximateMatchCount = 2000
+const localizedMatchCount = approximateMatchCount.toLocaleString()
+
 const variantMatches = corpusQueryItemFactory.build({
   lines: [0, 0],
   variants: [0, 2],
@@ -34,13 +37,12 @@ const cases: {
     name: 'approximate global match count with more chapters',
     result: {
       items: [variantMatches],
-      matchCountTotal: 2000,
+      matchCountTotal: approximateMatchCount,
       isMatchCountTotalExact: false,
       hasNextPage: true,
     },
     pageIndex: 0,
-    summary:
-      'Found about 2,000 matching line variants. Showing chapters 1-1; more results are available',
+    summary: `Found about ${localizedMatchCount} matching line variants. Showing chapters 1-1; more results are available`,
     hasNextPage: true,
   },
   {
@@ -58,12 +60,12 @@ const cases: {
     name: 'later page approximate global matches',
     result: {
       items: [variantMatches],
-      matchCountTotal: 2000,
+      matchCountTotal: approximateMatchCount,
       isMatchCountTotalExact: false,
       hasNextPage: true,
     },
     pageIndex: 1,
-    summary: 'Found about 2,000 matching line variants. Showing chapters 26-26',
+    summary: `Found about ${localizedMatchCount} matching line variants. Showing chapters 26-26`,
     hasNextPage: true,
   },
   {

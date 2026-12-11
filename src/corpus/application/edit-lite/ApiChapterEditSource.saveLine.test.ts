@@ -1,5 +1,7 @@
 import { fromLineDto } from 'corpus/application/dtos'
-import ApiChapterEditSource from 'corpus/application/edit-lite/ApiChapterEditSource'
+import ApiChapterEditSource, {
+  savingNotPermittedMessage,
+} from 'corpus/application/edit-lite/ApiChapterEditSource'
 import {
   apiOutline,
   createTextServiceMock,
@@ -93,6 +95,26 @@ it('posts the edit of the line with its index', async () => {
       },
     ],
   })
+})
+
+it('rechecks write permission after the saved line has been loaded', async () => {
+  const pendingRead = deferred<readonly Line[]>()
+  textService.findChapterLines.mockReturnValueOnce(pendingRead.promise)
+  let canWriteNow = true
+  source = new ApiChapterEditSource(
+    textService,
+    editChapterId,
+    true,
+    () => canWriteNow,
+  )
+  const save = source.saveLine(4, original, draft)
+  await settle()
+  expect(textService.findChapterLines).toHaveBeenCalledTimes(1)
+
+  canWriteNow = false
+  pendingRead.resolve([original])
+  await expect(save).rejects.toThrow(savingNotPermittedMessage)
+  expect(textService.updateEditedLines).not.toHaveBeenCalled()
 })
 
 it('refetches the line, posts the edit and resolves with the new outline', async () => {

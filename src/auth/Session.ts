@@ -2,6 +2,8 @@ import Folio from 'fragmentarium/domain/Folio'
 import applicationScopes from 'auth/applicationScopes.json'
 
 export interface Session {
+  readonly permissionKey: string
+
   isAllowedToReadWords(): boolean
 
   isAllowedToWriteWords(): boolean
@@ -36,6 +38,8 @@ export interface Session {
 }
 
 class GuestSession implements Session {
+  readonly permissionKey: string = 'guest'
+
   isAllowedToReadWords(): boolean {
     return true
   }
@@ -104,10 +108,18 @@ class GuestSession implements Session {
 export const guestSession = new GuestSession()
 
 export default class MemorySession implements Session {
+  readonly permissionKey: string
   private readonly scopes: ReadonlySet<string>
 
-  constructor(scopes: readonly string[]) {
+  constructor(
+    scopes: readonly string[],
+    apiScopes: readonly string[] = scopes,
+  ) {
     this.scopes = new Set(scopes)
+    this.permissionKey = JSON.stringify([
+      [...this.scopes].sort(),
+      [...new Set(apiScopes)].sort(),
+    ])
   }
 
   isAllowedToReadWords(): boolean {
@@ -178,4 +190,12 @@ export default class MemorySession implements Session {
     const scope = applicationScopes[applicationScope]
     return this.scopes.has(scope)
   }
+}
+
+export const expiredSession = new MemorySession([])
+export const renewingSession = new MemorySession([])
+export const renewalFailedSession = new MemorySession([])
+
+export function isSessionRenewalUnresolved(session: Session): boolean {
+  return session === renewingSession || session === renewalFailedSession
 }
