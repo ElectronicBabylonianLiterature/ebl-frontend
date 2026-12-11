@@ -74,7 +74,12 @@ test('selects another image and releases previous object URLs', async () => {
 test('loads a nonprimary original-only item without fetching thumbnails', async () => {
   const item = mediaFixture({
     representations: {
-      original: { url: '/media/original', mimeType: 'image/png' },
+      original: {
+        url: '/media/original',
+        mimeType: 'image/png',
+        width: 640,
+        height: 480,
+      },
       thumbnails: {},
     },
   })
