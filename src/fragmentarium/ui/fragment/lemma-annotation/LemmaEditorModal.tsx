@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
+import SessionContext from 'auth/SessionContext'
+import ProperNounCorrectionPanel from 'fragmentarium/ui/fragment/lemma-annotation/ProperNounCorrectionPanel'
 import ExternalLink from 'common/ui/ExternalLink'
 import WordService from 'dictionary/application/WordService'
 import LemmaActionButton, {
@@ -19,6 +21,7 @@ interface Callbacks extends Omit<LemmaActionCallbacks, 'onCreateProperNoun'> {
   autofillLemmas: () => void
   saveUpdates: () => void
   onProperNounCreated: (word: Word) => void
+  onProperNounCorrected?: (word: Word) => void
 }
 
 export default function LemmaEditorModal({
@@ -26,6 +29,7 @@ export default function LemmaEditorModal({
   title,
   process,
   isDirty,
+  needsReload = false,
   wordService,
   ...callbacks
 }: {
@@ -33,15 +37,45 @@ export default function LemmaEditorModal({
   title: string
   process: keyof typeof annotationProcesses | null
   isDirty: boolean
+  needsReload?: boolean
   wordService: WordService
 } & Callbacks): JSX.Element {
   const [showProperNamePanel, setShowProperNamePanel] = useState(false)
+  const [correction, setCorrection] = useState<{ word: Word } | null>(null)
+  const [correctionOpenerId, setCorrectionOpenerId] = useState<string | null>(
+    null,
+  )
+  const correctionOpener = useRef<HTMLButtonElement>(null)
+  const session = useContext(SessionContext)
 
   useEffect(() => {
     setShowProperNamePanel(false)
-  }, [token?.token.value])
+    setCorrection(null)
+    setCorrectionOpenerId(null)
+  }, [token?.indexInText])
+
+  useEffect(() => {
+    if (correction === null && correctionOpenerId !== null) {
+      correctionOpener.current?.focus()
+      setCorrectionOpenerId(null)
+    }
+  }, [correction, correctionOpenerId])
 
   const isProcessing = process !== null
+  const tabletSaveBlocked = isProcessing || needsReload
+  const personalNames = (token?.lemmas ?? [])
+    .map((lemma) => lemma.word)
+    .filter(
+      (word): word is Word =>
+        word !== null &&
+        word.lemma.length === 1 &&
+        (word.namedEntityTags?.includes('PN') === true ||
+          word.pos?.includes('PN') === true),
+    )
+  const canCorrectPersonalName =
+    session.isAllowedToWriteWords() &&
+    callbacks.onProperNounCorrected !== undefined &&
+    personalNames.length > 0
   const header = (
     <div className="border-bottom p-3 d-flex justify-content-between align-items-center">
       <h6 className="mb-0">{title}</h6>
@@ -72,13 +106,19 @@ export default function LemmaEditorModal({
               token={token}
               wordService={wordService}
               onChange={callbacks.handleChange}
-              onTab={callbacks.selectNextToken}
+              onTab={
+                canCorrectPersonalName ? undefined : callbacks.selectNextToken
+              }
               onShiftTab={callbacks.selectPreviousToken}
             />
             <LemmaActionButton
               token={token}
               {...callbacks}
-              onCreateProperNoun={() => setShowProperNamePanel(true)}
+              onCreateProperNoun={
+                tabletSaveBlocked
+                  ? undefined
+                  : () => setShowProperNamePanel(true)
+              }
             />
           </>
         )}
@@ -86,7 +126,27 @@ export default function LemmaEditorModal({
     </Form>
   )
 
-  const body = <div className="p-3">{formBody}</div>
+  const body = (
+    <div className="p-3">
+      {formBody}
+      {canCorrectPersonalName &&
+        personalNames.map((word) => (
+          <Button
+            key={word._id}
+            ref={word._id === correctionOpenerId ? correctionOpener : undefined}
+            variant="link"
+            size="sm"
+            disabled={isProcessing}
+            onClick={() => {
+              setCorrectionOpenerId(word._id)
+              setCorrection({ word })
+            }}
+          >
+            Correct personal name {word.lemma[0]}
+          </Button>
+        ))}
+    </div>
+  )
 
   const properNounCreationPanel =
     showProperNamePanel && token ? (
@@ -94,13 +154,14 @@ export default function LemmaEditorModal({
         wordService={wordService}
         onClose={() => setShowProperNamePanel(false)}
         onCreated={callbacks.onProperNounCreated}
+        tabletSaveBlocked={tabletSaveBlocked}
       />
     ) : null
 
   const autofillButton = (
     <Button
       variant="outline-primary"
-      disabled={isProcessing || isDirty}
+      disabled={tabletSaveBlocked || isDirty}
       onClick={callbacks.autofillLemmas}
       aria-label="autofill-lemmas"
     >
@@ -125,7 +186,7 @@ export default function LemmaEditorModal({
   const saveButton = (
     <Button
       variant="primary"
-      disabled={isProcessing || !isDirty}
+      disabled={tabletSaveBlocked || !isDirty}
       onClick={callbacks.saveUpdates}
       aria-label="save-updates"
     >
@@ -145,7 +206,7 @@ export default function LemmaEditorModal({
 
   const footer = token ? (
     <div className="border-top p-3 d-flex justify-content-between lemmatizer__editor__footer">
-      {!showProperNamePanel && (
+      {!showProperNamePanel && !correction && (
         <>
           {autofillButton}
           {saveButton}
@@ -159,8 +220,22 @@ export default function LemmaEditorModal({
       <div className="lemmatizer__modal">
         <div className="border rounded">
           {header}
-          {!showProperNamePanel && body}
+          {!showProperNamePanel && !correction && body}
           {properNounCreationPanel}
+          {correction && (
+            <ProperNounCorrectionPanel
+              key={correction.word._id}
+              word={correction.word}
+              wordService={wordService}
+              onClose={() => setCorrection(null)}
+              onCorrected={(word) => {
+                callbacks.onProperNounCorrected?.(word)
+                setCorrection((current) =>
+                  current === correction ? null : current,
+                )
+              }}
+            />
+          )}
           {footer}
         </div>
       </div>

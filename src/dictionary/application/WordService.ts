@@ -47,6 +47,14 @@ class WordService {
     return this.wordRepository.createProperNoun(lemma, namedEntityTag)
   }
 
+  correctProperNoun(
+    id: string,
+    expectedLemma: string,
+    lemma: string,
+  ): Promise<Word> {
+    return this.wordRepository.correctProperNoun(id, expectedLemma, lemma)
+  }
+
   listAllWords(signal?: AbortSignal): Promise<string[]> {
     return this.wordRepository.listAllWords(signal)
   }

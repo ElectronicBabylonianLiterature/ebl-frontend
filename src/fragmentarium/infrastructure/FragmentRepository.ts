@@ -69,6 +69,17 @@ class ApiFragmentRepository
       .then(createFragment)
   }
 
+  findFresh(number: string, signal?: AbortSignal): Promise<Fragment> {
+    return this.apiClient
+      .fetchJson<FragmentDto>(
+        `/fragments/${encodeURIComponent(number)}`,
+        false,
+        signal,
+        { cache: 'no-store' },
+      )
+      .then(createFragment)
+  }
+
   fetchGenres(signal?: AbortSignal): Promise<string[][]> {
     return getOrFetchAbortableCachedValue({
       cache: this.genres,

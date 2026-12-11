@@ -74,6 +74,7 @@ export interface FragmentRepository {
     excludeLines?: boolean,
     signal?: AbortSignal,
   ): Promise<Fragment>
+  findFresh(number: string, signal?: AbortSignal): Promise<Fragment>
   findInCorpus(
     number: string,
     signal?: AbortSignal,
@@ -103,6 +104,7 @@ export interface FragmentRepository {
   updateLemmaAnnotation(
     number: string,
     annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
   ): Promise<Fragment>
   updateReferences(
     number: string,

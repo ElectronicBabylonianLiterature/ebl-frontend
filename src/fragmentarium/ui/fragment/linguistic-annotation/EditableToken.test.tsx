@@ -197,7 +197,7 @@ describe('EditableToken', () => {
 
       render(<token.DisplayLemmas />)
 
-      expect(screen.getByText(newLemma.word._id)).toHaveTextContent(/baz\s*New/)
+      expect(screen.getByText(newLemma.value)).toHaveTextContent(/baz\s*New/)
       expect(screen.getByText('New')).toHaveClass('bg-success')
     })
 
@@ -206,7 +206,7 @@ describe('EditableToken', () => {
 
       render(<token.DisplayLemmas />)
 
-      expect(screen.getByText(lemmaSuggestion.word._id)).toHaveTextContent(
+      expect(screen.getByText(lemmaSuggestion.value)).toHaveTextContent(
         /maybe\s*New/,
       )
       expect(screen.getByText('New')).toHaveClass('bg-warning')

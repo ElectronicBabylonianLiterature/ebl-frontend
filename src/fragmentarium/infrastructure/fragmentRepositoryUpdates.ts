@@ -89,10 +89,11 @@ export class ApiFragmentUpdates extends ApiFragmentInfo {
   updateLemmaAnnotation(
     number: string,
     annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
   ): Promise<Fragment> {
     const path = createFragmentPath(number, 'lemma-annotation')
     return this.apiClient
-      .postJson<FragmentDto>(path, annotations)
+      .postJson<FragmentDto>(path, annotations, true, onPersisted)
       .then(createFragment)
   }
 

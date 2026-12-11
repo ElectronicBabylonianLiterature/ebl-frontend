@@ -27,6 +27,12 @@ class WordForm extends Component<Props, { word: Word }> {
     }
   }
 
+  componentDidUpdate(previousProps: Props): void {
+    if (previousProps.value !== this.props.value) {
+      this.setState({ word: this.props.value })
+    }
+  }
+
   submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     this.props.onSubmit(this.state.word)

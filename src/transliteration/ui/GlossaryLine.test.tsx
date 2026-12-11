@@ -73,3 +73,8 @@ test('separates the different attested values of a lemma', () => {
 
   expect(view.container).toHaveTextContent(/\), .*\)$/)
 })
+
+test('renders nothing for a lemma group with no tokens', () => {
+  const view = showLine([], true)
+  expect(view.container).toBeEmptyDOMElement()
+})

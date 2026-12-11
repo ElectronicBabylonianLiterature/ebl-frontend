@@ -10,7 +10,7 @@ export interface LemmaActionCallbacks {
   onMouseLeave: () => void
   onMultiApply: () => void
   onMultiReset: () => void
-  onCreateProperNoun: () => void
+  onCreateProperNoun?: () => void
 }
 
 export interface WordActionProps extends LemmaActionCallbacks {
@@ -84,11 +84,13 @@ export function WordActionButton({
         >
           Reset all instances of {word}
         </Dropdown.Item>
-        {canCreateProperNouns && (isDirty || !hasLemmas) && (
-          <Dropdown.Item {...hoverHandlers} onClick={onCreateProperNoun}>
-            Create a new proper noun for {word}
-          </Dropdown.Item>
-        )}
+        {canCreateProperNouns &&
+          onCreateProperNoun &&
+          (isDirty || !hasLemmas) && (
+            <Dropdown.Item {...hoverHandlers} onClick={onCreateProperNoun}>
+              Create a new proper noun for {word}
+            </Dropdown.Item>
+          )}
       </Dropdown.Menu>
     </Dropdown>
   )

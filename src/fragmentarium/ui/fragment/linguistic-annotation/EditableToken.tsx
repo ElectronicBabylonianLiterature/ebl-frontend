@@ -4,6 +4,7 @@ import { Token } from 'transliteration/domain/token'
 import classNames from 'classnames'
 import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import _ from 'lodash'
+import Word from 'dictionary/domain/Word'
 
 function DisplayLemmaEntry({
   showBatch,
@@ -101,6 +102,21 @@ export default class EditableToken {
     return [...lemmas]
   }
 
+  refreshDictionaryWord(word: Word): boolean {
+    const replace = (lemma: LemmaOption): LemmaOption =>
+      lemma.value === word._id
+        ? new LemmaOption(word, lemma.isSuggestion)
+        : lemma
+    const affected = [...this.initialLemmas, ...(this.newLemmas ?? [])].some(
+      (lemma) => lemma.value === word._id,
+    )
+    if (affected) {
+      this.initialLemmas = this.initialLemmas.map(replace)
+      this.newLemmas = this.newLemmas?.map(replace) ?? null
+    }
+    return affected
+  }
+
   get cleanValue(): string {
     return this.token.cleanValue
   }
@@ -162,7 +178,12 @@ export default class EditableToken {
               isSuggestion={lemma.isSuggestion}
               key={index}
             >
-              {lemma.value}
+              {lemma.word === null
+                ? `${lemma.value} (unresolved dictionary entry)`
+                : lemma.word.namedEntityTags?.includes('PN') ||
+                    lemma.word.pos?.includes('PN')
+                  ? `${lemma.word.lemma.join(' ')} ${lemma.word.homonym}`
+                  : lemma.value}
             </DisplayLemmaEntry>
           ))
         )}

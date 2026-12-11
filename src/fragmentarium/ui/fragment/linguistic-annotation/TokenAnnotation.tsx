@@ -16,6 +16,7 @@ import DisplayControlLine from 'transliteration/ui/DisplayControlLine'
 import { createLineId, NoteLinks } from 'transliteration/ui/note-links'
 import { isNoteLine, isParallelLine } from 'transliteration/domain/type-guards'
 import type { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
+import type Word from 'dictionary/domain/Word'
 
 type TextSetter = React.Dispatch<React.SetStateAction<Text>>
 
@@ -34,6 +35,7 @@ export type TokenAnnotationState = {
   activeLine: number | null
   updates: Map<Token, OnChangeValue<LemmaOption, true>>
   pendingLines: Set<number>
+  dictionaryRevisions: ReadonlyMap<number, number>
   process: keyof typeof annotationProcesses | null
 }
 
@@ -50,6 +52,7 @@ const MemoizedRowDisplay = React.memo(
     lineIndex: number
     hasToken: boolean
     isPending: boolean
+    dictionaryRevision: number
     LineComponent: React.FC<LineProps>
     numberOfColumns: number
     labels: Labels
@@ -74,7 +77,8 @@ const MemoizedRowDisplay = React.memo(
     return (
       !prevProps.hasToken &&
       !nextProps.hasToken &&
-      prevProps.isPending === nextProps.isPending
+      prevProps.isPending === nextProps.isPending &&
+      prevProps.dictionaryRevision === nextProps.dictionaryRevision
     )
   },
 )
@@ -164,6 +168,20 @@ export default abstract class TokenAnnotation extends React.Component<
     this.setState({ pendingLines: new Set<number>() })
   }
 
+  protected refreshDictionaryRows = (word: Word): void => {
+    const affected = new Set<number>()
+    this.tokens.forEach((token) => {
+      if (token.refreshDictionaryWord(word)) affected.add(token.lineIndex)
+    })
+    this.setState((state) => {
+      const dictionaryRevisions = new Map(state.dictionaryRevisions)
+      affected.forEach((line) =>
+        dictionaryRevisions.set(line, (dictionaryRevisions.get(line) ?? 0) + 1),
+      )
+      return { dictionaryRevisions }
+    })
+  }
+
   isDirty = (): boolean => {
     return _.some(this.tokens, (token) => token.isDirty)
   }
@@ -190,6 +208,7 @@ export default abstract class TokenAnnotation extends React.Component<
             isPending={
               this.state.pendingLines.has(index) || this.isProcessing()
             }
+            dictionaryRevision={this.state.dictionaryRevisions.get(index) ?? 0}
             LineComponent={LineComponent}
             numberOfColumns={this.text.numberOfColumns}
             labels={labels}

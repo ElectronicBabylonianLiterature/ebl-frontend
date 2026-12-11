@@ -37,3 +37,21 @@ test('Edit', async () => {
     newLegacyLemma,
   )
 })
+
+test('saves consecutive edits using the server-issued spelling revision', async () => {
+  const submitted = { ...word, legacyLemma: 'First correction' }
+  const saved = { ...submitted, spellingRevision: 1 }
+  fakeApi.expectUpdateWord(submitted, saved)
+  appDriver.changeValueByLabel('Legacy Lemma', submitted.legacyLemma)
+  await submitForm(appDriver.getView().container)
+  await appDriver.waitForTextToDisappear('Saving...')
+
+  const second = { ...saved, legacyLemma: 'Second correction' }
+  fakeApi.expectUpdateWord(second, { ...second, spellingRevision: 2 })
+  appDriver.changeValueByLabel('Legacy Lemma', second.legacyLemma)
+  await submitForm(appDriver.getView().container)
+  await appDriver.waitForTextToDisappear('Saving...')
+  expect(appDriver.getView().getByLabelText('Legacy Lemma')).toHaveValue(
+    second.legacyLemma,
+  )
+})
