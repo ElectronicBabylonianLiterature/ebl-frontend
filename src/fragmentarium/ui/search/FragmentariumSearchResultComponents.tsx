@@ -1,11 +1,12 @@
-import FragmentCardThumbnail from 'fragmentarium/ui/search/FragmentCardThumbnail'
+import FragmentCardThumbnail, {
+  hasFragmentCardThumbnail,
+} from 'fragmentarium/ui/search/FragmentCardThumbnail'
 import React from 'react'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import withData from 'http/withData'
 import { QueryItem } from 'query/QueryResult'
 import { Col, Container, Row } from 'react-bootstrap'
 import { Fragment } from 'fragmentarium/domain/fragment'
-import { getMediaSummaryThumbnail } from 'fragmentarium/domain/media'
 import ExpandableFragmentMatches from 'fragmentarium/ui/search/ExpandableFragmentMatches'
 import FragmentLink from 'fragmentarium/ui/FragmentLink'
 import FragmentGenresDisplay from 'fragmentarium/ui/search/FragmentGenresDisplay'
@@ -148,8 +149,13 @@ function FragmentLinesContent({
         <ResponsiveCol className={'fragment-result__preview'}>
           <ErrorBoundary>
             <div ref={thumbnailContainerRef}>
-              {getMediaSummaryThumbnail(fragment.mediaSummary) &&
-                isNearViewport && <FragmentCardThumbnail fragment={fragment} />}
+              {hasFragmentCardThumbnail(fragment) && isNearViewport && (
+                <FragmentCardThumbnail
+                  fragment={fragment}
+                  fragmentService={fragmentService}
+                  queryItem={queryItem}
+                />
+              )}
             </div>
           </ErrorBoundary>
         </ResponsiveCol>

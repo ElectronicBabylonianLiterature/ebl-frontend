@@ -67,16 +67,15 @@ function expectNoPrefetches(): void {
 }
 
 describe('summary-backed thumbnails', () => {
-  test('ignores a legacy thumbnail path on a prefetched summary', async () => {
+  test('uses the legacy thumbnail path on a prefetched summary', async () => {
     const fragmentWithPhoto = buildSummaryFragment(true)
     const thumbnailPath = '/images/summary-thumbnail.jpg'
 
     renderSummaryItem(fragmentWithPhoto, thumbnailPath)
 
-    await screen.findByText(fragmentWithPhoto.number)
     expect(
-      screen.queryByAltText(`Preview of ${fragmentWithPhoto.number}`),
-    ).not.toBeInTheDocument()
+      await screen.findByAltText(`Preview of ${fragmentWithPhoto.number}`),
+    ).toHaveAttribute('src', `http://example.com${thumbnailPath}`)
     expectNoPrefetches()
   })
 

@@ -77,7 +77,7 @@ test('reports an unsupported summary without hydrating details', () => {
   )
 })
 
-test('omits a legacy-only thumbnail', async () => {
+test('shows a legacy-only thumbnail', async () => {
   const fragment = fragmentFactory.build({ hasPhoto: true })
   fragmentService.find.mockReturnValue(Promise.resolve(fragment))
   fragmentService.findThumbnail.mockResolvedValue({
@@ -92,9 +92,9 @@ test('omits a legacy-only thumbnail', async () => {
 
   expect(await screen.findByText(fragment.number)).toBeInTheDocument()
   expect(
-    screen.queryByAltText(`Preview of ${fragment.number}`),
-  ).not.toBeInTheDocument()
-  expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    await screen.findByAltText(`Preview of ${fragment.number}`),
+  ).toBeVisible()
+  expect(fragmentService.findThumbnail).toHaveBeenCalledWith(fragment, 'small')
 })
 
 test('omits the record date and description when absent', async () => {
@@ -150,7 +150,7 @@ test('renders a render-ready query item without hydrating details', async () => 
   expect(fragmentService.find).not.toHaveBeenCalled()
 })
 
-test('ignores a legacy thumbnail path without fetching a thumbnail blob', async () => {
+test('uses a legacy thumbnail path without fetching a thumbnail blob', async () => {
   const latestQueryItem = makeReadyItem({
     thumbnailPath: '/fragments/K.1/thumbnail/small',
     fragment: fragmentFactory.build(
@@ -173,8 +173,8 @@ test('ignores a legacy thumbnail path without fetching a thumbnail blob', async 
 
   await screen.findByText(latestQueryItem.museumNumber)
   expect(
-    screen.queryByAltText(`Preview of ${latestQueryItem.museumNumber}`),
-  ).not.toBeInTheDocument()
+    screen.getByAltText(`Preview of ${latestQueryItem.museumNumber}`),
+  ).toHaveAttribute('src', 'http://example.com/fragments/K.1/thumbnail/small')
   expect(fragmentService.find).not.toHaveBeenCalled()
   expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
 })

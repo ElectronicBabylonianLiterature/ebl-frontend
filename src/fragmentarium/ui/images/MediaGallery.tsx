@@ -18,15 +18,20 @@ export default function MediaGallery({
   fragment,
   media,
   services,
+  legacyPhoto,
 }: {
   fragment: Fragment
   media: readonly MediaResource[]
   services: MediaGalleryServices
+  legacyPhoto?: React.ReactNode
 }): JSX.Element {
   const orderedMedia = sortMedia(media)
   const initial = selectInitialMedia(orderedMedia)
   const [selectedId, setSelectedId] = useState(initial?.id ?? '')
-  const selected = selectMediaById(orderedMedia, selectedId) ?? initial
+  const showingLegacy = selectedId === '' && Boolean(legacyPhoto)
+  const selected = showingLegacy
+    ? null
+    : (selectMediaById(orderedMedia, selectedId) ?? initial)
   const [page, setPage] = useState(() =>
     Math.floor(
       Math.max(
@@ -44,6 +49,15 @@ export default function MediaGallery({
         role="group"
         aria-label="Choose an image"
       >
+        {legacyPhoto && (
+          <Button
+            variant={showingLegacy ? 'primary' : 'outline-secondary'}
+            aria-pressed={showingLegacy}
+            onClick={() => setSelectedId('')}
+          >
+            Legacy photo
+          </Button>
+        )}
         {orderedMedia
           .slice(activePage * pageSize, (activePage + 1) * pageSize)
           .map((item, index) => (
@@ -86,6 +100,7 @@ export default function MediaGallery({
           </Button>
         </nav>
       )}
+      {showingLegacy && legacyPhoto}
       {selected && (
         <MediaViewer
           key={selected.id}

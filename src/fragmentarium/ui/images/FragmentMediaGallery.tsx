@@ -8,14 +8,22 @@ import MediaGallery from 'fragmentarium/ui/images/MediaGallery'
 interface Props {
   fragment: Fragment
   services: MediaGalleryServices
+  legacyPhoto?: React.ReactNode
 }
 
 export default withData<Props, object, readonly MediaResource[]>(
-  ({ data, fragment, services }) =>
+  ({ data, fragment, services, legacyPhoto }) =>
     data.length > 0 ? (
-      <MediaGallery fragment={fragment} media={data} services={services} />
+      <MediaGallery
+        fragment={fragment}
+        media={data}
+        services={services}
+        legacyPhoto={
+          data.some(({ type }) => type === 'PHOTO') ? undefined : legacyPhoto
+        }
+      />
     ) : (
-      <p>No images available.</p>
+      <>{legacyPhoto ?? <p>No images available.</p>}</>
     ),
   ({ fragment, services }, signal) =>
     services.repository.findByFragment(fragment.number, signal),
