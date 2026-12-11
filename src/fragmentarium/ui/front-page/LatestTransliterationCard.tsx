@@ -7,6 +7,7 @@ import withData from 'http/withData'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { QueryItem } from 'query/QueryResult'
 import { Fragment } from 'fragmentarium/domain/fragment'
+import { getMediaSummaryThumbnail } from 'fragmentarium/domain/media'
 import { createFragmentUrl } from 'fragmentarium/ui/FragmentLink'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import useNearViewport from 'common/hooks/useNearViewport'
@@ -38,7 +39,7 @@ function CompactFragmentCardContent({
       className="latest-addition-card"
     >
       <div ref={thumbnailContainerRef}>
-        {fragment.mediaSummary?.primary?.thumbnail && isNearViewport && (
+        {getMediaSummaryThumbnail(fragment.mediaSummary) && isNearViewport && (
           <ErrorBoundary>
             <div className="latest-addition-card__thumbnail">
               <FragmentCardThumbnail fragment={fragment} linked={false} />
