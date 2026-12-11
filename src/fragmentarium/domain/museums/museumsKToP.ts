@@ -111,6 +111,20 @@ export const museumsKToP = {
     country: 'DK',
     url: 'https://en.natmus.dk/',
   },
+  NATIONAL_MUSEUM_OF_ALEPPO: {
+    key: 'NATIONAL_MUSEUM_OF_ALEPPO',
+    name: 'National Museum of Aleppo',
+    city: 'Aleppo',
+    country: 'SY',
+    url: 'https://dgam.gov.sy/?page_id=10483&lang=en',
+  },
+  NATIONAL_MUSEUM_OF_DAMASCUS: {
+    key: 'NATIONAL_MUSEUM_OF_DAMASCUS',
+    name: 'National Museum of Damascus',
+    city: 'Damascus',
+    country: 'SY',
+    url: 'https://dgam.gov.sy/?page_id=10483&lang=en',
+  },
   NATIONAL_MUSEUM_OF_WORLD_WRITING_SYSTEMS: {
     key: 'NATIONAL_MUSEUM_OF_WORLD_WRITING_SYSTEMS',
     name: 'National Museum of World Writing Systems',

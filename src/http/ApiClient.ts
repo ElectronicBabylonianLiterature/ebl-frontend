@@ -3,6 +3,7 @@ import { AuthenticationService } from 'auth/Auth'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import captureStackTrace from 'common/utils/captureStackTrace'
+import type { FetchJsonOptions } from 'http/JsonApiClient'
 
 export type AccessTokenProvider = Pick<
   AuthenticationService,
@@ -94,6 +95,10 @@ export function isNotFoundError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
 
+function isUnreportedError(error: unknown, reportNotFound: boolean): boolean {
+  return isAbortError(error) || (!reportNotFound && isNotFoundError(error))
+}
+
 export default class ApiClient {
   private readonly auth: AccessTokenProvider
   private readonly errorReporter: ErrorCapturer
@@ -153,6 +158,7 @@ export default class ApiClient {
     authenticate: boolean,
     options: Options,
     signal?: AbortSignal,
+    reportNotFound = true,
   ): Promise<Response> {
     try {
       const headers = await this.createHeaders(
@@ -170,7 +176,7 @@ export default class ApiClient {
       }
       throw await ApiError.fromResponse(response)
     } catch (error) {
-      if (isAbortError(error)) {
+      if (isUnreportedError(error, reportNotFound)) {
         throw error
       }
       const capturedError = error as Error & { __captured?: boolean }
@@ -195,11 +201,15 @@ export default class ApiClient {
     path: string,
     authenticate: boolean,
     signal?: AbortSignal,
-    options: Pick<Options, 'cache'> = {},
+    { reportNotFound, ...fetchOptions }: FetchJsonOptions = {},
   ): Promise<T> {
-    return this.fetch(path, authenticate, options, signal).then((response) =>
-      response.json(),
-    ) as Promise<T>
+    return this.fetch(
+      path,
+      authenticate,
+      fetchOptions,
+      signal,
+      reportNotFound,
+    ).then((response) => response.json()) as Promise<T>
   }
 
   fetchBlob(

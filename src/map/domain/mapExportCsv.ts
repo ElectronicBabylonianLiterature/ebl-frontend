@@ -64,7 +64,11 @@ function csvCells(row: MapExportRow, context: MapExportContext): string[] {
       ? JSON.stringify(context.scope.bounds)
       : ''
   const scopePolygonId =
-    context.scope.type === 'selection' ? context.scope.polygonId : ''
+    context.scope.type === 'selection'
+      ? 'polygonId' in context.scope
+        ? context.scope.polygonId
+        : row.polygonId
+      : ''
   return [
     row.siteId,
     row.polygonId,

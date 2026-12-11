@@ -30,6 +30,7 @@ import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import { PeriodModifiers } from 'common/utils/period'
 import { Periods } from 'common/utils/periodDefinitions'
 import { externalNumbers } from 'test-support/test-fragment-dto'
+import { ExternalNumbers } from 'fragmentarium/domain/FragmentDtos'
 
 const config: Parameters<(typeof Fragment)['create']>[0] = {
   number: 'K.1',
@@ -197,6 +198,19 @@ test.each([
   const fragment = Fragment.create({ ...config, record: record })
   expect(fragment.uniqueRecord).toEqual(expected)
 })
+
+test.each([
+  [{ babmedNumbers: ['AMT/AMT1_1'] }, true],
+  [{ sealNumbers: ['1234'] }, true],
+  [{ cdliNumber: 'P201033' }, true],
+  [{}, false],
+] as [ExternalNumbers, boolean][])(
+  'has external resources: %o',
+  (externalNumbers, expected) => {
+    const fragment = Fragment.create({ ...config, externalNumbers })
+    expect(fragment.hasExternalResources).toEqual(expected)
+  },
+)
 
 test.each([
   ['P201033', 'P201033'],

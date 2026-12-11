@@ -9,7 +9,7 @@ import { Introduction, Notes, ScriptDto } from 'fragmentarium/domain/fragment'
 import { RecordEntry } from 'fragmentarium/domain/RecordEntry'
 import MuseumNumber from 'fragmentarium/domain/MuseumNumber'
 import { EponymDateField, Ur3Calendar } from 'chronology/domain/DateParameters'
-import { ArchaeologyDto } from 'fragmentarium/domain/archaeologyDtos'
+import type { ArchaeologyReadDto } from 'fragmentarium/domain/archaeologyDtos'
 import { MuseumKey } from 'fragmentarium/domain/museum'
 import { ColophonDto } from 'fragmentarium/domain/Colophon'
 import { DossierReference } from 'dossiers/domain/DossierReference'
@@ -121,6 +121,7 @@ export type ExternalNumbers = {
 } & {
   oraccNumbers?: readonly string[]
   sealNumbers?: readonly string[]
+  babmedNumbers?: readonly string[]
 }
 
 export default interface FragmentDto {
@@ -156,9 +157,7 @@ export default interface FragmentDto {
   dossiers: readonly DossierReference[]
   date?: MesopotamianDateDto
   datesInText?: readonly MesopotamianDateDto[]
-  archaeology?: Omit<ArchaeologyDto, 'excavationNumber'> & {
-    excavationNumber?: MuseumNumber
-  }
+  archaeology?: ArchaeologyReadDto
   colophon?: ColophonDto
   authorziedScopes?: string[]
   namedEntities?: readonly NamedEntity[]

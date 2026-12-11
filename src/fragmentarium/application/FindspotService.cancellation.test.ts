@@ -6,6 +6,7 @@ it('forwards the caller cancellation signal with the canonical backend site', as
   const repository = {
     fetchFindspots: jest.fn(),
     fetchMapData: jest.fn().mockResolvedValue(expected),
+    fetchMapLocation: jest.fn(),
   }
   const controller = new AbortController()
   const service = new FindspotService(repository)

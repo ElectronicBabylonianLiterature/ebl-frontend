@@ -30,13 +30,7 @@ function fosseyNumber(number: number): Fossey {
     page: 0,
     number,
     reference: '',
-    newEdition: '',
-    secondaryLiterature: '',
-    cdliNumber: '',
     museumNumber: null,
-    externalProject: '',
-    notes: '',
-    transliteration: '',
     sign: '',
   }
 }
@@ -94,6 +88,7 @@ export function setUpSignService(
   signService.search.mockResolvedValue([compositeSign])
   signService.getCentroidImages.mockResolvedValue([croppedAnnotation])
   signService.findMesZlKap2.mockResolvedValue([{ number: '579', text: kap2 }])
+  signService.findMesZlAnhang2.mockResolvedValue([])
   wordService.findAll.mockResolvedValue([barley])
 }
 
@@ -126,6 +121,7 @@ export function renderSignDisplay(
   signService: SignService,
   session: Session,
   path: string,
+  extra: React.ReactNode = null,
 ): ReturnType<typeof render> {
   return render(
     <HelmetProvider context={helmetContext}>
@@ -142,6 +138,7 @@ export function renderSignDisplay(
             )}
           />
           <LocationDisplay />
+          {extra}
         </SessionContext.Provider>
       </MemoryRouter>
     </HelmetProvider>,

@@ -1,4 +1,7 @@
 import $ from 'jquery'
+import { jsPDF } from 'jspdf'
+import { addCustomFonts } from 'fragmentarium/ui/fragment/PdfExport'
+import { addMainTableWithFootnotes } from 'fragmentarium/ui/fragment/PdfExport.table'
 import {
   cell,
   exportMarkup,
@@ -30,10 +33,29 @@ jest.mock(
       .glossaryModule,
 )
 
-const spilledRow = (...cells: string[]): string =>
-  table(
-    textLine(1, cell(words(1500)), ...cells.map((content) => cell(content))),
+function exportRowNearPageEnd(...cells: string[]): jsPDF {
+  const doc = new jsPDF()
+  addCustomFonts(doc)
+  const row = textLine(
+    1,
+    cell(words(60)),
+    ...cells.map((content) => cell(content)),
   )
+  const rowStartNearPageEnd = doc.internal.pageSize.getHeight() - 13
+  const container = $('<div></div>').appendTo(document.body)
+  try {
+    addMainTableWithFootnotes(
+      $(table(row)),
+      $(),
+      container,
+      rowStartNearPageEnd,
+      doc,
+    )
+    return doc
+  } finally {
+    container.remove()
+  }
+}
 
 describe('a line wider than its column', () => {
   it('wraps onto further rows', async () => {
@@ -49,20 +71,23 @@ describe('a line wider than its column', () => {
   })
 
   it('continues on a new page when it reaches the bottom', async () => {
-    const doc = await exportMarkup({ lines: spilledRow() })
+    const doc = await exportMarkup({
+      lines: table(textLine(1, cell(words(1500)))),
+    })
 
     expect(doc.getNumberOfPages()).toBe(2)
     expect(glyphCount(pageStreams(doc)[1])).toBeGreaterThan(0)
   })
 
-  it('draws the next cell on the original page of the row', async () => {
-    const empty = await exportMarkup({ lines: spilledRow(word(''), word('')) })
-    const filled = await exportMarkup({
-      lines: spilledRow(word('ab'), word('cd')),
-    })
+  it('draws the next cell on the original page of the row', () => {
+    const empty = exportRowNearPageEnd(word(''), word(''))
+    const filled = exportRowNearPageEnd(word('ab'), word('cd'))
 
+    expect(empty.getNumberOfPages()).toBe(2)
+    expect(filled.getNumberOfPages()).toBe(2)
     const [emptyFirst, emptySecond] = pageStreams(empty).map(glyphCount)
     const [filledFirst, filledSecond] = pageStreams(filled).map(glyphCount)
+    expect(emptySecond).toBeGreaterThan(0)
     expect(filledFirst).toBe(emptyFirst + 2)
     expect(filledSecond).toBe(emptySecond + 2)
   })

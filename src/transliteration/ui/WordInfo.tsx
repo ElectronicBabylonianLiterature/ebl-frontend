@@ -1,8 +1,7 @@
 import React from 'react'
 import { PropsWithChildren } from 'react'
-import _ from 'lodash'
 import { AnyWord, Token } from 'transliteration/domain/token'
-import { OverlayTrigger, Popover } from 'react-bootstrap'
+import { Overlay, Popover } from 'react-bootstrap'
 import { useDictionary } from 'dictionary/ui/dictionary-context'
 
 import 'transliteration/ui/WordInfo.sass'
@@ -36,18 +35,60 @@ export function VariantAlignmentIndicator({
 
 export function PopoverTitle({
   children,
+  id,
+  onClose,
 }: {
   children?: React.ReactNode | undefined
+  id?: string
+  onClose?: () => void
 }): JSX.Element {
   return (
-    <Popover.Header>
-      <span className={'word-info__header'}>{children}</span>
+    <Popover.Header className={onClose && 'word-info__popover-header'}>
+      <span id={id} className={'word-info__header'}>
+        {children}
+      </span>
+      {onClose && (
+        <button
+          type="button"
+          className="btn-close"
+          aria-label="Close word information"
+          onClick={onClose}
+        />
+      )}
     </Popover.Header>
   )
 }
 
 export function hasLemma(token: Token): token is AnyWord {
   return isAnyWord(token) && token.uniqueLemma.length > 0
+}
+
+function isSelectingTriggerText(trigger: HTMLSpanElement): boolean {
+  const selection = trigger.ownerDocument.getSelection()
+  return (
+    selection?.isCollapsed === false &&
+    selection.getRangeAt(0).intersectsNode(trigger)
+  )
+}
+
+function handleTabAtPopoverBoundary(
+  event: React.KeyboardEvent<HTMLDivElement>,
+  close: () => void,
+): void {
+  if (event.key !== 'Tab') {
+    return
+  }
+  const dialog = event.currentTarget
+  const actions = dialog.querySelectorAll('button:not(:disabled), a[href]')
+  if (
+    event.shiftKey &&
+    (event.target === dialog || event.target === actions[0])
+  ) {
+    event.preventDefault()
+    close()
+  } else if (!event.shiftKey && event.target === actions[actions.length - 1]) {
+    close()
+  }
 }
 
 function LemmaInfoPopover({
@@ -60,17 +101,77 @@ function LemmaInfoPopover({
 }>): JSX.Element {
   const dictionary = useDictionary()
   const { lemmaMap, lemmaSetter } = useLineLemmasContext()
+  const [show, setShow] = React.useState(false)
+  const triggerRef = React.useRef<HTMLSpanElement>(null)
+  const spacePressed = React.useRef(false)
+  const popoverId = `word-info-${React.useId()}`
+  const titleId = `${popoverId}-title`
+  const toggle = (): void => setShow((previous) => !previous)
+  const close = React.useCallback((): void => {
+    setShow(false)
+    triggerRef.current?.focus()
+  }, [])
+
+  const dismissWithEscape = (event: React.KeyboardEvent): void => {
+    if (show && event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+    }
+  }
+
+  const handleTriggerClick = (
+    event: React.MouseEvent<HTMLSpanElement>,
+  ): void => {
+    const trigger = event.currentTarget
+    if (event.detail > 0 && isSelectingTriggerText(trigger)) {
+      return
+    }
+    trigger.focus({ preventScroll: true })
+    toggle()
+  }
+
+  const handleTriggerKeyDown = (event: React.KeyboardEvent): void => {
+    dismissWithEscape(event)
+    if (event.key === ' ') {
+      event.preventDefault()
+      spacePressed.current = true
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      toggle()
+    }
+  }
+
+  const handleTriggerKeyUp = (event: React.KeyboardEvent): void => {
+    if (event.key === ' ' && spacePressed.current) {
+      event.preventDefault()
+      spacePressed.current = false
+      toggle()
+    }
+  }
+
+  const handlePopoverKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+  ): void => {
+    dismissWithEscape(event)
+    handleTabAtPopoverBoundary(event, close)
+  }
 
   const popover = (
-    <Popover id={_.uniqueId('word-info-')}>
-      <PopoverTitle>{children}</PopoverTitle>
+    <Popover
+      id={popoverId}
+      role="dialog"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className="word-info__popover"
+      onKeyDown={handlePopoverKeyDown}
+    >
+      <PopoverTitle id={titleId} onClose={close}>
+        {children}
+      </PopoverTitle>
       <Popover.Body>
-        <LineLemmasContext.Provider
-          value={{
-            lemmaMap: lemmaMap,
-            lemmaSetter: lemmaSetter,
-          }}
-        >
+        <LineLemmasContext.Provider value={{ lemmaMap, lemmaSetter }}>
           <LemmaInfo
             word={token}
             dictionary={dictionary}
@@ -83,18 +184,39 @@ function LemmaInfoPopover({
 
   return (
     <span className={'word-info__wrapper'}>
-      <OverlayTrigger
-        trigger="click"
+      <span
+        role="button"
+        tabIndex={0}
+        ref={triggerRef}
+        className="word-info__trigger"
+        aria-haspopup="dialog"
+        aria-expanded={show}
+        aria-controls={show ? popoverId : undefined}
+        onClick={handleTriggerClick}
+        onKeyDown={handleTriggerKeyDown}
+        onKeyUp={handleTriggerKeyUp}
+        onBlur={() => {
+          spacePressed.current = false
+        }}
+      >
+        <VariantAlignmentIndicator token={token}>
+          {children}
+        </VariantAlignmentIndicator>
+      </span>
+      <Overlay
+        show={show}
+        target={triggerRef.current}
         rootClose
         placement="top"
-        overlay={popover}
+        onHide={(): void => setShow(false)}
+        onEnter={(node: HTMLElement): void => {
+          if (node.ownerDocument.activeElement === triggerRef.current) {
+            node.focus({ preventScroll: true })
+          }
+        }}
       >
-        <span className="word-info__trigger" role="button">
-          <VariantAlignmentIndicator token={token}>
-            {children}
-          </VariantAlignmentIndicator>
-        </span>
-      </OverlayTrigger>
+        {popover}
+      </Overlay>
     </span>
   )
 }

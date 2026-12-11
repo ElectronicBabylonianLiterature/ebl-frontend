@@ -25,11 +25,14 @@ import useMapGenreAuthority, {
 } from 'map/ui/useMapGenreAuthority'
 import { resetMapCamera } from 'map/maplibre/mapCamera'
 import { focusFindspot } from 'map/maplibre/focusFindspot'
-import { fitExcavationArea } from 'map/maplibre/fitExcavationArea'
+import {
+  fitExcavationArea,
+  fitExcavationBounds,
+} from 'map/maplibre/fitExcavationArea'
+import type { BoundingBox } from 'map/domain/mapGeometry'
 import { filterProvenances } from 'map/domain/findspotFilter'
 import { provenanceToGeoJson } from 'map/domain/provenanceToGeoJson'
 import {
-  findExcavationPolygon,
   sortedExcavationPolygons,
   usablePolygonIndex,
 } from 'map/domain/excavationPolygonIndex'
@@ -80,11 +83,11 @@ export default function useMapTabState(
     [filteredProvenances],
   )
   const camera = useMapCameraOwnership(filteredProvenances)
-  const pendingAreaFocus = useRef<string | null>(null)
+  const pendingAreaFocus = useRef<BoundingBox | null>(null)
   const selectAreaFromUrl = useCallback(
-    (polygonId: string) => {
+    (bounds: BoundingBox) => {
       camera.claim()
-      pendingAreaFocus.current = polygonId
+      pendingAreaFocus.current = bounds
     },
     [camera],
   )
@@ -94,6 +97,7 @@ export default function useMapTabState(
     polygonIndex,
     isLoaded,
     error,
+    refreshIndex: retry,
     onSelectFromUrl: selectAreaFromUrl,
   })
   const research = { ...researchState, ...areaSelection }
@@ -134,7 +138,7 @@ export default function useMapTabState(
   useExcavationAreas(mapRef, {
     isVisible: experience.showExcavationAreas && canShowExcavationAreas,
     polygonIndex: usableIndex,
-    selectedPolygonId: research.selectedAreaId,
+    selectedPolygonIds: research.selectedAreaIds,
     paint: visualization.paint,
     values: visualization.values,
     onAvailabilityChange: setIsRenderedAreasUnavailable,
@@ -143,12 +147,10 @@ export default function useMapTabState(
   })
   useMapContainerResize(mapContainer, mapRef)
   useEffect(() => {
-    const polygonId = pendingAreaFocus.current
+    const bounds = pendingAreaFocus.current
     pendingAreaFocus.current = null
-    if (polygonId !== null) {
-      fitExcavationArea(mapRef.current, polygonIndex, polygonId)
-    }
-  }, [mapRef, polygonIndex, research.selectedAreaId])
+    if (bounds) fitExcavationBounds(mapRef.current, bounds)
+  }, [mapRef, polygonIndex, research.selectedAreaIds])
   const historicalMap = useHistoricalMapTool(mapRef, camera.claim, experience)
   useMapFeatureSelection(mapRef, research.selectedSiteId, areasRetryVersion)
   useMapPanelAvailability(panel, {
@@ -178,7 +180,7 @@ export default function useMapTabState(
     mapRef,
     experience.showExcavationAreas && canShowExcavationAreas,
     excavationPolygons,
-    findExcavationPolygon(polygonIndex, research.selectedAreaId),
+    research.selectedAreaIds,
     fragmentMapData,
   )
   const resetView = useCallback(() => {

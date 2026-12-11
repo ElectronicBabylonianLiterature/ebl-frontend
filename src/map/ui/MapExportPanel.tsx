@@ -19,6 +19,11 @@ interface Props {
 
 function scopeDescription(scope: MapExportScope, rowCount: number): string {
   if (scope.type === 'selection') {
+    if ('polygonIds' in scope) {
+      return rowCount === 0
+        ? 'The selected excavation areas are not ready to export.'
+        : `${rowCount} selected excavation areas will be exported.`
+    }
     return rowCount === 0
       ? 'The selected excavation area is not ready to export.'
       : 'The selected excavation area will be exported.'

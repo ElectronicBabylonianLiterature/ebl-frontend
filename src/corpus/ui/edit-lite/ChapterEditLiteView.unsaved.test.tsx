@@ -2,7 +2,11 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { guestSession } from 'auth/Session'
 import {
+  countRequests,
+  createEditLiteFakeApi,
   editFirstLine,
+  editLiteChapterId,
+  editLiteManuscriptDtos,
   leavePage,
   mockEditSource,
   openManuscriptsTab,
@@ -12,14 +16,18 @@ import {
 import {
   firstSiglum,
   openManuscript,
+  queryEditor,
 } from 'corpus/ui/edit-lite/EditLiteManuscripts.testSupport'
 import { loadedEditor } from 'corpus/ui/edit-lite/SplitLines.testSupport'
 import { unsavedChangesMessage } from 'fragmentarium/ui/edition/beforeUnloadWarning'
+import { createChapterUrl } from 'test-support/FakeApiExpectation'
 
 jest.mock('editor/Editor', () =>
   jest.requireActual('editor/Editor.testSupport'),
 )
 jest.mock('corpus/application/edit-lite/createChapterEditSource')
+
+const manuscriptsUrl = `${createChapterUrl(editLiteChapterId)}/manuscripts`
 
 function button(name: string): HTMLElement {
   return screen.getByRole('button', { name })
@@ -93,8 +101,24 @@ test('an unsaved new line warns until it is saved', async () => {
 })
 
 test('unsaved manuscripts warn until they are saved', async () => {
-  mockEditSource()
-  await renderLoadedEditLiteRoute()
+  const savedManuscripts = [...editLiteManuscriptDtos]
+  const fakeApi = createEditLiteFakeApi(savedManuscripts)
+  const source = mockEditSource()
+  const saveManuscripts = source.saveManuscripts.getMockImplementation()
+  if (!saveManuscripts) {
+    throw new Error('Missing fake manuscript save implementation')
+  }
+  source.saveManuscripts.mockImplementationOnce(
+    async (manuscripts, fragments) => {
+      const outline = await saveManuscripts(manuscripts, fragments)
+      savedManuscripts[0] = {
+        ...savedManuscripts[0],
+        notes: manuscripts[0].notes,
+      }
+      return outline
+    },
+  )
+  await renderLoadedEditLiteRoute({ fakeApi })
   await openManuscriptsTab()
   const manuscript = within(await openManuscript(firstSiglum))
 
@@ -105,9 +129,19 @@ test('unsaved manuscripts warn until they are saved', async () => {
   expect(leavePage()).toBe(unsavedChangesMessage)
 
   await userEvent.click(button('Save manuscripts'))
-  await within(tabPanel('Manuscripts')).findByText('1 manuscript')
-
+  expect(
+    await within(tabPanel('Manuscripts')).findByText('1 manuscript'),
+  ).toBeVisible()
+  expect(source.saveManuscripts).toHaveBeenCalledTimes(1)
+  expect(source.saveManuscripts.mock.calls[0][0]).toMatchObject([
+    { id: 1, notes: '!' },
+  ])
+  expect(countRequests(fakeApi, manuscriptsUrl)).toBe(2)
   expect(leavePage()).toBe('')
+
+  expect(queryEditor(firstSiglum)).toBeNull()
+  const savedEditor = await openManuscript(firstSiglum)
+  expect(within(savedEditor).getByLabelText('Notes')).toHaveValue('!')
 })
 
 test('undoing a manuscript edit stops the warning', async () => {
