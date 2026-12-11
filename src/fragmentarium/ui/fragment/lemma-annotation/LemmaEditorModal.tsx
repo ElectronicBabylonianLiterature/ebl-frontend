@@ -62,6 +62,7 @@ export default function LemmaEditorModal({
   }, [correction, correctionOpenerId])
 
   const isProcessing = process !== null
+  const tabletSaveBlocked = isProcessing || needsReload
   const personalNames = (token?.lemmas ?? [])
     .map((lemma) => lemma.word)
     .filter(
@@ -113,7 +114,11 @@ export default function LemmaEditorModal({
             <LemmaActionButton
               token={token}
               {...callbacks}
-              onCreateProperNoun={() => setShowProperNamePanel(true)}
+              onCreateProperNoun={
+                tabletSaveBlocked
+                  ? undefined
+                  : () => setShowProperNamePanel(true)
+              }
             />
           </>
         )}
@@ -149,13 +154,14 @@ export default function LemmaEditorModal({
         wordService={wordService}
         onClose={() => setShowProperNamePanel(false)}
         onCreated={callbacks.onProperNounCreated}
+        tabletSaveBlocked={tabletSaveBlocked}
       />
     ) : null
 
   const autofillButton = (
     <Button
       variant="outline-primary"
-      disabled={isProcessing || isDirty || needsReload}
+      disabled={tabletSaveBlocked || isDirty}
       onClick={callbacks.autofillLemmas}
       aria-label="autofill-lemmas"
     >
@@ -180,7 +186,7 @@ export default function LemmaEditorModal({
   const saveButton = (
     <Button
       variant="primary"
-      disabled={isProcessing || !isDirty || needsReload}
+      disabled={tabletSaveBlocked || !isDirty}
       onClick={callbacks.saveUpdates}
       aria-label="save-updates"
     >

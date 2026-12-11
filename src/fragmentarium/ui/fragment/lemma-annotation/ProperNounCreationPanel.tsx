@@ -16,12 +16,14 @@ interface ProperNounCreationPanelProps {
   wordService: Pick<WordService, 'searchLemma' | 'createProperNoun'>
   onClose: () => void
   onCreated: (word: Word) => void
+  tabletSaveBlocked?: boolean
 }
 
 export default function ProperNounCreationPanel({
   wordService,
   onClose,
   onCreated,
+  tabletSaveBlocked = false,
 }: ProperNounCreationPanelProps): JSX.Element {
   const [properNounInputValue, setProperNounInputValue] = useState('')
   const [namedEntityTag, setNamedEntityTag] = useState('')
@@ -149,7 +151,7 @@ export default function ProperNounCreationPanel({
   const createButton = (
     <Button
       variant="primary"
-      disabled={createDisabled}
+      disabled={createDisabled || tabletSaveBlocked}
       onClick={handleCreate}
       aria-label="save-properNoun-creation"
     >
