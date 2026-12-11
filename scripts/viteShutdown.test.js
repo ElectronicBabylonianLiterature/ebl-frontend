@@ -1,13 +1,31 @@
 const { spawn } = require('node:child_process')
 const { once } = require('node:events')
 const { mkdtempSync, rmSync, writeFileSync } = require('node:fs')
+const { get } = require('node:http')
 const { createServer } = require('node:net')
 const { stripVTControlCharacters } = require('node:util')
 const { dirname, join, resolve } = require('node:path')
 const { createInterface } = require('node:readline')
 const { clearTimeout, setTimeout } = require('node:timers')
 
-test('the development server stops and releases its listening port', async () => {
+function requestIndexStatus(port) {
+  return new Promise((resolve, reject) => {
+    const request = get(
+      { host: '127.0.0.1', port, agent: false, timeout: 5000 },
+      (response) => {
+        response.on('error', reject)
+        response.on('end', () => resolve(response.statusCode))
+        response.resume()
+      },
+    )
+    request.on('error', reject)
+    request.on('timeout', () =>
+      request.destroy(new Error('Vite did not respond')),
+    )
+  })
+}
+
+async function checkDevelopmentServerShutdown({ signal, ci }) {
   // Exercise the real CLI and application config without prebundling the app
   // or sharing the active developer server's cache.
   const root = mkdtempSync(join(__dirname, '../.vite-shutdown-'))
@@ -31,12 +49,12 @@ test('the development server stops and releases its listening port', async () =>
       env: {
         ...process.env,
         NODE_ENV: 'development',
-        CI: 'true',
+        CI: ci ? 'true' : '',
         FORCE_COLOR: '0',
         HTTPS: 'false',
         BROWSER: 'none',
       },
-      stdio: ['ignore', 'pipe', 'inherit'],
+      stdio: ['pipe', 'pipe', 'inherit'],
     },
   )
   const exited = once(child, 'close')
@@ -54,12 +72,14 @@ test('the development server stops and releases its listening port', async () =>
       }
     }
     expect(port).toBeGreaterThan(0)
-    child.kill('SIGTERM')
-    // Windows terminates a process directly when sent SIGTERM. POSIX runs
-    // Vite's server.close() before returning 128 + SIGTERM (15).
-    expect(await exited).toEqual(
-      process.platform === 'win32' ? [null, 'SIGTERM'] : [143, null],
-    )
+    child.stdin.end()
+    expect(await requestIndexStatus(port)).toBe(200)
+    expect(child.kill(signal)).toBe(true)
+    const expectedExit =
+      process.platform === 'win32' || signal === 'SIGINT'
+        ? [null, signal]
+        : [143, null]
+    expect(await exited).toEqual(expectedExit)
     const rebound = createServer()
     rebound.listen(port, '127.0.0.1')
     await once(rebound, 'listening')
@@ -71,4 +91,13 @@ test('the development server stops and releases its listening port', async () =>
     await exited
     rmSync(root, { recursive: true, force: true })
   }
-}, 30000)
+}
+
+test.each([
+  { signal: 'SIGINT', ci: false },
+  { signal: 'SIGTERM', ci: true },
+])(
+  'the development server survives stdin EOF and releases its port on $signal (CI=$ci)',
+  checkDevelopmentServerShutdown,
+  30000,
+)
