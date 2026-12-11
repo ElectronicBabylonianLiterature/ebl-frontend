@@ -179,21 +179,9 @@ For development, copy `.env.test` to `.env.local` if a local file does not exist
 
 ## Production builds
 
-`yarn build` checks TypeScript and generates the static site in `build/`. To exercise the production image locally with synthetic public settings, run the following from the frontend root.
+`yarn build` checks TypeScript and generates the static site in `build/`. The production Docker image serves the SPA and deep links on port 5000 with `serve -s` and the headers from `public/serve.json`.
 
-```sh
-docker build -t ebl-frontend:local \
-  --build-arg REACT_APP_AUTH0_DOMAIN=auth.example.invalid \
-  --build-arg REACT_APP_AUTH0_CLIENT_ID=test-client \
-  --build-arg REACT_APP_AUTH0_AUDIENCE=fixture-api \
-  --build-arg REACT_APP_DICTIONARY_API_URL=/api \
-  --build-arg REACT_APP_MEDIA_GALLERY_ENABLED=true .
-docker run --rm --name ebl-frontend-local -p 127.0.0.1:5000:5000 ebl-frontend:local
-```
-
-Inspect `http://localhost:5000`. The image serves the SPA and deep links with `serve -s` and the headers from `public/serve.json`. To exercise data and login with this example, supply an isolated API route at `/api` and a synthetic authentication fixture, or rebuild with approved development service settings. Stop the container with `docker stop ebl-frontend-local`.
-
-Production source maps default to off. A local `GENERATE_SOURCEMAP=true yarn build` writes maps alongside the JavaScript. Retain the previous image digest and its hashed assets during a rollout so that active editors can finish their sessions. Restore the earlier image digest to roll back. [Release and rollback checks](docs/reports/vite-migration/implementation/release-and-rollback.md)
+Production source maps default to off. A local `GENERATE_SOURCEMAP=true yarn build` writes maps alongside the JavaScript.
 
 ## Updating dependencies
 
