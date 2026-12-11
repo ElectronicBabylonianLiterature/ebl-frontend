@@ -28,10 +28,10 @@ export default function MediaGallery({
   const orderedMedia = sortMedia(media)
   const initial = selectInitialMedia(orderedMedia)
   const [selectedId, setSelectedId] = useState(initial?.id ?? '')
-  const selected =
-    selectedId === 'legacy'
-      ? undefined
-      : (selectMediaById(orderedMedia, selectedId) ?? initial)
+  const showingLegacy = selectedId === '' && Boolean(legacyPhoto)
+  const selected = showingLegacy
+    ? null
+    : (selectMediaById(orderedMedia, selectedId) ?? initial)
   const [page, setPage] = useState(() =>
     Math.floor(
       Math.max(
@@ -51,9 +51,9 @@ export default function MediaGallery({
       >
         {legacyPhoto && (
           <Button
-            variant={selectedId === 'legacy' ? 'primary' : 'outline-secondary'}
-            aria-pressed={selectedId === 'legacy'}
-            onClick={() => setSelectedId('legacy')}
+            variant={showingLegacy ? 'primary' : 'outline-secondary'}
+            aria-pressed={showingLegacy}
+            onClick={() => setSelectedId('')}
           >
             Legacy photo
           </Button>
@@ -100,7 +100,7 @@ export default function MediaGallery({
           </Button>
         </nav>
       )}
-      {selectedId === 'legacy' && legacyPhoto}
+      {showingLegacy && legacyPhoto}
       {selected && (
         <MediaViewer
           key={selected.id}

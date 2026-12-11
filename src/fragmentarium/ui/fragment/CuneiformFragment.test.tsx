@@ -167,11 +167,13 @@ it('Shows the error and stops saving when a save fails', async () => {
 
 it('Collapses the image column when the editor asks for the space', async () => {
   await setup()
-  expect(screen.getAllByText('Photo').length).toBeGreaterThan(0)
+  expect(screen.getByRole('tab', { name: 'Images' })).toBeVisible()
 
   fireEvent.click(screen.getByRole('button', { name: 'Hide Image Column' }))
 
   await waitFor(() =>
-    expect(screen.queryByText('Photo')).not.toBeInTheDocument(),
+    expect(
+      screen.queryByRole('tab', { name: 'Images' }),
+    ).not.toBeInTheDocument(),
   )
 })

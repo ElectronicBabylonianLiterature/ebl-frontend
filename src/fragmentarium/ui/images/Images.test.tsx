@@ -6,7 +6,7 @@ import {
   screen,
   waitForElementToBeRemoved,
 } from '@testing-library/react'
-import Images, { FragmentPhoto } from 'fragmentarium/ui/images/Images'
+import Images from 'fragmentarium/ui/images/Images'
 import { TabController } from 'fragmentarium/ui/images/ImageTabController'
 import Folio from 'fragmentarium/domain/Folio'
 import { Fragment } from 'fragmentarium/domain/fragment'
@@ -69,12 +69,6 @@ describe('Images', () => {
     await waitForElementToBeRemoved(() => screen.queryAllByLabelText('Spinner'))
     expect(await screen.findByText('CDLI')).toBeVisible()
   })
-
-  it('Renders photo tab', async () => {
-    renderImages()
-    await waitForElementToBeRemoved(() => screen.queryAllByLabelText('Spinner'))
-    expect((await screen.findAllByText('Photo'))[0]).toBeVisible()
-  })
 })
 
 it('Displays selected folio', async () => {
@@ -91,22 +85,6 @@ it('Displays selected folio', async () => {
     'aria-selected',
     'true',
   )
-})
-
-it('Displays photo if no folio specified', async () => {
-  folios = [
-    folioFactory.build({ name: 'WGL' }),
-    folioFactory.build({ name: 'AKG' }),
-  ]
-  fragment = fragmentFactory.build(
-    { hasPhoto: true },
-    { associations: { folios: folios } },
-  )
-  renderImages()
-  await waitForElementToBeRemoved(() => screen.queryAllByLabelText('Spinner'))
-  expect(
-    await screen.findByAltText(`Fragment ${fragment.number}`),
-  ).toBeVisible()
 })
 
 it('Displays CDLI photo if no photo and no folio specified', async () => {
@@ -203,26 +181,5 @@ describe('TabController', () => {
     expect(navigate).toHaveBeenCalledWith(
       createFragmentUrlWithTab(fragment.number, 'photo'),
     )
-  })
-})
-
-describe('FragmentPhoto', () => {
-  let fragment
-
-  beforeEach(() => {
-    fragment = fragmentFactory.build(
-      { hasPhoto: true },
-      { associations: { folios: folioFactory.buildList(3) } },
-    )
-  })
-
-  it('renders photo correctly', async () => {
-    render(
-      <MemoryRouter>
-        <FragmentPhoto fragment={fragment} fragmentService={fragmentService} />
-      </MemoryRouter>,
-    )
-    await waitForElementToBeRemoved(() => screen.queryByLabelText('Spinner'))
-    expect(screen.getByAltText(`Fragment ${fragment.number}`)).toBeVisible()
   })
 })

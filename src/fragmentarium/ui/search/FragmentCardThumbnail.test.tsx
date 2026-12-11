@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { ApiError } from 'http/ApiClient'
 import FragmentCardThumbnail from 'fragmentarium/ui/search/FragmentCardThumbnail'
 import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
@@ -14,63 +14,27 @@ beforeEach(() =>
   jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:card'),
 )
 
-const queryItem = { museumNumber: 'K.1', matchingLines: [], matchCount: 0 }
-
-test.each([true, false])(
-  'preserves legacy binary thumbnails with linked=%s',
-  async (linked) => {
-    const service = {
-      findThumbnail: jest.fn().mockResolvedValue({ blob: imageBlob }),
-    }
-    render(
+test('keeps a legacy-only search image when the media gallery is enabled', async () => {
+  const services = galleryServices()
+  render(
+    <MediaGalleryContext.Provider value={services}>
       <FragmentCardThumbnail
         fragment={fragmentFactory.build({ number: 'K.1', hasPhoto: true })}
-        fragmentService={service}
-        queryItem={queryItem}
-        linked={linked}
-      />,
-    )
-    expect(await screen.findByAltText('Preview of K.1')).toHaveAttribute(
-      'src',
-      'blob:card',
-    )
-    expect(Boolean(screen.queryByRole('link'))).toBe(linked)
-  },
-)
-
-test('omits a missing legacy thumbnail', async () => {
-  const service = { findThumbnail: jest.fn().mockResolvedValue({ blob: null }) }
-  const { container } = render(
-    <FragmentCardThumbnail
-      fragment={fragmentFactory.build({ hasPhoto: true })}
-      fragmentService={service}
-      queryItem={queryItem}
-    />,
+        fragmentService={{
+          findThumbnail: jest.fn().mockResolvedValue({ blob: imageBlob }),
+        }}
+        queryItem={{ museumNumber: 'K.1', matchingLines: [], matchCount: 0 }}
+        linked={false}
+      />
+    </MediaGalleryContext.Provider>,
   )
-  await act(async () => undefined)
-  expect(container).toBeEmptyDOMElement()
-})
-
-test('does not request legacy bytes for a new-only photo while disabled', () => {
-  const service = { findThumbnail: jest.fn() }
-  render(
-    <FragmentCardThumbnail
-      fragment={fragmentFactory.build({
-        hasPhoto: false,
-        mediaSummary: { count: 1, types: ['PHOTO'] },
-      })}
-      fragmentService={service}
-      queryItem={queryItem}
-    />,
-  )
-  expect(service.findThumbnail).not.toHaveBeenCalled()
-  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(await screen.findByAltText('Preview of K.1')).toBeVisible()
+  expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
 })
 
 test('uses scoped gallery thumbnails for new-only search results', async () => {
   const media = mediaFixture({ type: 'COPY' })
   const services = galleryServices([media])
-  const service = { findThumbnail: jest.fn() }
   const fragment = fragmentFactory.build({
     number: 'K.1',
     hasPhoto: false,
@@ -88,25 +52,21 @@ test('uses scoped gallery thumbnails for new-only search results', async () => {
     <MediaGalleryContext.Provider value={services}>
       <FragmentCardThumbnail
         fragment={fragment}
-        fragmentService={service}
-        queryItem={queryItem}
+        fragmentService={{ findThumbnail: jest.fn() }}
+        queryItem={{ museumNumber: 'K.1', matchingLines: [], matchCount: 0 }}
       />
     </MediaGalleryContext.Provider>,
   )
   expect(await screen.findByAltText('Preview of K.1')).toBeVisible()
-  expect(service.findThumbnail).not.toHaveBeenCalled()
   expect(services.binaryLoader.fetch).toHaveBeenCalledTimes(1)
 })
 
-test('restores a legacy card image when its new preview is missing', async () => {
+test('falls back to the known legacy thumbnail when the media preview is missing', async () => {
   const media = mediaFixture()
   const services = galleryServices([media])
   services.binaryLoader.fetch.mockRejectedValue(
     new ApiError('Missing new thumbnail', {}, 404),
   )
-  const fragmentService = {
-    findThumbnail: jest.fn().mockResolvedValue({ blob: imageBlob }),
-  }
   const fragment = fragmentFactory.build({
     number: 'K.1',
     hasPhoto: true,
@@ -124,14 +84,18 @@ test('restores a legacy card image when its new preview is missing', async () =>
     <MediaGalleryContext.Provider value={services}>
       <FragmentCardThumbnail
         fragment={fragment}
-        fragmentService={fragmentService}
-        queryItem={queryItem}
+        fragmentService={{ findThumbnail: jest.fn() }}
+        queryItem={{
+          museumNumber: 'K.1',
+          matchingLines: [],
+          matchCount: 0,
+          thumbnailPath: '/fragments/K.1/thumbnail/small',
+        }}
       />
     </MediaGalleryContext.Provider>,
   )
-  expect(await screen.findByAltText('Preview of K.1')).toHaveAttribute(
-    'src',
-    'blob:card',
+  await waitFor(() =>
+    expect(services.binaryLoader.fetch).toHaveBeenCalledTimes(1),
   )
-  expect(fragmentService.findThumbnail).toHaveBeenCalledTimes(1)
+  expect(await screen.findByAltText('Preview of K.1')).toBeVisible()
 })

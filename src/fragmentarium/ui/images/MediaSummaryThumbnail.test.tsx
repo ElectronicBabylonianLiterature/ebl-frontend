@@ -2,12 +2,14 @@ import React from 'react'
 import { act, render, screen } from '@testing-library/react'
 import { ApiError } from 'http/ApiClient'
 import ApiMediaBinaryLoader from 'fragmentarium/infrastructure/ApiMediaBinaryLoader'
+import { fragmentMediaThumbnailUrl } from 'fragmentarium/infrastructure/mediaUrls'
 import MediaSummaryThumbnail from 'fragmentarium/ui/images/MediaSummaryThumbnail'
 import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import {
   galleryServices,
   mediaFixture,
+  mediaId,
 } from 'fragmentarium/ui/images/gallery.testSupport'
 
 beforeEach(() =>
@@ -88,6 +90,30 @@ test('ignores unscoped response URLs and keeps the legacy fallback', () => {
   expect(screen.getByText('Legacy')).toBeVisible()
   expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
 })
+
+test.each(['/unrelated', fragmentMediaThumbnailUrl('K.2', mediaId, 'small')])(
+  'ignores a representative thumbnail outside the fragment scope %s',
+  (url) => {
+    const services = galleryServices()
+    const fragment = fragmentFactory.build({
+      number: 'K.1',
+      mediaSummary: {
+        count: 1,
+        types: ['PHOTO'],
+        thumbnail: { url, mimeType: 'image/jpeg' },
+      },
+    })
+
+    render(
+      <MediaGalleryContext.Provider value={services}>
+        <MediaSummaryThumbnail fragment={fragment} fallback={null} />
+      </MediaGalleryContext.Provider>,
+    )
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
+  },
+)
 
 test('uses a legacy fallback when a new-media thumbnail returns 404', async () => {
   const services = galleryServices()

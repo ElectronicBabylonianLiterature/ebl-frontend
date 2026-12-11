@@ -1,4 +1,6 @@
-import FragmentCardThumbnail from 'fragmentarium/ui/search/FragmentCardThumbnail'
+import FragmentCardThumbnail, {
+  hasFragmentCardThumbnail,
+} from 'fragmentarium/ui/search/FragmentCardThumbnail'
 import React from 'react'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import withData from 'http/withData'
@@ -147,14 +149,12 @@ function FragmentLinesContent({
         <ResponsiveCol className={'fragment-result__preview'}>
           <ErrorBoundary>
             <div ref={thumbnailContainerRef}>
-              {fragment.hasAnyImage && isNearViewport && (
-                <>
-                  <FragmentCardThumbnail
-                    fragment={fragment}
-                    fragmentService={fragmentService}
-                    queryItem={queryItem}
-                  />
-                </>
+              {hasFragmentCardThumbnail(fragment) && isNearViewport && (
+                <FragmentCardThumbnail
+                  fragment={fragment}
+                  fragmentService={fragmentService}
+                  queryItem={queryItem}
+                />
               )}
             </div>
           </ErrorBoundary>

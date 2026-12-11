@@ -23,6 +23,7 @@ export interface MediaSummaryDto {
   readonly count?: unknown
   readonly types?: unknown
   readonly primary?: unknown
+  readonly thumbnail?: unknown
 }
 
 export interface MediaReferenceDto {

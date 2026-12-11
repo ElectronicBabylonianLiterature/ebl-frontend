@@ -22,7 +22,7 @@ import {
   visitImageTab,
 } from 'fragmentarium/ui/images/ImageTabController'
 
-export const FragmentPhoto = withData<
+const FragmentPhoto = withData<
   { fragment: Fragment },
   { fragmentService: ImageFragmentService },
   Blob
@@ -30,7 +30,13 @@ export const FragmentPhoto = withData<
   ({ data, fragment }) => <Photo fragment={fragment} photo={data} />,
   ({ fragment, fragmentService }, signal) =>
     fragmentService.findPhoto(fragment, signal),
-  { retry: true },
+  {
+    retry: true,
+    watch: ({ fragment, fragmentService }) => [
+      fragment.number,
+      fragmentService,
+    ],
+  },
 )
 
 interface TabPaneProps {
@@ -78,14 +84,17 @@ function Images({
 }: Props): JSX.Element {
   const navigate = useNavigate()
   const mediaServices = useContext(MediaGalleryContext)
-  const hasLegacyPhoto = fragment.hasPhoto
-  const hasMedia = mediaServices ? fragment.hasAnyImage : hasLegacyPhoto
+  const hasMedia = Boolean(fragment.mediaSummary?.count)
+  const showPhotoTab = Boolean((mediaServices && hasMedia) || fragment.hasPhoto)
+  const legacyPhoto = fragment.hasPhoto ? (
+    <FragmentPhoto fragment={fragment} fragmentService={fragmentService} />
+  ) : null
   const controller = new TabController(
     fragment,
     tab,
     activeFolio,
     navigate,
-    hasMedia,
+    showPhotoTab,
   )
   const folios = fragment.folios
   const activeKey = controller.activeKey
@@ -101,10 +110,10 @@ function Images({
   return (
     <Tab.Container activeKey={activeKey} onSelect={controller.openTab}>
       <Nav variant="tabs" id="folio-container">
-        {hasMedia && (
+        {showPhotoTab && (
           <NavItem
             eventKey={PHOTO}
-            label={mediaServices ? 'Images' : 'Photo'}
+            label={mediaServices && hasMedia ? 'Images' : 'Photo'}
           />
         )}
         {hasUsableCdliTab(fragment) && <NavItem eventKey={CDLI} label="CDLI" />}
@@ -129,30 +138,18 @@ function Images({
       </Nav>
 
       <Tab.Content>
-        {hasMedia && (
+        {showPhotoTab && (
           <TabPane eventKey={PHOTO} activeKey={activeKey}>
             {visitedTabs.namedTabs.has(PHOTO) &&
-              (mediaServices ? (
+              (mediaServices && hasMedia ? (
                 <FragmentMediaGallery
                   key={`${mediaServices.sessionKey ?? 'default'}:${fragment.number}`}
                   fragment={fragment}
                   services={mediaServices}
-                  fallback={
-                    hasLegacyPhoto ? (
-                      <FragmentPhoto
-                        fragment={fragment}
-                        fragmentService={fragmentService}
-                      />
-                    ) : (
-                      <p>No images available.</p>
-                    )
-                  }
+                  legacyPhoto={legacyPhoto}
                 />
               ) : (
-                <FragmentPhoto
-                  fragment={fragment}
-                  fragmentService={fragmentService}
-                />
+                legacyPhoto
               ))}
           </TabPane>
         )}

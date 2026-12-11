@@ -1,4 +1,6 @@
-import FragmentCardThumbnail from 'fragmentarium/ui/search/FragmentCardThumbnail'
+import FragmentCardThumbnail, {
+  hasFragmentCardThumbnail,
+} from 'fragmentarium/ui/search/FragmentCardThumbnail'
 import React from 'react'
 import fragmentPreviewLookup from 'query/fragmentPreviewLookup'
 import { Link } from 'react-router-dom'
@@ -42,7 +44,7 @@ function CompactFragmentCardContent({
       className="latest-addition-card"
     >
       <div ref={thumbnailContainerRef}>
-        {fragment.hasAnyImage && isNearViewport && (
+        {hasFragmentCardThumbnail(fragment) && isNearViewport && (
           <ErrorBoundary>
             <div className="latest-addition-card__thumbnail">
               <FragmentCardThumbnail
@@ -132,8 +134,8 @@ export function CompactFragmentCard({
     return (
       <CompactFragmentCardContent
         fragment={queryItem.fragment}
-        queryItem={queryItem}
         fragmentService={fragmentService}
+        queryItem={queryItem}
       />
     )
   }

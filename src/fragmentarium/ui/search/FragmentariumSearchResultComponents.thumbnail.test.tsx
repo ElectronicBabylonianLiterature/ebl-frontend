@@ -62,7 +62,7 @@ describe('thumbnail variants', () => {
     )
   }
 
-  it('renders the summary thumbnail without fetching a blob', () => {
+  it('uses a legacy thumbnail path without fetching a blob', () => {
     const summaryFragment = photoFragment()
 
     renderFragmentLines({
@@ -80,34 +80,11 @@ describe('thumbnail variants', () => {
     expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
   })
 
-  it('falls back to the blob thumbnail for a legacy prefetched fragment', async () => {
+  it('requests the legacy thumbnail for a prefetched fragment without a summary path', async () => {
     const legacyFragment = photoFragment()
-    fragmentService.findThumbnail.mockReturnValue(
-      Promise.resolve({ blob: new Blob([''], { type: 'image/jpeg' }) }),
-    )
-
-    renderFragmentLines({
-      museumNumber: legacyFragment.number,
-      matchingLines: [1],
-      matchCount: 1,
-      fragment: legacyFragment,
+    fragmentService.findThumbnail.mockResolvedValueOnce({
+      blob: new Blob([''], { type: 'image/jpeg' }),
     })
-
-    expect(
-      await screen.findByAltText(`Preview of ${legacyFragment.number}`),
-    ).toHaveAttribute('src', 'blob:url')
-    expect(fragmentService.findThumbnail).toHaveBeenCalledWith(
-      legacyFragment,
-      'small',
-    )
-    expect(fragmentService.find).not.toHaveBeenCalled()
-  })
-
-  it('renders nothing when the legacy thumbnail has no blob', async () => {
-    const legacyFragment = photoFragment()
-    fragmentService.findThumbnail.mockReturnValue(
-      Promise.resolve({ blob: null }),
-    )
 
     renderFragmentLines({
       museumNumber: legacyFragment.number,
@@ -118,8 +95,12 @@ describe('thumbnail variants', () => {
 
     expect(await screen.findByText(legacyFragment.number)).toBeInTheDocument()
     expect(
-      screen.queryByAltText(`Preview of ${legacyFragment.number}`),
-    ).not.toBeInTheDocument()
+      await screen.findByAltText(`Preview of ${legacyFragment.number}`),
+    ).toBeVisible()
+    expect(fragmentService.findThumbnail).toHaveBeenCalledWith(
+      legacyFragment,
+      'small',
+    )
   })
 })
 

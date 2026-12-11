@@ -130,7 +130,7 @@ describe('FragmentLines', () => {
     expect(screen.getByText(fragment.number)).toBeInTheDocument()
   })
 
-  it('resolves summary thumbnail paths without fetching thumbnail blobs', async () => {
+  it('uses legacy summary thumbnail paths without fetching thumbnail blobs', () => {
     const fragment = fragmentFactory.build({ hasPhoto: true, dossiers: [] })
     const thumbnailPath = `/fragments/${fragment.number}/thumbnail/small`
 
@@ -144,7 +144,7 @@ describe('FragmentLines', () => {
     })
 
     expect(
-      await screen.findByAltText(`Preview of ${fragment.number}`),
+      screen.getByAltText(`Preview of ${fragment.number}`),
     ).toHaveAttribute('src', `http://example.com${thumbnailPath}`)
     expect(fragmentService.find).not.toHaveBeenCalled()
     expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
@@ -166,7 +166,7 @@ describe('FragmentLines', () => {
     expect(screen.queryByText('X.1')).not.toBeInTheDocument()
   })
 
-  it('fetches and renders a thumbnail for a hydrated fragment with a photo', async () => {
+  it('loads a legacy-only preview for a hydrated fragment', async () => {
     const fragment = fragmentFactory.build({ hasPhoto: true, dossiers: [] })
     fragmentService.find.mockResolvedValueOnce(fragment)
     fragmentService.findThumbnail.mockResolvedValueOnce({
@@ -180,8 +180,15 @@ describe('FragmentLines', () => {
     })
 
     expect(
+      await screen.findByRole('heading', { name: new RegExp(fragment.number) }),
+    ).toBeVisible()
+    expect(
       await screen.findByAltText(`Preview of ${fragment.number}`),
-    ).toBeInTheDocument()
+    ).toBeVisible()
+    expect(fragmentService.findThumbnail).toHaveBeenCalledWith(
+      fragment,
+      'small',
+    )
   })
 
   it('counts remaining compact summary lines from rows actually rendered', () => {

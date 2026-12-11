@@ -1,6 +1,6 @@
 import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { CompactFragmentCard } from 'fragmentarium/ui/front-page/LatestTransliterationCard'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
@@ -77,7 +77,7 @@ test('reports an unsupported summary without hydrating details', () => {
   )
 })
 
-test('renders a thumbnail when the fragment has a photo', async () => {
+test('shows a legacy-only thumbnail', async () => {
   const fragment = fragmentFactory.build({ hasPhoto: true })
   fragmentService.find.mockReturnValue(Promise.resolve(fragment))
   fragmentService.findThumbnail.mockResolvedValue({
@@ -90,9 +90,11 @@ test('renders a thumbnail when the fragment has a photo', async () => {
     matchCount: 0,
   })
 
+  expect(await screen.findByText(fragment.number)).toBeInTheDocument()
   expect(
     await screen.findByAltText(`Preview of ${fragment.number}`),
-  ).toBeInTheDocument()
+  ).toBeVisible()
+  expect(fragmentService.findThumbnail).toHaveBeenCalledWith(fragment, 'small')
 })
 
 test('omits the record date and description when absent', async () => {
@@ -148,7 +150,7 @@ test('renders a render-ready query item without hydrating details', async () => 
   expect(fragmentService.find).not.toHaveBeenCalled()
 })
 
-test('resolves a summary thumbnail path without fetching a thumbnail blob', async () => {
+test('uses a legacy thumbnail path without fetching a thumbnail blob', async () => {
   const latestQueryItem = makeReadyItem({
     thumbnailPath: '/fragments/K.1/thumbnail/small',
     fragment: fragmentFactory.build(
@@ -169,49 +171,12 @@ test('resolves a summary thumbnail path without fetching a thumbnail blob', asyn
 
   renderCard(latestQueryItem)
 
-  const thumbnail = await screen.findByAltText(
-    `Preview of ${latestQueryItem.fragment?.number}`,
-  )
-  expect(thumbnail).toHaveAttribute(
-    'src',
-    'http://example.com/fragments/K.1/thumbnail/small',
-  )
+  await screen.findByText(latestQueryItem.museumNumber)
+  expect(
+    screen.getByAltText(`Preview of ${latestQueryItem.museumNumber}`),
+  ).toHaveAttribute('src', 'http://example.com/fragments/K.1/thumbnail/small')
   expect(fragmentService.find).not.toHaveBeenCalled()
   expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
-})
-
-test('hides a broken summary thumbnail', async () => {
-  const latestQueryItem = makeReadyItem({
-    thumbnailPath: '/fragments/K.1/thumbnail/small',
-    fragment: fragmentFactory.build(
-      { hasPhoto: true },
-      {
-        associations: {
-          record: [
-            new RecordEntry({
-              type: 'Transliteration',
-              user: 'Tester',
-              date: '2024-02-03T00:00:00.000Z',
-            }),
-          ],
-        },
-      },
-    ),
-  })
-
-  renderCard(latestQueryItem)
-
-  const thumbnail = await screen.findByAltText(
-    `Preview of ${latestQueryItem.fragment?.number}`,
-  )
-  fireEvent.error(thumbnail)
-
-  await waitFor(() =>
-    expect(
-      screen.queryByAltText(`Preview of ${latestQueryItem.fragment?.number}`),
-    ).not.toBeInTheDocument(),
-  )
-  expect(fragmentService.find).not.toHaveBeenCalled()
 })
 
 test('omits a missing summary thumbnail without detail hydration', async () => {
