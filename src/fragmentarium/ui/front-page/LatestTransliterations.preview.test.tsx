@@ -111,8 +111,6 @@ describe('preview mode', () => {
       matchingLines: [1, 2, 3, 4],
       matchCount: 4,
     }
-    const thumbnailBlob = new Blob(['thumbnail'], { type: 'image/jpeg' })
-    ;(URL.createObjectURL as jest.Mock).mockReturnValueOnce('blob:thumbnail')
     fragmentService.queryLatest.mockReturnValueOnce(
       Promise.resolve({
         items: [queryItem],
@@ -120,23 +118,19 @@ describe('preview mode', () => {
       }),
     )
     fragmentService.find.mockReturnValueOnce(Promise.resolve(fragmentWithPhoto))
-    fragmentService.findThumbnail.mockResolvedValueOnce({ blob: thumbnailBlob })
     dossiersService.queryByIds.mockResolvedValue([])
 
     renderLatest(true)
 
-    const thumbnail = await screen.findByAltText(
-      `Preview of ${fragmentWithPhoto.number}`,
-    )
-    expect(thumbnail).toHaveAttribute('src', 'blob:thumbnail')
+    await screen.findByText(fragmentWithPhoto.number)
+    expect(
+      screen.queryByAltText(`Preview of ${fragmentWithPhoto.number}`),
+    ).not.toBeInTheDocument()
     expect(fragmentService.find).toHaveBeenCalledWith(
       fragmentWithPhoto.number,
       [1, 2, 3],
       false,
     )
-    expect(fragmentService.findThumbnail).toHaveBeenCalledWith(
-      fragmentWithPhoto,
-      'small',
-    )
+    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
   })
 })

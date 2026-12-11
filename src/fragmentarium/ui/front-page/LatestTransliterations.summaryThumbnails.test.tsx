@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { RecordEntry } from 'fragmentarium/domain/RecordEntry'
@@ -67,26 +67,16 @@ function expectNoPrefetches(): void {
 }
 
 describe('summary-backed thumbnails', () => {
-  test('uses prefetched summary fragments and thumbnail paths without extra fetches', async () => {
+  test('ignores a legacy thumbnail path on a prefetched summary', async () => {
     const fragmentWithPhoto = buildSummaryFragment(true)
     const thumbnailPath = '/images/summary-thumbnail.jpg'
 
     renderSummaryItem(fragmentWithPhoto, thumbnailPath)
 
-    const thumbnail = await screen.findByAltText(
-      `Preview of ${fragmentWithPhoto.number}`,
-    )
-
-    expect(thumbnail).toHaveAttribute(
-      'src',
-      `http://example.com${thumbnailPath}`,
-    )
-    expect(thumbnail).toHaveAttribute('loading', 'lazy')
+    await screen.findByText(fragmentWithPhoto.number)
     expect(
-      screen.getByRole('link', {
-        name: `Preview of ${fragmentWithPhoto.number}`,
-      }),
-    ).toHaveAttribute('href', `/library/${fragmentWithPhoto.number}`)
+      screen.queryByAltText(`Preview of ${fragmentWithPhoto.number}`),
+    ).not.toBeInTheDocument()
     expectNoPrefetches()
   })
 
@@ -114,22 +104,5 @@ describe('summary-backed thumbnails', () => {
       screen.queryByAltText(`Preview of ${fragmentWithPhoto.number}`),
     ).not.toBeInTheDocument()
     expectNoPrefetches()
-  })
-
-  test('removes broken summary thumbnails after an image error', async () => {
-    const fragmentWithPhoto = buildSummaryFragment(true)
-
-    renderSummaryItem(fragmentWithPhoto, '/images/broken-thumbnail.jpg')
-
-    const thumbnail = await screen.findByAltText(
-      `Preview of ${fragmentWithPhoto.number}`,
-    )
-    fireEvent.error(thumbnail)
-
-    await waitFor(() =>
-      expect(
-        screen.queryByAltText(`Preview of ${fragmentWithPhoto.number}`),
-      ).not.toBeInTheDocument(),
-    )
   })
 })

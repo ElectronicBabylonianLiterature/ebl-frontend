@@ -87,8 +87,8 @@ describe('FragmentLines', () => {
       }),
     ).toHaveTextContent('Borger, 1957: 12-13 [l. 1.] (D)')
     expect(
-      await screen.findByAltText('Preview of Test.Fragment'),
-    ).toHaveAttribute('src', `http://example.com${thumbnailPath}`)
+      screen.queryByAltText('Preview of Test.Fragment'),
+    ).not.toBeInTheDocument()
     expect(fragmentService.find).not.toHaveBeenCalled()
     expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
   })

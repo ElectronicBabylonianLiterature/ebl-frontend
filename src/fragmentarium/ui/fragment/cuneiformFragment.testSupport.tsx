@@ -3,6 +3,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 
 import SessionContext from 'auth/SessionContext'
+import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
+import { galleryServices } from 'fragmentarium/ui/images/gallery.testSupport'
 import CuneiformFragment from 'fragmentarium/ui/fragment/CuneiformFragment'
 import Lemmatization from 'transliteration/domain/Lemmatization'
 import WordService from 'dictionary/application/WordService'
@@ -52,6 +54,7 @@ export const setup = async (): Promise<void> => {
     .build({
       atf: '1. ku',
       hasPhoto: true,
+      mediaSummary: { count: 1, types: ['PHOTO'] },
       collection: 'Sippar',
     })
     .setReferences(referenceFactory.buildList(2))
@@ -122,20 +125,22 @@ export const setup = async (): Promise<void> => {
   container = render(
     <MemoryRouter>
       <SessionContext.Provider value={session}>
-        <CuneiformFragment
-          fragment={fragment}
-          fragmentService={fragmentService}
-          fragmentSearchService={fragmentSearchService}
-          wordService={wordService}
-          findspotService={findspotService}
-          afoRegisterService={afoRegisterService}
-          dossiersService={dossiersService}
-          activeLine=""
-        />
+        <MediaGalleryContext.Provider value={galleryServices()}>
+          <CuneiformFragment
+            fragment={fragment}
+            fragmentService={fragmentService}
+            fragmentSearchService={fragmentSearchService}
+            wordService={wordService}
+            findspotService={findspotService}
+            afoRegisterService={afoRegisterService}
+            dossiersService={dossiersService}
+            activeLine=""
+          />
+        </MediaGalleryContext.Provider>
       </SessionContext.Provider>
     </MemoryRouter>,
   ).container
-  await screen.findAllByText('Photo')
+  await screen.findByRole('tab', { name: 'Images' })
 }
 
 test.each(['collection', 'accession'])('Renders %s', async (property) => {

@@ -60,14 +60,20 @@ const folioLabel = `${folios[0].humanizedName} Folio ${folios[0].number}`
 
 describe('the selected tab always exists', () => {
   it.each([
-    ['photo only', { hasPhoto: true }, 'Photo'],
+    ['legacy photo only', { hasPhoto: true }, undefined],
     ['folio only', { withFolios: true }, folioLabel],
     ['CDLI only', { cdliImages: ['dl/lineart/P550449_l.jpg'] }, 'CDLI'],
-    ['photo and folio', { hasPhoto: true, withFolios: true }, 'Photo'],
+    [
+      'folio beside a legacy photo',
+      { hasPhoto: true, withFolios: true },
+      folioLabel,
+    ],
   ])('selects the %s tab', async (unusedName, options, expected) => {
     renderImages(buildFragment(options))
 
-    await waitFor(() => expect(selectedTabNames()).toEqual([expected]))
+    await waitFor(() =>
+      expect(selectedTabNames()).toEqual(expected ? [expected] : []),
+    )
   })
 
   it('selects no tab when the fragment has no photo, folio or CDLI image', async () => {
@@ -87,15 +93,15 @@ describe('the selected tab always exists', () => {
   )
 
   it('falls back to an available tab when the requested one is missing', async () => {
-    renderImages(buildFragment({ hasPhoto: true }), 'cdli')
+    renderImages(buildFragment({ withFolios: true }), 'cdli')
 
-    await waitFor(() => expect(selectedTabNames()).toEqual(['Photo']))
+    await waitFor(() => expect(selectedTabNames()).toEqual([folioLabel]))
   })
 
   it('falls back to the default tab for a key that only starts with a digit', async () => {
     renderImages(buildFragment({ hasPhoto: true, withFolios: true }), '0abc')
 
-    await waitFor(() => expect(selectedTabNames()).toEqual(['Photo']))
+    await waitFor(() => expect(selectedTabNames()).toEqual([folioLabel]))
   })
 
   it('keeps a requested tab that is available', async () => {

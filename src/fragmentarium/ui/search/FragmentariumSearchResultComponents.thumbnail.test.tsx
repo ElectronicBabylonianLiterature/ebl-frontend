@@ -62,7 +62,7 @@ describe('thumbnail variants', () => {
     )
   }
 
-  it('renders the summary thumbnail without fetching a blob', () => {
+  it('ignores a legacy thumbnail path without fetching a blob', () => {
     const summaryFragment = photoFragment()
 
     renderFragmentLines({
@@ -75,39 +75,13 @@ describe('thumbnail variants', () => {
     })
 
     expect(
-      screen.getByAltText(`Preview of ${summaryFragment.number}`),
-    ).toHaveAttribute('src', `http://example.com${thumbnailPath}`)
+      screen.queryByAltText(`Preview of ${summaryFragment.number}`),
+    ).not.toBeInTheDocument()
     expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
   })
 
-  it('falls back to the blob thumbnail for a legacy prefetched fragment', async () => {
+  it('does not request the legacy thumbnail for a prefetched fragment', async () => {
     const legacyFragment = photoFragment()
-    fragmentService.findThumbnail.mockReturnValue(
-      Promise.resolve({ blob: new Blob([''], { type: 'image/jpeg' }) }),
-    )
-
-    renderFragmentLines({
-      museumNumber: legacyFragment.number,
-      matchingLines: [1],
-      matchCount: 1,
-      fragment: legacyFragment,
-    })
-
-    expect(
-      await screen.findByAltText(`Preview of ${legacyFragment.number}`),
-    ).toHaveAttribute('src', 'blob:url')
-    expect(fragmentService.findThumbnail).toHaveBeenCalledWith(
-      legacyFragment,
-      'small',
-    )
-    expect(fragmentService.find).not.toHaveBeenCalled()
-  })
-
-  it('renders nothing when the legacy thumbnail has no blob', async () => {
-    const legacyFragment = photoFragment()
-    fragmentService.findThumbnail.mockReturnValue(
-      Promise.resolve({ blob: null }),
-    )
 
     renderFragmentLines({
       museumNumber: legacyFragment.number,
@@ -120,6 +94,7 @@ describe('thumbnail variants', () => {
     expect(
       screen.queryByAltText(`Preview of ${legacyFragment.number}`),
     ).not.toBeInTheDocument()
+    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
   })
 })
 

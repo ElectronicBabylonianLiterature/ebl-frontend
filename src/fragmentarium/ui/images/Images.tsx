@@ -3,8 +3,6 @@ import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryConte
 import FragmentMediaGallery from 'fragmentarium/ui/images/FragmentMediaGallery'
 import { Nav, Tab } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
-import withData from 'http/withData'
-import Photo from 'fragmentarium/ui/images/Photo'
 import FolioDetails from 'fragmentarium/ui/images/FolioDetails'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import Folio from 'fragmentarium/domain/Folio'
@@ -21,17 +19,6 @@ import {
   hasUsableCdliTab,
   visitImageTab,
 } from 'fragmentarium/ui/images/ImageTabController'
-
-export const FragmentPhoto = withData<
-  { fragment: Fragment },
-  { fragmentService: ImageFragmentService },
-  Blob
->(
-  ({ data, fragment }) => <Photo fragment={fragment} photo={data} />,
-  ({ fragment, fragmentService }, signal) =>
-    fragmentService.findPhoto(fragment, signal),
-  { retry: true },
-)
 
 interface TabPaneProps {
   eventKey: string
@@ -78,14 +65,13 @@ function Images({
 }: Props): JSX.Element {
   const navigate = useNavigate()
   const mediaServices = useContext(MediaGalleryContext)
-  const hasLegacyPhoto = fragment.hasPhoto
-  const hasMedia = mediaServices ? fragment.hasAnyImage : hasLegacyPhoto
+  const hasMedia = Boolean(fragment.mediaSummary?.count)
   const controller = new TabController(
     fragment,
     tab,
     activeFolio,
     navigate,
-    hasMedia,
+    Boolean(mediaServices && hasMedia),
   )
   const folios = fragment.folios
   const activeKey = controller.activeKey
@@ -101,11 +87,8 @@ function Images({
   return (
     <Tab.Container activeKey={activeKey} onSelect={controller.openTab}>
       <Nav variant="tabs" id="folio-container">
-        {hasMedia && (
-          <NavItem
-            eventKey={PHOTO}
-            label={mediaServices ? 'Images' : 'Photo'}
-          />
+        {mediaServices && hasMedia && (
+          <NavItem eventKey={PHOTO} label="Images" />
         )}
         {hasUsableCdliTab(fragment) && <NavItem eventKey={CDLI} label="CDLI" />}
         {folios.length > FOLIO_DROPDOWN_THRESHOLD ? (
@@ -129,31 +112,15 @@ function Images({
       </Nav>
 
       <Tab.Content>
-        {hasMedia && (
+        {mediaServices && hasMedia && (
           <TabPane eventKey={PHOTO} activeKey={activeKey}>
-            {visitedTabs.namedTabs.has(PHOTO) &&
-              (mediaServices ? (
-                <FragmentMediaGallery
-                  key={`${mediaServices.sessionKey ?? 'default'}:${fragment.number}`}
-                  fragment={fragment}
-                  services={mediaServices}
-                  fallback={
-                    hasLegacyPhoto ? (
-                      <FragmentPhoto
-                        fragment={fragment}
-                        fragmentService={fragmentService}
-                      />
-                    ) : (
-                      <p>No images available.</p>
-                    )
-                  }
-                />
-              ) : (
-                <FragmentPhoto
-                  fragment={fragment}
-                  fragmentService={fragmentService}
-                />
-              ))}
+            {visitedTabs.namedTabs.has(PHOTO) && (
+              <FragmentMediaGallery
+                key={`${mediaServices.sessionKey ?? 'default'}:${fragment.number}`}
+                fragment={fragment}
+                services={mediaServices}
+              />
+            )}
           </TabPane>
         )}
         {hasUsableCdliTab(fragment) && (

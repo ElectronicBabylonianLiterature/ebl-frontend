@@ -147,14 +147,8 @@ function FragmentLinesContent({
         <ResponsiveCol className={'fragment-result__preview'}>
           <ErrorBoundary>
             <div ref={thumbnailContainerRef}>
-              {fragment.hasAnyImage && isNearViewport && (
-                <>
-                  <FragmentCardThumbnail
-                    fragment={fragment}
-                    fragmentService={fragmentService}
-                    queryItem={queryItem}
-                  />
-                </>
+              {fragment.mediaSummary?.primary?.thumbnail && isNearViewport && (
+                <FragmentCardThumbnail fragment={fragment} />
               )}
             </div>
           </ErrorBoundary>
