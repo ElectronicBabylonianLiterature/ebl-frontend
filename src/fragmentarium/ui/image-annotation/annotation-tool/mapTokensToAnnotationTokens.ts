@@ -14,7 +14,7 @@ import { RulingDollarLine } from 'transliteration/domain/dollar-lines'
 import { Text } from 'transliteration/domain/text'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 
-global.ResizeObserver = ResizeObserver
+globalThis.ResizeObserver = ResizeObserver
 
 function typeToAnnotationTokenType(
   tokenType: string,

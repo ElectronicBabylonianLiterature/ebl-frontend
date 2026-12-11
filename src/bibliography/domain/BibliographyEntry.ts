@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import Cite from 'citation-js'
+import { Cite } from 'bibliography/domain/cslFormatter'
 import { immerable, produce } from 'immer'
 
 const authorProperties = [
