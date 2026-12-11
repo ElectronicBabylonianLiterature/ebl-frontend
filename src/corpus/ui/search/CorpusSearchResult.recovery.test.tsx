@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import TextService from 'corpus/application/TextService'
@@ -45,17 +45,13 @@ function renderSearch(lines: number[]) {
   return { service, start, partial }
 }
 
-it.each(['partial', 'missing chapter', 'legacy missing variant'])(
+it.each(['partial', 'missing chapter'])(
   'refreshes a %s preview once and offers a working manual retry',
   async (failure) => {
     const { service, start, partial } = renderSearch([0, 1])
     if (failure !== 'partial') {
       service.findChapterDisplay.mockRejectedValue(
-        new ApiError(
-          'Unavailable',
-          {},
-          failure === 'missing chapter' ? 404 : 500,
-        ),
+        new ApiError('Unavailable', {}, 404),
       )
     }
     start()
@@ -75,6 +71,65 @@ it.each(['partial', 'missing chapter', 'legacy missing variant'])(
     expect(service.query).toHaveBeenCalledTimes(3)
   },
 )
+
+it('retries a transient expansion failure without resetting other chapters or focus', async () => {
+  const { service, start, partial } = renderSearch([0, 1, 2, 3])
+  const initial = chapterWithPairs([
+    [0, 0],
+    [1, 0],
+    [2, 0],
+  ])
+  const additional = chapterWithPairs([[3, 0]])
+  service.query.mockResolvedValue({
+    items: ['First', 'Second'].map((name) =>
+      corpusQueryItemFactory.build({
+        textId: partial.id.textId,
+        name,
+        stage: partial.id.stage,
+        lines: [0, 1, 2, 3],
+        variants: [0, 0, 0, 0],
+      }),
+    ),
+    matchCountTotal: 8,
+  })
+  service.findChapterDisplay
+    .mockResolvedValueOnce(initial)
+    .mockResolvedValueOnce(initial)
+    .mockResolvedValueOnce(additional)
+    .mockRejectedValueOnce(new ApiError('Unavailable', {}, 500))
+    .mockResolvedValueOnce(additional)
+
+  start()
+  const [first, second] = await screen.findAllByRole('group', {
+    name: 'Chapter match controls',
+  })
+  await userEvent.click(
+    within(first).getByRole('button', { name: 'Show 1 more match' }),
+  )
+  const firstCollapse = await within(first).findByRole('button', {
+    name: 'Collapse chapter matches',
+  })
+  await userEvent.click(
+    within(second).getByRole('button', { name: 'Show 1 more match' }),
+  )
+
+  const retry = await within(second).findByRole('button', {
+    name: 'Retry loading chapter matches',
+  })
+  expect(retry).toHaveFocus()
+  expect(firstCollapse).toBeVisible()
+  expect(service.query).toHaveBeenCalledTimes(1)
+  expect(service.invalidateChapterDisplayCache).not.toHaveBeenCalled()
+
+  await userEvent.click(retry)
+  expect(
+    await within(second).findByRole('button', {
+      name: 'Collapse chapter matches',
+    }),
+  ).toHaveFocus()
+  expect(firstCollapse).toBeVisible()
+  expect(service.query).toHaveBeenCalledTimes(1)
+})
 
 it('reacquires the search summary after a later match disappears', async () => {
   const { service, start } = renderSearch([0, 1, 2, 3])

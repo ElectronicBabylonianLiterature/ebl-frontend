@@ -1,6 +1,6 @@
 import React, { useContext, useId } from 'react'
 import { Button, Modal } from 'react-bootstrap'
-import { renewingSession } from 'auth/Session'
+import { isSessionRenewalUnresolved } from 'auth/Session'
 import SessionContext from 'auth/SessionContext'
 
 interface Props {
@@ -29,7 +29,7 @@ export default function ConfirmModal({
 
   return (
     <Modal
-      show={show && session !== renewingSession}
+      show={show && !isSessionRenewalUnresolved(session)}
       onHide={onCancel}
       animation={false}
       restoreFocus={restoreFocus}

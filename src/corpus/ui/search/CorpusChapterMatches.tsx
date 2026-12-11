@@ -96,7 +96,12 @@ export default function CorpusChapterMatches({
           descriptionId={descriptionId}
         />
       )}
-      {state.unavailable && <RefreshCorpusMatches chapterId={chapterId} />}
+      {(state.unavailable || state.error) && (
+        <RefreshCorpusMatches
+          chapterId={chapterId}
+          automatic={state.unavailable}
+        />
+      )}
     </div>
   )
 }

@@ -41,14 +41,16 @@ export function CorpusSearchRecovery({
 
 export function RefreshCorpusMatches({
   chapterId,
+  automatic = true,
 }: {
   chapterId: ChapterId
+  automatic?: boolean
 }): JSX.Element | null {
   const refresh = useContext(RefreshContext)
   const active = useContext(DataLoadingContext)
   useEffect(() => {
-    if (active) refresh?.(chapterId, true)
-  }, [active, chapterId, refresh])
+    if (active && automatic) refresh?.(chapterId, true)
+  }, [active, automatic, chapterId, refresh])
   return refresh ? (
     <button
       type="button"

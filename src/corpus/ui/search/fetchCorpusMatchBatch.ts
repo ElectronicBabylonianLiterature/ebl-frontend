@@ -34,11 +34,7 @@ export default async function fetchCorpusMatchBatch(
       ? chapter
       : null
   } catch (error) {
-    if (
-      error instanceof ApiError &&
-      (error.status === 404 || error.status === 500)
-    )
-      return null
+    if (error instanceof ApiError && error.status === 404) return null
     throw error
   }
 }

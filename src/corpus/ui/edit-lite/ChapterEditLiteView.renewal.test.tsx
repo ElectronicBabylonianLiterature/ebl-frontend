@@ -126,11 +126,15 @@ test.each(['Login required', 'Consent required'])(
       })
       expect(sourceParameters.mayWriteNow?.()).toBe(false)
       expect(screen.getByLabelText('Number')).not.toBeVisible()
+      expect(
+        screen.queryByRole('dialog', { name: 'Delete line' }),
+      ).not.toBeInTheDocument()
       expect(leavePage()).toBe(unsavedChangesMessage)
 
       await act(async () => {
         await renewal.retry(writerPermissions)
       })
+      expect(screen.getByRole('dialog', { name: 'Delete line' })).toBeVisible()
       expect(screen.getByLabelText('Number')).toHaveValue('1a')
       expect(screen.getByLabelText('Number')).toBeVisible()
       expect(leavePage()).toBe(unsavedChangesMessage)
