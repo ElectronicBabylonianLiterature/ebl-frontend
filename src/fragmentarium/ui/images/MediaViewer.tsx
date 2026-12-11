@@ -11,6 +11,8 @@ import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import MediaPreview from 'fragmentarium/ui/images/MediaPreview'
 import useMediaDownload from 'fragmentarium/ui/images/useMediaDownload'
 
+const MAX_INLINE_ORIGINAL_PIXELS = 40_000_000
+
 export default function MediaViewer({
   fragment,
   media,
@@ -25,9 +27,17 @@ export default function MediaViewer({
     media,
     binaryLoader,
   )
-  const representation = media.representations.display
+  const { original, display } = media.representations
+  const canPreviewOriginal =
+    isRasterMediaMimeType(original.mimeType) &&
+    original.width !== undefined &&
+    original.width > 0 &&
+    original.height !== undefined &&
+    original.height > 0 &&
+    original.width * original.height <= MAX_INLINE_ORIGINAL_PIXELS
+  const representation = display
     ? 'display'
-    : isRasterMediaMimeType(media.representations.original.mimeType)
+    : canPreviewOriginal
       ? 'original'
       : null
   return (

@@ -31,7 +31,12 @@ test('preserves original EXIF credits without requiring museum copyright', async
   mockGetTag.mockReturnValue('Jane Doe')
   const media = mediaFixture({
     representations: {
-      original: { url: '/original', mimeType: 'image/jpeg' },
+      original: {
+        url: '/original',
+        mimeType: 'image/jpeg',
+        width: 8000,
+        height: 5000,
+      },
       thumbnails: {},
     },
   })
@@ -55,6 +60,40 @@ test('preserves original EXIF credits without requiring museum copyright', async
   expect(screen.queryByText(/The Trustees/)).not.toBeInTheDocument()
   expect(services.binaryLoader.fetch).toHaveBeenCalledTimes(1)
 })
+
+test.each([
+  ['over the inline pixel limit', { width: 8200, height: 5000 }],
+  ['without known dimensions', {}],
+])(
+  'requires an explicit download for an original %s',
+  async (_label, dimensions) => {
+    const media = mediaFixture({
+      representations: {
+        original: { url: '/original', mimeType: 'image/jpeg', ...dimensions },
+        thumbnails: {},
+      },
+    })
+    const services = galleryServices([media])
+    render(
+      <MediaViewer
+        fragment={fragmentFactory.build()}
+        media={media}
+        binaryLoader={services.binaryLoader}
+      />,
+    )
+
+    expect(screen.getByText(/No preview available/)).toBeVisible()
+    expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Download original' }),
+    )
+    expect(services.binaryLoader.fetch).toHaveBeenCalledTimes(1)
+    expect(services.binaryLoader.fetch).toHaveBeenCalledWith(
+      expect.objectContaining({ representation: 'original' }),
+      expect.any(AbortSignal),
+    )
+  },
+)
 
 test('reports a pending original download and its failure', async () => {
   let reject: (error: Error) => void = () => undefined
