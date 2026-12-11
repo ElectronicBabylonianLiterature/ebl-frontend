@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useContext, useMemo, useState } from 'react'
 import _ from 'lodash'
 import AppContent from 'common/ui/AppContent'
 import AboutInlineLink from 'common/ui/AboutInlineLink'
@@ -10,7 +10,7 @@ import SearchForm, {
   isValidNumber,
 } from 'fragmentarium/ui/SearchForm'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
-import { Session } from 'auth/Session'
+import { isSessionRenewalUnresolved } from 'auth/Session'
 import 'fragmentarium/ui/search/FragmentariumSearch.css'
 import { FragmentQuery, FragmentSearchCriteria } from 'query/FragmentQuery'
 import WordService from 'dictionary/application/WordService'
@@ -60,6 +60,19 @@ function FragmentariumSearch({
   activeTab,
 }: Props): JSX.Element {
   const authentication = useAuthentication()
+  const session = useContext(SessionContext)
+  const authenticated = authentication.isAuthenticated()
+  const subject = authenticated ? authentication.getUser().sub : undefined
+  const canRead = session.isAllowedToReadFragments()
+  const renewalPending = isSessionRenewalUnresolved(session)
+  const readableSubject = canRead ? subject : undefined
+  const [lastReadableSubject, setLastReadableSubject] =
+    useState(readableSubject)
+  const keepDraft =
+    renewalPending && subject !== undefined && subject === lastReadableSubject
+  if (!keepDraft && readableSubject !== lastReadableSubject) {
+    setLastReadableSubject(readableSubject)
+  }
   const { selectedTab, selectTab } = useSearchTab(activeTab)
   const { lemmas, lemmaOperator, transliteration } = fragmentQuery
   const corpusQuery: CorpusQuery = useMemo(
@@ -84,76 +97,75 @@ function FragmentariumSearch({
       crumbs={[new SectionCrumb('Library'), new TextCrumb('Search')]}
       breadcrumbsFullWidth={false}
     >
-      <SessionContext.Consumer>
-        {(session: Session): JSX.Element =>
-          session.isAllowedToReadFragments() ? (
-            <section className="Library-search">
-              <header className="Library-search__header">
-                <Row>
-                  <Col className="mx-auto">
-                    <div className="Library-search__search-header">
-                      <div className="Library-search__form">
-                        <SearchForm
-                          fragmentSearchService={fragmentSearchService}
-                          fragmentService={fragmentService}
-                          dossiersService={dossiersService}
-                          fragmentQuery={fragmentQuery}
-                          wordService={wordService}
-                          bibliographyService={bibliographyService}
-                          showAdvancedSearch={true}
-                        />
-                      </div>
-                      <AboutInlineLink
-                        to="/about/library"
-                        label="Library"
-                        className="Library-search__about-link"
-                      />
-                    </div>
-                  </Col>
-                </Row>
-              </header>
-              {showResults ? (
-                <Tabs activeKey={selectedTab} onSelect={selectTab} justify>
-                  <Tab eventKey="library" title="Library">
-                    {isValidLibraryQuery ? (
-                      <SearchResult
-                        active={selectedTab === 'library'}
-                        fragmentService={fragmentService}
-                        dossiersService={dossiersService}
-                        fragmentQuery={fragmentQuery}
-                        pagination={pagination}
-                      />
-                    ) : null}
-                  </Tab>
-                  <Tab eventKey="corpus" title="Corpus">
-                    {hasCorpusCriteria ? (
-                      <CorpusSearchResult
-                        key={getSearchCacheScope(authentication)}
-                        active={selectedTab === 'corpus'}
-                        textService={textService}
-                        corpusQuery={corpusQuery}
-                      />
-                    ) : (
-                      <p>
-                        Enter a transliteration or lemma search to search the
-                        Corpus.
-                      </p>
-                    )}
-                  </Tab>
-                </Tabs>
-              ) : (
-                <Row>
-                  <Col className="fragment-result__match-info">
-                    Search for fragments and chapters in the Library.
-                  </Col>
-                </Row>
-              )}
-            </section>
-          ) : (
-            <p>Please log in to browse the Library.</p>
-          )
-        }
-      </SessionContext.Consumer>
+      {(canRead || keepDraft) && (
+        <section className="Library-search" hidden={!canRead}>
+          <header
+            className="Library-search__header"
+            key={JSON.stringify([authenticated, subject])}
+          >
+            <Row>
+              <Col className="mx-auto">
+                <div className="Library-search__search-header">
+                  <div className="Library-search__form">
+                    <SearchForm
+                      fragmentSearchService={fragmentSearchService}
+                      fragmentService={fragmentService}
+                      dossiersService={dossiersService}
+                      fragmentQuery={fragmentQuery}
+                      wordService={wordService}
+                      bibliographyService={bibliographyService}
+                      showAdvancedSearch={true}
+                    />
+                  </div>
+                  <AboutInlineLink
+                    to="/about/library"
+                    label="Library"
+                    className="Library-search__about-link"
+                  />
+                </div>
+              </Col>
+            </Row>
+          </header>
+          {canRead &&
+            (showResults ? (
+              <Tabs activeKey={selectedTab} onSelect={selectTab} justify>
+                <Tab eventKey="library" title="Library">
+                  {isValidLibraryQuery ? (
+                    <SearchResult
+                      active={selectedTab === 'library'}
+                      fragmentService={fragmentService}
+                      dossiersService={dossiersService}
+                      fragmentQuery={fragmentQuery}
+                      pagination={pagination}
+                    />
+                  ) : null}
+                </Tab>
+                <Tab eventKey="corpus" title="Corpus">
+                  {hasCorpusCriteria ? (
+                    <CorpusSearchResult
+                      key={getSearchCacheScope(authentication)}
+                      active={selectedTab === 'corpus'}
+                      textService={textService}
+                      corpusQuery={corpusQuery}
+                    />
+                  ) : (
+                    <p>
+                      Enter a transliteration or lemma search to search the
+                      Corpus.
+                    </p>
+                  )}
+                </Tab>
+              </Tabs>
+            ) : (
+              <Row>
+                <Col className="fragment-result__match-info">
+                  Search for fragments and chapters in the Library.
+                </Col>
+              </Row>
+            ))}
+        </section>
+      )}
+      {!canRead && <p>Please log in to browse the Library.</p>}
     </AppContent>
   )
 }

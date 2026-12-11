@@ -105,7 +105,7 @@ it.each([
   renderResult({ items: [itemOf(chapter)], matchCountTotal: 1 })
 
   expect(await screen.findByText(label)).toBeVisible()
-  expect(screen.getByText('Visible chapter')).toBeVisible()
+  expect(await screen.findByText('Visible chapter')).toBeVisible()
 })
 
 it('names the text of a chapter', async () => {
