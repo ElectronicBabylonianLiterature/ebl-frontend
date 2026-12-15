@@ -112,3 +112,24 @@ export function isOriginalMediaMimeType(
 export function isSvgAllowedAsOriginal(mediaType: MediaType): boolean {
   return mediaType === 'COPY'
 }
+
+const MAX_INLINE_ORIGINAL_PIXELS = 40_000_000
+
+export function originalRasterPixels({
+  mimeType,
+  width,
+  height,
+}: OriginalMediaRepresentation): number | undefined {
+  return isRasterMediaMimeType(mimeType) &&
+    width !== undefined &&
+    height !== undefined
+    ? width * height
+    : undefined
+}
+
+export function canPreviewOriginalInline(
+  original: OriginalMediaRepresentation,
+): boolean {
+  const pixels = originalRasterPixels(original)
+  return pixels !== undefined && pixels <= MAX_INLINE_ORIGINAL_PIXELS
+}

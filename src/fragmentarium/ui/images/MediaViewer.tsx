@@ -4,14 +4,23 @@ import ReactMarkdown from 'react-markdown'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import type { Fragment } from 'fragmentarium/domain/fragment'
 import {
-  isRasterMediaMimeType,
+  canPreviewOriginalInline,
+  originalRasterPixels,
+  OriginalMediaRepresentation,
   MediaResource,
 } from 'fragmentarium/domain/media'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import MediaPreview from 'fragmentarium/ui/images/MediaPreview'
 import useMediaDownload from 'fragmentarium/ui/images/useMediaDownload'
 
-const MAX_INLINE_ORIGINAL_PIXELS = 40_000_000
+function previewUnavailableMessage(
+  original: OriginalMediaRepresentation,
+): string {
+  const pixels = originalRasterPixels(original)
+  return pixels === undefined
+    ? 'No preview available.'
+    : `This original is too large to preview here (${(pixels / 1_000_000).toFixed(1)} MP).`
+}
 
 export default function MediaViewer({
   fragment,
@@ -28,16 +37,9 @@ export default function MediaViewer({
     binaryLoader,
   )
   const { original, display } = media.representations
-  const canPreviewOriginal =
-    isRasterMediaMimeType(original.mimeType) &&
-    original.width !== undefined &&
-    original.width > 0 &&
-    original.height !== undefined &&
-    original.height > 0 &&
-    original.width * original.height <= MAX_INLINE_ORIGINAL_PIXELS
   const representation = display
     ? 'display'
-    : canPreviewOriginal
+    : canPreviewOriginalInline(original)
       ? 'original'
       : null
   return (
@@ -54,7 +56,7 @@ export default function MediaViewer({
         />
       ) : (
         <p>
-          No preview available.{' '}
+          {previewUnavailableMessage(original)}{' '}
           <Button onClick={download} disabled={downloading}>
             Download original
           </Button>

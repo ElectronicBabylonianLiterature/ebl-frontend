@@ -65,11 +65,15 @@ test('preserves original EXIF credits without requiring museum copyright', async
 })
 
 test.each([
-  ['over the inline pixel limit', { width: 8200, height: 5000 }],
-  ['without known dimensions', {}],
-])(
+  [
+    'over the inline pixel limit',
+    { width: 5794, height: 8784 },
+    'This original is too large to preview here (50.9 MP).',
+  ],
+  ['without known dimensions', {}, 'No preview available.'],
+] as const)(
   'requires an explicit download for an original %s',
-  async (_label, dimensions) => {
+  async (_label, dimensions, message) => {
     const fragment = fragmentFactory.build({ number: 'K.1' })
     const media = mediaFixture({
       representations: {
@@ -86,7 +90,7 @@ test.each([
       />,
     )
 
-    expect(screen.getByText(/No preview available/)).toBeVisible()
+    expect(screen.getByText(message)).toBeVisible()
     expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
     expect(saveAs).not.toHaveBeenCalled()
     await userEvent.click(
