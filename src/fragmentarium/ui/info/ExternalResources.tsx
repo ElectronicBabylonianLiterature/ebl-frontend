@@ -35,7 +35,11 @@ import {
   YalePeabodyLink,
   spurlockLink,
 } from 'fragmentarium/ui/info/ExternalNumberLink'
-import { OraccLinks, SealLinks } from 'fragmentarium/ui/info/ExternalTextLinks'
+import {
+  BabMedLinks,
+  OraccLinks,
+  SealLinks,
+} from 'fragmentarium/ui/info/ExternalTextLinks'
 import _ from 'lodash'
 
 type ExternalLinkComponent = ({ number }: { number: string }) => JSX.Element
@@ -117,6 +121,14 @@ export default function ExternalResources({
       {!_.isEmpty(fragment.sealNumbers) && (
         <li>
           <SealLinks sealTextNumbers={fragment.sealNumbers} />
+        </li>
+      )}
+      {!_.isEmpty(fragment.babmedNumbers) && (
+        <li>
+          <BabMedLinks
+            paths={fragment.babmedNumbers}
+            museumNumber={fragment.number}
+          />
         </li>
       )}
     </ul>

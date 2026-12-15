@@ -1,6 +1,10 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
-import { OraccLinks, SealLinks } from 'fragmentarium/ui/info/ExternalTextLinks'
+import {
+  BabMedLinks,
+  OraccLinks,
+  SealLinks,
+} from 'fragmentarium/ui/info/ExternalTextLinks'
 
 it('links Oracc projects and the Yale CCP site, separated by commas', () => {
   const { container } = render(
@@ -23,5 +27,22 @@ it('links SEAL texts, separated by commas', () => {
   expect(screen.getByRole('link', { name: 'Seal text 8 a' })).toHaveAttribute(
     'href',
     'https://seal.huji.ac.il/node/8%20a',
+  )
+})
+
+it('lists numbered BabMed links, encoding each path segment', () => {
+  const { container } = render(
+    <BabMedLinks
+      paths={['AMT-2/AMT-73-1', 'BAM 5/BAM-5_-494']}
+      museumNumber="K.67"
+    />,
+  )
+
+  expect(container).toHaveTextContent('BabMed (K.67 [1], K.67 [2])')
+  expect(
+    screen.getByRole('link', { name: 'BabMed text K.67 [2]' }),
+  ).toHaveAttribute(
+    'href',
+    'https://www.geschkult.fu-berlin.de/e/babmed/Corpora/BAM%205/BAM-5_-494/index.html',
   )
 })
