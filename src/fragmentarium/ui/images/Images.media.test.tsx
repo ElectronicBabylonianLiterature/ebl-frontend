@@ -1,7 +1,7 @@
 import React from 'react'
 import ResizeObserver from 'resize-observer-polyfill'
 import { MemoryRouter } from 'react-router-dom'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Images from 'fragmentarium/ui/images/Images'
 import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
@@ -147,31 +147,42 @@ test('drops the previous session gallery immediately when the service scope chan
     sessionKey: 'first',
   }
   const second = { ...galleryServices(), sessionKey: 'second' }
-  second.repository.findByFragment.mockReturnValue(new Promise(() => undefined))
+  second.repository.findByFragment.mockRejectedValue(
+    new ApiError('Denied', {}, 403),
+  )
   const { rerender } = render(galleryElement(undefined, first))
   await screen.findByAltText('Private original')
   rerender(galleryElement(undefined, second))
   expect(screen.queryByAltText('Private original')).not.toBeInTheDocument()
-  await waitFor(() =>
-    expect(second.repository.findByFragment).toHaveBeenCalled(),
-  )
+  expect(await screen.findByText('Denied')).toBeVisible()
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
 })
 
-test('keeps the legacy photo accessible beside migrated copies', async () => {
-  render(
-    galleryElement(
-      undefined,
-      galleryServices([mediaFixture({ type: 'COPY' })]),
-    ),
-  )
-  expect(await screen.findByRole('button', { name: 'Copy 1' })).toBeVisible()
-  expect(fragmentService.findPhoto).not.toHaveBeenCalled()
-  const legacyPhoto = screen.getByRole('button', { name: 'Legacy photo' })
-  await userEvent.click(legacyPhoto)
-  expect(legacyPhoto).toHaveAttribute('aria-pressed', 'true')
-  expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
-  expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
-})
+const { original } = mediaFixture().representations
+test.each([
+  ['Copy 1', mediaFixture({ type: 'COPY' })],
+  [
+    'Photo 1',
+    mediaFixture({
+      representations: {
+        original,
+        thumbnails: {},
+      },
+    }),
+  ],
+] as const)(
+  'keeps the legacy photo accessible beside %s without a photo display',
+  async (name, item) => {
+    render(galleryElement(undefined, galleryServices([item])))
+    expect(await screen.findByRole('button', { name })).toBeVisible()
+    expect(fragmentService.findPhoto).not.toHaveBeenCalled()
+    const legacyPhoto = screen.getByRole('button', { name: 'Legacy photo' })
+    await userEvent.click(legacyPhoto)
+    expect(legacyPhoto).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
+    expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
+  },
+)
 
 test('does not offer a legacy photo for a new-only photo', async () => {
   const fragment = fragmentFactory.build({
@@ -206,17 +217,15 @@ test('does not request new-only photos through the legacy endpoint with gallery 
   expect(fragmentService.findPhoto).not.toHaveBeenCalled()
 })
 
-test('keeps unsupported response diagnostics without legacy photos', async () => {
+test('keeps unsupported response diagnostics and shows the legacy photo', async () => {
   const services = galleryServices()
   services.repository.findByFragment.mockRejectedValue(
     new UnsupportedMediaResponseError('Unsupported media response'),
   )
   render(galleryElement(undefined, services))
   expect(await screen.findByText('Unsupported media response')).toBeVisible()
-  expect(fragmentService.findPhoto).not.toHaveBeenCalled()
-  expect(
-    screen.queryByRole('button', { name: 'Legacy photo' }),
-  ).not.toBeInTheDocument()
+  expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
+  expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
 })
 
 test.each([undefined, { count: 0, types: [] }])(

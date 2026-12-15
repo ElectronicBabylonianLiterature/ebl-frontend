@@ -28,10 +28,14 @@ mockObjectUrl('blob:summary')
 
 const fragmentNumber = 'K.1'
 const thumbnailMedia = mediaFixture()
-const representativeSummary: MediaSummary = {
+const primarySummary: MediaSummary = {
   count: 1,
   types: ['PHOTO'],
-  thumbnail: thumbnailMedia.representations.thumbnails.small,
+  primary: {
+    id: thumbnailMedia.id,
+    type: 'PHOTO',
+    thumbnail: thumbnailMedia.representations.thumbnails.small,
+  },
 }
 const viewport = useNearViewport as jest.MockedFunction<typeof useNearViewport>
 
@@ -98,25 +102,16 @@ function renderCard(
   return { ...render(element()), element, fragmentService }
 }
 
-const editorialSummary: MediaSummary = {
-  ...representativeSummary,
-  count: 2,
-  primary: { id: 'editorial-photo', type: 'PHOTO' },
-}
-
-test.each([
-  ['search', representativeSummary],
-  ['latest', editorialSummary],
-] as const)(
-  'defers the %s card representative thumbnail until visible',
-  async (card, mediaSummary) => {
+test.each(['search', 'latest'] as const)(
+  'defers the %s card primary thumbnail until visible',
+  async (card) => {
     const containerRef = jest.fn()
     viewport.mockReturnValue({ containerRef, isNearViewport: false })
     const services = galleryServices()
     const { element, rerender, fragmentService } = renderCard(
       card,
       services,
-      mediaSummary,
+      primarySummary,
     )
 
     expect(screen.queryByAltText('Preview of K.1')).not.toBeInTheDocument()
@@ -147,11 +142,7 @@ test('leaves a card empty when the selected thumbnail is denied', async () => {
   services.binaryLoader.fetch.mockRejectedValue(
     new ApiError('Preview access denied', {}, 403),
   )
-  const { fragmentService } = renderCard(
-    'search',
-    services,
-    representativeSummary,
-  )
+  const { fragmentService } = renderCard('search', services, primarySummary)
 
   await act(async () => undefined)
   expect(services.binaryLoader.fetch).toHaveBeenCalledTimes(1)

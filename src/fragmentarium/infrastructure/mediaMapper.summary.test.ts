@@ -13,7 +13,7 @@ describe('media summary normalization', () => {
     })
   })
 
-  test('keeps a representative thumbnail separate from editorial primary', () => {
+  test('ignores thumbnails outside the primary media item', () => {
     const thumbnail = {
       url: '/media/photo-id/thumbnail/small?fragment=K.1',
       mimeType: 'image/jpeg',
@@ -27,7 +27,11 @@ describe('media summary normalization', () => {
       thumbnail,
     }
 
-    expect(normalizeMediaSummary(summary)).toEqual(summary)
+    expect(normalizeMediaSummary(summary)).toEqual({
+      count: 2,
+      types: ['PHOTO'],
+      primary: summary.primary,
+    })
     expect(
       normalizeMediaSummary({
         ...summary,

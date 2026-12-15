@@ -92,7 +92,7 @@ test('ignores unscoped response URLs and keeps the legacy fallback', () => {
 })
 
 test.each(['/unrelated', fragmentMediaThumbnailUrl('K.2', mediaId, 'small')])(
-  'ignores a representative thumbnail outside the fragment scope %s',
+  'ignores a primary thumbnail outside the fragment scope %s',
   (url) => {
     const services = galleryServices()
     const fragment = fragmentFactory.build({
@@ -100,7 +100,11 @@ test.each(['/unrelated', fragmentMediaThumbnailUrl('K.2', mediaId, 'small')])(
       mediaSummary: {
         count: 1,
         types: ['PHOTO'],
-        thumbnail: { url, mimeType: 'image/jpeg' },
+        primary: {
+          id: mediaId,
+          type: 'PHOTO',
+          thumbnail: { url, mimeType: 'image/jpeg' },
+        },
       },
     })
 

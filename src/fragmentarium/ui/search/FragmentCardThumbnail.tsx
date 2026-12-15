@@ -3,7 +3,6 @@ import withData from 'http/withData'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type { ThumbnailBlob } from 'fragmentarium/application/FragmentService'
 import type { Fragment } from 'fragmentarium/domain/fragment'
-import { getMediaSummaryThumbnail } from 'fragmentarium/domain/media'
 import type { QueryItem } from 'query/QueryResult'
 import { ThumbnailImage } from 'common/ui/BlobImage'
 import { createFragmentUrl } from 'fragmentarium/ui/FragmentLink'
@@ -39,10 +38,7 @@ const LegacyThumbnail = withData<Props, object, ThumbnailBlob>(
 )
 
 export function hasFragmentCardThumbnail(fragment: Fragment): boolean {
-  return (
-    fragment.hasPhoto ||
-    Boolean(getMediaSummaryThumbnail(fragment.mediaSummary))
-  )
+  return fragment.hasPhoto || Boolean(fragment.mediaSummary?.primary?.thumbnail)
 }
 
 export default function FragmentCardThumbnail(props: Props): JSX.Element {

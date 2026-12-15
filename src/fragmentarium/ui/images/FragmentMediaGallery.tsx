@@ -1,4 +1,6 @@
 import React from 'react'
+import { ApiError } from 'http/ApiClient'
+import { UnsupportedMediaResponseError } from 'fragmentarium/application/MediaRepository'
 import withData from 'http/withData'
 import type { Fragment } from 'fragmentarium/domain/fragment'
 import type { MediaResource } from 'fragmentarium/domain/media'
@@ -19,7 +21,12 @@ export default withData<Props, object, readonly MediaResource[]>(
         media={data}
         services={services}
         legacyPhoto={
-          data.some(({ type }) => type === 'PHOTO') ? undefined : legacyPhoto
+          data.some(
+            ({ type, representations }) =>
+              type === 'PHOTO' && representations.display,
+          )
+            ? undefined
+            : legacyPhoto
         }
       />
     ) : (
@@ -30,5 +37,13 @@ export default withData<Props, object, readonly MediaResource[]>(
   {
     watch: ({ fragment, services }) => [fragment.number, services],
     retry: true,
+    errorFallback: ({ legacyPhoto }, error) =>
+      error instanceof UnsupportedMediaResponseError ||
+      (error instanceof ApiError &&
+        error.status !== undefined &&
+        error.status >= 500 &&
+        error.status < 600)
+        ? legacyPhoto
+        : null,
   },
 )

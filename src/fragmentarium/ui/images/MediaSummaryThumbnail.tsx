@@ -5,11 +5,7 @@ import {
   MediaGalleryServices,
 } from 'fragmentarium/application/MediaGalleryContext'
 import { Fragment } from 'fragmentarium/domain/fragment'
-import {
-  getMediaSummaryThumbnail,
-  ThumbnailSizes,
-  ThumbnailSize,
-} from 'fragmentarium/domain/media'
+import { ThumbnailSizes, ThumbnailSize } from 'fragmentarium/domain/media'
 import { fragmentMediaThumbnailUrl } from 'fragmentarium/infrastructure/mediaUrls'
 import SummaryThumbnail from 'fragmentarium/ui/search/SummaryThumbnail'
 
@@ -75,22 +71,18 @@ export default function MediaSummaryThumbnail({
 }): JSX.Element {
   const services = useContext(MediaGalleryContext)
   const primary = fragment.mediaSummary?.primary
-  const thumbnailUrl = getMediaSummaryThumbnail(fragment.mediaSummary)?.url
-  const mediaId = primary?.thumbnail
-    ? primary.id
-    : thumbnailUrl?.match(/^\/media\/([^/]+)\//)?.[1]
   const size =
-    mediaId &&
+    primary &&
     ThumbnailSizes.find(
       (candidate) =>
-        fragmentMediaThumbnailUrl(fragment.number, mediaId, candidate) ===
-        thumbnailUrl,
+        fragmentMediaThumbnailUrl(fragment.number, primary.id, candidate) ===
+        primary.thumbnail?.url,
     )
-  return services && mediaId && size ? (
+  return services && primary && size ? (
     <LoadedThumbnail
-      key={`${services.sessionKey}:${fragment.number}:${mediaId}:${size}`}
+      key={`${services.sessionKey}:${fragment.number}:${primary.id}:${size}`}
       fragmentNumber={fragment.number}
-      mediaId={mediaId}
+      mediaId={primary.id}
       size={size}
       services={services}
       linked={linked}

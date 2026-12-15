@@ -2,7 +2,6 @@ import {
   MediaSummary,
   MediaSummaryPrimary,
   MediaType,
-  getMediaSummaryThumbnail,
   isMediaType,
 } from 'fragmentarium/domain/media'
 import {
@@ -73,7 +72,7 @@ function normalizeMediaSummaryWithDiagnostics(
     }
   }
 
-  const { count, types, primary, thumbnail } = mediaSummary as MediaSummaryDto
+  const { count, types, primary } = mediaSummary as MediaSummaryDto
   const normalizedCount = normalizeNonNegativeInteger(count)
   if (normalizedCount === undefined || !Array.isArray(types)) {
     return {
@@ -109,14 +108,17 @@ function normalizeMediaSummaryWithDiagnostics(
     }
   }
 
-  const normalizedThumbnail = normalizeRasterRepresentation(thumbnail)
   return {
-    mediaSummary: {
-      count: normalizedCount,
-      types: normalizedTypes,
-      ...(normalizedPrimary ? { primary: normalizedPrimary } : {}),
-      ...(normalizedThumbnail ? { thumbnail: normalizedThumbnail } : {}),
-    },
+    mediaSummary: normalizedPrimary
+      ? {
+          count: normalizedCount,
+          types: normalizedTypes,
+          primary: normalizedPrimary,
+        }
+      : {
+          count: normalizedCount,
+          types: normalizedTypes,
+        },
     hasCriticalError,
     hasUnrecognizedMedia,
   }
@@ -131,6 +133,10 @@ function createLegacyPhotoSummary(): MediaSummary {
 
 function normalizeLegacyThumbnailPath(thumbnailPath: unknown): string | null {
   return normalizeRelativeMediaUrl(thumbnailPath) ?? null
+}
+
+function hasPrimaryThumbnail(mediaSummary: MediaSummary): boolean {
+  return mediaSummary.primary?.thumbnail !== undefined
 }
 
 export function normalizeMediaSummary(
@@ -192,7 +198,7 @@ export function normalizeCompatibleMediaSummary(
 
     return {
       mediaSummary: normalizedNewSummary.mediaSummary,
-      legacyThumbnailPath: getMediaSummaryThumbnail(
+      legacyThumbnailPath: hasPrimaryThumbnail(
         normalizedNewSummary.mediaSummary,
       )
         ? null

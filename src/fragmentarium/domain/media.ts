@@ -56,13 +56,6 @@ export interface MediaSummary {
   readonly count: number
   readonly types: readonly MediaType[]
   readonly primary?: MediaSummaryPrimary
-  readonly thumbnail?: RasterMediaRepresentation
-}
-
-export function getMediaSummaryThumbnail(
-  summary: MediaSummary | undefined,
-): RasterMediaRepresentation | undefined {
-  return summary?.primary?.thumbnail ?? summary?.thumbnail
 }
 
 export interface MediaResource {
