@@ -89,11 +89,35 @@ const SingleReferenceEntry = ({ reference }: { reference: Reference }) => {
 
 const PopoverSingleReference = referencePopover(SingleReferenceEntry)
 
-interface Props {
-  references: readonly Reference[]
+const PopoverReferenceDetailsWithoutNotes = referencePopover(ReferenceDetails, {
+  showNotes: false,
+})
+
+const PopoverSingleReferenceWithoutNotes = referencePopover(
+  SingleReferenceEntry,
+  { showNotes: false },
+)
+
+function InlineNote({ reference }: { reference: Reference }): JSX.Element {
+  return reference.notes ? (
+    <span className="compact-citation__note">
+      {': '}
+      <InlineMarkdown source={reference.notes} />
+    </span>
+  ) : (
+    <></>
+  )
 }
 
-export default function CompactCitation({ references }: Props): JSX.Element {
+interface Props {
+  references: readonly Reference[]
+  inlineNotes?: boolean
+}
+
+export default function CompactCitation({
+  references,
+  inlineNotes = false,
+}: Props): JSX.Element {
   const primaryReference = _.head(references)
 
   if (!primaryReference) {
@@ -105,8 +129,19 @@ export default function CompactCitation({ references }: Props): JSX.Element {
   }
 
   if (references.length === 1) {
-    return <PopoverSingleReference reference={primaryReference} />
+    return inlineNotes ? (
+      <>
+        <PopoverSingleReferenceWithoutNotes reference={primaryReference} />
+        <InlineNote reference={primaryReference} />
+      </>
+    ) : (
+      <PopoverSingleReference reference={primaryReference} />
+    )
   }
+
+  const DetailsPopover = inlineNotes
+    ? PopoverReferenceDetailsWithoutNotes
+    : PopoverReferenceDetails
 
   const headerReference = primaryReference.setPages('').setLinesCited([])
   const headerMarkdown = Citation.for(headerReference)
@@ -125,7 +160,8 @@ export default function CompactCitation({ references }: Props): JSX.Element {
       {references.map((reference, index) => (
         <React.Fragment key={index}>
           {index > 0 && '; '}
-          <PopoverReferenceDetails reference={reference} />
+          <DetailsPopover reference={reference} />
+          {inlineNotes && <InlineNote reference={reference} />}
         </React.Fragment>
       ))}
       <span className="type-abbreviation">

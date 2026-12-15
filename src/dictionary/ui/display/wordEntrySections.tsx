@@ -1,0 +1,101 @@
+import React from 'react'
+import Word from 'dictionary/domain/Word'
+import { hasOrigin } from 'dictionary/domain/wordSources'
+import { Markdown } from 'common/ui/Markdown'
+import { AfoRegisterRedirectBox } from 'afo-register/ui/AfoRegisterSearch'
+import { WordEntrySectionProps } from 'dictionary/ui/display/WordEntrySection'
+import WordCdaSection from 'dictionary/ui/display/WordCdaSection'
+import WordReferences from 'dictionary/ui/display/WordReferences'
+import LadEntries from 'dictionary/ui/display/LadEntries'
+import DalCards from 'dictionary/ui/display/DalCards'
+import { AGI } from 'dictionary/ui/display/WordDisplayAGI'
+import {
+  AfoRegisterCredit,
+  SadCredit,
+} from 'dictionary/ui/display/WordSourceCredits'
+
+export interface WordEntrySectionContent extends WordEntrySectionProps {
+  readonly content: JSX.Element
+}
+
+function SadSection({
+  label,
+  text,
+}: {
+  label?: string
+  text: string
+}): JSX.Element {
+  return (
+    <>
+      {label && <div className="word-entry__label">{label}</div>}
+      <div className="supplementsAkkadianDictionaries">
+        <Markdown text={text} />
+      </div>
+      {SadCredit}
+    </>
+  )
+}
+
+function cdaSection(word: Word): WordEntrySectionContent[] {
+  const showCda = hasOrigin(word, 'CDA')
+  return showCda || word.cdaAddenda
+    ? [
+        {
+          id: 'cda',
+          title: 'A Concise Dictionary of Akkadian',
+          content: <WordCdaSection word={word} showCda={showCda} />,
+        },
+      ]
+    : []
+}
+
+function sourceSections(word: Word): WordEntrySectionContent[] {
+  const references = word.references ?? []
+  const ladIds = word.lad ?? []
+  const dalRecords = word.dal ?? []
+  const afoRecords = word.akkadischeGlossareUndIndices ?? []
+  return [
+    references.length > 0 && {
+      id: 'references',
+      title: 'References',
+      content: <WordReferences references={references} />,
+    },
+    ladIds.length > 0 && {
+      id: 'lad',
+      title: 'Leipzig Akkadian Dictionary',
+      content: <LadEntries ladIds={ladIds} />,
+    },
+    word.supplementsAkkadianDictionaries && {
+      id: 'sad',
+      title: 'Supplement to the Akkadian Dictionaries',
+      content: (
+        <SadSection
+          label={word.sadLabel}
+          text={word.supplementsAkkadianDictionaries}
+        />
+      ),
+    },
+    dalRecords.length > 0 && {
+      id: 'dal',
+      title: 'Digital Akkadian Lexicon',
+      content: <DalCards records={dalRecords} />,
+    },
+    afoRecords.length > 0 && {
+      id: 'afo-register',
+      title: 'AfO Register',
+      content: (
+        <>
+          <AGI AkkadischeGlossareUndIndices={afoRecords} />
+          {AfoRegisterRedirectBox}
+          {AfoRegisterCredit}
+        </>
+      ),
+    },
+  ].filter((section): section is WordEntrySectionContent => Boolean(section))
+}
+
+export default function wordEntrySections(
+  word: Word,
+): WordEntrySectionContent[] {
+  return [...cdaSection(word), ...sourceSections(word)]
+}

@@ -61,7 +61,7 @@ exports[`Edit 1`] = `
             </div>
           </a>
           <button
-            aria-controls="Header-57"
+            aria-controls="Header-58"
             aria-label="Toggle navigation"
             class="Header__toggle navbar-toggler collapsed"
             type="button"
@@ -72,7 +72,7 @@ exports[`Edit 1`] = `
           </button>
           <div
             class="navbar-collapse collapse"
-            id="Header-57"
+            id="Header-58"
           >
             <div
               class="Header__nav mx-auto navbar-nav"
@@ -283,7 +283,7 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="LemmaInput-58"
+                for="LemmaInput-59"
               >
                 Lemma
               </label>
@@ -300,14 +300,14 @@ exports[`Edit 1`] = `
                       aria-label="attested"
                       checked=""
                       class="form-check-input"
-                      id="LemmaInput-attested-59"
+                      id="LemmaInput-attested-60"
                       type="checkbox"
                     />
                   </div>
                 </span>
                 <input
                   class="form-control"
-                  id="LemmaInput-58"
+                  id="LemmaInput-59"
                   type="text"
                   value="test"
                 />
@@ -316,13 +316,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-142"
+                for="TextInput-144"
               >
                 Legacy Lemma
               </label>
               <input
                 class="form-control"
-                id="TextInput-142"
+                id="TextInput-144"
                 type="text"
                 value="new lemma"
               />
@@ -330,13 +330,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-143"
+                for="TextInput-145"
               >
                 Homonym
               </label>
               <input
                 class="form-control"
-                id="TextInput-143"
+                id="TextInput-145"
                 type="text"
                 value="I"
               />
@@ -345,13 +345,13 @@ exports[`Edit 1`] = `
               <div>
                 <label
                   class="form-label"
-                  for="PosInput-144"
+                  for="PosInput-146"
                 >
                   Position of speech
                 </label>
                 <select
                   class="form-control"
-                  id="PosInput-144"
+                  id="PosInput-146"
                   multiple=""
                 >
                   <option
@@ -449,13 +449,13 @@ exports[`Edit 1`] = `
               <div>
                 <label
                   class="form-label"
-                  for="NamedEntityInput-145"
+                  for="NamedEntityInput-147"
                 >
                   Named entity (proper noun) type
                 </label>
                 <select
                   class="form-control"
-                  id="NamedEntityInput-145"
+                  id="NamedEntityInput-147"
                   multiple=""
                 >
                   <option
@@ -551,7 +551,7 @@ exports[`Edit 1`] = `
                       class="card-header"
                     >
                       <span
-                        aria-controls="List-collapse-64"
+                        aria-controls="List-collapse-65"
                         aria-expanded="true"
                         class="List__toggle"
                       >
@@ -571,7 +571,7 @@ exports[`Edit 1`] = `
                     </div>
                     <div
                       class="collapse show"
-                      id="List-collapse-64"
+                      id="List-collapse-65"
                     >
                       <ul
                         class="list-group list-group-flush"
@@ -582,7 +582,7 @@ exports[`Edit 1`] = `
                           <div>
                             <input
                               class="form-control"
-                              id="TextInput-146"
+                              id="TextInput-148"
                               type="text"
                               value="wb'"
                             />
@@ -600,7 +600,7 @@ exports[`Edit 1`] = `
                           <div>
                             <input
                               class="form-control"
-                              id="TextInput-147"
+                              id="TextInput-149"
                               type="text"
                               value="'b'"
                             />
@@ -631,13 +631,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-148"
+                for="TextInput-150"
               >
                 Meaning
               </label>
               <input
                 class="form-control"
-                id="TextInput-148"
+                id="TextInput-150"
                 type="text"
                 value="\\\\~ \\"to weed\\" O/jB"
               />
@@ -654,7 +654,7 @@ exports[`Edit 1`] = `
                     class="card-header"
                   >
                     <span
-                      aria-controls="List-collapse-68"
+                      aria-controls="List-collapse-69"
                       aria-expanded="true"
                       class="List__toggle"
                     >
@@ -674,7 +674,7 @@ exports[`Edit 1`] = `
                   </div>
                   <div
                     class="collapse show"
-                    id="List-collapse-68"
+                    id="List-collapse-69"
                   >
                     <ul
                       class="list-group list-group-flush"
@@ -686,7 +686,7 @@ exports[`Edit 1`] = `
                           <div>
                             <label
                               class="form-label"
-                              for="LemmaInput-69"
+                              for="LemmaInput-70"
                             >
                               Lemma
                             </label>
@@ -703,14 +703,14 @@ exports[`Edit 1`] = `
                                     aria-label="attested"
                                     checked=""
                                     class="form-check-input"
-                                    id="LemmaInput-attested-70"
+                                    id="LemmaInput-attested-71"
                                     type="checkbox"
                                   />
                                 </div>
                               </span>
                               <input
                                 class="form-control"
-                                id="LemmaInput-69"
+                                id="LemmaInput-70"
                                 type="text"
                                 value=""
                               />
@@ -727,7 +727,7 @@ exports[`Edit 1`] = `
                                   class="card-header"
                                 >
                                   <span
-                                    aria-controls="List-collapse-71"
+                                    aria-controls="List-collapse-72"
                                     aria-expanded="true"
                                     class="List__toggle"
                                   >
@@ -747,7 +747,7 @@ exports[`Edit 1`] = `
                                 </div>
                                 <div
                                   class="collapse show"
-                                  id="List-collapse-71"
+                                  id="List-collapse-72"
                                 >
                                   <ul
                                     class="list-group list-group-flush"
@@ -758,7 +758,7 @@ exports[`Edit 1`] = `
                                       <div>
                                         <input
                                           class="form-control"
-                                          id="TextInput-149"
+                                          id="TextInput-151"
                                           type="text"
                                           value="dsdsds"
                                         />
@@ -801,7 +801,7 @@ exports[`Edit 1`] = `
                           <div>
                             <label
                               class="form-label"
-                              for="LemmaInput-73"
+                              for="LemmaInput-74"
                             >
                               Lemma
                             </label>
@@ -818,14 +818,14 @@ exports[`Edit 1`] = `
                                     aria-label="attested"
                                     checked=""
                                     class="form-check-input"
-                                    id="LemmaInput-attested-74"
+                                    id="LemmaInput-attested-75"
                                     type="checkbox"
                                   />
                                 </div>
                               </span>
                               <input
                                 class="form-control"
-                                id="LemmaInput-73"
+                                id="LemmaInput-74"
                                 type="text"
                                 value="abā'um"
                               />
@@ -842,7 +842,7 @@ exports[`Edit 1`] = `
                                   class="card-header"
                                 >
                                   <span
-                                    aria-controls="List-collapse-75"
+                                    aria-controls="List-collapse-76"
                                     aria-expanded="true"
                                     class="List__toggle"
                                   >
@@ -862,7 +862,7 @@ exports[`Edit 1`] = `
                                 </div>
                                 <div
                                   class="collapse show"
-                                  id="List-collapse-75"
+                                  id="List-collapse-76"
                                 >
                                   <ul
                                     class="list-group list-group-flush"
@@ -873,7 +873,7 @@ exports[`Edit 1`] = `
                                       <div>
                                         <input
                                           class="form-control"
-                                          id="TextInput-150"
+                                          id="TextInput-152"
                                           type="text"
                                           value="**BOLD**"
                                         />
@@ -937,7 +937,7 @@ exports[`Edit 1`] = `
                     class="card-header"
                   >
                     <span
-                      aria-controls="List-collapse-77"
+                      aria-controls="List-collapse-78"
                       aria-expanded="true"
                       class="List__toggle"
                     >
@@ -957,7 +957,7 @@ exports[`Edit 1`] = `
                   </div>
                   <div
                     class="collapse show"
-                    id="List-collapse-77"
+                    id="List-collapse-78"
                   >
                     <ul
                       class="list-group list-group-flush"
@@ -968,13 +968,13 @@ exports[`Edit 1`] = `
                         <div>
                           <label
                             class="form-label"
-                            for="TextInput-151"
+                            for="TextInput-153"
                           >
                             Conjugation/Function
                           </label>
                           <input
                             class="form-control"
-                            id="TextInput-151"
+                            id="TextInput-153"
                             type="text"
                             value="G"
                           />
@@ -982,13 +982,13 @@ exports[`Edit 1`] = `
                         <div>
                           <label
                             class="form-label"
-                            for="TextInput-152"
+                            for="TextInput-154"
                           >
                             Meaning
                           </label>
                           <input
                             class="form-control"
-                            id="TextInput-152"
+                            id="TextInput-154"
                             type="text"
                             value="(*i/i*) field"
                           />
@@ -1002,7 +1002,7 @@ exports[`Edit 1`] = `
                             >
                               <div
                                 class="collapse show"
-                                id="List-collapse-80"
+                                id="List-collapse-81"
                               >
                                 <ul
                                   class="list-group list-group-flush"
@@ -1013,13 +1013,13 @@ exports[`Edit 1`] = `
                                     <div>
                                       <label
                                         class="form-label"
-                                        for="ArrayInput-81"
+                                        for="ArrayInput-82"
                                       >
                                         Vowels
                                       </label>
                                       <input
                                         class="form-control"
-                                        id="ArrayInput-81"
+                                        id="ArrayInput-82"
                                         type="text"
                                         value="i/i"
                                       />
@@ -1035,7 +1035,7 @@ exports[`Edit 1`] = `
                                             class="card-header"
                                           >
                                             <span
-                                              aria-controls="List-collapse-82"
+                                              aria-controls="List-collapse-83"
                                               aria-expanded="true"
                                               class="List__toggle"
                                             >
@@ -1055,7 +1055,7 @@ exports[`Edit 1`] = `
                                           </div>
                                           <div
                                             class="collapse show"
-                                            id="List-collapse-82"
+                                            id="List-collapse-83"
                                           >
                                             <ul
                                               class="list-group list-group-flush"
@@ -1066,7 +1066,7 @@ exports[`Edit 1`] = `
                                                 <div>
                                                   <input
                                                     class="form-control"
-                                                    id="TextInput-153"
+                                                    id="TextInput-155"
                                                     type="text"
                                                     value="dsdsds"
                                                   />
@@ -1128,7 +1128,7 @@ exports[`Edit 1`] = `
                                 class="card-header"
                               >
                                 <span
-                                  aria-controls="List-collapse-84"
+                                  aria-controls="List-collapse-85"
                                   aria-expanded="true"
                                   class="List__toggle"
                                 >
@@ -1148,7 +1148,7 @@ exports[`Edit 1`] = `
                               </div>
                               <div
                                 class="collapse show"
-                                id="List-collapse-84"
+                                id="List-collapse-85"
                               >
                                 <ol
                                   class="list-group list-group-flush"
@@ -1159,13 +1159,13 @@ exports[`Edit 1`] = `
                                     <div>
                                       <label
                                         class="form-label"
-                                        for="TextInput-154"
+                                        for="TextInput-156"
                                       >
                                         Meaning
                                       </label>
                                       <input
                                         class="form-control"
-                                        id="TextInput-154"
+                                        id="TextInput-156"
                                         type="text"
                                         value="mmkkk"
                                       />
@@ -1179,7 +1179,7 @@ exports[`Edit 1`] = `
                                         >
                                           <div
                                             class="collapse show"
-                                            id="List-collapse-86"
+                                            id="List-collapse-87"
                                           >
                                             <ul
                                               class="list-group list-group-flush"
@@ -1190,13 +1190,13 @@ exports[`Edit 1`] = `
                                                 <div>
                                                   <label
                                                     class="form-label"
-                                                    for="ArrayInput-87"
+                                                    for="ArrayInput-88"
                                                   >
                                                     Vowels
                                                   </label>
                                                   <input
                                                     class="form-control"
-                                                    id="ArrayInput-87"
+                                                    id="ArrayInput-88"
                                                     type="text"
                                                     value=""
                                                   />
@@ -1212,7 +1212,7 @@ exports[`Edit 1`] = `
                                                         class="card-header"
                                                       >
                                                         <span
-                                                          aria-controls="List-collapse-88"
+                                                          aria-controls="List-collapse-89"
                                                           aria-expanded="true"
                                                           class="List__toggle"
                                                         >
@@ -1227,7 +1227,7 @@ exports[`Edit 1`] = `
                                                       </div>
                                                       <div
                                                         class="collapse show"
-                                                        id="List-collapse-88"
+                                                        id="List-collapse-89"
                                                       >
                                                         <ul
                                                           class="list-group list-group-flush"
@@ -1328,7 +1328,7 @@ exports[`Edit 1`] = `
                 >
                   <div
                     class="collapse show"
-                    id="List-collapse-89"
+                    id="List-collapse-90"
                   >
                     <ul
                       class="list-group list-group-flush"
@@ -1339,13 +1339,13 @@ exports[`Edit 1`] = `
                         <div>
                           <label
                             class="form-label"
-                            for="ArrayInput-90"
+                            for="ArrayInput-91"
                           >
                             Logogram
                           </label>
                           <input
                             class="form-control"
-                            id="ArrayInput-90"
+                            id="ArrayInput-91"
                             type="text"
                             value=""
                           />
@@ -1361,7 +1361,7 @@ exports[`Edit 1`] = `
                                 class="card-header"
                               >
                                 <span
-                                  aria-controls="List-collapse-91"
+                                  aria-controls="List-collapse-92"
                                   aria-expanded="true"
                                   class="List__toggle"
                                 >
@@ -1381,7 +1381,7 @@ exports[`Edit 1`] = `
                               </div>
                               <div
                                 class="collapse show"
-                                id="List-collapse-91"
+                                id="List-collapse-92"
                               >
                                 <ul
                                   class="list-group list-group-flush"
@@ -1392,7 +1392,7 @@ exports[`Edit 1`] = `
                                     <div>
                                       <input
                                         class="form-control"
-                                        id="TextInput-155"
+                                        id="TextInput-157"
                                         type="text"
                                         value="dsadas"
                                       />
@@ -1455,7 +1455,7 @@ exports[`Edit 1`] = `
                     class="card-header"
                   >
                     <span
-                      aria-controls="List-collapse-93"
+                      aria-controls="List-collapse-94"
                       aria-expanded="true"
                       class="List__toggle"
                     >
@@ -1475,7 +1475,7 @@ exports[`Edit 1`] = `
                   </div>
                   <div
                     class="collapse show"
-                    id="List-collapse-93"
+                    id="List-collapse-94"
                   >
                     <ul
                       class="list-group list-group-flush"
@@ -1494,7 +1494,7 @@ exports[`Edit 1`] = `
                                 class="card-header"
                               >
                                 <span
-                                  aria-controls="List-collapse-94"
+                                  aria-controls="List-collapse-95"
                                   aria-expanded="true"
                                   class="List__toggle"
                                 >
@@ -1515,7 +1515,7 @@ exports[`Edit 1`] = `
                               </div>
                               <div
                                 class="collapse show"
-                                id="List-collapse-94"
+                                id="List-collapse-95"
                               >
                                 <ul
                                   class="list-group list-group-flush"
@@ -1527,13 +1527,13 @@ exports[`Edit 1`] = `
                                       <div>
                                         <label
                                           class="form-label"
-                                          for="LemmaInput-95"
+                                          for="LemmaInput-96"
                                         >
                                           Lemma
                                         </label>
                                         <input
                                           class="form-control"
-                                          id="LemmaInput-95"
+                                          id="LemmaInput-96"
                                           type="text"
                                           value="wabûtu"
                                         />
@@ -1541,13 +1541,13 @@ exports[`Edit 1`] = `
                                       <div>
                                         <label
                                           class="form-label"
-                                          for="TextInput-156"
+                                          for="TextInput-158"
                                         >
                                           Homonym
                                         </label>
                                         <input
                                           class="form-control"
-                                          id="TextInput-156"
+                                          id="TextInput-158"
                                           type="text"
                                           value="I"
                                         />
@@ -1563,7 +1563,7 @@ exports[`Edit 1`] = `
                                               class="card-header"
                                             >
                                               <span
-                                                aria-controls="List-collapse-98"
+                                                aria-controls="List-collapse-99"
                                                 aria-expanded="true"
                                                 class="List__toggle"
                                               >
@@ -1578,7 +1578,7 @@ exports[`Edit 1`] = `
                                             </div>
                                             <div
                                               class="collapse show"
-                                              id="List-collapse-98"
+                                              id="List-collapse-99"
                                             >
                                               <ul
                                                 class="list-group list-group-flush"
@@ -1662,13 +1662,13 @@ exports[`Edit 1`] = `
                   <div>
                     <label
                       class="form-label"
-                      for="LemmaInput-99"
+                      for="LemmaInput-100"
                     >
                       Lemma
                     </label>
                     <input
                       class="form-control"
-                      id="LemmaInput-99"
+                      id="LemmaInput-100"
                       type="text"
                       value="sadasd"
                     />
@@ -1676,13 +1676,13 @@ exports[`Edit 1`] = `
                   <div>
                     <label
                       class="form-label"
-                      for="TextInput-157"
+                      for="TextInput-159"
                     >
                       Homonym
                     </label>
                     <input
                       class="form-control"
-                      id="TextInput-157"
+                      id="TextInput-159"
                       type="text"
                       value=""
                     />
@@ -1698,7 +1698,7 @@ exports[`Edit 1`] = `
                           class="card-header"
                         >
                           <span
-                            aria-controls="List-collapse-102"
+                            aria-controls="List-collapse-103"
                             aria-expanded="true"
                             class="List__toggle"
                           >
@@ -1718,7 +1718,7 @@ exports[`Edit 1`] = `
                         </div>
                         <div
                           class="collapse show"
-                          id="List-collapse-102"
+                          id="List-collapse-103"
                         >
                           <ul
                             class="list-group list-group-flush"
@@ -1729,7 +1729,7 @@ exports[`Edit 1`] = `
                               <div>
                                 <input
                                   class="form-control"
-                                  id="TextInput-158"
+                                  id="TextInput-160"
                                   type="text"
                                   value=""
                                 />
@@ -1769,13 +1769,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-159"
+                for="TextInput-161"
               >
                 Guide Word
               </label>
               <input
                 class="form-control"
-                id="TextInput-159"
+                id="TextInput-161"
                 type="text"
                 value="weed"
               />
@@ -1791,7 +1791,7 @@ exports[`Edit 1`] = `
                     class="card-header"
                   >
                     <span
-                      aria-controls="List-collapse-105"
+                      aria-controls="List-collapse-106"
                       aria-expanded="true"
                       class="List__toggle"
                     >
@@ -1806,7 +1806,7 @@ exports[`Edit 1`] = `
                   </div>
                   <div
                     class="collapse show"
-                    id="List-collapse-105"
+                    id="List-collapse-106"
                   >
                     <ul
                       class="list-group list-group-flush"
@@ -1822,6 +1822,51 @@ exports[`Edit 1`] = `
                          Oracc word
                       </button>
                     </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr />
+            <div
+              class="List"
+            >
+              <div
+                class="card border-light"
+              >
+                <div
+                  class="card-header"
+                >
+                  <span
+                    aria-controls="List-collapse-107"
+                    aria-expanded="true"
+                    class="List__toggle"
+                  >
+                    References
+                     
+                     
+                    <i
+                      class="fas fa-angle-up"
+                      data-testid="CollapseIndicator"
+                    />
+                  </span>
+                </div>
+                <div
+                  class="collapse show"
+                  id="List-collapse-107"
+                >
+                  <ul
+                    class="list-group list-group-flush"
+                  />
+                  <div
+                    class="card-body"
+                  >
+                    <button
+                      class="btn btn-outline-secondary btn-sm"
+                      type="button"
+                    >
+                      Add
+                       Reference
+                    </button>
                   </div>
                 </div>
               </div>
@@ -3905,6 +3950,51 @@ exports[`renders editor 1`] = `
                          Oracc word
                       </button>
                     </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr />
+            <div
+              class="List"
+            >
+              <div
+                class="card border-light"
+              >
+                <div
+                  class="card-header"
+                >
+                  <span
+                    aria-controls="List-collapse-54"
+                    aria-expanded="true"
+                    class="List__toggle"
+                  >
+                    References
+                     
+                     
+                    <i
+                      class="fas fa-angle-up"
+                      data-testid="CollapseIndicator"
+                    />
+                  </span>
+                </div>
+                <div
+                  class="collapse show"
+                  id="List-collapse-54"
+                >
+                  <ul
+                    class="list-group list-group-flush"
+                  />
+                  <div
+                    class="card-body"
+                  >
+                    <button
+                      class="btn btn-outline-secondary btn-sm"
+                      type="button"
+                    >
+                      Add
+                       Reference
+                    </button>
                   </div>
                 </div>
               </div>

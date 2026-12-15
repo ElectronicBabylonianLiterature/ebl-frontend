@@ -11,6 +11,8 @@ const sources = [
   { value: 'CDA', label: 'Concise Dictionary of Akkadian' },
   { value: 'AFO_REGISTER', label: 'AfO Register' },
   { value: 'SAD', label: 'Supplements to the Akkadian Dictionaries' },
+  { value: 'DAL', label: 'Digital Akkadian Lexicon' },
+  { value: 'LAD', label: 'Leipzig Akkadian Dictionary' },
 ]
 
 function DictionarySourceSelector({

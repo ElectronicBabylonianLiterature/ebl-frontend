@@ -17,6 +17,7 @@ function openOnActivationKey(event: React.KeyboardEvent<HTMLElement>): void {
 
 export default function referencePopover<P extends { reference: Reference }>(
   Component: React.ComponentType<P>,
+  { showNotes = true }: { showNotes?: boolean } = {},
 ): React.ComponentType<P> {
   return function ReferencePopOver(props: P): JSX.Element {
     const [popoverId] = useState(() => _.uniqueId('ReferencePopOver-'))
@@ -24,7 +25,7 @@ export default function referencePopover<P extends { reference: Reference }>(
     const popover = (
       <Popover id={popoverId} className="reference-popover__popover">
         <Popover.Body>
-          <FullCitation reference={props.reference} />
+          <FullCitation reference={props.reference} showNotes={showNotes} />
         </Popover.Body>
       </Popover>
     )

@@ -1,3 +1,5 @@
+import { ReferenceDto } from 'bibliography/domain/referenceDto'
+
 export interface OraccWord {
   readonly lemma: string
   readonly guideWord: string
@@ -15,6 +17,52 @@ export interface Form {
   readonly attested: boolean
   readonly lemma: readonly string[]
   readonly notes: readonly string[]
+  readonly origin?: readonly string[]
+  readonly isGhostWord?: boolean
+}
+
+export interface DalConcordance {
+  readonly AHw?: string | null
+  readonly CDA?: string | null
+  readonly CAD?: string | null
+  readonly SAD?: string | null
+  readonly eSAD?: string | null
+}
+
+export interface DalRecord {
+  readonly id: string
+  readonly lemma: string
+  readonly translation: string
+  readonly pos?: string
+  readonly references?: DalConcordance
+  readonly bibliography?: string
+  readonly discussion?: string
+  readonly lastEdited?: string | readonly string[]
+  readonly version?: string | number
+}
+
+export interface DerivedPattern {
+  readonly group: number
+  readonly pattern: string
+  readonly ending?: string
+  readonly checked?: boolean
+}
+
+export interface ArchibabLink {
+  readonly lemma: string
+  readonly meaning: string
+}
+
+export interface OraccLink {
+  readonly id: string
+  readonly citationForm: string
+  readonly guideWord: string
+}
+
+export interface CorpusLinks {
+  readonly dapca?: boolean
+  readonly archibab?: readonly ArchibabLink[]
+  readonly oracc?: readonly OraccLink[]
 }
 
 export interface Vowels {
@@ -63,9 +111,16 @@ export default interface Word {
   readonly arabicGuideWord: string
   readonly cdaAddenda?: string
   readonly supplementsAkkadianDictionaries?: string
-  readonly origin: string
+  readonly origin: string | readonly string[]
   readonly oraccWords: readonly OraccWord[]
   readonly akkadischeGlossareUndIndices?: readonly AkkadischeGlossareUndIndex[]
+  readonly references?: readonly ReferenceDto[]
+  readonly lad?: readonly string[]
+  readonly dal?: readonly DalRecord[]
+  readonly sadLabel?: string
+  readonly isGhostWord?: boolean
+  readonly derivedPatterns?: readonly DerivedPattern[]
+  readonly corpusLinks?: CorpusLinks
 }
 
 export function wordPosLabels(

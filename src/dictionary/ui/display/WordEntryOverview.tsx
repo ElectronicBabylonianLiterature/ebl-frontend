@@ -1,0 +1,67 @@
+import React, { PropsWithChildren } from 'react'
+import Word from 'dictionary/domain/Word'
+import { wordOrigins } from 'dictionary/domain/wordSources'
+import WordOriginBadges from 'dictionary/ui/display/WordOriginBadges'
+import WordFormsList from 'dictionary/ui/display/WordFormsList'
+import WordCorpusLinks from 'dictionary/ui/display/WordCorpusLinks'
+import {
+  Join,
+  Logogram,
+  SingleDerivative,
+} from 'dictionary/ui/display/WordDisplayParts'
+import 'dictionary/ui/display/wordEntry.sass'
+
+function MetadataItem({
+  label,
+  children,
+}: PropsWithChildren<{ label: string }>): JSX.Element {
+  return (
+    <div className="word-entry__metadata-item">
+      <span className="word-entry__metadata-label">{label}:</span> {children}
+    </div>
+  )
+}
+
+function WordMetadata({ word }: { word: Word }): JSX.Element {
+  return (
+    <div className="word-entry__metadata">
+      {word.forms.length > 0 && (
+        <MetadataItem label="Other forms">
+          <WordFormsList forms={word.forms} />
+        </MetadataItem>
+      )}
+      {word.derivedFrom && (
+        <MetadataItem label="Derived from">
+          <SingleDerivative {...word.derivedFrom} />
+        </MetadataItem>
+      )}
+      {word.logograms.length > 0 && (
+        <MetadataItem label="Logograms">
+          <Join list={word.logograms} separator={', '} Component={Logogram} />
+        </MetadataItem>
+      )}
+      {word.roots && word.roots.length > 0 && (
+        <MetadataItem label="Roots">{word.roots.join(', ')}</MetadataItem>
+      )}
+    </div>
+  )
+}
+
+export default function WordEntryOverview({
+  word,
+}: {
+  word: Word
+}): JSX.Element {
+  return (
+    <div className="word-entry__overview" id="top">
+      {word.isGhostWord && (
+        <div className="alert alert-secondary">
+          Ghost word: listed by a dictionary, but not an Akkadian word.
+        </div>
+      )}
+      <WordOriginBadges origins={wordOrigins(word)} />
+      <WordMetadata word={word} />
+      <WordCorpusLinks wordId={word._id} links={word.corpusLinks} />
+    </div>
+  )
+}

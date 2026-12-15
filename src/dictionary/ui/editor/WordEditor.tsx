@@ -8,6 +8,9 @@ import ErrorAlert from 'common/errors/ErrorAlert'
 import withData, { WithoutData } from 'http/withData'
 import SessionContext from 'auth/SessionContext'
 import Word from 'dictionary/domain/Word'
+import { wordOrigins } from 'dictionary/domain/wordSources'
+import BibliographyService from 'bibliography/application/BibliographyService'
+import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import SupersedableOperation from 'common/utils/SupersedableOperation'
 import applyWhenCurrent from 'common/utils/applyWhenCurrent'
@@ -15,6 +18,7 @@ import applyWhenCurrent from 'common/utils/applyWhenCurrent'
 type Props = {
   data: Word
   wordService
+  bibliographyService: BibliographyService
   id: string
 }
 
@@ -56,6 +60,11 @@ class WordEditor extends Component<
     })(this.updateOperation.start())
   }
 
+  searchBibliography = (
+    query: string,
+  ): Promise<ReadonlyArray<BibliographyEntry>> =>
+    this.props.bibliographyService.search(query)
+
   render(): JSX.Element {
     return (
       <AppContent
@@ -75,12 +84,13 @@ class WordEditor extends Component<
         }
       >
         <ReactMarkdown>{this.state.word.source ?? ''}</ReactMarkdown>
-        <p>Origin: {this.state.word.origin}</p>
+        <p>Origin: {wordOrigins(this.state.word).join(', ')}</p>
         <Spinner loading={this.state.saving}>Saving...</Spinner>
         <WordForm
           value={this.state.word}
           onSubmit={this.updateWord}
           disabled={this.disabled}
+          searchBibliography={this.searchBibliography}
         />
         <ErrorAlert error={this.state.error} />
       </AppContent>

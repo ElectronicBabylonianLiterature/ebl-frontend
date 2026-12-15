@@ -68,7 +68,7 @@ async function renderWordDisplay(path = `/dictionary/${word._id}`) {
       </MemoryRouter>
     </HelmetProvider>,
   )
-  await screen.findByRole('heading', { name: 'Ⅶ. Corpus Examples' })
+  await screen.findByRole('heading', { name: 'Corpus Examples' })
 }
 
 function scrollNear(placeholderText: string): void {
@@ -79,11 +79,11 @@ it('renders the headings but defers the example requests', async () => {
   await renderWordDisplay()
 
   expect(
-    screen.getByRole('heading', { name: 'Ⅵ. Library Examples' }),
-  ).toHaveAttribute('id', 'Ⅵ')
+    screen.getByRole('region', { name: 'Library Examples' }),
+  ).toHaveAttribute('id', 'library')
   expect(
-    screen.getByRole('heading', { name: 'Ⅶ. Corpus Examples' }),
-  ).toHaveAttribute('id', 'Ⅶ')
+    screen.getByRole('region', { name: 'Corpus Examples' }),
+  ).toHaveAttribute('id', 'corpus')
   expect(
     screen.getByText('Library examples load as you scroll.'),
   ).toBeInTheDocument()
@@ -131,6 +131,7 @@ it('loads the Corpus examples and count when their section nears the viewport', 
 })
 
 it.each([
+  ['library', '#library'],
   ['Ⅵ', '#Ⅵ'],
   ['Ⅵ', `#${encodeURIComponent('Ⅵ')}`],
 ])('loads section %s at once when the URL hash is %s', async (_, hash) => {
@@ -140,10 +141,20 @@ it.each([
   expect(textService.query).not.toHaveBeenCalled()
 })
 
-it('loads the Corpus section at once when the URL hash points to it', async () => {
-  await renderWordDisplay(`/dictionary/${word._id}#Ⅶ`)
+it.each(['#corpus', '#Ⅶ'])(
+  'loads the Corpus section at once when the URL hash is %s',
+  async (hash) => {
+    await renderWordDisplay(`/dictionary/${word._id}${hash}`)
 
-  await waitFor(() => expect(textService.query).toHaveBeenCalled())
-  await waitFor(() => expect(textService.searchLemma).toHaveBeenCalled())
+    await waitFor(() => expect(textService.query).toHaveBeenCalled())
+    await waitFor(() => expect(textService.searchLemma).toHaveBeenCalled())
+    expect(fragmentService.query).not.toHaveBeenCalled()
+  },
+)
+
+it('loads no section at once when the URL hash cannot be decoded', async () => {
+  await renderWordDisplay(`/dictionary/${word._id}#%E0%A4%A`)
+
   expect(fragmentService.query).not.toHaveBeenCalled()
+  expect(textService.query).not.toHaveBeenCalled()
 })

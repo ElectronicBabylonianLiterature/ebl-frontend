@@ -53,12 +53,21 @@ function renderWordDisplay(word: Word): void {
   )
 }
 
-test('shows empty sections for a word without dictionary entries', async () => {
-  renderWordDisplay(wordFactory.build({ origin: 'EBL' }))
-  await screen.findAllByText('No entries')
+test('leaves out the dictionary sections of a word without dictionary entries', async () => {
+  renderWordDisplay(
+    wordFactory.build({
+      origin: 'EBL',
+      cdaAddenda: undefined,
+      supplementsAkkadianDictionaries: undefined,
+      akkadischeGlossareUndIndices: undefined,
+    }),
+  )
+  await screen.findByRole('heading', { name: 'Corpus Examples' })
   await waitForSpinnerToBeRemoved(screen)
 
-  expect(screen.getAllByText('No entries').length).toBeGreaterThanOrEqual(3)
+  expect(
+    screen.queryByRole('heading', { name: 'A Concise Dictionary of Akkadian' }),
+  ).not.toBeInTheDocument()
   expect(
     screen.queryByText(/By permission from Harrassowitz/),
   ).not.toBeInTheDocument()
@@ -68,14 +77,14 @@ test('shows empty sections for a word without dictionary entries', async () => {
   expect(screen.queryByText(/CC BY-ND 3.0/)).not.toBeInTheDocument()
 })
 
-test('shows an empty AGI section for a word without AGI entries', async () => {
+test('leaves out the AfO Register section for a word without AGI entries', async () => {
   renderWordDisplay(
     wordFactory.build({ akkadischeGlossareUndIndices: undefined }),
   )
-  await screen.findAllByText('No entries')
+  await screen.findByRole('heading', { name: 'Corpus Examples' })
   await waitForSpinnerToBeRemoved(screen)
 
   expect(
-    screen.queryByText('Akkadische Glossare und Indizes'),
+    screen.queryByRole('heading', { name: 'AfO Register' }),
   ).not.toBeInTheDocument()
 })
