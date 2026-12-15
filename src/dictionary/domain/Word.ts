@@ -41,11 +41,24 @@ export interface DalRecord {
   readonly version?: string | number
 }
 
-export interface DerivedPattern {
-  readonly group: number
+export interface PatternLabel {
   readonly pattern: string
   readonly ending?: string
   readonly checked?: boolean
+}
+
+export interface DerivedWordPattern extends PatternLabel {
+  readonly wordId: string
+}
+
+export interface DerivedPattern extends PatternLabel {
+  readonly group: number
+  readonly words?: readonly DerivedWordPattern[]
+}
+
+export interface WordCreation {
+  readonly source: string
+  readonly note?: string
 }
 
 export interface ArchibabLink {
@@ -120,6 +133,7 @@ export default interface Word {
   readonly sadLabel?: string
   readonly isGhostWord?: boolean
   readonly derivedPatterns?: readonly DerivedPattern[]
+  readonly createdFrom?: WordCreation
   readonly corpusLinks?: CorpusLinks
 }
 

@@ -1,5 +1,6 @@
-import React, { PropsWithChildren } from 'react'
+import React from 'react'
 import Word from 'dictionary/domain/Word'
+import WordService from 'dictionary/application/WordService'
 import { wordOrigins } from 'dictionary/domain/wordSources'
 import WordOriginBadges from 'dictionary/ui/display/WordOriginBadges'
 import WordFormsList from 'dictionary/ui/display/WordFormsList'
@@ -9,20 +10,18 @@ import {
   Logogram,
   SingleDerivative,
 } from 'dictionary/ui/display/WordDisplayParts'
+import MetadataItem from 'dictionary/ui/display/WordMetadataItem'
+import WordNominalPattern from 'dictionary/ui/display/WordNominalPattern'
+import WordCreationNotice from 'dictionary/ui/display/WordCreationNotice'
 import 'dictionary/ui/display/wordEntry.sass'
 
-function MetadataItem({
-  label,
-  children,
-}: PropsWithChildren<{ label: string }>): JSX.Element {
-  return (
-    <div className="word-entry__metadata-item">
-      <span className="word-entry__metadata-label">{label}:</span> {children}
-    </div>
-  )
-}
-
-function WordMetadata({ word }: { word: Word }): JSX.Element {
+function WordMetadata({
+  word,
+  wordService,
+}: {
+  word: Word
+  wordService: WordService
+}): JSX.Element {
   return (
     <div className="word-entry__metadata">
       {word.forms.length > 0 && (
@@ -31,9 +30,16 @@ function WordMetadata({ word }: { word: Word }): JSX.Element {
         </MetadataItem>
       )}
       {word.derivedFrom && (
-        <MetadataItem label="Derived from">
-          <SingleDerivative {...word.derivedFrom} />
-        </MetadataItem>
+        <>
+          <MetadataItem label="Derived from">
+            <SingleDerivative {...word.derivedFrom} />
+          </MetadataItem>
+          <WordNominalPattern
+            word={word}
+            derivedFrom={word.derivedFrom}
+            wordService={wordService}
+          />
+        </>
       )}
       {word.logograms.length > 0 && (
         <MetadataItem label="Logograms">
@@ -49,18 +55,23 @@ function WordMetadata({ word }: { word: Word }): JSX.Element {
 
 export default function WordEntryOverview({
   word,
+  wordService,
 }: {
   word: Word
+  wordService: WordService
 }): JSX.Element {
   return (
     <div className="word-entry__overview" id="top">
+      {word.createdFrom && (
+        <WordCreationNotice createdFrom={word.createdFrom} />
+      )}
       {word.isGhostWord && (
         <div className="alert alert-secondary">
           Ghost word: listed by a dictionary, but not an Akkadian word.
         </div>
       )}
       <WordOriginBadges origins={wordOrigins(word)} />
-      <WordMetadata word={word} />
+      <WordMetadata word={word} wordService={wordService} />
       <WordCorpusLinks wordId={word._id} links={word.corpusLinks} />
     </div>
   )

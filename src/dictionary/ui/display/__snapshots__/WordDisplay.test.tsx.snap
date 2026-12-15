@@ -526,7 +526,6 @@ exports[`Fetch word correctly displays word parts 1`] = `
                 class="word-entry__derived-groups"
               >
                 <li>
-                   
                   <span>
                     <span>
                       tin
@@ -568,7 +567,6 @@ exports[`Fetch word correctly displays word parts 1`] = `
                   </span>
                 </li>
                 <li>
-                   
                   <span>
                     <span>
                       sulhe

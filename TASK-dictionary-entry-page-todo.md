@@ -12,6 +12,6 @@
 - [x] Search: DAL and LAD source switches
 - [x] Word editor: references editor
 - [x] Tests, 100 % coverage of the changed files, yarn lint, yarn tsc, yarn test:ci
-- [ ] Nominal pattern on the page of a derived word (reads the verb's derivedPatterns)
-- [ ] Notice on new words saying which source created them
+- [x] Nominal pattern on the page of a derived word (reads the verb's derivedPatterns, per-word labels from `words`)
+- [x] Notice on new words saying which source created them (`createdFrom`)
 - [ ] Remove this file and TASK-dictionary-entry-page-log.md before the PR is merged

@@ -1,7 +1,9 @@
 import {
+  derivedWordId,
   findEndingPattern,
   findGagPattern,
   findGroupPattern,
+  findWordPattern,
   isAfformative,
 } from 'dictionary/domain/gagPatterns'
 
@@ -40,4 +42,23 @@ test('findGroupPattern looks the label up by group', () => {
   expect(findGroupPattern(patterns, 0)).toEqual(patterns[1])
   expect(findGroupPattern(patterns, 1)).toBeUndefined()
   expect(findGroupPattern(undefined, 0)).toBeUndefined()
+})
+
+test('derivedWordId joins lemma and homonym', () => {
+  expect(derivedWordId({ lemma: ['aban', 'alādi'], homonym: 'I' })).toEqual(
+    'aban alādi I',
+  )
+})
+
+test('findWordPattern looks the label up by word', () => {
+  const groupPattern = {
+    group: 0,
+    pattern: 'taprās',
+    words: [{ wordId: 'tartāmū I', pattern: 'taptars' }],
+  }
+  expect(findWordPattern(groupPattern, 'tartāmū I')).toEqual(
+    groupPattern.words[0],
+  )
+  expect(findWordPattern(groupPattern, 'tarāmu I')).toBeUndefined()
+  expect(findWordPattern(undefined, 'tarāmu I')).toBeUndefined()
 })

@@ -3,6 +3,7 @@ import { Col, Row } from 'react-bootstrap'
 import 'dictionary/ui/display/wordInformationDisplay.sass'
 import { Markdown } from 'common/ui/Markdown'
 import { AmplifiedMeaning, Form } from 'dictionary/domain/Word'
+import { derivedWordId } from 'dictionary/domain/gagPatterns'
 
 export function OtherForm({ attested, lemma, notes }: Form): JSX.Element {
   const attestedSign = attested ? '' : '*'
@@ -112,10 +113,11 @@ export function SingleDerivative({
     lemmas: readonly string[]
     homonym: string
   }): JSX.Element => {
-    const joinedLemmas = lemmas.join(' ')
     return (
-      <a href={`/dictionary/${encodeURI(`${joinedLemmas} ${homonym}`)}`}>
-        <em>{joinedLemmas}</em>
+      <a
+        href={`/dictionary/${encodeURI(derivedWordId({ lemma: lemmas, homonym }))}`}
+      >
+        <em>{lemmas.join(' ')}</em>
       </a>
     )
   }

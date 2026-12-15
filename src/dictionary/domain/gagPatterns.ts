@@ -1,5 +1,5 @@
 import gagPatternTable from 'dictionary/domain/gagPatterns.json'
-import { DerivedPattern } from 'dictionary/domain/Word'
+import { Derived, DerivedPattern, PatternLabel } from 'dictionary/domain/Word'
 
 export interface GagPattern {
   readonly reference: string
@@ -41,4 +41,35 @@ export function findGroupPattern(
   group: number,
 ): DerivedPattern | undefined {
   return derivedPatterns?.find((pattern) => pattern.group === group)
+}
+
+export function derivedWordId({
+  lemma,
+  homonym,
+}: Pick<Derived, 'lemma' | 'homonym'>): string {
+  return `${lemma.join(' ')} ${homonym}`
+}
+
+export function findWordPattern(
+  derivedPattern: DerivedPattern | undefined,
+  wordId: string,
+): PatternLabel | undefined {
+  return derivedPattern?.words?.find((label) => label.wordId === wordId)
+}
+
+export function findDerivedWordPattern(
+  derived: readonly (readonly Derived[])[],
+  derivedPatterns: readonly DerivedPattern[] | undefined,
+  wordId: string,
+): PatternLabel | undefined {
+  const group = derived.findIndex((words) =>
+    words.some((entry) => derivedWordId(entry) === wordId),
+  )
+  if (group === -1) {
+    return undefined
+  }
+  const groupPattern = findGroupPattern(derivedPatterns, group)
+  return derivedWordId(derived[group][0]) === wordId
+    ? groupPattern
+    : findWordPattern(groupPattern, wordId)
 }

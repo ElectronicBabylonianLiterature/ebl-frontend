@@ -53,11 +53,13 @@ function LazyExamplesPlaceholder({ name }: { name: string }): JSX.Element {
 
 function WordDisplay({
   word,
+  wordService,
   textService,
   signService,
   fragmentService,
 }: {
   word: Word
+  wordService: WordService
   textService: TextService
   signService: SignService
   fragmentService: FragmentService
@@ -77,7 +79,7 @@ function WordDisplay({
         description={`Information about the word ${word._id} in the electronic Babylonian Library (eBL).`}
       />
       <div className="ebl-consistent-links word-entry">
-        <WordEntryOverview word={word} />
+        <WordEntryOverview word={word} wordService={wordService} />
         <WordEntryNavigation
           sections={[...sections, librarySection, corpusSection]}
         />
@@ -124,8 +126,9 @@ export default withData<
   { wordId: string; wordService: WordService },
   Word
 >(
-  ({ data, textService, fragmentService, signService }) => (
+  ({ data, wordService, textService, fragmentService, signService }) => (
     <WordDisplay
+      wordService={wordService}
       textService={textService}
       signService={signService}
       word={data}

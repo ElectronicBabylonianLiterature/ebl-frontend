@@ -1,6 +1,6 @@
 import React from 'react'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap'
-import { DerivedPattern } from 'dictionary/domain/Word'
+import { PatternLabel } from 'dictionary/domain/Word'
 import {
   findEndingPattern,
   findGagPattern,
@@ -30,7 +30,7 @@ function PatternDescription({
 function PatternName({
   derivedPattern,
 }: {
-  derivedPattern: DerivedPattern
+  derivedPattern: PatternLabel
 }): JSX.Element {
   return isAfformative(derivedPattern.pattern) ? (
     <>{derivedPattern.pattern}</>
@@ -46,7 +46,7 @@ export default function GagPatternLabel({
   derivedPattern,
   id,
 }: {
-  derivedPattern: DerivedPattern
+  derivedPattern: PatternLabel
   id: string
 }): JSX.Element {
   const pattern = findGagPattern(derivedPattern.pattern)
