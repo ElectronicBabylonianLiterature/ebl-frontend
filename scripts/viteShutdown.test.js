@@ -26,8 +26,6 @@ function requestIndexStatus(port) {
 }
 
 async function checkDevelopmentServerShutdown({ signal, ci }) {
-  // Exercise the real CLI and application config without prebundling the app
-  // or sharing the active developer server's cache.
   const root = mkdtempSync(join(__dirname, '../.vite-shutdown-'))
   writeFileSync(join(root, 'package.json'), '{}')
   writeFileSync(join(root, 'index.html'), '<title>Shutdown fixture</title>')

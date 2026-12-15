@@ -88,7 +88,7 @@ Run commands in the development container or a POSIX shell.
 
 | Command | Purpose |
 | --- | --- |
-| `yarn lint` | Check application source, scripts and stylesheets. |
+| `yarn lint` | Check application source, scripts, build configuration and stylesheets. |
 | `yarn tsc` | Type-check the application and Vite configuration. |
 | `yarn test` | Run standalone Jest. An interactive terminal defaults to watch mode. |
 | `yarn test:fast --runTestsByPath src/fragmentarium/ui/FragmentLink.test.tsx` | Run a focused test without collecting coverage. |
@@ -150,6 +150,8 @@ An organization and project need to be setup in Sentry. The applications domain 
 
 Start the backend with `task start` in the ebl-api development container, using a development database. For a local frontend, set `REACT_APP_DICTIONARY_API_URL` to the backend URL reachable from the **browser**, for example `http://localhost:8001` when the API port is forwarded to the host. A cross-origin API needs to allow the frontend origin. Production ingress routes the same-origin `/api` or `/test/api` prefix to Falcon.
 
+In production, add the API domain to _img-src_ in the Content Security Policy.
+
 ### Reallexikon der Assyriologie (RlA)
 
 The realia pages show the RlA page for an article from `https://publikationen.badw.de`: volumes 1–14 as `.jpg` scans and volume 15 as single-page PDFs embedded in an `<object>`. In a production environment this domain must be in _img-src_, _object-src_ and _frame-src_ in CSP, because browsers frame the PDF viewer.
@@ -182,6 +184,8 @@ For development, copy `.env.test` to `.env.local` if a local file does not exist
 `yarn build` checks TypeScript and generates the static site in `build/`. The production Docker image serves the SPA and deep links on port 5000 with `serve -s` and the headers from `public/serve.json`.
 
 Production source maps default to off. A local `GENERATE_SOURCEMAP=true yarn build` writes maps alongside the JavaScript.
+
+Retain the previous image digest and its hashed assets during a rollout so that active editors can finish their sessions. Restore the earlier image digest to roll back.
 
 ## Updating dependencies
 

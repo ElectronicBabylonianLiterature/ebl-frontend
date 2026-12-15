@@ -12,7 +12,7 @@
       "prettier --write",
       "eslint --fix"
     ],
-    "scripts/**/*.js": [
+    "{scripts/**/*.js,config/**/*.cjs,*.config.cjs,vite.config.mts}": [
       "prettier --write",
       "eslint --fix"
     ],
@@ -25,7 +25,6 @@
   },
   "scripts": {
     "start": "vite",
-    "start:fast": "vite",
     "build": "tsc --noEmit && vite build",
     "build:ci-stable": "vite build",
     "test": "NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --runInBand",
@@ -36,7 +35,7 @@
     "test:diag:handles": "CI=true NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --runInBand --coverage --detectOpenHandles --watch=false",
     "test:secrets": "bash scripts/test-secret-scanning.sh",
     "lighthouse": "node scripts/lighthouse.js",
-    "lint": "eslint 'src/**/*.{js,jsx,ts,tsx}' 'scripts/**/*.js' && stylelint 'src/**/*.{css,sass}'",
+    "lint": "eslint 'src/**/*.{js,jsx,ts,tsx}' 'scripts/**/*.js' 'config/**/*.cjs' '*.config.cjs' vite.config.mts && stylelint 'src/**/*.{css,sass}'",
     "prepare": "husky install",
     "postinstall": "patch-package"
   },
@@ -54,7 +53,7 @@
     "@citation-js/plugin-csl": "0.6.9",
     "@citation-js/plugin-ris": "0.6.9",
     "@sentry/react": "^7.99.0",
-    "@sentry/utils": "7.120.4",
+    "@sentry/utils": "^7.99.0",
     "@types/jquery": "^3.5.5",
     "@types/lodash": "^4.14.144",
     "@types/luxon": "^3.4.0",

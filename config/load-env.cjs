@@ -3,7 +3,6 @@ const { join } = require('node:path')
 const { parse } = require('dotenv')
 const { expand } = require('dotenv-expand')
 
-// Keep the established precedence: local overrides win over the mode defaults.
 function loadEnv(mode, root = process.cwd()) {
   const env = { ...process.env }
   const files = [`.env.${mode}.local`]

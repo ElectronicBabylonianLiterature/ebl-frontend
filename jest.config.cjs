@@ -42,7 +42,6 @@ module.exports = {
     '^maplibre-gl/dist/maplibre-gl\\.css$': 'identity-obj-proxy',
     '^maplibre-gl/dist/maplibre-gl-worker\\.mjs(?:\\?url)?$':
       '<rootDir>/src/map/testSupport/maplibreWorkerUrlStub.ts',
-    // Jest 27 does not resolve React Router's ./dom package export.
     '^react-router/dom$':
       '<rootDir>/node_modules/react-router/dist/development/dom-export.js',
   },
