@@ -80,7 +80,8 @@ export default function EditLiteTabs({
             bibliographyService={bibliographyService}
           />
         </Tab>
-        {context.canWrite && (
+        {(context.canWrite ||
+          (context.writePaused && activeTab === 'import')) && (
           <Tab eventKey="import" title="Import" unmountOnExit>
             <EditLiteImport lineImport={lineImport} />
           </Tab>

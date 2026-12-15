@@ -60,28 +60,31 @@ function openLibrary() {
   fireEvent.change(screen.getByLabelText('Transliteration'), {
     target: { value: draft },
   })
-  return { authentication, renewal, view, viewFor }
+  return { authentication, renewal, view, viewFor, fragmentService }
 }
 
 beforeEach(() => jest.useFakeTimers())
 afterEach(() => jest.useRealTimers())
 
-test('retains the Library draft and refreshes results after same-subject renewal', async () => {
-  const { authentication, renewal } = openLibrary()
+test('retains the Library draft and results after same-subject renewal', async () => {
+  const { authentication, renewal, fragmentService } = openLibrary()
   expect(await screen.findByText(/Found 7 matching lines/)).toBeVisible()
 
   await act(async () => jest.advanceTimersByTime(1000))
-  expect(
-    screen.queryByRole('textbox', { name: 'Transliteration' }),
-  ).not.toBeInTheDocument()
-  expect(screen.queryByText(/Found 7 matching lines/)).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Transliteration')).toBeDisabled()
+  expect(screen.getByLabelText('Transliteration')).toBeVisible()
+  expect(screen.getByText(/Search is paused/)).toBeVisible()
+  expect(screen.queryByText(/Please log in/)).not.toBeInTheDocument()
+  expect(screen.getByText(/Found 7 matching lines/)).toBeVisible()
 
   await act(async () => {
     renewal.resolve(unsignedAccessToken({ sub: 'researcher-one', permissions }))
     await authentication.getAccessToken()
   })
   expect(screen.getByLabelText('Transliteration')).toHaveValue(draft)
-  expect(await screen.findByText(/Found 2 matching lines/)).toBeVisible()
+  expect(screen.getByLabelText('Transliteration')).toBeEnabled()
+  expect(screen.getByText(/Found 7 matching lines/)).toBeVisible()
+  expect(fragmentService.query).toHaveBeenCalledTimes(1)
 })
 
 test.each([
@@ -103,6 +106,11 @@ test.each([
     expect(screen.queryByLabelText('Transliteration')).not.toBeInTheDocument()
     expect(screen.queryByText(/Found 7 matching lines/)).not.toBeInTheDocument()
 
+    await act(async () => {
+      await expect(authentication.getAccessToken()).rejects.toThrow(
+        'Authentication identity changed',
+      )
+    })
     const nextAuthentication = new Auth0AuthenticationService(
       createMockAuth0Client(),
       '/',

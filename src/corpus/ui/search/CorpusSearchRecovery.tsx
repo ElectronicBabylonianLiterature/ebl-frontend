@@ -9,6 +9,16 @@ import TextService from 'corpus/application/TextService'
 import { DataLoadingContext } from 'http/withData'
 import { ChapterId } from 'transliteration/domain/chapter-id'
 
+export type ChapterRevisions = ReadonlyMap<string, number>
+
+export function chapterKey({
+  textId: { genre, category, index },
+  name,
+  stage,
+}: ChapterId): string {
+  return JSON.stringify([genre, category, index, stage, name])
+}
+
 type Refresh = (chapter: ChapterId, automatic: boolean) => void
 const RefreshContext = React.createContext<Refresh | null>(null)
 
@@ -16,41 +26,43 @@ export function CorpusSearchRecovery({
   textService,
   focusSummaryOnLoad,
   children,
-}: React.PropsWithChildren<{
+}: {
+  children: (revisions: ChapterRevisions) => React.ReactNode
   textService: TextService
   focusSummaryOnLoad: React.MutableRefObject<boolean>
-}>): JSX.Element {
-  const attempted = useRef(false)
-  const [revision, setRevision] = useState(0)
+}): JSX.Element {
+  const attempted = useRef(new Set<string>())
+  const [revisions, setRevisions] = useState<ChapterRevisions>(() => new Map())
   const refresh = useCallback<Refresh>(
     (chapter, automatic) => {
-      if (automatic && attempted.current) return
-      attempted.current = true
+      const key = chapterKey(chapter)
+      if (automatic && attempted.current.has(key)) return
+      attempted.current.add(key)
       if (!automatic) focusSummaryOnLoad.current = true
       textService.invalidateChapterDisplayCache(chapter)
-      setRevision((value) => value + 1)
+      setRevisions((current) =>
+        new Map(current).set(key, (current.get(key) ?? 0) + 1),
+      )
     },
     [focusSummaryOnLoad, textService],
   )
   return (
     <RefreshContext.Provider value={refresh}>
-      <React.Fragment key={revision}>{children}</React.Fragment>
+      {children(revisions)}
     </RefreshContext.Provider>
   )
 }
 
 export function RefreshCorpusMatches({
   chapterId,
-  automatic = true,
 }: {
   chapterId: ChapterId
-  automatic?: boolean
 }): JSX.Element | null {
   const refresh = useContext(RefreshContext)
   const active = useContext(DataLoadingContext)
   useEffect(() => {
-    if (active && automatic) refresh?.(chapterId, true)
-  }, [active, automatic, chapterId, refresh])
+    if (active) refresh?.(chapterId, true)
+  }, [active, chapterId, refresh])
   return refresh ? (
     <button
       type="button"

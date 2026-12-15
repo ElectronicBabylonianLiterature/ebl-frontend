@@ -192,10 +192,15 @@ export default class MemorySession implements Session {
   }
 }
 
+export const invalidSession = new MemorySession([])
 export const expiredSession = new MemorySession([])
 export const renewingSession = new MemorySession([])
 export const renewalFailedSession = new MemorySession([])
 
 export function isSessionRenewalUnresolved(session: Session): boolean {
-  return session === renewingSession || session === renewalFailedSession
+  return (
+    session === expiredSession ||
+    session === renewingSession ||
+    session === renewalFailedSession
+  )
 }

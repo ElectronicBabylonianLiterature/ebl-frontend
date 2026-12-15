@@ -117,6 +117,9 @@ it('retries a transient expansion failure without resetting other chapters or fo
     name: 'Retry loading chapter matches',
   })
   expect(retry).toHaveFocus()
+  expect(
+    screen.queryByRole('button', { name: 'Refresh search results' }),
+  ).not.toBeInTheDocument()
   expect(firstCollapse).toBeVisible()
   expect(service.query).toHaveBeenCalledTimes(1)
   expect(service.invalidateChapterDisplayCache).not.toHaveBeenCalled()
@@ -158,7 +161,7 @@ it('waits for the Corpus tab before recovering unavailable matches', () => {
         textService={service}
         focusSummaryOnLoad={focusSummaryOnLoad}
       >
-        <RefreshCorpusMatches chapterId={partial.id} />
+        {() => <RefreshCorpusMatches chapterId={partial.id} />}
       </CorpusSearchRecovery>
     </DataLoadingContext.Provider>
   )
@@ -167,4 +170,54 @@ it('waits for the Corpus tab before recovering unavailable matches', () => {
   view.rerender(panel(true))
   expect(service.invalidateChapterDisplayCache).toHaveBeenCalledTimes(1)
   expect(focusSummaryOnLoad.current).toBe(false)
+})
+
+it('recovers missing chapters independently without remounting an expanded sibling', async () => {
+  const { service, start, partial } = renderSearch([0])
+  const chapters = ['First', 'Second', 'Third'].map((name) =>
+    corpusQueryItemFactory.build({
+      ...partial.id,
+      name,
+      lines: [0, 1, 2, 3],
+      variants: [0, 0, 0, 0],
+    }),
+  )
+  service.query.mockResolvedValue({ items: chapters, matchCountTotal: 12 })
+  const initial = chapterWithPairs([
+    [0, 0],
+    [1, 0],
+    [2, 0],
+  ])
+  const additional = chapterWithPairs([[3, 0]])
+  service.findChapterDisplay.mockResolvedValue(initial)
+  start()
+  await waitFor(() =>
+    expect(
+      screen.getAllByRole('button', { name: 'Show 1 more match' }),
+    ).toHaveLength(3),
+  )
+  const [first, second, third] = screen.getAllByRole('button', {
+    name: 'Show 1 more match',
+  })
+  service.findChapterDisplay.mockResolvedValueOnce(additional)
+  await userEvent.click(first)
+  const collapse = await screen.findByRole('button', {
+    name: 'Collapse chapter matches',
+  })
+  for (const [index, button] of [second, third].entries()) {
+    service.findChapterDisplay.mockRejectedValueOnce(
+      new ApiError('Missing', {}, 404),
+    )
+    await userEvent.click(button)
+    await waitFor(() => expect(service.query).toHaveBeenCalledTimes(index + 2))
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('button', { name: 'Show 1 more match' }),
+      ).toHaveLength(2),
+    )
+    expect(collapse).toBeVisible()
+    expect(service.invalidateChapterDisplayCache).toHaveBeenCalledTimes(
+      index + 1,
+    )
+  }
 })

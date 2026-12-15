@@ -3,11 +3,12 @@ import {
   Session,
   expiredSession,
   guestSession,
+  invalidSession,
   isSessionRenewalUnresolved,
   renewalFailedSession,
   renewingSession,
 } from 'auth/Session'
-import { readTokenSession } from 'auth/tokenSession'
+import { ExpiredTokenError, readTokenSession } from 'auth/tokenSession'
 import { AuthenticationService, User } from 'auth/Auth'
 
 export type Auth0ClientApi = Pick<
@@ -33,6 +34,10 @@ export default class Auth0AuthenticationService implements AuthenticationService
   private readonly auth0Client: Auth0ClientApi
   private readonly user: User
   private session: Session
+  private lastPermissionKey: string
+  get searchPermissionKey(): string {
+    return this.lastPermissionKey
+  }
   private revision = 0
   get sessionRevision(): number {
     return this.revision
@@ -52,6 +57,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
     this.auth0Client = auth0Client
     this.user = initial?.user ?? {}
     this.session = initial?.session ?? guestSession
+    this.lastPermissionKey = this.session.permissionKey
     this.expiresAt = initial?.expiresAt
     this.returnTo = returnTo
     this._isAuthenticated = initial !== undefined
@@ -99,10 +105,14 @@ export default class Auth0AuthenticationService implements AuthenticationService
       this.session.permissionKey !== session.permissionKey ||
       this.getSession().permissionKey !== session.permissionKey ||
       sessionAvailability(this.session) !== sessionAvailability(session)
-    if (changed) {
-      this.session = session
+    if (
+      !isSessionRenewalUnresolved(session) &&
+      this.lastPermissionKey !== session.permissionKey
+    ) {
+      this.lastPermissionKey = session.permissionKey
       this.revision++
     }
+    if (changed) this.session = session
     this.expiresAt = expiresAt
     this.scheduleExpiry()
     if (changed) this.listeners.forEach((listener) => listener())
@@ -143,11 +153,15 @@ export default class Auth0AuthenticationService implements AuthenticationService
           const { session, expiresAt } = readTokenSession(
             token,
             this.user.sub,
-            isSessionRenewalUnresolved(this.getSession()),
+            sessionAvailability(this.getSession()) !== undefined,
           )
           this.updateSession(session, expiresAt)
         } catch (error) {
-          this.updateSession(expiredSession)
+          this.updateSession(
+            error instanceof ExpiredTokenError
+              ? expiredSession
+              : invalidSession,
+          )
           throw error
         }
       }
@@ -175,7 +189,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
 }
 
 function sessionAvailability(session: Session): Session | undefined {
-  return session === expiredSession || isSessionRenewalUnresolved(session)
+  return session === invalidSession || isSessionRenewalUnresolved(session)
     ? session
     : undefined
 }

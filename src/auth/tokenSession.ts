@@ -27,6 +27,9 @@ function getTokenSession({ permissions, scope }: DecodedAccessToken): Session {
   return new MemorySession(uiScopes, [...scopes, ...(claims ?? [])])
 }
 
+const CLOCK_SKEW_MS = 60_000
+export class ExpiredTokenError extends Error {}
+
 export function readTokenSession(
   token: string,
   subject?: string,
@@ -36,14 +39,18 @@ export function readTokenSession(
   if (subject && (claims.sub || requireSubject) && claims.sub !== subject)
     throw new Error('Authentication identity changed. Please log in again.')
   const expiresAt = claims.exp === undefined ? undefined : claims.exp * 1000
+  const now = Date.now()
   if (
     expiresAt !== undefined &&
-    (!Number.isFinite(expiresAt) || expiresAt <= Date.now())
+    (!Number.isFinite(expiresAt) || expiresAt + CLOCK_SKEW_MS <= now)
   ) {
-    throw new Error('Authentication expired. Please log in again.')
+    throw new ExpiredTokenError('Authentication expired. Please log in again.')
   }
   return {
     session: getTokenSession(claims),
-    expiresAt,
+    expiresAt:
+      expiresAt !== undefined && expiresAt <= now
+        ? expiresAt + CLOCK_SKEW_MS
+        : expiresAt,
   }
 }

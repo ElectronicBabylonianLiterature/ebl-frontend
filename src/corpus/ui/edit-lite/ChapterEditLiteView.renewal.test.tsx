@@ -1,7 +1,11 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Auth0AuthenticationService from 'auth/Auth0AuthenticationService'
-import { renewalFailedSession, renewingSession } from 'auth/Session'
+import {
+  expiredSession,
+  renewalFailedSession,
+  renewingSession,
+} from 'auth/Session'
 import {
   createMockAuth0Client,
   unsignedAccessToken,
@@ -26,7 +30,11 @@ jest.mock('corpus/application/edit-lite/createChapterEditSource')
 const writerPermissions = ['read:texts', 'write:texts']
 
 type ChapterRenewal = {
-  receiveToken(permissions: string[], subject?: string): Promise<string>
+  receiveToken(
+    permissions: string[],
+    subject?: string,
+    exp?: number,
+  ): Promise<string>
   failRenewal(message: string): Promise<string>
   retry(permissions: string[]): Promise<string>
   unsubscribe(): void
@@ -66,8 +74,10 @@ async function openDraftAcrossRenewal(): Promise<ChapterRenewal> {
     throw error
   }
   return {
-    receiveToken(permissions, subject = 'researcher-one') {
-      pendingToken.resolve(unsignedAccessToken({ sub: subject, permissions }))
+    receiveToken(permissions, subject = 'researcher-one', exp) {
+      pendingToken.resolve(
+        unsignedAccessToken({ sub: subject, permissions, exp }),
+      )
       return authentication.getAccessToken()
     },
     failRenewal(message) {
@@ -94,7 +104,8 @@ test('preserves the draft and pauses writing until the same writer renews', asyn
   try {
     const [sourceParameters] = createSourceMock.mock.calls[0]
     expect(sourceParameters.mayWriteNow?.()).toBe(false)
-    expect(screen.getByLabelText('Number')).not.toBeVisible()
+    expect(screen.getByLabelText('Number')).toBeVisible()
+    expect(screen.getByLabelText('Number')).toBeDisabled()
     expect(
       screen.queryByRole('dialog', { name: 'Delete line' }),
     ).not.toBeInTheDocument()
@@ -125,7 +136,8 @@ test.each(['Login required', 'Consent required'])(
         )
       })
       expect(sourceParameters.mayWriteNow?.()).toBe(false)
-      expect(screen.getByLabelText('Number')).not.toBeVisible()
+      expect(screen.getByLabelText('Number')).toBeVisible()
+      expect(screen.getByLabelText('Number')).toBeDisabled()
       expect(
         screen.queryByRole('dialog', { name: 'Delete line' }),
       ).not.toBeInTheDocument()
@@ -179,3 +191,38 @@ test.each([
     }
   },
 )
+
+test('keeps unsaved text visible and locked when the renewed token has expired', async () => {
+  const renewal = await openDraftAcrossRenewal()
+  try {
+    await act(async () => {
+      await expect(
+        renewal.receiveToken(writerPermissions, 'researcher-one', 1),
+      ).rejects.toThrow('Authentication expired')
+    })
+    expect(screen.getByLabelText('Number')).toBeVisible()
+    expect(screen.getByLabelText('Number')).toHaveValue('1a')
+    expect(screen.getByLabelText('Number')).toBeDisabled()
+    expect(leavePage()).toBe(unsavedChangesMessage)
+    expect(createSourceMock).toHaveBeenCalledTimes(1)
+  } finally {
+    renewal.unsubscribe()
+  }
+})
+
+test('retains the draft for the same authentication service without a subject', async () => {
+  const authentication = new Auth0AuthenticationService(
+    createMockAuth0Client(),
+    '/',
+    { user: {}, session: writerSession },
+  )
+  mockEditSource()
+  const { changeSession } = await renderLoadedEditLiteRoute({ authentication })
+  await editFirstLine()
+  changeSession(expiredSession)
+  expect(screen.getByLabelText('Number')).toHaveValue('1a')
+  expect(screen.getByLabelText('Number')).toBeDisabled()
+  changeSession(writerSession)
+  expect(screen.getByLabelText('Number')).toHaveValue('1a')
+  expect(screen.getByLabelText('Number')).toBeEnabled()
+})

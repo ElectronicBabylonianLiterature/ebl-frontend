@@ -1,3 +1,4 @@
+import getSearchCacheScope from 'auth/searchCacheScope'
 import MemorySession from 'auth/Session'
 import React from 'react'
 import { screen, waitFor } from '@testing-library/react'
@@ -167,7 +168,7 @@ describe('InjectedApp', () => {
 
     expect(firstScope).toMatch(/^authenticated:uncacheable-session:/)
     expect(secondScope).toMatch(/^authenticated:uncacheable-session:/)
-    expect(firstScope).not.toEqual(secondScope)
+    expect(firstScope).toEqual(secondScope)
   })
 
   test('uses uncacheable authenticated scope when user lookup throws', () => {
@@ -185,7 +186,7 @@ describe('InjectedApp', () => {
 
     expect(firstScope).toMatch(/^authenticated:uncacheable-session:/)
     expect(secondScope).toMatch(/^authenticated:uncacheable-session:/)
-    expect(firstScope).not.toEqual(secondScope)
+    expect(firstScope).toEqual(secondScope)
   })
 
   test('isolates cache scope when authenticated user changes', () => {
@@ -218,5 +219,6 @@ test('permission changes invalidate a known subject and display names cannot ide
   )
   expect(scope()).not.toBe(initial)
   mockAuthService.getUser.mockReturnValue({ name: 'Shared display name' })
-  expect(scope()).not.toBe(scope())
+  expect(scope()).not.toBe(initial)
+  expect(scope()).not.toBe(getSearchCacheScope({ ...mockAuthService }))
 })

@@ -5,10 +5,13 @@ import { CorpusQuery } from 'query/CorpusQuery'
 import { CorpusQueryItem, CorpusQueryResult } from 'query/QueryResult'
 import { Col, Row } from 'react-bootstrap'
 import _ from 'lodash'
-import { chapterIdToString } from 'transliteration/domain/chapter-id'
 import { CORPUS_MATCH_BATCH_SIZE } from 'corpus/ui/search/CorpusChapterMatches'
 import LazyChapterResult from 'corpus/ui/search/CorpusChapterResult'
-import { CorpusSearchRecovery } from 'corpus/ui/search/CorpusSearchRecovery'
+import {
+  CorpusSearchRecovery,
+  chapterKey,
+  ChapterRevisions,
+} from 'corpus/ui/search/CorpusSearchRecovery'
 import PaginationItems, {
   PaginationPosition,
 } from 'fragmentarium/ui/search/PaginationItems'
@@ -34,7 +37,7 @@ function ResultPages({
   pageSize,
   lastPageIndex,
   hasNextPage,
-  querySignature,
+  revisions,
   showPaginationControls,
 }: {
   textService: TextService
@@ -44,7 +47,7 @@ function ResultPages({
   pageSize: number
   lastPageIndex: number | null
   hasNextPage: boolean
-  querySignature: string
+  revisions: ChapterRevisions
   showPaginationControls: boolean
 }): JSX.Element {
   const pageButtons = (position: PaginationPosition) =>
@@ -68,15 +71,12 @@ function ResultPages({
   return (
     <>
       {pageButtons('top')}
-      {chapters.map((chapter, index) => {
-        const chapterId = {
-          textId: chapter.textId,
-          name: chapter.name,
-          stage: chapter.stage,
-        }
+      {chapters.map((chapter) => {
+        const key = chapterKey(chapter)
+        const { lines, variants } = chapter
         return (
           <LazyChapterResult
-            key={`${querySignature}:${pageIndex}:${index}:${chapterIdToString(chapterId)}:${chapter.lines.join(',')}:${chapter.variants.join(',')}`}
+            key={JSON.stringify([key, revisions.get(key), lines, variants])}
             chapter={chapter}
             textService={textService}
             variantsToShow={variantsToShow}
@@ -125,8 +125,8 @@ export function createPagedCorpusQuery(
 
 const PagedCorpusSearchResult = withData<
   CorpusSearchResultProps,
-  unknown,
-  CorpusQueryResult
+  { revisions: ChapterRevisions },
+  { result: CorpusQueryResult; revisions: ChapterRevisions }
 >(
   ({
     data,
@@ -143,7 +143,7 @@ const PagedCorpusSearchResult = withData<
       hasNextPage,
       summary,
       showPaginationControls,
-    } = getCorpusSearchPresentation(data, pagination)
+    } = getCorpusSearchPresentation(data.result, pagination)
     const isOutOfRange = useClampPageIndex(
       pageIndex,
       lastPageIndex,
@@ -154,7 +154,7 @@ const PagedCorpusSearchResult = withData<
         pageChanged.current = false
         summaryRef.current?.focus()
       }
-    }, [isOutOfRange, pageChanged])
+    }, [data, isOutOfRange, pageChanged])
 
     if (isOutOfRange) {
       return <></>
@@ -187,20 +187,24 @@ const PagedCorpusSearchResult = withData<
             pageSize={pageSize}
             lastPageIndex={lastPageIndex}
             hasNextPage={hasNextPage}
-            querySignature={stringify(corpusQuery)}
+            revisions={data.revisions}
             showPaginationControls={showPaginationControls}
           />
         )}
       </>
     )
   },
-  ({ textService, corpusQuery, pagination }, signal) =>
-    textService.query(createPagedCorpusQuery(corpusQuery, pagination), signal),
+  async ({ textService, corpusQuery, pagination, revisions }, signal) => ({
+    result: await textService.query(
+      createPagedCorpusQuery(corpusQuery, pagination),
+      signal,
+    ),
+    revisions,
+  }),
   {
     loadingMessage: 'Loading Corpus results...',
-    watch: ({ corpusQuery, pagination }) => [
-      stringify(createPagedCorpusQuery(corpusQuery, pagination)),
-    ],
+    watch: ({ revisions }) => [revisions],
+    retainDataOnRefresh: true,
     retry: true,
   },
 )
@@ -228,12 +232,15 @@ export function CorpusSearchResult({
         textService={textService}
         focusSummaryOnLoad={pageChanged}
       >
-        <PagedCorpusSearchResult
-          textService={textService}
-          corpusQuery={corpusQuery}
-          pagination={pagination}
-          pageChanged={pageChanged}
-        />
+        {(revisions) => (
+          <PagedCorpusSearchResult
+            revisions={revisions}
+            textService={textService}
+            corpusQuery={corpusQuery}
+            pagination={pagination}
+            pageChanged={pageChanged}
+          />
+        )}
       </CorpusSearchRecovery>
     </DataLoadingContext.Provider>
   )

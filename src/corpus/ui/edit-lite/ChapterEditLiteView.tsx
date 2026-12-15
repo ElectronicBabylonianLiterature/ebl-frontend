@@ -1,6 +1,6 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useRef } from 'react'
 import { Alert } from 'react-bootstrap'
-import { useAuthentication } from 'auth/Auth'
+import useAccessDuringRenewal from 'auth/useAccessDuringRenewal'
 import { isSessionRenewalUnresolved } from 'auth/Session'
 import SessionContext from 'auth/SessionContext'
 import { BibliographySearch } from 'bibliography/application/BibliographyService'
@@ -53,7 +53,7 @@ export const readOnlyNotice =
   'Editing needs permission to edit texts, so this page is read-only.'
 
 const renewalNotice =
-  'Editing is paused until access is restored. Your unsaved changes are kept here.'
+  'Editing is paused until access is restored. Copy your unsaved changes before signing in again.'
 
 function EditLiteView({
   data: { text, source, outline, canWrite },
@@ -64,7 +64,12 @@ function EditLiteView({
   search,
 }: ViewProps): JSX.Element {
   const accessPaused = isSessionRenewalUnresolved(useContext(SessionContext))
-  const { state, context } = useEditLite(source, outline, canWrite)
+  const { state, context } = useEditLite(
+    source,
+    outline,
+    canWrite,
+    accessPaused,
+  )
   const lines = state.outline.lines
   const initialLine = useMemo<number | undefined>(
     () => findInitialLine(lines, parseEditLiteParameters(search).line),
@@ -100,7 +105,7 @@ function EditLiteView({
             {accessPaused ? renewalNotice : readOnlyNotice}
           </Alert>
         )}
-        <div hidden={accessPaused}>
+        <fieldset disabled={accessPaused}>
           <EditLiteTabs
             id={id}
             text={text}
@@ -111,7 +116,7 @@ function EditLiteView({
             fragmentService={fragmentService}
             bibliographyService={bibliographyService}
           />
-        </div>
+        </fieldset>
       </div>
     </AppContent>
   )
@@ -134,22 +139,13 @@ const LoadedEditLiteView = withData<Props, SessionProps, EditLiteData>(
 )
 
 export default function ChapterEditLiteView(props: Props): JSX.Element {
-  const auth = useAuthentication()
-  const session = useContext(SessionContext)
-  const authenticated = auth.isAuthenticated()
-  const subject = authenticated ? auth.getUser().sub : undefined
-  const authorized = session.isAllowedToWriteTexts()
-  const accessPaused = isSessionRenewalUnresolved(session)
-  const [lastAccess, setLastAccess] = useState({ subject, authorized })
-  if (
-    !accessPaused &&
-    (lastAccess.subject !== subject || lastAccess.authorized !== authorized)
-  ) {
-    setLastAccess({ subject, authorized })
-  }
-  const canWrite = accessPaused
-    ? lastAccess.subject === subject && lastAccess.authorized
-    : authorized
+  const {
+    auth,
+    authenticated,
+    subject,
+    authorized,
+    hasAccess: canWrite,
+  } = useAccessDuringRenewal((session) => session.isAllowedToWriteTexts())
   const key = JSON.stringify([
     createChapterUrl(props.id),
     authenticated,

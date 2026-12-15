@@ -26,7 +26,7 @@ export default function LineTextView({
   activity,
   onDeleted,
 }: LineTextViewProps): JSX.Element {
-  const { actions, canWrite } = useEditLiteContext()
+  const { actions, canWrite, writePaused } = useEditLiteContext()
   const original = lineState.original
   const handleChange = useCallback(
     (line: Line): void => actions.changeLine(index, line, original),
@@ -40,7 +40,7 @@ export default function LineTextView({
         onChange={handleChange}
         disabled={findProgressLabel(lineState.status) !== null}
       />
-      {canWrite && (
+      {(canWrite || writePaused) && (
         <LineEditToolbar
           index={index}
           lineState={lineState}

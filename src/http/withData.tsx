@@ -17,6 +17,7 @@ export type Config<PROPS, DATA> = {
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
   loadingMessage?: string
+  retainDataOnRefresh?: boolean
   retry?: boolean
 }
 
@@ -51,7 +52,7 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
         setError(null)
         if (!load) return
         if (fullConfig.filter(props)) {
-          setData(null)
+          if (!fullConfig.retainDataOnRefresh) setData(null)
           getter(props, abortController.signal)
             .then((resolvedData) => {
               if (isCurrent()) {

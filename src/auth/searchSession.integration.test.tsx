@@ -1,5 +1,5 @@
 import React from 'react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import MemorySession from 'auth/Session'
 import { MemoryRouter } from 'react-router-dom'
 import App from 'App'
@@ -60,7 +60,7 @@ test('search also renders with the default static guest session', async () => {
   view.unmount()
 })
 
-test('a researcher can recover after a failed idle renewal without restoring stale results', async () => {
+test('a researcher can recover after a failed idle renewal without reloading unchanged results', async () => {
   jest.useFakeTimers()
   try {
     const client = createMockAuth0Client()
@@ -91,7 +91,7 @@ test('a researcher can recover after a failed idle renewal without restoring sta
     await act(async () => {
       jest.advanceTimersByTime(1000)
     })
-    expect(screen.queryByText(/Found 7 matching lines/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Found 7 matching lines/)).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Retry access' }))
     expect(
       await screen.findByText(
@@ -101,10 +101,11 @@ test('a researcher can recover after a failed idle renewal without restoring sta
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }))
     expect(client.loginWithRedirect).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Retry access' }))
-    expect(await screen.findByText(/Found 2 matching lines/)).toBeVisible()
-    expect(
-      screen.queryByRole('button', { name: 'Retry access' }),
-    ).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByText(/Search is paused/)).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText(/Found 7 matching lines/)).toBeVisible()
+    expect(services.fragmentService.query).toHaveBeenCalledTimes(1)
   } finally {
     jest.useRealTimers()
   }

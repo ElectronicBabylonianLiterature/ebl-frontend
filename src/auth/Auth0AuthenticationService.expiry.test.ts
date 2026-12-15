@@ -1,5 +1,5 @@
 import Auth0AuthenticationService from 'auth/Auth0AuthenticationService'
-import MemorySession, { expiredSession } from 'auth/Session'
+import MemorySession, { expiredSession, invalidSession } from 'auth/Session'
 import { deferred } from 'test-support/concurrencyLimiterHelpers'
 import {
   createMockAuth0Client,
@@ -21,7 +21,9 @@ test.each([
       session: new MemorySession(['read:fragments']),
     })
     await expect(auth.getAccessToken()).rejects.toThrow(error as RegExp)
-    expect(auth.getSession()).toBe(expiredSession)
+    expect(auth.getSession()).toBe(
+      'exp' in claims ? expiredSession : invalidSession,
+    )
   },
 )
 
@@ -64,4 +66,29 @@ test('a pending renewal cannot restore access after logout', async () => {
   await expect(renewal).rejects.toThrow('Logged out')
   expect(auth.isAuthenticated()).toBe(false)
   expect(auth.getSession().isGuestSession()).toBe(true)
+})
+
+test('allows a small clock difference without repeatedly renewing the same token', async () => {
+  jest.useFakeTimers()
+  try {
+    const client = createMockAuth0Client()
+    client.getTokenSilently.mockResolvedValue(
+      unsignedAccessToken({
+        sub: 'one',
+        exp: Math.floor(Date.now() / 1000) - 15,
+        permissions: ['read:fragments'],
+      }),
+    )
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'one' },
+    })
+    const unsubscribe = auth.subscribeSession(jest.fn())
+    await auth.getAccessToken()
+    jest.advanceTimersByTime(1000)
+    expect(auth.getSession().isAllowedToReadFragments()).toBe(true)
+    expect(client.getTokenSilently).toHaveBeenCalledTimes(1)
+    unsubscribe()
+  } finally {
+    jest.useRealTimers()
+  }
 })
