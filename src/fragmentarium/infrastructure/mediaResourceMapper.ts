@@ -23,10 +23,18 @@ export function normalizeMediaReference(
     return undefined
   }
 
-  const normalizedId = normalizeNonEmptyString(
-    (reference as MediaReferenceDto).id,
-  )
-  return normalizedId ? { id: normalizedId } : undefined
+  const dto = reference as MediaReferenceDto
+  const normalizedId = normalizeNonEmptyString(dto.id)
+  if (!normalizedId) {
+    return undefined
+  }
+  const pages = normalizeNonEmptyString(dto.pages)
+  const notes = normalizeNonEmptyString(dto.notes)
+  return {
+    id: normalizedId,
+    ...(pages && { pages }),
+    ...(notes && { notes }),
+  }
 }
 
 function normalizeMediaReferences(
