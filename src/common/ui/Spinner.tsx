@@ -18,10 +18,9 @@ export default function Spinner({
         as="span"
         animation="border"
         size="sm"
-        role="status"
         aria-hidden="true"
       />
-      {children || ' Loading...'}
+      <span role="status">{children || ' Loading...'}</span>
     </>
   ) : null
 }

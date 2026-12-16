@@ -79,16 +79,17 @@ export class TextServiceBase extends TextServiceCore {
     genre: string | null | undefined = null,
     signal?: AbortSignal,
   ): Promise<DictionaryLineDisplay[]> {
-    return this.apiClient
-      .fetchJson<unknown[]>(
+    return Promise.all([
+      this.loadProvenances(),
+      this.apiClient.fetchJson<unknown[]>(
         `/lemmasearch?${stringify({
           lemma: lemmaId,
           genre: genre,
         })}`,
         false,
         signal,
-      )
-      .then((dtos) => dtos.map(fromDictionaryLineDto))
+      ),
+    ]).then(([, dtos]) => dtos.map(fromDictionaryLineDto))
   }
 
   query(query: CorpusQuery, signal?: AbortSignal): Promise<CorpusQueryResult> {

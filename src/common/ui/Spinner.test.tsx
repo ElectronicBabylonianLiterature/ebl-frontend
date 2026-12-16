@@ -6,7 +6,7 @@ const defaultSpinnerText = 'Loading...'
 
 it('Has loading indicator', () => {
   render(<Spinner loading />)
-  expect(screen.getByText(defaultSpinnerText)).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent(defaultSpinnerText)
 })
 
 it('Loading defaults to true', async () => {
@@ -17,7 +17,7 @@ it('Loading defaults to true', async () => {
 it('Shows children', () => {
   const spinnerText = 'Spinning'
   render(<Spinner loading>{spinnerText}</Spinner>)
-  expect(screen.getByText(spinnerText)).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent(spinnerText)
 })
 
 it('Displays nothing if loading false', async () => {
