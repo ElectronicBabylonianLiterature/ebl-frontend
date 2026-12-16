@@ -4,8 +4,7 @@ import { ChapterDisplay } from 'corpus/domain/chapter'
 import WordService from 'dictionary/application/WordService'
 import WordDownloadButton from 'common/ui/WordDownloadButton'
 import Download from 'common/ui/Download'
-import { wordExport } from 'corpus/ui/WordExport'
-import { Document } from 'docx'
+import type { Document } from 'docx'
 import TextService from 'corpus/application/TextService'
 import { RowsContextService, useRowsContext } from 'corpus/ui/RowsContext'
 import {
@@ -91,22 +90,19 @@ export class CorpusWordExportContext {
   ) {}
 }
 
-function getWordDoc(
+async function getWordDoc(
   this: CorpusWordExportContext,
   jQueryRef: JQuery,
 ): Promise<Document> {
-  return new Promise((resolve) => {
-    resolve(
-      wordExport(
-        this.chapter,
-        {
-          wordService: this.wordService,
-          textService: this.textService,
-          rowsContext: this.rowsContext,
-          translationContext: this.translationContext,
-        },
-        jQueryRef,
-      ),
-    )
-  })
+  const { wordExport } = await import('corpus/ui/WordExport')
+  return wordExport(
+    this.chapter,
+    {
+      wordService: this.wordService,
+      textService: this.textService,
+      rowsContext: this.rowsContext,
+      translationContext: this.translationContext,
+    },
+    jQueryRef,
+  )
 }

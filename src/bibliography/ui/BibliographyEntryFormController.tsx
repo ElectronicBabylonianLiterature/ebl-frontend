@@ -1,12 +1,15 @@
 import React, { Component } from 'react'
 
-import BibliographyEntryForm from 'bibliography/ui/BibliographyEntryForm'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import SessionContext from 'auth/SessionContext'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import SupersedableOperation from 'common/utils/SupersedableOperation'
 import applyWhenCurrent from 'common/utils/applyWhenCurrent'
+
+const BibliographyEntryForm = React.lazy(
+  () => import('bibliography/ui/BibliographyEntryForm'),
+)
 
 interface Props {
   entry: BibliographyEntry
@@ -53,11 +56,13 @@ export default class BibliographyEntryFormController extends Component<
   render(): JSX.Element {
     return (
       <>
-        <BibliographyEntryForm
-          value={this.props.entry}
-          onSubmit={this.handleSubmit}
-          disabled={this.disabled}
-        />
+        <React.Suspense fallback={<Spinner />}>
+          <BibliographyEntryForm
+            value={this.props.entry}
+            onSubmit={this.handleSubmit}
+            disabled={this.disabled}
+          />
+        </React.Suspense>
         <Spinner loading={this.state.saving}>Saving...</Spinner>
         <ErrorAlert error={this.state.error} />
       </>

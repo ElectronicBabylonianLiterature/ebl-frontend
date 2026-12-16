@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { pdfExport } from 'fragmentarium/ui/fragment/PdfExport'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import WordService from 'dictionary/application/WordService'
 import { Dropdown } from 'react-bootstrap'
@@ -7,8 +6,8 @@ import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import $ from 'jquery'
 import usePromiseEffect from 'common/hooks/usePromiseEffect'
+import { createAbortError } from 'common/utils/abortError'
 import { applyWhenNotAborted } from 'common/utils/applyWhenCurrent'
-import { jsPDF } from 'jspdf'
 
 type Props = {
   children: React.ReactNode
@@ -32,7 +31,12 @@ export default function PdfDownloadButton({
 
     runDownload((signal) =>
       applyWhenNotAborted(
-        () => getPdfDoc(fragment, wordService, jQueryRef),
+        async () => {
+          const { pdfExport } =
+            await import('fragmentarium/ui/fragment/PdfExport')
+          if (signal.aborted) throw createAbortError(signal)
+          return pdfExport(fragment, wordService, jQueryRef)
+        },
         signal,
         {
           onSuccess: (doc) => {
@@ -57,14 +61,4 @@ export default function PdfDownloadButton({
       <div id="jQueryContainer" style={{ display: 'none' }}></div>
     </>
   )
-}
-
-function getPdfDoc(
-  fragment: Fragment,
-  wordService: WordService,
-  jQueryRef: JQuery,
-): Promise<jsPDF> {
-  return new Promise(function (resolve) {
-    resolve(pdfExport(fragment, wordService, jQueryRef))
-  })
 }

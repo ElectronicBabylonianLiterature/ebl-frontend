@@ -4,8 +4,6 @@ import { render, RenderResult } from '@testing-library/react'
 import { AuthenticationContext } from 'auth/Auth'
 import type { AuthenticationService } from 'auth/Auth'
 import { guestSession } from 'auth/Session'
-import FragmentService from 'fragmentarium/application/FragmentService'
-import TextService from 'corpus/application/TextService'
 import InjectedApp from 'InjectedApp'
 import type { ErrorReporter } from 'ErrorReporterContext'
 
@@ -46,15 +44,8 @@ export function cacheScopeResolverOf(
   return resolver
 }
 
-export function stubPrefetches(): void {
+export function resetAppMocks(): void {
   jest.clearAllMocks()
   mockAuthService.isAuthenticated.mockReturnValue(false)
   mockAuthService.getUser.mockReturnValue({})
-  FragmentService.prototype.fetchProvenances = jest
-    .fn()
-    .mockReturnValue(Promise.resolve([]))
-  FragmentService.prototype.fetchGenres = jest
-    .fn()
-    .mockReturnValue(Promise.resolve([]))
-  TextService.prototype.list = jest.fn().mockReturnValue(Promise.resolve([]))
 }

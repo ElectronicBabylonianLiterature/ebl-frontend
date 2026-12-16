@@ -6,8 +6,7 @@ import WordService from 'dictionary/application/WordService'
 import WordDownloadButton from 'common/ui/WordDownloadButton'
 import PdfDownloadButton from 'fragmentarium/ui/fragment/PdfDownloadButton'
 import Download from 'common/ui/Download'
-import { wordExport } from 'fragmentarium/ui/fragment/WordExport'
-import { Document } from 'docx'
+import type { Document } from 'docx'
 import FragmentService from 'fragmentarium/application/FragmentService'
 
 type DowndloadFragmentProps = {
@@ -94,11 +93,10 @@ export class FragmentWordExportContext {
   ) {}
 }
 
-function getWordDoc(
+async function getWordDoc(
   this: FragmentWordExportContext,
   jQueryRef: JQuery,
 ): Promise<Document> {
-  return new Promise((resolve) => {
-    resolve(wordExport(this.fragment, this.wordService, jQueryRef))
-  })
+  const { wordExport } = await import('fragmentarium/ui/fragment/WordExport')
+  return wordExport(this.fragment, this.wordService, jQueryRef)
 }

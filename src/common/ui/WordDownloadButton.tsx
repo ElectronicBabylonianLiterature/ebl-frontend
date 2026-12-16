@@ -3,7 +3,7 @@ import { Dropdown } from 'react-bootstrap'
 import { saveAs } from 'file-saver'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
-import { Document, Packer } from 'docx'
+import type { Document } from 'docx'
 import $ from 'jquery'
 import usePromiseEffect from 'common/hooks/usePromiseEffect'
 import { applyWhenNotAborted } from 'common/utils/applyWhenCurrent'
@@ -63,8 +63,7 @@ export default function WordDownloadButton({
   )
 }
 
-function packWordDoc(doc: Document): Promise<Blob> {
-  return new Promise(function (resolve) {
-    resolve(Packer.toBlob(doc))
-  })
+async function packWordDoc(doc: Document): Promise<Blob> {
+  const { Packer } = await import('docx')
+  return Packer.toBlob(doc)
 }

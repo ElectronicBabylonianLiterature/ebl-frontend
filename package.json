@@ -26,7 +26,7 @@
   "scripts": {
     "start": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:ci-stable": "vite build",
+    "build:ci-stable": "vite build --manifest && node scripts/checkBundleSizes.js",
     "test": "NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --runInBand",
     "test:ci": "CI=true NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --runInBand --coverage --detectOpenHandles --watch=false",
     "test:ci:workers": "CI=true NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --maxWorkers=2 --coverage --watch=false",

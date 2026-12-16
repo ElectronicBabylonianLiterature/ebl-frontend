@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react'
 import { Redirect, Route } from 'router/compat'
 
 import BibliographyService from 'bibliography/application/BibliographyService'
-import ChapterEditLiteView from 'corpus/ui/edit-lite/ChapterEditLiteView'
+import Spinner from 'common/ui/Spinner'
 import TextService from 'corpus/application/TextService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import WordService from 'dictionary/application/WordService'
@@ -17,6 +17,10 @@ import MarkupService from 'markup/application/MarkupService'
 import { HeadTagsService } from 'router/head'
 import NotFoundPage from 'NotFoundPage'
 import withSearchAndHash from 'router/withSearchAndHash'
+
+const ChapterEditLiteView = React.lazy(
+  () => import('corpus/ui/edit-lite/ChapterEditLiteView'),
+)
 
 function parseChapterId(params): ChapterId {
   return {
@@ -59,13 +63,15 @@ export default function CorpusRoutes({
       path="/corpus/:genre/:category/:index/:stage/:chapter/edit"
       exact
       render={({ match, location }): ReactNode => (
-        <ChapterEditLiteView
-          textService={textService}
-          bibliographyService={bibliographyService}
-          fragmentService={fragmentService}
-          id={parseChapterId(match.params)}
-          search={location.search}
-        />
+        <React.Suspense fallback={<Spinner />}>
+          <ChapterEditLiteView
+            textService={textService}
+            bibliographyService={bibliographyService}
+            fragmentService={fragmentService}
+            id={parseChapterId(match.params)}
+            search={location.search}
+          />
+        </React.Suspense>
       )}
     />,
     <Route
