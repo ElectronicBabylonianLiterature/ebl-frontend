@@ -8,6 +8,12 @@ export const lineNumberColumns = 1
 export const toggleColumns = 3
 export const translationColumns = lineNumberColumns + 1
 
+const rightToLeftLanguages = ['ar', 'fa', 'he']
+
+export function textDirection(language: string): 'rtl' | undefined {
+  return rightToLeftLanguages.includes(language) ? 'rtl' : undefined
+}
+
 export function InterText({
   variant,
   colSpan,
@@ -46,7 +52,10 @@ export function Translation({
       <td className="chapter-display__line-number">
         {lineNumberToString(line.number)}
       </td>
-      <td className="chapter-display__translation">
+      <td
+        className="chapter-display__translation"
+        dir={textDirection(language)}
+      >
         <Markup parts={translation[0].parts} />
       </td>
     </>

@@ -115,6 +115,31 @@ it('shows the translation in the selected language', () => {
   expect(screen.getByText('Line translation')).toBeVisible()
 })
 
+it('sets an Arabic translation right to left', () => {
+  renderLine('ar', {
+    ...line,
+    translation: [
+      new TranslationLine({
+        language: 'ar',
+        extent: null,
+        parts: [{ text: 'ترجمة السطر،', type: 'StringPart' }],
+        content: [],
+      }),
+    ],
+  })
+  expect(screen.getByRole('cell', { name: 'ترجمة السطر،' })).toHaveAttribute(
+    'dir',
+    'rtl',
+  )
+})
+
+it('leaves the direction of an English translation to the page', () => {
+  renderLine('en')
+  expect(
+    screen.getByRole('cell', { name: 'Line translation' }),
+  ).not.toHaveAttribute('dir')
+})
+
 it('leaves the translation empty for a language without translation', () => {
   renderLine('fr')
   expect(screen.queryByText('Line translation')).not.toBeInTheDocument()
