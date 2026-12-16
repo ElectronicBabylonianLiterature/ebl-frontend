@@ -64,17 +64,21 @@ export default function GagPatternLabel({
       {unchecked && <em>Automatic label, not yet checked.</em>}
     </Tooltip>
   )
-  return (
+  const className = `word-entry__gag${unchecked ? ' word-entry__gag--unchecked' : ''}`
+  const name = (
+    <>
+      <span className="visually-hidden">Pattern: </span>
+      <PatternName derivedPattern={derivedPattern} />
+      {unchecked && '?'}
+    </>
+  )
+  return pattern || ending || unchecked ? (
     <OverlayTrigger placement="top" overlay={tooltip}>
-      <span
-        className={`word-entry__gag${unchecked ? ' word-entry__gag--unchecked' : ''}`}
-        tabIndex={0}
-        aria-describedby={id}
-      >
-        <span className="visually-hidden">Pattern: </span>
-        <PatternName derivedPattern={derivedPattern} />
-        {unchecked && '?'}
+      <span className={className} tabIndex={0} aria-describedby={id}>
+        {name}
       </span>
     </OverlayTrigger>
+  ) : (
+    <span className={className}>{name}</span>
   )
 }
