@@ -16,6 +16,7 @@ import {
 jest.mock('maplibre-gl')
 
 const POLYGON = 'assur-bb6i-3d76dc1e02af'
+const EMAR_POLYGON = 'emar-area-m-temple-m1-locus-1-main-room-4386c8188599'
 const ROUTE = `/tools/map?mv=1&selected=area%3A${POLYGON}`
 const geometry = fs.readFileSync(
   path.resolve(__dirname, '../../../public/map-data/findspots/all.geojson'),
@@ -30,10 +31,20 @@ function openMap(
     ...makeFragmentService([makeProvenance()]),
     fetchGenres,
   }
+  const records: Record<string, ReturnType<typeof findspotMapDataDto>[]> = {
+    assur: [findspotMapDataDto({ polygonIds: [POLYGON] })],
+    emar: [
+      findspotMapDataDto({
+        findspotId: 5104,
+        siteId: 'EMAR',
+        siteName: 'Emar',
+        polygonIds: [EMAR_POLYGON],
+        matchMethod: 'curated',
+      }),
+    ],
+  }
   const fetchMapData = jest.fn((site: string) =>
-    Promise.resolve(
-      site === 'assur' ? [findspotMapDataDto({ polygonIds: [POLYGON] })] : [],
-    ),
+    Promise.resolve(records[site] ?? []),
   )
   renderMapTab(fragmentService, route, {
     fetchMapData,
@@ -84,7 +95,7 @@ it('applies a single cohort after editing multiple fields and preserves the sele
     POLYGON,
   )
   expect(
-    await screen.findByText(/2 accessible records across 5 of 5 sites/),
+    await screen.findByText(/4 accessible records across 5 of 5 sites/),
   ).toBeVisible()
 })
 
@@ -118,7 +129,7 @@ it('offers a retry when polygon geometry is unavailable', async () => {
     screen.getByRole('button', { name: 'Retry coverage geometry' }),
   )
   expect(
-    await screen.findByText(/2 accessible records across 5 of 5 sites/),
+    await screen.findByText(/4 accessible records across 5 of 5 sites/),
   ).toBeVisible()
 })
 

@@ -28,7 +28,10 @@ interface FindspotMapOptions {
   getState: () => FindspotMapState
   camera: MapCameraOwnership
   onFindspotSelect?: (id: string) => void
-  onExcavationSelect?: (polygonId: string) => void
+  onExcavationSelect?: (
+    polygonId: string,
+    overlappingPolygonIds: readonly string[],
+  ) => void
   navigate: (path: string) => void
   reportError: (error: Error) => void
   onBackgroundErrorChange?: (hasError: boolean) => void

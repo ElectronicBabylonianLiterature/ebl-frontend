@@ -149,7 +149,7 @@ describe('normalized findspot GeoJSON', () => {
     for (const feature of readGeoJson('uruk').features) {
       expect(feature.properties?.sourceId).toBeUndefined()
     }
-    for (const siteId of ['assur', 'kalhu', 'nippur'] as const) {
+    for (const siteId of ['assur', 'kalhu', 'nippur', 'emar'] as const) {
       expect(
         readGeoJson(siteId).features.every(
           (feature) => feature.properties?.sourceId !== undefined,
