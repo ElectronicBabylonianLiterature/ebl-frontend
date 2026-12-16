@@ -2,10 +2,7 @@ import React from 'react'
 import ExternalLink from 'common/ui/ExternalLink'
 import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
 import { getAlignmentLabel } from 'sumerian-dictionary/domain/sumerianDictionaryLabels'
-import {
-  getEpsd2Url,
-  getUniquePeriods,
-} from 'sumerian-dictionary/domain/sumerianWordHelpers'
+import { getEpsd2Url } from 'sumerian-dictionary/domain/sumerianWordHelpers'
 
 function SourceRow({
   label,
@@ -28,7 +25,7 @@ export default function SumerianWordSources({
   word: SumerianWord
 }): JSX.Element {
   const { attinger, epsd2 } = word.sources
-  const periods = getUniquePeriods(word.attestation.periods)
+  const periods = word.attestation.periods.map((period) => period.name)
   return (
     <dl className="SumerianDictionary__provenance">
       {attinger && (

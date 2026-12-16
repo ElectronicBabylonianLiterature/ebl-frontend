@@ -25,7 +25,12 @@ import {
 } from 'sumerian-dictionary/ui/SumerianWordCompounds'
 import SumerianWordCitations from 'sumerian-dictionary/ui/SumerianWordCitations'
 import { SumerianWordSeeAlso } from 'sumerian-dictionary/ui/SumerianWordReferences'
-import SumerianWordSigns from 'sumerian-dictionary/ui/SumerianWordSigns'
+import {
+  BaseSigns,
+  KeySigns,
+  SignsNote,
+  VariantSigns,
+} from 'sumerian-dictionary/ui/SumerianWordSigns'
 import SumerianWordSources from 'sumerian-dictionary/ui/SumerianWordSources'
 import {
   SectionNote,
@@ -54,6 +59,9 @@ const subsectionContent: Record<SumerianSubsectionId, WordContent> = {
   'attinger-see-also': SumerianWordSeeAlso,
   'epsd2-meanings': Epsd2Meanings,
   'epsd2-spellings': AttestedSpellings,
+  'signs-key': KeySigns,
+  'signs-variant': VariantSigns,
+  'signs-base': BaseSigns,
 }
 
 function Subsections({
@@ -97,10 +105,25 @@ function AttingerGlossaire({
   )
 }
 
+function Signs({
+  word,
+  parts,
+}: {
+  word: SumerianWord
+  parts: readonly SumerianSubsectionDefinition[]
+}): JSX.Element {
+  return (
+    <>
+      <Subsections word={word} parts={parts} />
+      <SignsNote word={word} />
+    </>
+  )
+}
+
 const sectionContent: Record<SumerianSectionId, SectionContent> = {
   attinger: AttingerGlossaire,
   epsd2: Subsections,
-  signs: SumerianWordSigns,
+  signs: Signs,
   sources: SumerianWordSources,
 }
 

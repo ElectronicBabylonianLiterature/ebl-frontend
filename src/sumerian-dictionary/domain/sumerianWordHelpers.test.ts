@@ -2,10 +2,7 @@ import {
   formatCount,
   getEpsd2Url,
   getEtcslUrl,
-  getSignSpellings,
-  getUniquePeriods,
   getWordTitle,
-  hasEblSignPage,
   sortEpsd2FormsByCount,
   splitCitationForm,
 } from 'sumerian-dictionary/domain/sumerianWordHelpers'
@@ -14,7 +11,6 @@ import {
   getPartOfSpeechCode,
   getPartOfSpeechLabel,
 } from 'sumerian-dictionary/domain/sumerianDictionaryLabels'
-import { signEntryFactory } from 'test-support/sumerian-dictionary-fixtures'
 
 describe('getWordTitle', () => {
   it.each([
@@ -44,44 +40,13 @@ describe('splitCitationForm', () => {
 
 it('sorts ePSD2 forms most frequent first', () => {
   const forms = [
-    { spelling: 'a', count: 1, percent: 1 },
-    { spelling: 'b', count: 9, percent: 90 },
+    { spelling: 'a', count: 1, percent: 1, tags: [] },
+    { spelling: 'b', count: 9, percent: 90, tags: [] },
   ]
   expect(sortEpsd2FormsByCount(forms).map((form) => form.spelling)).toEqual([
     'b',
     'a',
   ])
-})
-
-it('de-duplicates periods in stored order', () => {
-  expect(getUniquePeriods(['Ur III', 'Old Babylonian', 'Ur III'])).toEqual([
-    'Ur III',
-    'Old Babylonian',
-  ])
-})
-
-it('joins the spellings of one source', () => {
-  const sign = signEntryFactory.build({
-    sources: [
-      { source: 'attinger', spelling: 'lugal' },
-      { source: 'epsd2', spelling: 'lu-gal' },
-      { source: 'attinger', spelling: 'lugal₂' },
-    ],
-  })
-  expect(getSignSpellings(sign, 'attinger')).toEqual('lugal, lugal₂')
-  expect(getSignSpellings(sign, 'epsd2')).toEqual('lu-gal')
-})
-
-describe('hasEblSignPage', () => {
-  it.each([
-    [{ signList: 'ebl' as const }, true],
-    [{ signList: 'ogsl' as const }, false],
-    [{ signList: '' as const }, false],
-    [{ signList: 'ebl' as const, unresolved: true }, false],
-    [{ signList: 'ebl' as const, name: '' }, false],
-  ])('%j', (overrides, expected) => {
-    expect(hasEblSignPage(signEntryFactory.build(overrides))).toBe(expected)
-  })
 })
 
 it('builds external links', () => {

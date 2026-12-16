@@ -1,6 +1,10 @@
 import { EntryNavSection } from 'common/ui/entry-page/entryNavSections'
 import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
 import { getKeyRenderingSpellings } from 'sumerian-dictionary/domain/sumerianRendering'
+import {
+  getSignedRenderings,
+  SignedRenderingKind,
+} from 'sumerian-dictionary/domain/sumerianSigns'
 
 export const sumerianWordTopId = 'entry-top'
 
@@ -18,6 +22,9 @@ export type SumerianSubsectionId =
   | 'attinger-see-also'
   | 'epsd2-meanings'
   | 'epsd2-spellings'
+  | 'signs-key'
+  | 'signs-variant'
+  | 'signs-base'
 
 export interface SumerianSubsectionDefinition {
   readonly id: SumerianSubsectionId
@@ -30,7 +37,6 @@ export interface SumerianSubsectionDefinition {
 interface SumerianSectionDefinition {
   readonly id: SumerianSectionId
   readonly label: string
-  readonly note: string
   readonly isPresent: (word: SumerianWord) => boolean
   readonly subsections: readonly SumerianSubsectionDefinition[]
 }
@@ -38,7 +44,6 @@ interface SumerianSectionDefinition {
 export interface SumerianWordSection extends EntryNavSection {
   readonly id: SumerianSectionId
   readonly heading: string
-  readonly note: string
   readonly parts: readonly SumerianSubsectionDefinition[]
 }
 
@@ -51,6 +56,24 @@ function subsection(
   return { id, label, heading: label, note, isPresent }
 }
 
+function signsSubsection(
+  id: SumerianSubsectionId,
+  kind: SignedRenderingKind,
+  label: string,
+  heading: string,
+  note: (count: number) => string,
+): SumerianSubsectionDefinition {
+  const count = (word: SumerianWord): number =>
+    getSignedRenderings(word.renderings, kind).length
+  return {
+    id,
+    label,
+    heading,
+    note: (word) => note(count(word)),
+    isPresent: (word) => count(word) > 0,
+  }
+}
+
 function countNote(
   items: (word: SumerianWord) => readonly unknown[],
 ): (word: SumerianWord) => string {
@@ -61,7 +84,6 @@ const sectionDefinitions: readonly SumerianSectionDefinition[] = [
   {
     id: 'attinger',
     label: 'Attinger’s Glossaire',
-    note: '',
     isPresent: (word) => word.sources.attinger !== null,
     subsections: [
       subsection(
@@ -114,7 +136,6 @@ const sectionDefinitions: readonly SumerianSectionDefinition[] = [
   {
     id: 'epsd2',
     label: 'ePSD2',
-    note: '',
     isPresent: (word) => word.sources.epsd2 !== null,
     subsections: [
       subsection(
@@ -133,14 +154,34 @@ const sectionDefinitions: readonly SumerianSectionDefinition[] = [
   {
     id: 'signs',
     label: 'Signs',
-    note: 'from the eBL sign list',
-    isPresent: (word) => word.signs.length > 0,
-    subsections: [],
+    isPresent: () => false,
+    subsections: [
+      signsSubsection(
+        'signs-key',
+        'key',
+        'Attinger citation forms',
+        'Attinger',
+        (count) => (count > 1 ? 'citation forms' : 'citation form'),
+      ),
+      signsSubsection(
+        'signs-variant',
+        'variant',
+        'Attinger non-standard spellings',
+        'Attinger',
+        () => 'non-standard spellings, in the order he prints them',
+      ),
+      signsSubsection(
+        'signs-base',
+        'base',
+        'ePSD2 bases',
+        'ePSD2',
+        () => 'bases, as ePSD2 lists them',
+      ),
+    ],
   },
   {
     id: 'sources',
     label: 'Sources',
-    note: '',
     isPresent: () => true,
     subsections: [],
   },
@@ -161,7 +202,6 @@ export function buildSumerianWordSections(
       id: definition.id,
       label: definition.label,
       heading: definition.label,
-      note: definition.note,
       parts,
       subsections: parts.length > 1 ? parts : [],
     }))

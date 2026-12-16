@@ -11,7 +11,6 @@ import {
   Epsd2Sense,
   Match,
   Rendering,
-  SignEntry,
   SumerianLanguage,
   WordLink,
   WordSources,
@@ -37,7 +36,6 @@ export interface SumerianWord {
   readonly epsd2Senses: readonly Epsd2Sense[]
   readonly attingerForms: readonly AttingerForm[]
   readonly epsd2Forms: readonly Epsd2Form[]
-  readonly signs: readonly SignEntry[]
   readonly renderings: readonly Rendering[]
   readonly head: WordLink | null
   readonly compounds: readonly WordLink[]

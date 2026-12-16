@@ -1,7 +1,6 @@
 import { buildSumerianWordSections } from 'sumerian-dictionary/ui/sumerianWordSections'
 import {
   renderingFactory,
-  signEntryFactory,
   sumerianWordFactory,
   wordLinkFactory,
 } from 'test-support/sumerian-dictionary-fixtures'
@@ -32,8 +31,7 @@ it('groups the parts by source and lists sub-parts only when there are several',
   const word = sumerianWordFactory.build({
     epsd2Senses: [{ num: '1.', meaning: 'king', lang: 'en' }],
     renderings: [renderingFactory.build({ kind: 'key' })],
-    epsd2Forms: [{ spelling: 'lugal', count: 3, percent: 100 }],
-    signs: [signEntryFactory.build()],
+    epsd2Forms: [{ spelling: 'lugal', count: 3, percent: 100, tags: [] }],
     nameCompounds: [wordLinkFactory.build()],
     citations: [{ work: 'ELA', passage: '1', etcsl: '', compositionId: '' }],
     crossReferences: [
@@ -64,25 +62,25 @@ it('groups the parts by source and lists sub-parts only when there are several',
       parts: ['epsd2-meanings', 'epsd2-spellings'],
       subsections: ['epsd2-meanings', 'epsd2-spellings'],
     },
-    { heading: 'Signs', parts: [], subsections: [] },
+    { heading: 'Signs', parts: ['signs-key'], subsections: [] },
     { heading: 'Sources', parts: [], subsections: [] },
   ])
 })
 
-it('keeps a source section for its source alone and notes the sign list', () => {
+it('keeps a source section for its source alone and the Signs for its bases', () => {
   const sections = buildSumerianWordSections(
     sumerianWordFactory.build({
-      signs: [signEntryFactory.build()],
+      renderings: [renderingFactory.build({ source: 'epsd2', kind: 'base' })],
       sources: {
         attinger: null,
         epsd2: { oid: 'o1', headword: 'lugal[king]N', builds: [] },
       },
     }),
   )
-  expect(sections.map((section) => [section.heading, section.note])).toEqual([
-    ['ePSD2', ''],
-    ['Signs', 'from the eBL sign list'],
-    ['Sources', ''],
+  expect(sections.map((section) => section.heading)).toEqual([
+    'ePSD2',
+    'Signs',
+    'Sources',
   ])
 })
 

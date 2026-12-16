@@ -1,126 +1,160 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
 import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
-import { SignEntry } from 'sumerian-dictionary/domain/SumerianWordParts'
+import { Rendering } from 'sumerian-dictionary/domain/SumerianWordParts'
 import {
-  getSignSpellings,
-  hasEblSignPage,
-} from 'sumerian-dictionary/domain/sumerianWordHelpers'
-import { knownWrongCharacterWarning } from 'sumerian-dictionary/ui/SumerianCuneiform'
+  getEpsd2FiledWord,
+  getSignedRenderings,
+  removeLanguageTags,
+  SignedRenderingKind,
+  splitGlossedSpelling,
+} from 'sumerian-dictionary/domain/sumerianSigns'
+import { getDoubtfulBaseTitle } from 'sumerian-dictionary/ui/sumerianSignTitles'
+import SumerianSignSequence from 'sumerian-dictionary/ui/SumerianSignChips'
 import { SectionNote } from 'sumerian-dictionary/ui/SumerianWordParts'
 
-const sourceLabels = [
-  ['attinger', 'Attinger'],
-  ['epsd2', 'ePSD2'],
-] as const
-
-function SignListBadge({ sign }: { sign: SignEntry }): JSX.Element | null {
-  if (sign.signList === 'ebl') {
-    return <span className="SumerianDictionary__sign-list">eBL</span>
-  }
-  if (sign.signList === 'ogsl') {
-    return (
-      <span
-        className="SumerianDictionary__sign-list"
-        title="eBL does not carry this reading"
-      >
-        OGSL
-      </span>
-    )
-  }
-  return null
-}
-
-function CharacterNote({ sign }: { sign: SignEntry }): JSX.Element | null {
-  if (sign.knownWrongCharacter) {
-    return (
-      <span
-        className="SumerianDictionary__sign-warning"
-        title={knownWrongCharacterWarning}
-      >
-        eBL character known wrong
-      </span>
-    )
-  }
-  if (sign.characterList === 'ogsl') {
-    return (
-      <span className="SumerianDictionary__sign-detail">
-        character from OGSL
-      </span>
-    )
-  }
-  return null
-}
-
-function SignCardBody({ sign }: { sign: SignEntry }): JSX.Element {
+function GlossedSpelling({ spelling }: { spelling: string }): JSX.Element {
   return (
     <>
-      <span className="SumerianDictionary__sign-glyph">{sign.utf8 || '?'}</span>
-      <span className="SumerianDictionary__sign-reading SumerianDictionary__translit">
-        {sign.determinative ? `{${sign.reading}}` : sign.reading}
-      </span>
-      <span className="SumerianDictionary__sign-name">
-        {sign.unresolved ? 'not in OGSL' : sign.name}
-      </span>
-      <SignListBadge sign={sign} />
-      {sign.formOf.length > 0 && (
-        <span className="SumerianDictionary__sign-detail">
-          form of {sign.formOf.join(', ')}
-        </span>
+      {splitGlossedSpelling(spelling).map((piece, index) =>
+        piece.gloss ? (
+          <sup key={index} className="SumerianDictionary__gloss-spelling">
+            {piece.text}
+          </sup>
+        ) : (
+          <React.Fragment key={index}>{piece.text}</React.Fragment>
+        ),
       )}
-      <CharacterNote sign={sign} />
-      {sourceLabels.map(([source, label]) => {
-        const spellings = getSignSpellings(sign, source)
-        return (
-          spellings && (
-            <span key={source} className="SumerianDictionary__sign-source">
-              <b>{label}</b>{' '}
-              <span className="SumerianDictionary__translit">{spellings}</span>
-            </span>
-          )
-        )
-      })}
     </>
   )
 }
 
-function SignCard({ sign }: { sign: SignEntry }): JSX.Element {
-  return hasEblSignPage(sign) ? (
-    <Link
-      className="SumerianDictionary__sign"
-      to={`/tools/signs/${encodeURIComponent(sign.name)}`}
-      title={`${sign.name} in the eBL sign list`}
-    >
-      <SignCardBody sign={sign} />
-    </Link>
+function UntaggedSpelling({ spelling }: { spelling: string }): JSX.Element {
+  const shown = removeLanguageTags(spelling)
+  return shown === spelling ? (
+    <GlossedSpelling spelling={spelling} />
   ) : (
-    <span className="SumerianDictionary__sign SumerianDictionary__sign--unlinked">
-      <SignCardBody sign={sign} />
+    <span title={`ePSD2 writes: ${spelling}`}>
+      <GlossedSpelling spelling={shown} />
     </span>
   )
 }
 
-export default function SumerianWordSigns({
+function SpellingCell({
+  rendering,
+  filedWord,
+}: {
+  rendering: Rendering
+  filedWord: string
+}): JSX.Element {
+  const spelling = <UntaggedSpelling spelling={rendering.spelling} />
+  return (
+    <td>
+      <span className="SumerianDictionary__translit">
+        {rendering.doubtful ? (
+          <span
+            className="SumerianDictionary__doubtful"
+            title={getDoubtfulBaseTitle(filedWord)}
+          >
+            {spelling}
+            <sup>?</sup>
+          </span>
+        ) : (
+          spelling
+        )}
+      </span>
+      {rendering.printed && rendering.printed !== rendering.spelling && (
+        <span className="SumerianDictionary__printed">
+          printed{' '}
+          <span className="SumerianDictionary__translit">
+            {rendering.printed}
+          </span>
+        </span>
+      )}
+    </td>
+  )
+}
+
+function getFiledWord(word: SumerianWord): string {
+  return getEpsd2FiledWord(
+    word.sources.epsd2?.headword ?? '',
+    word.citationForm,
+  )
+}
+
+function SignSpellings({
   word,
+  kind,
 }: {
   word: SumerianWord
+  kind: SignedRenderingKind
 }): JSX.Element {
+  const filedWord = getFiledWord(word)
   return (
-    <>
-      <div className="SumerianDictionary__signs">
-        {word.signs.map((sign, index) => (
-          <SignCard key={index} sign={sign} />
+    <table className="SumerianDictionary__forms SumerianDictionary__sign-spellings">
+      <thead>
+        <tr>
+          <th>Spelling</th>
+          <th>Signs, in order</th>
+        </tr>
+      </thead>
+      <tbody>
+        {getSignedRenderings(word.renderings, kind).map((rendering, index) => (
+          <tr key={index}>
+            <SpellingCell rendering={rendering} filedWord={filedWord} />
+            <td>
+              <SumerianSignSequence positions={rendering.signs} />
+            </td>
+          </tr>
         ))}
-      </div>
-      <SectionNote>
-        Each sign as eBL&apos;s sign list identifies the reading — the Oracc
-        Global Sign List (OGSL) only where eBL does not carry it — with the stem
-        spellings — Attinger&apos;s headword, ePSD2&apos;s bases — that write
-        the word with it. A consonant Attinger writes for the word&apos;s
-        ending, and an unread{' '}
-        <span className="SumerianDictionary__translit">x</span>, are not signs
-        and are not listed.
-      </SectionNote>
-    </>
+      </tbody>
+    </table>
+  )
+}
+
+export function KeySigns({ word }: { word: SumerianWord }): JSX.Element {
+  return <SignSpellings word={word} kind="key" />
+}
+
+export function VariantSigns({ word }: { word: SumerianWord }): JSX.Element {
+  return <SignSpellings word={word} kind="variant" />
+}
+
+export function BaseSigns({ word }: { word: SumerianWord }): JSX.Element {
+  return <SignSpellings word={word} kind="base" />
+}
+
+export function SignsNote({ word }: { word: SumerianWord }): JSX.Element {
+  const hasDoubtfulBase = getSignedRenderings(word.renderings, 'base').some(
+    (rendering) => rendering.doubtful,
+  )
+  return (
+    <SectionNote>
+      Each spelling of the word, with the signs it is written with, in the order
+      they are written; each sign as eBL&apos;s sign list identifies the reading
+      (OGSL only where eBL does not carry it, and then labelled OGSL), and links
+      to it; where eBL gives a sign no character, its MesZL number, or else its
+      LAK number, stands in its place. A consonant Attinger writes for the
+      word&apos;s ending is grammar, not a sign, and is shown dashed.{' '}
+      <b>A gloss</b> — signs written small beside the word to say how it is
+      pronounced,{' '}
+      <span className="SumerianDictionary__translit">{'{+zi-ku-um}'}</span> in
+      Oracc&apos;s notation, raised in Attinger&apos;s print — is shown as its
+      signs, bracketed and marked <i>gloss</i>, where the tablet writes them.
+      Where Attinger brackets part of a sign —{' '}
+      <span className="SumerianDictionary__translit">(m)e</span>,{' '}
+      <span className="SumerianDictionary__translit">e(n)</span> — the tablet
+      writes the whole sign, and the bracketed sound, shown faint, belongs to
+      the word before or after; his printed form stays beside the spelling.
+      {hasDoubtfulBase && (
+        <>
+          {' '}
+          <span className="SumerianDictionary__doubtful">
+            A spelling marked <sup>?</sup>
+          </span>{' '}
+          is one ePSD2 files under this word that a review found cannot write
+          it; it is kept as ePSD2 has it.
+        </>
+      )}
+    </SectionNote>
   )
 }

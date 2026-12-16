@@ -1,9 +1,5 @@
 import _ from 'lodash'
-import {
-  Epsd2Form,
-  SignEntry,
-  SumerianSource,
-} from 'sumerian-dictionary/domain/SumerianWordParts'
+import { Epsd2Form } from 'sumerian-dictionary/domain/SumerianWordParts'
 
 export interface CitationFormPiece {
   readonly text: string
@@ -37,26 +33,6 @@ export function sortEpsd2FormsByCount(
   forms: readonly Epsd2Form[],
 ): readonly Epsd2Form[] {
   return _.orderBy(forms, (form) => form.count, 'desc')
-}
-
-export function getUniquePeriods(
-  periods: readonly string[],
-): readonly string[] {
-  return _.uniq(periods)
-}
-
-export function getSignSpellings(
-  sign: SignEntry,
-  source: SumerianSource,
-): string {
-  return sign.sources
-    .filter((cited) => cited.source === source)
-    .map((cited) => cited.spelling)
-    .join(', ')
-}
-
-export function hasEblSignPage(sign: SignEntry): boolean {
-  return sign.signList === 'ebl' && !sign.unresolved && sign.name !== ''
 }
 
 export function getEtcslUrl(etcsl: string): string {

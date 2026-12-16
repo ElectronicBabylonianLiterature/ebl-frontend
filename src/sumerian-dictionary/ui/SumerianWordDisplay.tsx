@@ -75,16 +75,7 @@ function AuthorizedSumerianWord({
           <EntrySection
             key={section.id}
             id={section.id}
-            heading={
-              <>
-                {section.heading}
-                {section.note && (
-                  <small className="SumerianDictionary__section-note">
-                    {section.note}
-                  </small>
-                )}
-              </>
-            }
+            heading={section.heading}
             open={openSections[section.id]}
             onToggle={toggleSection}
           >

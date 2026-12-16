@@ -22,8 +22,14 @@ const word = sumerianWordFactory.build({
   pos: 'N',
   attingerSenses: [{ meaning: 'roi', lang: 'fr', entryId: 'att-1' }],
   epsd2Senses: [{ num: '1.', meaning: 'king', lang: 'en' }],
-  epsd2Forms: [{ spelling: 'lugal', count: 3, percent: 100 }],
-  attestation: { count: 9, periods: ['Ur III', 'Old Babylonian', 'Ur III'] },
+  epsd2Forms: [{ spelling: 'lugal', count: 3, percent: 100, tags: [] }],
+  attestation: {
+    count: 9,
+    periods: [
+      { name: 'Ur III', epsd2: ['Ur III'], ebl: true },
+      { name: 'Early Dynastic', epsd2: ['Early Dynastic'], ebl: false },
+    ],
+  },
   sources: {
     attinger: {
       entryId: 'att-04420',
@@ -85,7 +91,7 @@ it('shows the sources with alignment, curation and de-duplicated periods', async
     'Attingerlugal, ES u₃-mu-un (att-04420)' +
       'ePSD2lugal[king]N (o0033341)' +
       'AlignmentAttinger and ePSD2 agree on the spelling and part of speech — decided by a curating scholar' +
-      'PeriodsUr III, Old Babylonian' +
+      'PeriodsUr III, Early Dynastic' +
       'Identifiero0033341',
   )
   expect(

@@ -3,7 +3,8 @@ import Chance from 'chance'
 import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
 import {
   Rendering,
-  SignEntry,
+  SignCandidate,
+  SignPosition,
   WordLink,
 } from 'sumerian-dictionary/domain/SumerianWordParts'
 import {
@@ -34,20 +35,28 @@ export const renderingFactory = Factory.define<Rendering>(() => ({
   printed: '',
   signLists: ['ebl'],
   knownWrongCharacters: [],
+  signs: [],
+  doubtful: false,
 }))
 
-export const signEntryFactory = Factory.define<SignEntry>(() => ({
-  reading: chance.word(),
+export const signCandidateFactory = Factory.define<SignCandidate>(() => ({
   name: chance.word().toUpperCase(),
   utf8: '𒈗',
-  ambiguous: false,
-  sources: [],
   signList: 'ebl',
   characterList: '',
   knownWrongCharacter: false,
-  determinative: false,
-  unresolved: false,
   formOf: [],
+  listNumber: null,
+}))
+
+export const signPositionFactory = Factory.define<SignPosition>(() => ({
+  reading: chance.word(),
+  kind: 'sign',
+  candidates: [signCandidateFactory.build()],
+  determinative: false,
+  optional: false,
+  gloss: false,
+  printed: '',
 }))
 
 export const sumerianWordFactory = Factory.define<SumerianWord>(() => {
@@ -72,7 +81,6 @@ export const sumerianWordFactory = Factory.define<SumerianWord>(() => {
     epsd2Senses: [],
     attingerForms: [],
     epsd2Forms: [],
-    signs: [],
     renderings: [],
     head: null,
     compounds: [],

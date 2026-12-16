@@ -1,70 +1,129 @@
 @use 'src/design-tokens' as *
 
-.SumerianDictionary__signs
-    display: flex
-    flex-wrap: wrap
-    gap: 0.75rem
+.SumerianDictionary__sign-spellings
+    td:first-child .SumerianDictionary__translit
+        font-size: 1.05rem
 
-.SumerianDictionary__sign
-    min-width: 7rem
-    padding: 0.6rem 0.9rem
-    text-align: center
-    color: $ebl-color-text-primary
-    border: 1px solid $ebl-color-border-light
-    border-radius: 0.5rem
-
-    &:hover
-        text-decoration: none
-
-.SumerianDictionary__sign:is(a):hover
-    border-color: $ebl-color-brand-primary
-    box-shadow: 0 1px 4px $ebl-color-black-alpha-05
-
-.SumerianDictionary__sign--unlinked
-    border-style: dashed
-
-.SumerianDictionary__sign-glyph
-    display: block
-    font-size: 2.2rem
-    line-height: 1.3
-
-.SumerianDictionary__sign-reading
-    display: block
-
-.SumerianDictionary__sign-name
+.SumerianDictionary__printed
     display: block
     font-size: 0.75rem
     color: $ebl-color-text-secondary
 
+.SumerianDictionary__doubtful
+    font-weight: 600
+    color: $ebl-color-text-warning
+    cursor: help
+    border-bottom: 1px dotted $ebl-color-text-warning
+
+    sup
+        margin-left: 0.05em
+        font-size: 0.65em
+
+.SumerianDictionary__sign-sequence
+    display: flex
+    flex-wrap: wrap
+    gap: 0.35rem
+    align-items: stretch
+
+.SumerianDictionary__chip
+    display: inline-flex
+    flex-direction: column
+    align-items: center
+    min-width: 3rem
+    padding: 0.15rem 0.45rem 0.25rem
+    text-align: center
+    color: $ebl-color-text-primary
+    border: 1px solid $ebl-color-border-light
+    text-decoration: none
+    border-radius: 0.4rem
+
+    &:hover
+        text-decoration: none
+
+.SumerianDictionary__chip:is(a):hover
+    border-color: $ebl-color-brand-primary
+
+.SumerianDictionary__chip-glyph
+    font-size: 1.4rem
+    line-height: 1.25
+
+.SumerianDictionary__chip-glyph--number
+    font-family: inherit
+    font-size: 0.72rem
+    white-space: nowrap
+    color: $ebl-color-text-secondary
+
+.SumerianDictionary__chip-reading
+    font-size: 0.95rem
+
+.SumerianDictionary__chip-name
+    font-size: 0.68rem
+    color: $ebl-color-text-secondary
+
+.SumerianDictionary__chip--not-a-sign
+    color: $ebl-color-text-secondary
+    background: $ebl-color-surface-subtle
+    border-style: dashed
+
+.SumerianDictionary__chip--optional
+    border-color: $ebl-color-text-secondary
+    border-style: dashed
+
+.SumerianDictionary__chip--gloss
+    min-width: 2.4rem
+    padding: 0.05rem 0.3rem 0.15rem
+    background: $ebl-color-surface-subtle
+
+    .SumerianDictionary__chip-glyph
+        font-size: 1.05rem
+
+    .SumerianDictionary__chip-reading
+        font-size: 0.82rem
+
+.SumerianDictionary__chip-alternatives
+    display: inline-flex
+    gap: 0.15rem
+    padding: 0 0.15rem
+    border-right: 2px solid $ebl-color-border-default
+    border-left: 2px solid $ebl-color-border-default
+    border-radius: 0.4rem
+
+.SumerianDictionary__sandhi
+    opacity: 0.45
+
+.SumerianDictionary__gloss
+    display: inline-flex
+    flex-direction: column
+    align-self: flex-start
+    align-items: stretch
+    padding: 0 0.2rem 0.15rem
+    border-top: 2px solid $ebl-color-text-secondary
+    border-radius: 0.3rem 0.3rem 0 0
+
+.SumerianDictionary__gloss-label
+    font-size: 0.66rem
+    letter-spacing: 0.03em
+    text-align: center
+    color: $ebl-color-text-secondary
+
+.SumerianDictionary__gloss-signs
+    display: flex
+    gap: 0.25rem
+
+.SumerianDictionary__gloss-spelling
+    font-size: 0.72em
+
 .SumerianDictionary__sign-list
     display: inline-block
-    margin-top: 0.2rem
+    margin-top: 0.15rem
     padding: 0 0.35rem
     font-size: 0.65rem
     color: $ebl-color-text-secondary
     border: 1px solid $ebl-color-border-light
     border-radius: 0.25rem
 
-.SumerianDictionary__sign-detail
-    display: block
-    font-size: 0.7rem
-    font-style: italic
-    color: $ebl-color-text-secondary
-
 .SumerianDictionary__sign-warning
     display: block
     font-size: 0.7rem
     font-weight: 600
     color: $ebl-color-text-warning
-
-.SumerianDictionary__sign-source
-    display: block
-    max-width: 12rem
-    margin-top: 0.3rem
-    font-size: 0.7rem
-    overflow-wrap: anywhere
-    color: $ebl-color-text-secondary
-
-    b
-        font-weight: 600
-        color: $ebl-color-text-primary

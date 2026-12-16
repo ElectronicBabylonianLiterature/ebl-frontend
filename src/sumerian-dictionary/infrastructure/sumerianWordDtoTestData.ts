@@ -5,6 +5,29 @@ import {
 
 const link = { id: 'o0029228', citationForm: 'gub' }
 
+const sarPosition = {
+  reading: 'sar',
+  kind: 'sign',
+  candidates: [{ name: 'SAR', utf8: '𒊬', signList: 'ebl' }],
+} as const
+
+const fullSarPosition = {
+  ...sarPosition,
+  candidates: [
+    {
+      ...sarPosition.candidates[0],
+      characterList: 'ogsl',
+      knownWrongCharacter: true,
+      formOf: ['NU₁₁'],
+      listNumber: { list: 'MZL', number: '757' },
+    },
+  ],
+  determinative: true,
+  optional: true,
+  gloss: true,
+  printed: '(s)ar',
+} as const
+
 export const minimalWordDto: SumerianWordDto = {
   _id: 'sux-006390',
   citationForm: '{ĝeš}sar',
@@ -24,20 +47,25 @@ export const minimalWordDto: SumerianWordDto = {
   attingerForms: [
     { spelling: 'sar', nonStandard: true, attestations: 'ELA 12' },
   ],
-  epsd2Forms: [],
-  signs: [
+  epsd2Forms: [
+    { spelling: 'sar', count: 2, percent: 50 },
     {
-      reading: 'sar',
-      name: 'SAR',
-      utf8: '𒊬',
-      ambiguous: false,
-      sources: [{ source: 'attinger', spelling: 'sar' }],
+      spelling: 'sar-ra',
+      count: 2,
+      percent: 50,
+      tags: [{ form: 'sar-ra\\eL', count: 2, codes: [{ code: 'eL' }] }],
     },
   ],
   attingerKeyRenderings: [
-    { spelling: 'sar', cuneiform: ['𒊬'], complete: true },
+    {
+      spelling: 'sar',
+      cuneiform: ['𒊬'],
+      complete: true,
+      signs: [sarPosition],
+    },
   ],
   attingerVariantRenderings: [],
+  epsd2BaseRenderings: [],
   epsd2FormRenderings: [],
   head: null,
   compounds: [],
@@ -78,15 +106,18 @@ export const fullWordDto: SumerianWordDto = {
   atf: '{ŋeš}sar',
   truncated: true,
   head: { ...link, homonym: 'I', guideWord: 'stand' },
-  signs: [
+  epsd2Forms: [
     {
-      ...minimalWordDto.signs[0],
-      signList: 'ogsl',
-      characterList: 'ogsl',
-      knownWrongCharacter: true,
-      determinative: true,
-      unresolved: true,
-      formOf: ['NU₁₁'],
+      spelling: 'sar',
+      count: 2,
+      percent: 100,
+      tags: [
+        {
+          form: 'sar\\abs',
+          count: 2,
+          codes: [{ code: 'abs', meaning: 'absolutive', label: 'absolutive' }],
+        },
+      ],
     },
   ],
   attingerKeyRenderings: [
@@ -95,12 +126,22 @@ export const fullWordDto: SumerianWordDto = {
       unrendered: [{ token: 'n', reason: 'noCharacter' }],
       signLists: ['ebl'],
       knownWrongCharacters: ['𒊬'],
+      signs: [fullSarPosition],
     },
   ],
   attingerVariantRenderings: [
     {
       ...minimalWordDto.attingerKeyRenderings[0],
       printed: '˹sar˺',
+    },
+  ],
+  epsd2BaseRenderings: [
+    {
+      spelling: 'a₂ %sux:sar',
+      cuneiform: ['𒀉𒊬'],
+      complete: true,
+      signs: [sarPosition],
+      doubtful: true,
     },
   ],
   epsd2FormRenderings: [{ spelling: 'sar₂', cuneiform: [''], complete: false }],
@@ -120,7 +161,10 @@ export const fullWordDto: SumerianWordDto = {
   citations: [
     { work: 'ELA', passage: '12', etcsl: '1.8.2.3', compositionId: 'c-1' },
   ],
-  attestation: { count: 12, periods: ['Ur III'] },
+  attestation: {
+    count: 12,
+    periods: [{ name: 'Ur III', epsd2: ['Ur III'], ebl: true }],
+  },
   sources: {
     attinger: {
       entryId: 'att-1',

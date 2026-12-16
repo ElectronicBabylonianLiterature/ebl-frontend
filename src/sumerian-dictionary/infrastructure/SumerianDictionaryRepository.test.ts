@@ -33,15 +33,9 @@ describe('find', () => {
       atf: '',
       truncated: false,
       head: null,
-      signs: [
-        {
-          signList: '',
-          characterList: '',
-          knownWrongCharacter: false,
-          determinative: false,
-          unresolved: false,
-          formOf: [],
-        },
+      epsd2Forms: [
+        { tags: [] },
+        { tags: [{ codes: [{ code: 'eL', meaning: '', label: '' }] }] },
       ],
       renderings: [
         {
@@ -51,6 +45,23 @@ describe('find', () => {
           printed: '',
           signLists: [],
           knownWrongCharacters: [],
+          doubtful: false,
+          signs: [
+            {
+              determinative: false,
+              optional: false,
+              gloss: false,
+              printed: '',
+              candidates: [
+                {
+                  characterList: '',
+                  knownWrongCharacter: false,
+                  formOf: [],
+                  listNumber: null,
+                },
+              ],
+            },
+          ],
         },
       ],
       crossReferences: [
@@ -77,9 +88,27 @@ describe('find', () => {
       _id,
       attingerKeyRenderings,
       attingerVariantRenderings,
+      epsd2BaseRenderings,
       epsd2FormRenderings,
       ...rest
     } = fullWordDto
+    const minimalPosition = minimalWordDto.attingerKeyRenderings[0].signs[0]
+    const filledPosition = {
+      ...minimalPosition,
+      candidates: [
+        {
+          ...minimalPosition.candidates[0],
+          characterList: '',
+          knownWrongCharacter: false,
+          formOf: [],
+          listNumber: null,
+        },
+      ],
+      determinative: false,
+      optional: false,
+      gloss: false,
+      printed: '',
+    }
     expect(await repository.find(_id)).toEqual({
       ...rest,
       id: _id,
@@ -89,6 +118,7 @@ describe('find', () => {
           source: 'attinger',
           kind: 'key',
           printed: '',
+          doubtful: false,
         },
         {
           ...attingerVariantRenderings[0],
@@ -97,6 +127,18 @@ describe('find', () => {
           unrendered: [],
           signLists: [],
           knownWrongCharacters: [],
+          signs: [filledPosition],
+          doubtful: false,
+        },
+        {
+          ...epsd2BaseRenderings[0],
+          source: 'epsd2',
+          kind: 'base',
+          unrendered: [],
+          printed: '',
+          signLists: [],
+          knownWrongCharacters: [],
+          signs: [filledPosition],
         },
         {
           ...epsd2FormRenderings[0],
@@ -106,6 +148,8 @@ describe('find', () => {
           printed: '',
           signLists: [],
           knownWrongCharacters: [],
+          signs: [],
+          doubtful: false,
         },
       ],
     })

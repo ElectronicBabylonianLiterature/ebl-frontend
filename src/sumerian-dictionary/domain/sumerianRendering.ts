@@ -31,6 +31,7 @@ function rendersSpelling(
 ): boolean {
   return (
     rendering.source === source &&
+    rendering.kind !== 'base' &&
     renderingSpellings(rendering).includes(spelling.trim())
   )
 }

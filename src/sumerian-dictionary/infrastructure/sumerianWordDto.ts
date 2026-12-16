@@ -5,36 +5,21 @@ import {
   Citation,
   CrossReference,
   Match,
-  Rendering,
-  RenderingKind,
-  SignEntry,
-  SumerianSource,
   WordLink,
 } from 'sumerian-dictionary/domain/SumerianWordParts'
+import {
+  AttingerVariantRenderingDto,
+  Epsd2BaseRenderingDto,
+  Epsd2FormDto,
+  RenderingDto,
+  SignedRenderingDto,
+  toEpsd2Form,
+  toRenderings,
+  WithOptional,
+} from 'sumerian-dictionary/infrastructure/sumerianRenderingDto'
 import { SumerianWordSummary } from 'sumerian-dictionary/domain/SumerianWordSummary'
 
-type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
-
 export type WordLinkDto = WithOptional<WordLink, 'homonym' | 'guideWord'>
-
-type SignEntryDto = WithOptional<
-  SignEntry,
-  | 'signList'
-  | 'characterList'
-  | 'knownWrongCharacter'
-  | 'determinative'
-  | 'unresolved'
-  | 'formOf'
->
-
-type RenderingDto = WithOptional<
-  Omit<Rendering, 'source' | 'kind' | 'printed'>,
-  'unrendered' | 'signLists' | 'knownWrongCharacters'
->
-
-type AttingerVariantRenderingDto = RenderingDto & {
-  readonly printed?: string
-}
 
 type CrossReferenceDto = Omit<
   WithOptional<CrossReference, 'ambiguous'>,
@@ -52,7 +37,7 @@ type MatchDto = WithOptional<
 export type SumerianWordDto = Omit<
   WithOptional<SumerianWord, 'atf' | 'truncated'>,
   | 'id'
-  | 'signs'
+  | 'epsd2Forms'
   | 'renderings'
   | 'head'
   | 'compounds'
@@ -66,9 +51,10 @@ export type SumerianWordDto = Omit<
   | 'match'
 > & {
   readonly _id: string
-  readonly signs: readonly SignEntryDto[]
-  readonly attingerKeyRenderings: readonly RenderingDto[]
+  readonly epsd2Forms: readonly Epsd2FormDto[]
+  readonly attingerKeyRenderings: readonly SignedRenderingDto[]
   readonly attingerVariantRenderings: readonly AttingerVariantRenderingDto[]
+  readonly epsd2BaseRenderings: readonly Epsd2BaseRenderingDto[]
   readonly epsd2FormRenderings: readonly RenderingDto[]
   readonly head: WordLinkDto | null
   readonly compounds: readonly WordLinkDto[]
@@ -102,34 +88,6 @@ export function toWordLink(dto: WordLinkDto): WordLink {
   }
 }
 
-function toSignEntry(dto: SignEntryDto): SignEntry {
-  return {
-    ...dto,
-    signList: dto.signList ?? '',
-    characterList: dto.characterList ?? '',
-    knownWrongCharacter: dto.knownWrongCharacter ?? false,
-    determinative: dto.determinative ?? false,
-    unresolved: dto.unresolved ?? false,
-    formOf: dto.formOf ?? [],
-  }
-}
-
-function toRenderings(
-  dtos: readonly AttingerVariantRenderingDto[],
-  source: SumerianSource,
-  kind: RenderingKind,
-): readonly Rendering[] {
-  return dtos.map((dto) => ({
-    ...dto,
-    source,
-    kind,
-    unrendered: dto.unrendered ?? [],
-    printed: dto.printed ?? '',
-    signLists: dto.signLists ?? [],
-    knownWrongCharacters: dto.knownWrongCharacters ?? [],
-  }))
-}
-
 function toCrossReference(dto: CrossReferenceDto): CrossReference {
   return {
     ...dto,
@@ -153,6 +111,7 @@ export function toSumerianWord({
   _id,
   attingerKeyRenderings,
   attingerVariantRenderings,
+  epsd2BaseRenderings,
   epsd2FormRenderings,
   ...dto
 }: SumerianWordDto): SumerianWord {
@@ -161,10 +120,11 @@ export function toSumerianWord({
     id: _id,
     atf: dto.atf ?? '',
     truncated: dto.truncated ?? false,
-    signs: dto.signs.map(toSignEntry),
+    epsd2Forms: dto.epsd2Forms.map(toEpsd2Form),
     renderings: [
       ...toRenderings(attingerKeyRenderings, 'attinger', 'key'),
       ...toRenderings(attingerVariantRenderings, 'attinger', 'variant'),
+      ...toRenderings(epsd2BaseRenderings, 'epsd2', 'base'),
       ...toRenderings(epsd2FormRenderings, 'epsd2', 'form'),
     ],
     head: dto.head ? toWordLink(dto.head) : null,
