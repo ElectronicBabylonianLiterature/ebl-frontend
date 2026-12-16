@@ -56,6 +56,10 @@ export class FragmentServiceBase {
     return this.refresh(this.fragmentRepository.updateGenres(number, genres))
   }
 
+  reloadFragment(number: string, signal?: AbortSignal): Promise<Fragment> {
+    return this.refresh(this.fragmentRepository.findFresh(number, signal))
+  }
+
   updateScript(number: string, script: Script): Promise<Fragment> {
     return this.refresh(this.fragmentRepository.updateScript(number, script))
   }
@@ -96,10 +100,26 @@ export class FragmentServiceBase {
   updateLemmaAnnotation(
     number: string,
     annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
   ): Promise<Fragment> {
+    if (!onPersisted) {
+      return this.refresh(
+        this.fragmentRepository.updateLemmaAnnotation(number, annotations),
+      )
+    }
+    let acknowledged = false
     return this.refresh(
-      this.fragmentRepository.updateLemmaAnnotation(number, annotations),
-    )
+      this.fragmentRepository.updateLemmaAnnotation(number, annotations, () => {
+        acknowledged = true
+        onPersisted()
+      }),
+    ).catch((error: Error) => {
+      if (acknowledged) {
+        this.cache.clearFragments(number)
+        this.cache.clearQueryResults()
+      }
+      throw error
+    })
   }
 
   updateReferences(

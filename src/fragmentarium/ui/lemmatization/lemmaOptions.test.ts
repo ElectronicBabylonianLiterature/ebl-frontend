@@ -32,3 +32,9 @@ it('passes no lemmas to the callback when the search fails', async () => {
 
   await expect(loadOptions('AKKADIAN')).resolves.toEqual([])
 })
+
+it('keeps an unresolved lemma ID when clearing its suggestion status', () => {
+  const option = new LemmaOption('unresolved I', true).unsetSuggestion()
+  expect(option.value).toBe('unresolved I')
+  expect(option.isSuggestion).toBe(false)
+})
