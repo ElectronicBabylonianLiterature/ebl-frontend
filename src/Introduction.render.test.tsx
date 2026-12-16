@@ -12,7 +12,7 @@ jest.mock('fragmentarium/ui/front-page/LatestTransliterations', () => ({
   default: () => <div>Latest transliterations</div>,
 }))
 
-jest.mock('about/ui/news', () => ({
+jest.mock('about/ui/newsletters', () => ({
   newsletters: [
     {
       number: 3,

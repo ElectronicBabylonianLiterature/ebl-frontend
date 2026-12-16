@@ -98,8 +98,6 @@ Run commands in the development container or a POSIX shell.
 
 Coverage thresholds live in `config/jest-coverage.cjs`. CI uploads `coverage/lcov.info` on qualifying branches and treats forced worker shutdown as a failure. Use `yarn test:diag:handles` to investigate. The CI build step runs `yarn build:ci-stable` after separate lint and type-check steps.
 
-The CI build uses Vite's manifest to check the gzipped JavaScript for the initial page and the Library, Corpus and Tools route groups. Each budget includes the entry script and all static imports, counting shared files once. Dynamic imports such as PDF generation are excluded until requested. Run `yarn build:ci-stable` locally to see the totals. If a budget needs to change, include the measured impact and reason in the PR.
-
 ## Secret scanning
 
 This repository blocks commits that introduce detected secrets.

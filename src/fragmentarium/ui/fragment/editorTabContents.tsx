@@ -1,7 +1,6 @@
 import React from 'react'
 
 import References from 'fragmentarium/ui/fragment/References'
-import Edition from 'fragmentarium/ui/edition/Edition'
 import Display from 'fragmentarium/ui/display/Display'
 import serializeReference from 'bibliography/application/serializeReference'
 
@@ -26,6 +25,8 @@ import {
   AnnotationSaveResult,
   UpdateNamedEntityAnnotations,
 } from 'fragmentarium/ui/text-annotation/annotationSave'
+
+const Edition = React.lazy(() => import('fragmentarium/ui/edition/Edition'))
 
 export type TabsProps = {
   fragment: Fragment

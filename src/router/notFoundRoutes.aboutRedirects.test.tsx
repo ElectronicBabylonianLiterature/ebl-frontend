@@ -2,7 +2,7 @@ import React from 'react'
 import { expectRedirectToTarget } from 'router/notFoundRoutes.testSupport'
 import { getServices } from 'test-support/AppDriver'
 import AboutRoutes from 'router/aboutRoutes'
-import { newsletters } from 'about/ui/news'
+import { newsletters } from 'about/ui/newsletters'
 
 jest.mock('router/head', () => ({
   __esModule: true,

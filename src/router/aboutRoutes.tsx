@@ -1,11 +1,13 @@
 import React, { ReactNode } from 'react'
 import { Redirect, Route } from 'router/compat'
-import About, { tabIds } from 'about/ui/about'
+import { tabIds } from 'about/ui/tabIds'
 import { CachedMarkupService } from 'markup/application/MarkupService'
 import { sitemapDefaults } from 'router/sitemapConfig'
 import { HeadTagsService } from 'router/head'
 import NotFoundPage from 'NotFoundPage'
-import { newsletters } from 'about/ui/news'
+import { newsletters } from 'about/ui/newsletters'
+
+const About = React.lazy(() => import('about/ui/about'))
 
 export default function AboutRoutes({
   sitemap,

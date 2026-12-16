@@ -3,10 +3,10 @@ const { basename, join } = require('node:path')
 const { gzipSync } = require('node:zlib')
 
 const budgets = {
-  'index.html': 850000,
-  fragmentariumRoutes: 1400000,
-  corpusRoutes: 920000,
-  toolsRoutes: 920000,
+  'index.html': 600000,
+  fragmentariumRoutes: 940000,
+  corpusRoutes: 810000,
+  toolsRoutes: 875000,
 }
 
 function routeKey(manifest, route) {

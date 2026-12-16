@@ -4,8 +4,8 @@ import { saveAs } from 'file-saver'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import type { Document } from 'docx'
-import $ from 'jquery'
 import usePromiseEffect from 'common/hooks/usePromiseEffect'
+import { createAbortError } from 'common/utils/abortError'
 import { applyWhenNotAborted } from 'common/utils/applyWhenCurrent'
 import { FragmentWordExportContext } from 'fragmentarium/ui/fragment/Download'
 import { CorpusWordExportContext } from 'corpus/ui/Download'
@@ -30,13 +30,20 @@ export default function WordDownloadButton({
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault()
 
-    const jQueryRef = $('#jQueryContainer')
     setIsLoading(true)
     setError(null)
 
     runDownload((signal) =>
       applyWhenNotAborted(
-        () => getWordDoc.call(context, jQueryRef).then(packWordDoc),
+        async () => {
+          const [{ default: $ }, { Packer }] = await Promise.all([
+            import('jquery'),
+            import('docx'),
+          ])
+          if (signal.aborted) throw createAbortError(signal)
+          const doc = await getWordDoc.call(context, $('#jQueryContainer'))
+          return Packer.toBlob(doc)
+        },
         signal,
         {
           onSuccess: (blob) => {
@@ -61,9 +68,4 @@ export default function WordDownloadButton({
       <div id="jQueryContainer" style={{ display: 'none' }}></div>
     </>
   )
-}
-
-async function packWordDoc(doc: Document): Promise<Blob> {
-  const { Packer } = await import('docx')
-  return Packer.toBlob(doc)
 }

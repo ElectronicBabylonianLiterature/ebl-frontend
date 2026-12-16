@@ -4,65 +4,13 @@ import { Container } from 'react-bootstrap'
 import NewsletterTimeline from 'about/ui/NewsletterTimeline'
 import { useHistory } from 'router/compat'
 import 'about/ui/news.sass'
-import newsletter22 from 'about/ui/newsletter/022.md'
-import newsletter21 from 'about/ui/newsletter/021.md'
-import newsletter20 from 'about/ui/newsletter/020.md'
-import newsletter19 from 'about/ui/newsletter/019.md'
-import newsletter18 from 'about/ui/newsletter/018.md'
-import newsletter17 from 'about/ui/newsletter/017.md'
-import newsletter16 from 'about/ui/newsletter/016.md'
-import newsletter15 from 'about/ui/newsletter/015.md'
-import newsletter14 from 'about/ui/newsletter/014.md'
-import newsletter13 from 'about/ui/newsletter/013.md'
-import newsletter12 from 'about/ui/newsletter/012.md'
-import newsletter11 from 'about/ui/newsletter/011.md'
-import newsletter10 from 'about/ui/newsletter/010.md'
-import newsletter9 from 'about/ui/newsletter/009.md'
-import newsletter8 from 'about/ui/newsletter/008.md'
-import newsletter7 from 'about/ui/newsletter/007.md'
-import newsletter6 from 'about/ui/newsletter/006.md'
-import newsletter5 from 'about/ui/newsletter/005.md'
-import newsletter4 from 'about/ui/newsletter/004.md'
-import newsletter3 from 'about/ui/newsletter/003.md'
-import newsletter2 from 'about/ui/newsletter/002.md'
-import newsletter1 from 'about/ui/newsletter/001.md'
+import { newsletters, Newsletter } from 'about/ui/newsletters'
 
 const markdownComponents: React.ComponentProps<
   typeof ReactMarkdown
 >['components'] = {
   h1: 'h2',
 }
-
-interface Newsletter {
-  readonly content: string
-  readonly date: Date
-  readonly number: number
-}
-
-export const newsletters: readonly Newsletter[] = [
-  { content: newsletter22, date: new Date('05/28/2026'), number: 22 },
-  { content: newsletter21, date: new Date('02/10/2026'), number: 21 },
-  { content: newsletter20, date: new Date('09/10/2025'), number: 20 },
-  { content: newsletter19, date: new Date('04/04/2025'), number: 19 },
-  { content: newsletter18, date: new Date('01/08/2025'), number: 18 },
-  { content: newsletter17, date: new Date('08/07/2024'), number: 17 },
-  { content: newsletter16, date: new Date('05/14/2024'), number: 16 },
-  { content: newsletter15, date: new Date('02/04/2024'), number: 15 },
-  { content: newsletter14, date: new Date('11/06/2023'), number: 14 },
-  { content: newsletter13, date: new Date('06/21/2023'), number: 13 },
-  { content: newsletter12, date: new Date('02/23/2023'), number: 12 },
-  { content: newsletter11, date: new Date('10/28/2022'), number: 11 },
-  { content: newsletter10, date: new Date('10/10/2022'), number: 10 },
-  { content: newsletter9, date: new Date('07/25/2022'), number: 9 },
-  { content: newsletter8, date: new Date('06/09/2022'), number: 8 },
-  { content: newsletter7, date: new Date('03/01/2022'), number: 7 },
-  { content: newsletter6, date: new Date('10/14/2021'), number: 6 },
-  { content: newsletter5, date: new Date('07/09/2021'), number: 5 },
-  { content: newsletter4, date: new Date('06/08/2021'), number: 4 },
-  { content: newsletter3, date: new Date('04/07/2021'), number: 3 },
-  { content: newsletter2, date: new Date('02/05/2021'), number: 2 },
-  { content: newsletter1, date: new Date('09/28/2020'), number: 1 },
-]
 
 const message = `**Get the most out of eBL!**  
 We will be hosting regular Zoom sessions to showcase its features and tools. 

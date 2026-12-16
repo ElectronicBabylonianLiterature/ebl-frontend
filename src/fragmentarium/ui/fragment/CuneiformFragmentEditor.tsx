@@ -5,6 +5,7 @@ import _ from 'lodash'
 import SessionContext from 'auth/SessionContext'
 
 import 'fragmentarium/ui/fragment/CuneiformFragment.sass'
+import Spinner from 'common/ui/Spinner'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import { Session } from 'auth/Session'
 import { realiaIcon } from 'realia/ui/realiaIcon'
@@ -24,7 +25,9 @@ const ContentSection = ({
   children,
 }: PropsWithChildren<unknown>): JSX.Element => (
   <section className="CuneiformFragment__content">
-    <ErrorBoundary>{children}</ErrorBoundary>
+    <ErrorBoundary>
+      <React.Suspense fallback={<Spinner />}>{children}</React.Suspense>
+    </ErrorBoundary>
   </section>
 )
 

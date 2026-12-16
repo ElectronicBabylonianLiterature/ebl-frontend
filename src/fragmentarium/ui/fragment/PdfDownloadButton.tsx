@@ -4,7 +4,6 @@ import WordService from 'dictionary/application/WordService'
 import { Dropdown } from 'react-bootstrap'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
-import $ from 'jquery'
 import usePromiseEffect from 'common/hooks/usePromiseEffect'
 import { createAbortError } from 'common/utils/abortError'
 import { applyWhenNotAborted } from 'common/utils/applyWhenCurrent'
@@ -25,17 +24,18 @@ export default function PdfDownloadButton({
   const [runDownload] = usePromiseEffect()
 
   const handleClick = (event) => {
-    const jQueryRef = $('#jQueryContainer')
     setIsLoading(true)
     setError(null)
 
     runDownload((signal) =>
       applyWhenNotAborted(
         async () => {
-          const { pdfExport } =
-            await import('fragmentarium/ui/fragment/PdfExport')
+          const [{ pdfExport }, { default: $ }] = await Promise.all([
+            import('fragmentarium/ui/fragment/PdfExport'),
+            import('jquery'),
+          ])
           if (signal.aborted) throw createAbortError(signal)
-          return pdfExport(fragment, wordService, jQueryRef)
+          return pdfExport(fragment, wordService, $('#jQueryContainer'))
         },
         signal,
         {

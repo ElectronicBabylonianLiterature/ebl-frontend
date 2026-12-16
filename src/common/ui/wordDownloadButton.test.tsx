@@ -51,6 +51,22 @@ it('Saves the generated document', async () => {
   expect(saveAs).toHaveBeenCalledTimes(1)
 })
 
+it('skips generation when unmounted while loading Word dependencies', async () => {
+  const { unmount } = render(
+    <WordDownloadButton
+      context={new contextMocked()}
+      baseFileName={'filename'}
+      getWordDoc={getWordDoc}
+    >
+      {children}
+    </WordDownloadButton>,
+  )
+  fireEvent.click(screen.getByRole('button'))
+  unmount()
+  await Promise.all([import('jquery'), import('docx')])
+  expect(getWordDoc).not.toHaveBeenCalled()
+})
+
 it('Does not save the document when the component unmounts first', async () => {
   let resolveDoc: (doc: Document) => void = () => undefined
   getWordDoc.mockImplementationOnce(
@@ -69,9 +85,9 @@ it('Does not save the document when the component unmounts first', async () => {
     </WordDownloadButton>,
   )
   fireEvent.click(screen.getByRole('button'))
+  await waitFor(() => expect(getWordDoc).toHaveBeenCalled())
   unmount()
   resolveDoc(new Document())
-  await waitFor(() => expect(getWordDoc).toHaveBeenCalled())
 
   expect(saveAs).not.toHaveBeenCalled()
 })
@@ -92,6 +108,7 @@ it('Ignores a generation failure after the component unmounts', async () => {
     </WordDownloadButton>,
   )
   fireEvent.click(screen.getByRole('button'))
+  await waitFor(() => expect(getWordDoc).toHaveBeenCalled())
   unmount()
   rejectDoc(new Error('Generation failed'))
 

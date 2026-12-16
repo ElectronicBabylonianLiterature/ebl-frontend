@@ -2,7 +2,7 @@ import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router-dom'
 import { Container } from 'react-bootstrap'
-import { newsletters } from 'about/ui/news'
+import { newsletters } from 'about/ui/newsletters'
 
 const NEWSLETTER_FRONTMATTER_LINES = 4
 const NEWSLETTER_PREVIEW_LINES = 3
