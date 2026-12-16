@@ -38,7 +38,15 @@ export interface OriginalMediaRepresentation {
   readonly height?: number
 }
 
+export interface MediaTileSet {
+  readonly width: number
+  readonly height: number
+  readonly tileSize: number
+  readonly maxDivisor: number
+}
+
 export interface MediaRepresentations {
+  readonly tiles?: MediaTileSet
   readonly original: OriginalMediaRepresentation
   readonly display?: RasterMediaRepresentation
   readonly thumbnails: Readonly<

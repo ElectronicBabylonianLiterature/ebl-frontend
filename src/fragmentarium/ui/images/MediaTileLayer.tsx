@@ -1,0 +1,175 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { useTransformContext } from 'react-zoom-pan-pinch'
+import useObjectUrl from 'common/hooks/useObjectUrl'
+import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
+import type { MediaTileSet } from 'fragmentarium/domain/media'
+
+interface Props {
+  tiles: MediaTileSet
+  previewWidth: number
+  fragmentNumber: string
+  mediaId: string
+  binaryLoader: MediaBinaryLoader
+  onError: () => void
+}
+
+interface Tile {
+  x: number
+  y: number
+  divisor: number
+  style: React.CSSProperties
+}
+
+type Bounds = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
+
+export function visibleTiles(
+  tiles: MediaTileSet,
+  previewWidth: number,
+  image: Bounds,
+  viewport: Bounds,
+  density: number,
+): Tile[] {
+  const { width, height, tileSize, maxDivisor } = tiles
+  if (!image.width || !image.height || image.width * density <= previewWidth)
+    return []
+  let divisor = 1
+  while (divisor < maxDivisor && image.width * density * divisor * 2 <= width)
+    divisor *= 2
+  // Bound simultaneous decoded pixels even on very large monitors.
+  const columns =
+    Math.ceil((viewport.width * width) / (image.width * tileSize * divisor)) + 1
+  const rows =
+    Math.ceil(
+      (viewport.height * height) / (image.height * tileSize * divisor),
+    ) + 1
+  if (columns * rows > 96) return []
+  const step = tileSize * divisor
+  const left = ((viewport.left - image.left) / image.width) * width
+  const top = ((viewport.top - image.top) / image.height) * height
+  const right = Math.min(width, left + (viewport.width / image.width) * width)
+  const bottom = Math.min(
+    height,
+    top + (viewport.height / image.height) * height,
+  )
+  const result: Tile[] = []
+  for (let y = Math.max(0, Math.floor(top / step)); y * step < bottom; y++) {
+    for (let x = Math.max(0, Math.floor(left / step)); x * step < right; x++) {
+      result.push({
+        x,
+        y,
+        divisor,
+        style: {
+          left: x * step,
+          top: y * step,
+          width: Math.min(step, width - x * step),
+          height: Math.min(step, height - y * step),
+        },
+      })
+    }
+  }
+  return result
+}
+
+function DetailTile({
+  tile,
+  source,
+}: {
+  tile: Tile
+  source: Props
+}): JSX.Element | null {
+  const { binaryLoader, fragmentNumber, mediaId, onError } = source
+  const { divisor, x, y } = tile
+  const [blob, setBlob] = useState<Blob>()
+  const url = useObjectUrl(blob)
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    binaryLoader
+      .fetch(
+        { fragmentNumber, mediaId, representation: { divisor, x, y } },
+        signal,
+      )
+      .then(
+        (data) => {
+          if (!signal.aborted) setBlob(data)
+        },
+        () => {
+          if (!signal.aborted) onError()
+        },
+      )
+    return () => controller.abort()
+  }, [binaryLoader, fragmentNumber, mediaId, divisor, x, y, onError])
+  return url ? (
+    <img
+      src={url}
+      alt=""
+      draggable={false}
+      style={tile.style}
+      onError={onError}
+    />
+  ) : null
+}
+
+export default function MediaTileLayer(props: Props): JSX.Element {
+  const context = useTransformContext()
+  const layer = useRef<HTMLDivElement>(null)
+  const [ratio, setRatio] = useState(1)
+  const [visible, setVisible] = useState<Tile[]>([])
+  const { tiles, previewWidth } = props
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const update = (): void => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const image = layer.current?.getBoundingClientRect()
+        const viewport = context.wrapperComponent?.getBoundingClientRect()
+        if (image && viewport) {
+          // Native integer tile positions avoid seams from fractional layout rounding.
+          setRatio(image.width / context.transformState.scale / tiles.width)
+          setVisible(
+            visibleTiles(
+              tiles,
+              previewWidth,
+              image,
+              viewport,
+              window.devicePixelRatio || 1,
+            ),
+          )
+        }
+      }, 80)
+    }
+    const unsubscribe = context.onChange(update)
+    const resize = new ResizeObserver(update)
+    if (layer.current) resize.observe(layer.current)
+    if (context.wrapperComponent) resize.observe(context.wrapperComponent)
+    update()
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+      resize.disconnect()
+    }
+  }, [context, tiles, previewWidth])
+  return (
+    <div ref={layer} className="MediaTileLayer" aria-hidden="true">
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: tiles.width,
+          height: tiles.height,
+          transformOrigin: '0 0',
+          transform: `scale(${ratio})`,
+        }}
+      >
+        {visible.map((tile) => (
+          <DetailTile
+            key={`${tile.divisor}-${tile.x}-${tile.y}`}
+            source={props}
+            tile={tile}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}

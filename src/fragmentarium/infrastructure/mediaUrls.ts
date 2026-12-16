@@ -51,6 +51,16 @@ function resolveBinaryUrl(
   mediaId: string,
   representation: MediaBinaryRepresentation,
 ): string {
+  if (typeof representation === 'object') {
+    const { divisor, x, y } = representation
+    if (
+      ![1, 2, 4, 8].includes(divisor) ||
+      ![x, y].every((v) => Number.isInteger(v) && v >= 0 && v < 128)
+    ) {
+      throw new Error('Invalid image tile.')
+    }
+    return `${fragmentMediaBase(mediaId)}/tiles/${divisor}/${x}/${y}${fragmentQuery(fragmentNumber)}`
+  }
   if (representation === 'original') {
     return fragmentMediaOriginalUrl(fragmentNumber, mediaId)
   }

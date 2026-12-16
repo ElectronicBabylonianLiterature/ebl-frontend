@@ -10,6 +10,7 @@ export const mediaArchitectureModules = [
   'fragmentarium/ui/images/MediaGallery',
   'fragmentarium/ui/images/MediaPreview',
   'fragmentarium/ui/images/MediaThumbnail',
+  'fragmentarium/ui/images/MediaTileLayer',
   'fragmentarium/ui/images/MediaSummaryThumbnail',
   'fragmentarium/ui/images/MediaViewer',
   'fragmentarium/domain/media',

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import withData from 'http/withData'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
@@ -8,6 +8,7 @@ import {
   isRasterMediaMimeType,
   MediaRepresentations,
 } from 'fragmentarium/domain/media'
+import MediaTileLayer from 'fragmentarium/ui/images/MediaTileLayer'
 import RasterImageViewer from 'fragmentarium/ui/images/RasterImageViewer'
 import useExifArtist from 'fragmentarium/ui/images/useExifArtist'
 
@@ -15,6 +16,7 @@ interface PreviewProps extends MediaBinaryRequest {
   representations?: MediaRepresentations
   binaryLoader: MediaBinaryLoader
   description: string
+  loadOriginal?: () => Promise<Blob>
   onDownload: (original?: Blob) => void
   attribution?: string
 }
@@ -32,6 +34,10 @@ async function fetchRaster(
     { fragmentNumber, mediaId, representation },
     signal,
   )
+  return checkedRaster(blob)
+}
+
+function checkedRaster(blob: Blob): Blob {
   if (!isRasterMediaMimeType(blob.type) || !blob.size) {
     throw new Error('This image cannot be displayed safely.')
   }
@@ -44,14 +50,16 @@ function LoadedPreview(props: PreviewProps & { data: Blob }): JSX.Element {
   const {
     data,
     fragmentNumber,
-    mediaId,
+    loadOriginal,
     description,
     onDownload,
     attribution,
     representation,
     representations,
-    binaryLoader,
   } = props
+  const tiles = representations?.tiles
+  const [tileError, setTileError] = useState(false)
+  const showTileError = useCallback(() => setTileError(true), [])
   const [detail, setDetail] = useState<Detail>('idle')
   const original =
     representation === 'original'
@@ -61,6 +69,7 @@ function LoadedPreview(props: PreviewProps & { data: Blob }): JSX.Element {
         : undefined
   const canLoad =
     representation === 'display' &&
+    loadOriginal &&
     representations &&
     canPreviewOriginalInline(representations.original)
   const artist = useExifArtist(!attribution ? original : undefined)
@@ -70,28 +79,41 @@ function LoadedPreview(props: PreviewProps & { data: Blob }): JSX.Element {
 
   // Keep the preview and the user's current pan and zoom while fetching detail.
   useEffect(() => {
-    if (!canLoad || detail !== 'loading') return
-    const controller = new AbortController()
-    const { signal } = controller
-    fetchRaster(
-      { binaryLoader, fragmentNumber, mediaId, representation: 'original' },
-      signal,
-    ).then(
-      (blob) => {
-        if (!signal.aborted) setDetail(blob)
-      },
-      () => {
-        if (!signal.aborted) setDetail('failed')
-      },
-    )
-    return () => controller.abort()
-  }, [binaryLoader, fragmentNumber, mediaId, canLoad, detail])
+    if (!canLoad || !loadOriginal || detail !== 'loading') return
+    let current = true
+    loadOriginal()
+      .then(checkedRaster)
+      .then(
+        (blob) => {
+          if (current) setDetail(blob)
+        },
+        () => {
+          if (current) setDetail('failed')
+        },
+      )
+    return () => {
+      current = false
+    }
+  }, [loadOriginal, canLoad, detail])
 
   const loadOnZoom = (): void =>
     setDetail((current) => (current === 'idle' ? 'loading' : current))
   return (
     <>
       <RasterImageViewer
+        nativeWidth={tiles?.width}
+        detailLayer={
+          tiles && !tileError && representations?.display?.width ? (
+            <MediaTileLayer
+              tiles={tiles}
+              previewWidth={representations.display.width}
+              binaryLoader={props.binaryLoader}
+              fragmentNumber={fragmentNumber}
+              mediaId={props.mediaId}
+              onError={showTileError}
+            />
+          ) : undefined
+        }
         image={original ?? data}
         fileName={fragmentNumber}
         description={description}
@@ -112,9 +134,22 @@ function LoadedPreview(props: PreviewProps & { data: Blob }): JSX.Element {
           {dimensions?.width &&
             dimensions.height &&
             ` · ${dimensions.width} × ${dimensions.height} px`}
+          {tiles &&
+            !tileError &&
+            ` · Zoom detail up to ${tiles.width} × ${tiles.height} px`}
+          {tileError && ' · Detail unavailable. Showing preview.'}
           {detail === 'loading' && ' · Loading full resolution…'}
           {detail === 'failed' && ' · Could not load full resolution.'}
         </small>
+        {tileError && (
+          <Button
+            size="sm"
+            variant="outline-primary"
+            onClick={() => setTileError(false)}
+          >
+            Retry detail
+          </Button>
+        )}
         {!original && canLoad && detail !== 'loading' && (
           <Button
             size="sm"

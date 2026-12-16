@@ -91,7 +91,12 @@ interface ImageActions {
 const ImageButtonGroup: React.FC<{
   imageActions: ImageActions
   openLabel?: string
-}> = ({ imageActions, openLabel = 'Open in New Tab' }): JSX.Element => {
+  actualSize?: () => void
+}> = ({
+  imageActions,
+  actualSize,
+  openLabel = 'Open in New Tab',
+}): JSX.Element => {
   const { onZoomIn, onZoomOut, onReset, onDownload, onOpenInNewTab } =
     imageActions
   return (
@@ -108,6 +113,16 @@ const ImageButtonGroup: React.FC<{
         label="Zoom Out"
         tooltipId="zoom-out-tooltip"
       />
+      {actualSize && (
+        <Button
+          variant="light"
+          onClick={actualSize}
+          aria-label="Zoom to actual pixels"
+          title="Zoom to actual pixels"
+        >
+          1:1
+        </Button>
+      )}
       <ButtonWithTooltip
         onClick={onReset}
         iconClass="fas fa-rotate"

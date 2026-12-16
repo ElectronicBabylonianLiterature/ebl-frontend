@@ -9,6 +9,7 @@ export default function useMediaDownload(
   media: MediaResource,
   binaryLoader: MediaBinaryLoader,
 ): {
+  loadOriginal: () => Promise<Blob>
   download: (original?: Blob) => void
   downloading: boolean
   error: Error | null
@@ -16,7 +17,30 @@ export default function useMediaDownload(
   const controller = useRef<AbortController | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
-  useEffect(() => () => controller.current?.abort(), [])
+  const pending = useRef<{ request: Promise<Blob>; abort: AbortController }>()
+  useEffect(
+    () => () => {
+      pending.current?.abort.abort()
+      pending.current = undefined
+      controller.current?.abort()
+    },
+    [binaryLoader, fragmentNumber, media.id],
+  )
+
+  const loadOriginal = useCallback((): Promise<Blob> => {
+    if (pending.current) return pending.current.request
+    const abort = new AbortController()
+    const request = binaryLoader
+      .fetch(
+        { fragmentNumber, mediaId: media.id, representation: 'original' },
+        abort.signal,
+      )
+      .finally(() => {
+        if (pending.current?.abort === abort) pending.current = undefined
+      })
+    pending.current = { request, abort }
+    return request
+  }, [binaryLoader, fragmentNumber, media.id])
 
   const download = useCallback(
     (original?: Blob): void => {
@@ -27,12 +51,7 @@ export default function useMediaDownload(
       controller.current = requestController
       setDownloading(true)
       setError(null)
-      const content = original
-        ? Promise.resolve(original)
-        : binaryLoader.fetch(
-            { fragmentNumber, mediaId: media.id, representation: 'original' },
-            requestController.signal,
-          )
+      const content = original ? Promise.resolve(original) : loadOriginal()
       content
         .then((blob) => {
           if (!requestController.signal.aborted) {
@@ -54,7 +73,7 @@ export default function useMediaDownload(
           }
         })
     },
-    [binaryLoader, fragmentNumber, media.id],
+    [loadOriginal, fragmentNumber, media.id],
   )
-  return { download, downloading, error }
+  return { download, loadOriginal, downloading, error }
 }

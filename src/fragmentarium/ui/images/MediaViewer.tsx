@@ -31,7 +31,7 @@ export default function MediaViewer({
   media: MediaResource
   binaryLoader: MediaBinaryLoader
 }): JSX.Element {
-  const { download, downloading, error } = useMediaDownload(
+  const { download, loadOriginal, downloading, error } = useMediaDownload(
     fragment.number,
     media,
     binaryLoader,
@@ -53,6 +53,7 @@ export default function MediaViewer({
           binaryLoader={binaryLoader}
           description={media.caption ?? `Fragment ${fragment.number}`}
           onDownload={download}
+          loadOriginal={loadOriginal}
           attribution={media.attribution}
         />
       ) : (

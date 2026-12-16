@@ -173,7 +173,7 @@ test('zooms from the display to the original once and reuses it for download and
     )
   const { fetch, media } = renderDisplay({ width: 4229, height: 8128 })
   const image = await screen.findByRole('img')
-  expect(image).toHaveAttribute('src', 'blob:preview')
+  await waitFor(() => expect(image).toHaveAttribute('src', 'blob:preview'))
   expect(screen.getByText('Preview · 1332 × 2560 px')).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(1)
   fetch.mockResolvedValueOnce(full)
@@ -182,7 +182,7 @@ test('zooms from the display to the original once and reuses it for download and
     await screen.findByText('Full resolution · 4229 × 8128 px'),
   ).toBeVisible()
   expect(screen.getByRole('img')).toBe(image)
-  expect(image).toHaveAttribute('src', 'blob:full')
+  await waitFor(() => expect(image).toHaveAttribute('src', 'blob:full'))
   expect(fetch).toHaveBeenLastCalledWith(
     {
       fragmentNumber: 'BM.58386',
@@ -271,5 +271,30 @@ test.each([{ width: 6513, height: 17568 }, {}])(
     )
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(saveAs).toHaveBeenCalled()
+  },
+)
+
+test.each(['Download', 'View full resolution'])(
+  'shares a pending original when %s starts first',
+  async (first) => {
+    const { fetch } = renderDisplay({ width: 4229, height: 8128 })
+    await screen.findByRole('img')
+    let resolve!: (value: Blob) => void
+    fetch.mockReturnValueOnce(
+      new Promise<Blob>((done) => {
+        resolve = done
+      }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: first }))
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: first === 'Download' ? 'View full resolution' : 'Download',
+      }),
+    )
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(saveAs).not.toHaveBeenCalled()
+    await act(async () => resolve(imageBlob))
+    expect(await screen.findByText(/Full resolution · 4229/)).toBeVisible()
+    expect(saveAs).toHaveBeenCalledTimes(1)
   },
 )
