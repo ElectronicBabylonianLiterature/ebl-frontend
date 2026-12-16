@@ -149,9 +149,10 @@ describe('LemmaAnnotation', () => {
       fireEvent.click(suggestion)
 
       await userEvent.click(screen.getByText('Save'))
-      expect(updateAnnotationMock).toHaveBeenCalledWith({
-        '0': { '0': ['mockLemma'] },
-      })
+      expect(updateAnnotationMock).toHaveBeenCalledWith(
+        { '0': { '0': ['mockLemma'] } },
+        expect.any(Function),
+      )
       expect(setTextMock).toHaveBeenCalledWith(text)
     })
   })
@@ -195,9 +196,10 @@ describe('LemmaAnnotation', () => {
       })
 
       await waitFor(() => {
-        expect(updateAnnotationMock).toHaveBeenCalledWith({
-          '0': { '0': ['Shamash I'] },
-        })
+        expect(updateAnnotationMock).toHaveBeenCalledWith(
+          { '0': { '0': ['Shamash I'] } },
+          expect.any(Function),
+        )
       })
       expect(setTextMock).toHaveBeenCalledWith(text)
     })

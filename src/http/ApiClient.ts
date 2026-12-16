@@ -201,14 +201,14 @@ export default class ApiClient {
     path: string,
     authenticate: boolean,
     signal?: AbortSignal,
-    options?: FetchJsonOptions,
+    { reportNotFound, ...fetchOptions }: FetchJsonOptions = {},
   ): Promise<T> {
     return this.fetch(
       path,
       authenticate,
-      {},
+      fetchOptions,
       signal,
-      options?.reportNotFound,
+      reportNotFound,
     ).then((response) => response.json()) as Promise<T>
   }
 

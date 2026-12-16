@@ -1,5 +1,5 @@
 import React, { act } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import LemmaAnnotation, {
   LemmaAnnotatorProps,
@@ -9,7 +9,10 @@ import EditableToken from 'fragmentarium/ui/fragment/linguistic-annotation/Edita
 import WordService from 'dictionary/application/WordService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { Fragment } from 'fragmentarium/domain/fragment'
+import { fragment } from 'test-support/test-fragment'
+import { ApiError } from 'http/ApiClient'
 import { wordFactory } from 'test-support/word-fixtures'
+import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import {
   createEditableTokens,
   mockWord,
@@ -25,7 +28,10 @@ const wordServiceMock = new (WordService as jest.Mock<
 const fragmentServiceMock = new (FragmentService as jest.Mock<
   jest.Mocked<FragmentService>
 >)()
-const updateAnnotation = jest.fn<Promise<Fragment>, [LineLemmaAnnotations]>()
+const updateAnnotation = jest.fn<
+  Promise<Fragment>,
+  [LineLemmaAnnotations, (() => void)?]
+>()
 
 let editableTokens: EditableToken[]
 let annotationRef: React.RefObject<LemmaAnnotation>
@@ -58,6 +64,7 @@ async function chooseAction(action: RegExp): Promise<void> {
 }
 
 beforeEach(() => {
+  updateAnnotation.mockReset()
   editableTokens = createEditableTokens()
   annotationRef = React.createRef<LemmaAnnotation>()
   wordServiceMock.searchLemma.mockResolvedValue([mockWord])
@@ -127,3 +134,116 @@ it('explains when there are no lemmatizable tokens', async () => {
 
   expect(screen.getByText('No Lemmatizable Tokens Found')).toBeVisible()
 })
+
+it('refreshes both visible occurrences after repeated corrections without discarding pending edits', async () => {
+  const word = wordFactory.build({
+    _id: 'Original I',
+    lemma: ['Original'],
+    homonym: 'I',
+    namedEntityTags: ['PN'],
+  })
+  const [unrelated, active, inactive] = editableTokens
+  active.initialLemmas = [new LemmaOption(word)]
+  inactive.initialLemmas = [new LemmaOption(word)]
+  unrelated.newLemmas = [new LemmaOption('unresolved I')]
+  renderAnnotation()
+  await userEvent.click(screen.getByText('kur'))
+  const rows = screen
+    .getAllByRole('row')
+    .filter((row) => within(row).queryByText('Original I'))
+  expect(rows).toHaveLength(2)
+  const annotation = annotationRef.current
+
+  for (const spelling of ['First', 'Second']) {
+    act(() =>
+      annotation?.editHandlers.onProperNounCorrected({
+        ...word,
+        lemma: [spelling],
+      }),
+    )
+    rows.forEach((row) => {
+      expect(within(row).getByText(`${spelling} I`)).toBeVisible()
+    })
+  }
+  expect(inactive.lemmas.map((lemma) => lemma.value)).toEqual([word._id])
+  expect(unrelated.isDirty).toBe(true)
+  expect(unrelated.lemmas.map((lemma) => lemma.value)).toEqual(['unresolved I'])
+})
+
+it('retains pending annotations and enables retry after a save rejects', async () => {
+  updateAnnotation.mockRejectedValueOnce(new ApiError('Save failed', {}, 400))
+  renderAnnotation()
+  await lemmatizeActiveToken()
+  await userEvent.click(screen.getByLabelText('save-updates'))
+
+  expect(await screen.findByText('Save failed')).toBeVisible()
+  expect(screen.getByLabelText('save-updates')).toBeEnabled()
+  expect(editableTokens[0].isDirty).toBe(true)
+  expect(editableTokens[0].lemmas.map((lemma) => lemma.value)).toEqual([
+    'mockLemma',
+  ])
+})
+
+it('reports a committed save separately from a failed response refresh', async () => {
+  updateAnnotation.mockImplementationOnce((_annotations, acknowledged) => {
+    acknowledged?.()
+    return Promise.reject(new Error('Response could not be loaded'))
+  })
+  renderAnnotation()
+  await lemmatizeActiveToken()
+  await userEvent.click(screen.getByLabelText('save-updates'))
+
+  expect(
+    await screen.findByText(
+      'Lemmatization was saved, but refreshing failed. Reload the tablet before retrying.',
+    ),
+  ).toBeVisible()
+  expect(editableTokens[0].isDirty).toBe(true)
+  expect(screen.getByLabelText('save-updates')).toBeDisabled()
+  act(() => annotationRef.current?.saveUpdates())
+  expect(updateAnnotation).toHaveBeenCalledTimes(1)
+  act(() => annotationRef.current?.autofillLemmas())
+  expect(fragmentServiceMock.collectLemmaSuggestions).not.toHaveBeenCalled()
+  expect(editableTokens[0].isDirty).toBe(true)
+})
+
+it('keeps unsaved edits and allows retry when a fresh check finds unchanged text', async () => {
+  updateAnnotation.mockRejectedValueOnce(new ApiError('Unavailable', {}, 503))
+  fragmentServiceMock.reloadFragment.mockResolvedValueOnce(
+    Fragment.create({ ...fragment, text }),
+  )
+  renderAnnotation()
+  await lemmatizeActiveToken()
+  await userEvent.click(screen.getByLabelText('save-updates'))
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Check tablet and keep edits' }),
+  )
+  expect(screen.getByLabelText('save-updates')).toBeEnabled()
+  expect(editableTokens[0].lemmas.map(({ value }) => value)).toEqual([
+    'mockLemma',
+  ])
+  expect(updateAnnotation).toHaveBeenCalledTimes(1)
+})
+
+it.each([
+  new TypeError('Network response lost'),
+  new ApiError('No response status', {}),
+  new ApiError('Request timed out', {}, 408),
+  new ApiError('Refresh failed', {}, 500),
+])(
+  'requires a reload when the save outcome is uncertain (%s)',
+  async (error) => {
+    updateAnnotation.mockRejectedValueOnce(error)
+    renderAnnotation()
+    await lemmatizeActiveToken()
+    await userEvent.click(screen.getByLabelText('save-updates'))
+
+    expect(
+      await screen.findByText(
+        'The lemmatization save could not be confirmed. Reload the tablet before retrying.',
+      ),
+    ).toBeVisible()
+    expect(screen.getByLabelText('save-updates')).toBeDisabled()
+    expect(editableTokens[0].isDirty).toBe(true)
+  },
+)

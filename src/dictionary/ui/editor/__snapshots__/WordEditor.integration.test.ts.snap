@@ -316,13 +316,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-144"
+                for="TextInput-162"
               >
                 Legacy Lemma
               </label>
               <input
                 class="form-control"
-                id="TextInput-144"
+                id="TextInput-162"
                 type="text"
                 value="new lemma"
               />
@@ -330,13 +330,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-145"
+                for="TextInput-163"
               >
                 Homonym
               </label>
               <input
                 class="form-control"
-                id="TextInput-145"
+                id="TextInput-163"
                 type="text"
                 value="I"
               />
@@ -345,13 +345,13 @@ exports[`Edit 1`] = `
               <div>
                 <label
                   class="form-label"
-                  for="PosInput-146"
+                  for="PosInput-164"
                 >
                   Position of speech
                 </label>
                 <select
                   class="form-control"
-                  id="PosInput-146"
+                  id="PosInput-164"
                   multiple=""
                 >
                   <option
@@ -449,13 +449,13 @@ exports[`Edit 1`] = `
               <div>
                 <label
                   class="form-label"
-                  for="NamedEntityInput-147"
+                  for="NamedEntityInput-165"
                 >
                   Named entity (proper noun) type
                 </label>
                 <select
                   class="form-control"
-                  id="NamedEntityInput-147"
+                  id="NamedEntityInput-165"
                   multiple=""
                 >
                   <option
@@ -582,7 +582,7 @@ exports[`Edit 1`] = `
                           <div>
                             <input
                               class="form-control"
-                              id="TextInput-148"
+                              id="TextInput-166"
                               type="text"
                               value="wb'"
                             />
@@ -600,7 +600,7 @@ exports[`Edit 1`] = `
                           <div>
                             <input
                               class="form-control"
-                              id="TextInput-149"
+                              id="TextInput-167"
                               type="text"
                               value="'b'"
                             />
@@ -631,13 +631,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-150"
+                for="TextInput-168"
               >
                 Meaning
               </label>
               <input
                 class="form-control"
-                id="TextInput-150"
+                id="TextInput-168"
                 type="text"
                 value="\\\\~ \\"to weed\\" O/jB"
               />
@@ -758,7 +758,7 @@ exports[`Edit 1`] = `
                                       <div>
                                         <input
                                           class="form-control"
-                                          id="TextInput-151"
+                                          id="TextInput-169"
                                           type="text"
                                           value="dsdsds"
                                         />
@@ -873,7 +873,7 @@ exports[`Edit 1`] = `
                                       <div>
                                         <input
                                           class="form-control"
-                                          id="TextInput-152"
+                                          id="TextInput-170"
                                           type="text"
                                           value="**BOLD**"
                                         />
@@ -968,13 +968,13 @@ exports[`Edit 1`] = `
                         <div>
                           <label
                             class="form-label"
-                            for="TextInput-153"
+                            for="TextInput-171"
                           >
                             Conjugation/Function
                           </label>
                           <input
                             class="form-control"
-                            id="TextInput-153"
+                            id="TextInput-171"
                             type="text"
                             value="G"
                           />
@@ -982,13 +982,13 @@ exports[`Edit 1`] = `
                         <div>
                           <label
                             class="form-label"
-                            for="TextInput-154"
+                            for="TextInput-172"
                           >
                             Meaning
                           </label>
                           <input
                             class="form-control"
-                            id="TextInput-154"
+                            id="TextInput-172"
                             type="text"
                             value="(*i/i*) field"
                           />
@@ -1066,7 +1066,7 @@ exports[`Edit 1`] = `
                                                 <div>
                                                   <input
                                                     class="form-control"
-                                                    id="TextInput-155"
+                                                    id="TextInput-173"
                                                     type="text"
                                                     value="dsdsds"
                                                   />
@@ -1159,13 +1159,13 @@ exports[`Edit 1`] = `
                                     <div>
                                       <label
                                         class="form-label"
-                                        for="TextInput-156"
+                                        for="TextInput-174"
                                       >
                                         Meaning
                                       </label>
                                       <input
                                         class="form-control"
-                                        id="TextInput-156"
+                                        id="TextInput-174"
                                         type="text"
                                         value="mmkkk"
                                       />
@@ -1392,7 +1392,7 @@ exports[`Edit 1`] = `
                                     <div>
                                       <input
                                         class="form-control"
-                                        id="TextInput-157"
+                                        id="TextInput-175"
                                         type="text"
                                         value="dsadas"
                                       />
@@ -1541,13 +1541,13 @@ exports[`Edit 1`] = `
                                       <div>
                                         <label
                                           class="form-label"
-                                          for="TextInput-158"
+                                          for="TextInput-176"
                                         >
                                           Homonym
                                         </label>
                                         <input
                                           class="form-control"
-                                          id="TextInput-158"
+                                          id="TextInput-176"
                                           type="text"
                                           value="I"
                                         />
@@ -1676,13 +1676,13 @@ exports[`Edit 1`] = `
                   <div>
                     <label
                       class="form-label"
-                      for="TextInput-159"
+                      for="TextInput-177"
                     >
                       Homonym
                     </label>
                     <input
                       class="form-control"
-                      id="TextInput-159"
+                      id="TextInput-177"
                       type="text"
                       value=""
                     />
@@ -1729,7 +1729,7 @@ exports[`Edit 1`] = `
                               <div>
                                 <input
                                   class="form-control"
-                                  id="TextInput-160"
+                                  id="TextInput-178"
                                   type="text"
                                   value=""
                                 />
@@ -1769,13 +1769,13 @@ exports[`Edit 1`] = `
             <div>
               <label
                 class="form-label"
-                for="TextInput-161"
+                for="TextInput-179"
               >
                 Guide Word
               </label>
               <input
                 class="form-control"
-                id="TextInput-161"
+                id="TextInput-179"
                 type="text"
                 value="weed"
               />

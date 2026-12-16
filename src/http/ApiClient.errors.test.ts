@@ -4,6 +4,7 @@ import {
   createApiClientTestContext,
   path,
 } from 'http/ApiClient.testSupport'
+import { apiUrl } from 'http/ApiClient'
 
 let context: ApiClientTestContext
 
@@ -68,8 +69,15 @@ describe('HTTP Status Code Handling', () => {
     fetchMock.mockResponseOnce('', { status: 404 })
 
     await expect(
-      apiClient.fetchJson(path, false, undefined, { reportNotFound: false }),
+      apiClient.fetchJson(path, false, undefined, {
+        cache: 'no-store',
+        reportNotFound: false,
+      }),
     ).rejects.toMatchObject({ status: 404 })
+    expect(fetchMock).toHaveBeenCalledWith(
+      apiUrl(path),
+      expect.objectContaining({ cache: 'no-store' }),
+    )
     expect(errorReporter.captureException).not.toHaveBeenCalled()
   })
 

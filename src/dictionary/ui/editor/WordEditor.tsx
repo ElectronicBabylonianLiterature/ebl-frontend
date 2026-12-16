@@ -8,6 +8,7 @@ import ErrorAlert from 'common/errors/ErrorAlert'
 import withData, { WithoutData } from 'http/withData'
 import SessionContext from 'auth/SessionContext'
 import Word from 'dictionary/domain/Word'
+import WordService from 'dictionary/application/WordService'
 import { wordOrigins } from 'dictionary/domain/wordSources'
 import BibliographyService from 'bibliography/application/BibliographyService'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
@@ -17,7 +18,7 @@ import applyWhenCurrent from 'common/utils/applyWhenCurrent'
 
 type Props = {
   data: Word
-  wordService
+  wordService: Pick<WordService, 'find' | 'update'>
   bibliographyService: BibliographyService
   id: string
 }
@@ -51,8 +52,8 @@ class WordEditor extends Component<
   updateWord = (word: Word): void => {
     this.setState({ word: this.state.word, error: null, saving: true })
     applyWhenCurrent(() => this.props.wordService.update(word), {
-      onSuccess: () => {
-        this.setState({ word: word, error: null, saving: false })
+      onSuccess: (savedWord) => {
+        this.setState({ word: savedWord, error: null, saving: false })
       },
       onError: (error) => {
         this.setState({ word: this.state.word, error: error, saving: false })

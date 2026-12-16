@@ -27,6 +27,8 @@ export interface MediaSummaryDto {
 
 export interface MediaReferenceDto {
   readonly id?: unknown
+  readonly pages?: unknown
+  readonly notes?: unknown
 }
 
 export interface MediaResourceDto {
