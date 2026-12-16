@@ -11,6 +11,7 @@ import SessionContext from 'auth/SessionContext'
 import { Session } from 'auth/Session'
 import CollapsibleSection from 'corpus/ui/CollapsibleSection'
 import Introduction from 'corpus/ui/Introduction'
+import ArchivalVersions from 'corpus/ui/ArchivalVersions'
 import ChapterSiglumsAndTransliterations from 'corpus/ui/ChapterSiglumsAndTransliterations'
 import Chapters from 'corpus/ui/Chapters'
 import GenreCrumb from 'corpus/ui/GenreCrumb'
@@ -30,6 +31,14 @@ function TextView({
   return (
     <div className="text-view ebl-consistent-links">
       <Introduction text={text} />
+      {text.archivalVersions.length > 0 && (
+        <CollapsibleSection
+          classNameBlock="text-view"
+          heading="Archival Versions (PDF)"
+        >
+          <ArchivalVersions versions={text.archivalVersions} />
+        </CollapsibleSection>
+      )}
       <CollapsibleSection classNameBlock="text-view" heading="Chapters" open>
         <Chapters
           text={text}

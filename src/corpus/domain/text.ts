@@ -16,6 +16,13 @@ export interface TextInfo {
   readonly approximateVerses: boolean
 }
 
+export interface ArchivalVersion {
+  readonly version: number
+  readonly date: string
+  readonly url: string
+  readonly doi?: string
+}
+
 export interface UncertainFragment {
   readonly museumNumber: string
 }
@@ -40,6 +47,7 @@ export class Text implements TextInfo {
   readonly chapters: ReadonlyArray<ChapterListing> = []
   readonly references: ReadonlyArray<Reference> = []
   readonly projects: ReadonlyArray<ResearchProject> = []
+  readonly archivalVersions: ReadonlyArray<ArchivalVersion> = []
 
   get id(): TextId {
     return {
