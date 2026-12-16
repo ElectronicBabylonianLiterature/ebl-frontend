@@ -32,7 +32,13 @@ function ChipGlyph({ candidate }: { candidate: SignCandidate }): JSX.Element {
   )
 }
 
-function ChipReading({ position }: { position: SignPosition }): JSX.Element {
+function ChipReading({
+  position,
+  prefix = '',
+}: {
+  position: SignPosition
+  prefix?: string
+}): JSX.Element {
   const { before, reading, after } = getSandhiReading(position)
   const faint = (letters: string): JSX.Element | null =>
     letters ? (
@@ -40,6 +46,7 @@ function ChipReading({ position }: { position: SignPosition }): JSX.Element {
     ) : null
   const content = (
     <>
+      {prefix}
       {faint(before)}
       {reading}
       {faint(after)}
@@ -60,6 +67,20 @@ function ChipReading({ position }: { position: SignPosition }): JSX.Element {
   )
 }
 
+function ChipName({
+  position,
+  name,
+}: {
+  position: SignPosition
+  name: string
+}): JSX.Element {
+  return (
+    <span className="SumerianDictionary__chip-name">
+      {position.optional ? `${name} · optional` : name}
+    </span>
+  )
+}
+
 function SignChipBody({
   position,
   candidate,
@@ -71,9 +92,7 @@ function SignChipBody({
     <>
       <ChipGlyph candidate={candidate} />
       <ChipReading position={position} />
-      <span className="SumerianDictionary__chip-name">
-        {position.optional ? `${candidate.name} · optional` : candidate.name}
-      </span>
+      <ChipName position={position} name={candidate.name} />
       {candidate.signList === 'ogsl' && (
         <span className="SumerianDictionary__sign-list">OGSL</span>
       )}
@@ -117,16 +136,15 @@ function SignChip({
 function NotASignChip({ position }: { position: SignPosition }): JSX.Element {
   const kind = position.kind === 'sign' ? 'unresolved' : position.kind
   const { label, title } = notASignLabels[kind]
+  const className = classNames(
+    'SumerianDictionary__chip SumerianDictionary__chip--not-a-sign',
+    { 'SumerianDictionary__chip--optional': position.optional },
+  )
   return (
-    <span
-      className="SumerianDictionary__chip SumerianDictionary__chip--not-a-sign"
-      title={title}
-    >
+    <span className={className} title={title}>
       <span className="SumerianDictionary__chip-glyph">&nbsp;</span>
-      <span className="SumerianDictionary__chip-reading SumerianDictionary__translit">
-        {kind === 'grammar' ? `-${position.reading}` : position.reading}
-      </span>
-      <span className="SumerianDictionary__chip-name">{label}</span>
+      <ChipReading position={position} prefix={kind === 'grammar' ? '-' : ''} />
+      <ChipName position={position} name={label} />
     </span>
   )
 }
@@ -141,6 +159,8 @@ function PositionChips({ position }: { position: SignPosition }): JSX.Element {
   return position.candidates.length > 1 ? (
     <span
       className="SumerianDictionary__chip-alternatives"
+      role="group"
+      aria-label="Read either way"
       title="Read either way"
     >
       {chips}

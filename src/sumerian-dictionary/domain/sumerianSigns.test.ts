@@ -13,6 +13,7 @@ import {
   renderingFactory,
   signCandidateFactory,
   signPositionFactory,
+  sumerianWordFactory,
 } from 'test-support/sumerian-dictionary-fixtures'
 
 it('keeps the renderings of one kind in stored order', () => {
@@ -102,8 +103,16 @@ describe('getSandhiReading', () => {
 })
 
 it.each([
-  ['kalag[strong]V/i', 'kala-g', 'kalag'],
-  ['', 'kala-g', 'kala-g'],
-])('finds the word ePSD2 files under %s', (headword, citationForm, word) => {
-  expect(getEpsd2FiledWord(headword, citationForm)).toEqual(word)
+  ['kalag[strong]V/i', 'kalag'],
+  ['', 'kala-g'],
+  [null, 'kala-g'],
+])('finds the word ePSD2 files under %s', (headword, filedWord) => {
+  const word = sumerianWordFactory.build({
+    citationForm: 'kala-g',
+    sources: {
+      attinger: null,
+      epsd2: headword === null ? null : { oid: 'o1', headword, builds: [] },
+    },
+  })
+  expect(getEpsd2FiledWord(word)).toEqual(filedWord)
 })

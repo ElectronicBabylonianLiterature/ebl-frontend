@@ -33,7 +33,10 @@ function UntaggedSpelling({ spelling }: { spelling: string }): JSX.Element {
   return shown === spelling ? (
     <GlossedSpelling spelling={spelling} />
   ) : (
-    <span title={`ePSD2 writes: ${spelling}`}>
+    <span
+      className="SumerianDictionary__untagged"
+      title={`ePSD2 writes: ${spelling}`}
+    >
       <GlossedSpelling spelling={shown} />
     </span>
   )
@@ -57,6 +60,7 @@ function SpellingCell({
           >
             {spelling}
             <sup>?</sup>
+            <span className="visually-hidden"> (doubtful)</span>
           </span>
         ) : (
           spelling
@@ -74,13 +78,6 @@ function SpellingCell({
   )
 }
 
-function getFiledWord(word: SumerianWord): string {
-  return getEpsd2FiledWord(
-    word.sources.epsd2?.headword ?? '',
-    word.citationForm,
-  )
-}
-
 function SignSpellings({
   word,
   kind,
@@ -88,7 +85,7 @@ function SignSpellings({
   word: SumerianWord
   kind: SignedRenderingKind
 }): JSX.Element {
-  const filedWord = getFiledWord(word)
+  const filedWord = getEpsd2FiledWord(word)
   return (
     <table className="SumerianDictionary__forms SumerianDictionary__sign-spellings">
       <thead>

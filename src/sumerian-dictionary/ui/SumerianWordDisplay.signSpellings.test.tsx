@@ -124,7 +124,7 @@ it('marks a doubtful base and explains the mark', async () => {
     }),
   ])
   const doubtful = within(subsection('signs-base')).getByTitle(/^Doubtful/)
-  expect(doubtful).toHaveTextContent('ak-lu?')
+  expect(doubtful).toHaveTextContent('ak-lu? (doubtful)')
   expect(doubtful.title).toEqual(
     'Doubtful: ePSD2 files this base under kalag, but a review found it cannot write the word (no sign in common, not alike in sound).',
   )
@@ -139,10 +139,9 @@ it('prints an ePSD2 base without its language tag', async () => {
       kind: 'base',
     }),
   ])
-  expect(within(subsection('signs-base')).getByText('a₂ ĝal₂')).toHaveAttribute(
-    'title',
-    'ePSD2 writes: a₂ %sux:ĝal₂',
-  )
+  const spelling = within(subsection('signs-base')).getByText('a₂ ĝal₂')
+  expect(spelling).toHaveAttribute('title', 'ePSD2 writes: a₂ %sux:ĝal₂')
+  expect(spelling).toHaveClass('SumerianDictionary__untagged')
 })
 
 it('raises a gloss in the spelling', async () => {

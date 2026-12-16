@@ -1,3 +1,4 @@
+import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
 import {
   ListNumber,
   Rendering,
@@ -120,9 +121,7 @@ export function getSandhiReading(position: SignPosition): SandhiReading {
   }
 }
 
-export function getEpsd2FiledWord(
-  epsd2Headword: string,
-  citationForm: string,
-): string {
-  return epsd2Headword.split('[')[0] || citationForm
+export function getEpsd2FiledWord(word: SumerianWord): string {
+  const headword = word.sources.epsd2?.headword ?? ''
+  return headword.split('[')[0] || word.citationForm
 }

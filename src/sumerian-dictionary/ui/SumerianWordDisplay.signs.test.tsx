@@ -135,8 +135,33 @@ it('groups the candidates of an undecided sign', async () => {
       ],
     }),
   ])
-  const group = within(section).getByTitle('Read either way')
+  const group = within(section).getByRole('group', {
+    name: 'Read either way',
+  })
   expect(within(group).getAllByRole('link')).toHaveLength(2)
+})
+
+it('braces an unresolved determinative and marks an optional gap', async () => {
+  const section = await signsOf([
+    signPositionFactory.build({
+      kind: 'unresolved',
+      reading: 'ki',
+      determinative: true,
+      candidates: [],
+    }),
+    signPositionFactory.build({
+      kind: 'gap',
+      reading: '…',
+      optional: true,
+      candidates: [],
+    }),
+  ])
+  expect(within(section).getByTitle(/^No sign list/)).toHaveTextContent(
+    '{ki}not in a sign list',
+  )
+  const gap = within(section).getByTitle(/^A gap/)
+  expect(gap).toHaveTextContent('…gap · optional')
+  expect(gap).toHaveClass('SumerianDictionary__chip--optional')
 })
 
 it('brackets the signs of a gloss', async () => {
