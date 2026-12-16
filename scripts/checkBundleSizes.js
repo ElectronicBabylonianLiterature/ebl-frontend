@@ -1,12 +1,27 @@
 ﻿const { readFileSync } = require('node:fs')
-const { join } = require('node:path')
+const { basename, join } = require('node:path')
 const { gzipSync } = require('node:zlib')
 
 const budgets = {
   'index.html': 850000,
-  'src/router/fragmentariumRoutes.tsx': 1400000,
-  'src/router/corpusRoutes.tsx': 920000,
-  'src/router/toolsRoutes.tsx': 920000,
+  fragmentariumRoutes: 1400000,
+  corpusRoutes: 920000,
+  toolsRoutes: 920000,
+}
+
+function routeKey(manifest, route) {
+  if (route === 'index.html') return route
+  const matches = Object.keys(manifest).filter((key) => {
+    const { file, name } = manifest[key]
+    return (
+      file.endsWith('.js') &&
+      (name === route || basename(file).startsWith(route + '-'))
+    )
+  })
+  if (matches.length !== 1) {
+    throw new Error(`Expected one script for ${route}, found ${matches.length}`)
+  }
+  return matches[0]
 }
 
 function initialScripts(manifest, route) {
@@ -19,7 +34,7 @@ function initialScripts(manifest, route) {
     for (const dependency of chunk.imports ?? []) visit(dependency)
   }
   visit('index.html')
-  visit(route)
+  visit(routeKey(manifest, route))
   return [...files]
 }
 
