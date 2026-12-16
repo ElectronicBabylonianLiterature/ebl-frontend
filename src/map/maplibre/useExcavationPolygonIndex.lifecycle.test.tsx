@@ -1,13 +1,13 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import {
-  fetchExcavationPolygonIndex,
+  loadExcavationPolygonIndex,
   type ExcavationPolygonIndex,
 } from 'map/domain/excavationPolygonIndex'
 import useExcavationPolygonIndex from 'map/maplibre/useExcavationPolygonIndex'
 
 jest.mock('map/domain/excavationPolygonIndex')
-const fetchIndex = fetchExcavationPolygonIndex as jest.MockedFunction<
-  typeof fetchExcavationPolygonIndex
+const fetchIndex = loadExcavationPolygonIndex as jest.MockedFunction<
+  typeof loadExcavationPolygonIndex
 >
 
 beforeEach((): void => {

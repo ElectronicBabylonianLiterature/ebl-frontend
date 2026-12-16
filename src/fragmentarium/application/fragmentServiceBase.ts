@@ -13,6 +13,7 @@ import { MesopotamianDateDto } from 'fragmentarium/domain/FragmentDtos'
 import { AnnotationSpans } from 'fragmentarium/ui/text-annotation/annotationSpan'
 import { AnnotationSaveResult } from 'fragmentarium/ui/text-annotation/annotationSave'
 import ConcurrencyLimiter from 'common/utils/ConcurrencyLimiter'
+import SharedAbortableRequests from 'common/utils/SharedAbortableRequests'
 import {
   AnnotationRepository,
   EditionFields,
@@ -37,6 +38,7 @@ export class FragmentServiceBase {
   protected readonly thumbnailFetchLimiter = new ConcurrencyLimiter(
     thumbnailFetchConcurrencyLimit,
   )
+  protected readonly fragmentRequests = new SharedAbortableRequests<Fragment>()
 
   constructor(
     protected readonly fragmentRepository: FragmentRepository &
@@ -52,6 +54,10 @@ export class FragmentServiceBase {
 
   updateGenres(number: string, genres: Genres): Promise<Fragment> {
     return this.refresh(this.fragmentRepository.updateGenres(number, genres))
+  }
+
+  reloadFragment(number: string, signal?: AbortSignal): Promise<Fragment> {
+    return this.refresh(this.fragmentRepository.findFresh(number, signal))
   }
 
   updateScript(number: string, script: Script): Promise<Fragment> {
@@ -94,10 +100,26 @@ export class FragmentServiceBase {
   updateLemmaAnnotation(
     number: string,
     annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
   ): Promise<Fragment> {
+    if (!onPersisted) {
+      return this.refresh(
+        this.fragmentRepository.updateLemmaAnnotation(number, annotations),
+      )
+    }
+    let acknowledged = false
     return this.refresh(
-      this.fragmentRepository.updateLemmaAnnotation(number, annotations),
-    )
+      this.fragmentRepository.updateLemmaAnnotation(number, annotations, () => {
+        acknowledged = true
+        onPersisted()
+      }),
+    ).catch((error: Error) => {
+      if (acknowledged) {
+        this.cache.clearFragments(number)
+        this.cache.clearQueryResults()
+      }
+      throw error
+    })
   }
 
   updateReferences(

@@ -16,16 +16,14 @@
     width: 1.5em
 
 .MesZl__head
-    display: flex
-    flex-wrap: wrap
-    gap: 0.5rem
+    display: block
     margin-bottom: 0.6rem
     padding-bottom: 0.4rem
     font-size: 1.05rem
     border-bottom: 1px solid $ebl-color-border-light
 
     .MesZl__tab
-        width: 0
+        width: 0.75em
 
 .MesZl__cuneiform
     font-size: 1.35em
@@ -43,3 +41,16 @@
 .MesZl__reference
     text-decoration: none
     border-bottom: 1px dotted currentColor
+
+.MesZl__appendix
+    margin-top: 1.5rem
+
+.MesZl__appendix-heading
+    margin-bottom: 0.6rem
+    padding-bottom: 0.4rem
+    font-size: 1.05rem
+    font-weight: 600
+    border-bottom: 1px solid $ebl-color-border-light
+
+.MesZl__appendix .MesZl + .MesZl
+    margin-top: 0.45rem

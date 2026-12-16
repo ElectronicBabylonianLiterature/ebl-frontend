@@ -44,4 +44,22 @@ describe('scrollToSection', () => {
     await nextFrames()
     expect(document.body).toHaveFocus()
   })
+
+  it('keeps the focus on an element inside the section', async () => {
+    const section = document.createElement('section')
+    section.id = 'with-focus'
+    const link = document.createElement('a')
+    link.href = '/somewhere'
+    section.appendChild(link)
+    document.body.appendChild(section)
+    link.focus()
+    scrollToSection('with-focus')
+    await nextFrames()
+    await nextFrames()
+    expect(link).toHaveFocus()
+    expect(link.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'auto',
+      block: 'center',
+    })
+  })
 })

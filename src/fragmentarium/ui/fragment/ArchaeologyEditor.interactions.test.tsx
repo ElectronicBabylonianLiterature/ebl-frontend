@@ -15,8 +15,8 @@ const babylon: ExcavationSite = {
   abbreviation: 'Bab',
   parent: 'Babylonia',
 }
-const northFindspot = new Findspot(1, babylon, 'north sector')
-const zeroFindspot = new Findspot(0, babylon, 'zero sector')
+const northFindspot = new Findspot(1, { site: babylon, sector: 'north sector' })
+const zeroFindspot = new Findspot(0, { site: babylon, sector: 'zero sector' })
 const findspots = [northFindspot, zeroFindspot]
 const storedArchaeology = {
   site: babylon,

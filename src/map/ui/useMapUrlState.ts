@@ -5,11 +5,12 @@ import {
   mergeMapUrlStateIntoSearch,
   normalizeMapUrlState,
   parseMapUrlState,
+  serializeMapUrlState,
 } from 'map/domain/mapUrlState'
 
 export interface MapUrlStateController {
   readonly state: MapUrlState
-  readonly update: (patch: Partial<MapUrlState>) => void
+  readonly update: (patch: Partial<MapUrlState>, replace?: boolean) => void
 }
 
 export default function useMapUrlState(): MapUrlStateController {
@@ -25,12 +26,11 @@ export default function useMapUrlState(): MapUrlStateController {
   const lastWrittenSearchRef = useRef<string | null>(null)
 
   const update = useCallback(
-    (patch: Partial<MapUrlState>) => {
+    (patch: Partial<MapUrlState>, replace = true): void => {
       const next = normalizeMapUrlState({ ...latestStateRef.current, ...patch })
       if (
-        next.version === latestStateRef.current.version &&
-        next.filter === latestStateRef.current.filter &&
-        next.showExcavationAreas === latestStateRef.current.showExcavationAreas
+        serializeMapUrlState(next) ===
+        serializeMapUrlState(latestStateRef.current)
       ) {
         return
       }
@@ -38,7 +38,6 @@ export default function useMapUrlState(): MapUrlStateController {
       setState(next)
       const currentLocation = latestLocationRef.current
       const search = mergeMapUrlStateIntoSearch(currentLocation.search, next)
-      if (search === currentLocation.search.replace(/^\?/, '')) return
       lastWrittenSearchRef.current = search
       navigate(
         {
@@ -46,7 +45,7 @@ export default function useMapUrlState(): MapUrlStateController {
           search,
           hash: currentLocation.hash,
         },
-        { replace: true, state: currentLocation.state },
+        { replace, state: currentLocation.state },
       )
     },
     [navigate],
@@ -62,7 +61,7 @@ export default function useMapUrlState(): MapUrlStateController {
     const next = parseMapUrlState(search)
     latestStateRef.current = next
     setState(next)
-  }, [location.search])
+  }, [location.key, location.search])
 
   return { state, update }
 }

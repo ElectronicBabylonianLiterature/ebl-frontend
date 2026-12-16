@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigationType } from 'react-router-dom'
 import { useHistory } from 'router/compat'
 import useActiveSection from 'common/hooks/useActiveSection'
 import {
@@ -55,7 +55,9 @@ export default function useEntryPageNavigation(
     [location.hash],
   )
 
+  const navigationType = useNavigationType()
   const handledLocation = useRef<string | null>(null)
+  const handledHash = useRef<string | null>(null)
   useEffect(() => {
     if (!selectedId) {
       return
@@ -64,9 +66,14 @@ export default function useEntryPageNavigation(
     if (handledLocation.current === locationKey) {
       return
     }
+    if (navigationType === 'REPLACE' && handledHash.current === location.hash) {
+      handledLocation.current = locationKey
+      return
+    }
     const sectionId = sectionByAnchor[selectedId]
     if (sectionId || selectedId === topId) {
       handledLocation.current = locationKey
+      handledHash.current = location.hash
     }
     if (sectionId) {
       openSection(sectionId)
@@ -76,6 +83,7 @@ export default function useEntryPageNavigation(
   }, [
     location.key,
     location.hash,
+    navigationType,
     selectedId,
     topId,
     sectionByAnchor,

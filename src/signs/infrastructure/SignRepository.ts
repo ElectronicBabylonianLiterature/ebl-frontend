@@ -118,10 +118,25 @@ class SignRepository {
     signName: string,
     signal?: AbortSignal,
   ): Promise<MesZlKap2Entry[]> {
+    return this.findMesZlEntries(signName, 'meszl-kap2', signal)
+  }
+
+  findMesZlAnhang2(
+    signName: string,
+    signal?: AbortSignal,
+  ): Promise<MesZlKap2Entry[]> {
+    return this.findMesZlEntries(signName, 'meszl-anhang2', signal)
+  }
+
+  private findMesZlEntries(
+    signName: string,
+    resource: string,
+    signal?: AbortSignal,
+  ): Promise<MesZlKap2Entry[]> {
     return this.apiClient
       .fetchJson<
         MesZlKap2Entry[]
-      >(`/signs/${encodeURIComponent(signName)}/meszl-kap2`, true, signal)
+      >(`/signs/${encodeURIComponent(signName)}/${resource}`, true, signal)
       .catch((error) => {
         if (isNotFoundError(error)) {
           return []

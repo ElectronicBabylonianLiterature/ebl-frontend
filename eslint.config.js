@@ -12,6 +12,7 @@ module.exports = [
   {
     ignores: ['build/**', 'node_modules/**', 'coverage/**'],
   },
+  { files: ['src/**/*.jsx', 'vite.config.mts'] },
   ...compat.config({
     extends: [
       'eslint:recommended',
@@ -97,7 +98,7 @@ module.exports = [
   ...compat.config({
     overrides: [
       {
-        files: ['scripts/**/*.js'],
+        files: ['scripts/**/*.js', '**/*.cjs'],
         env: {
           node: true,
         },

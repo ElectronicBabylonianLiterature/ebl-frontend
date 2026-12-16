@@ -60,11 +60,15 @@ export function EditionContents(props: TabsProps): JSX.Element {
 }
 
 export function LemmatizationContents(props: TabsProps): JSX.Element {
-  const updateLemmaAnnotation = (annotations: LineLemmaAnnotations) =>
+  const updateLemmaAnnotation = (
+    annotations: LineLemmaAnnotations,
+    onPersisted?: () => void,
+  ) =>
     props.onSave(() =>
       props.fragmentService.updateLemmaAnnotation(
         props.fragment.number,
         annotations,
+        onPersisted,
       ),
     )
   return (

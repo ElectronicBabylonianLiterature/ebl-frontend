@@ -15,9 +15,17 @@ test.each([
   expect(normalizeMesZlNumber(number)).toEqual(expected)
 })
 
-test('only normalizes MesZL numbers', () => {
+test('normalizes MesZL, LAK and ABZ numbers only', () => {
   expect(normalizeSignListNumber('MZL', "527'")).toEqual('527′')
+  expect(normalizeSignListNumber('LAK', " 85' ")).toEqual('85′')
+  expect(normalizeSignListNumber('ABZ', '367’')).toEqual('367′')
   expect(normalizeSignListNumber('SLLHA', "527'")).toEqual("527'")
+})
+
+test('normalizes a LAK number from a bookmark', () => {
+  expect(
+    normalizeQueryListNumber({ listsName: 'LAK', listsNumber: ' 036 ' }),
+  ).toEqual({ listsName: 'LAK', listsNumber: '036' })
 })
 
 test('normalizes a MesZL number from an old bookmark', () => {

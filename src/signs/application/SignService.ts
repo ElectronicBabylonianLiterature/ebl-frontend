@@ -53,6 +53,13 @@ export default class SignService {
     return this.signsRepository.findMesZlKap2(signName, signal)
   }
 
+  findMesZlAnhang2(
+    signName: string,
+    signal?: AbortSignal,
+  ): Promise<MesZlKap2Entry[]> {
+    return this.signsRepository.findMesZlAnhang2(signName, signal)
+  }
+
   listAllSigns(): Promise<string[]> {
     return this.signsRepository.listAllSigns()
   }

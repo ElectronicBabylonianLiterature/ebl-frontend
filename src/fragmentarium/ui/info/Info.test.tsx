@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Info from 'fragmentarium/ui/info/Info'
 import FragmentService from 'fragmentarium/application/FragmentService'
+import { FindspotService } from 'fragmentarium/application/FindspotService'
 import DossiersService from 'dossiers/application/DossiersService'
 import AfoRegisterService from 'afo-register/application/AfoRegisterService'
 import { Fragment } from 'fragmentarium/domain/fragment'
@@ -14,6 +15,7 @@ import { colophonFactory } from 'test-support/colophon-fixtures'
 import { ResearchProjects } from 'research-projects/researchProject'
 
 jest.mock('fragmentarium/application/FragmentService')
+jest.mock('fragmentarium/application/FindspotService')
 jest.mock('dossiers/application/DossiersService')
 jest.mock('afo-register/application/AfoRegisterService')
 
@@ -39,6 +41,9 @@ jest.mock('afo-register/ui/AfoRegisterFragmentRecords', () => ({
 
 const fragmentServiceMock = new (FragmentService as jest.Mock<
   jest.Mocked<FragmentService>
+>)()
+const findspotServiceMock = new (FindspotService as jest.Mock<
+  jest.Mocked<FindspotService>
 >)()
 const dossiersServiceMock = new (DossiersService as jest.Mock<
   jest.Mocked<DossiersService>
@@ -73,6 +78,7 @@ function renderInfo(shown: Fragment = fragment): void {
       <Info
         fragment={shown}
         fragmentService={fragmentServiceMock}
+        findspotService={findspotServiceMock}
         dossiersService={dossiersServiceMock}
         afoRegisterService={afoRegisterServiceMock}
         onSave={onSave}

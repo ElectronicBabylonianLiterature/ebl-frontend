@@ -15,7 +15,7 @@ type Props = {
   token: EditableToken | null
   wordService: WordService
   onChange: (options: LemmaOption[] | null) => void
-  onTab: () => void
+  onTab?: () => void
   onShiftTab: () => void
 }
 type State = {

@@ -1,11 +1,16 @@
 import React from 'react'
 import { Fragment, Script } from 'fragmentarium/domain/fragment'
+import type { Archaeology } from 'fragmentarium/domain/archaeology'
 import 'fragmentarium/ui/info/Details.sass'
 import GenreSelection from 'fragmentarium/ui/info/GenreEditor'
 import { Genres } from 'fragmentarium/domain/Genres'
 import ScriptSelection from 'fragmentarium/ui/info/ScriptSelection'
 import DateSelection from 'chronology/application/DateSelection'
 import FragmentService from 'fragmentarium/application/FragmentService'
+import type { FindspotService } from 'fragmentarium/application/FindspotService'
+import { isMapFindspotId } from 'fragmentarium/domain/findspotMapData'
+import { findMapSiteByDataParam } from 'fragmentarium/domain/mapSites'
+import TabletFindspotMap from 'fragmentarium/ui/info/TabletFindspotMap'
 import { MesopotamianDate } from 'chronology/domain/Date'
 import DatesInTextSelection from 'chronology/ui/DateEditor/DatesInTextSelection'
 import FragmentDossierRecordsDisplay from 'dossiers/ui/DossiersDisplay'
@@ -32,7 +37,29 @@ interface DetailsProps {
     datesInText: readonly MesopotamianDate[],
   ) => Promise<Fragment>
   readonly fragmentService: FragmentService
+  readonly findspotService: FindspotService
   readonly dossiersService: DossiersService
+}
+
+function previewFindspot(archaeology: Archaeology | undefined): {
+  readonly findspotId: number
+  readonly expectedSiteId?: string | null
+} | null {
+  const { findspotId, siteId: tabletSiteId, findspot } = archaeology ?? {}
+  if (tabletSiteId === undefined || !isMapFindspotId(findspotId)) return null
+  const embeddedFindspotId = findspot?.id
+  if (embeddedFindspotId !== undefined && embeddedFindspotId !== findspotId)
+    return null
+
+  const findspotSiteId = findspot?.siteId
+  const expectedSiteId = tabletSiteId ?? findspotSiteId
+  const conflicts = [tabletSiteId, findspotSiteId].some(
+    (id) => id != null && id !== expectedSiteId,
+  )
+  if (conflicts) return null
+  return expectedSiteId == null || findMapSiteByDataParam(expectedSiteId)
+    ? { findspotId, expectedSiteId }
+    : null
 }
 
 function Details({
@@ -42,6 +69,7 @@ function Details({
   updateDate,
   updateDatesInText,
   fragmentService,
+  findspotService,
   dossiersService,
 }: DetailsProps): JSX.Element {
   const findspotString = fragment.archaeology?.findspot?.toString()
@@ -49,6 +77,7 @@ function Details({
   const findspotDisplay = findspotString
     ? `${findspotString}${isFindspotUncertain ? ' (?)' : ''}`
     : null
+  const findspot = previewFindspot(fragment.archaeology)
   return (
     <ul className="Details">
       <li className="Details__item">
@@ -79,6 +108,14 @@ function Details({
           )}
           <li>{`Findspot: ${findspotDisplay || '-'}`}</li>
         </ul>
+        {findspot && (
+          <TabletFindspotMap
+            key={`${fragment.number}:${findspot.findspotId}:${findspot.expectedSiteId ?? ''}`}
+            {...findspot}
+            findspotService={findspotService}
+            isFindspotUncertain={isFindspotUncertain}
+          />
+        )}
       </li>
       <li className="Details__item">
         <FragmentDossierRecordsDisplay

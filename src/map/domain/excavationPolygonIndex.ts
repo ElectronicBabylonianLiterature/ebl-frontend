@@ -1,11 +1,15 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
-import { type BoundingBox, boundingBoxOfGeometry } from 'map/domain/mapGeometry'
+import {
+  type BoundingBox,
+  boundingBoxOfGeometry,
+  unionBoundingBoxes,
+} from 'map/domain/mapGeometry'
 import { geodesicAreaSquareKm } from 'map/domain/geodesicArea'
 import {
   MAP_SITE_IDS,
   MAP_SITE_POLYGON_COUNTS,
   isMapSiteId,
-} from 'map/domain/mapSites'
+} from 'fragmentarium/domain/mapSites'
 
 export const EXCAVATION_POLYGON_GEOJSON_URL = '/map-data/findspots/all.geojson'
 
@@ -23,13 +27,63 @@ export type ExcavationPolygonIndex = ReadonlyMap<
   readonly ExcavationPolygon[]
 >
 
+interface ExcavationAreaGroup {
+  readonly polygons: readonly ExcavationPolygon[]
+  readonly context: readonly ExcavationPolygon[]
+  readonly bounds: BoundingBox
+}
+
+export function resolveExcavationAreaGroup(
+  index: ExcavationPolygonIndex,
+  siteId: string,
+  polygonIds: readonly string[],
+): ExcavationAreaGroup | null {
+  const context = (index.get(siteId) ?? []).filter(
+    (polygon) =>
+      polygon.siteId === siteId &&
+      polygon.areaSquareKm !== null &&
+      polygon.bounds !== null,
+  )
+  const requestedIds = new Set(polygonIds)
+  const polygons = context.filter((polygon) =>
+    requestedIds.has(polygon.polygonId),
+  )
+  if (polygons.length !== polygonIds.length) return null
+
+  const bounds = unionBoundingBoxes(polygons.map((polygon) => polygon.bounds))
+  return bounds && { polygons, context, bounds }
+}
+
+export function usablePolygonIndex(state: {
+  readonly index: ExcavationPolygonIndex
+  readonly isLoaded: boolean
+  readonly error: Error | null
+}): ExcavationPolygonIndex | null {
+  return state.isLoaded && state.error === null ? state.index : null
+}
+
 export function findExcavationPolygon(
   index: ExcavationPolygonIndex,
-  polygonId: string,
-): ExcavationPolygon | undefined {
+  polygonId: string | null,
+): ExcavationPolygon | null {
+  if (polygonId === null) return null
+  for (const polygons of index.values()) {
+    const match = polygons.find((polygon) => polygon.polygonId === polygonId)
+    if (match) return match
+  }
+  return null
+}
+
+export function sortedExcavationPolygons(
+  index: ExcavationPolygonIndex,
+): readonly ExcavationPolygon[] {
   return [...index.values()]
-    .flat()
-    .find((polygon) => polygon.polygonId === polygonId)
+    .flatMap((polygons) => [...polygons])
+    .sort((left, right) =>
+      (left.name ?? left.polygonId).localeCompare(
+        right.name ?? right.polygonId,
+      ),
+    )
 }
 
 function propertyString(
@@ -119,8 +173,12 @@ function validateCanonicalCollection(
   }
 }
 
-export async function fetchExcavationPolygonIndex(): Promise<ExcavationPolygonIndex> {
-  const response = await fetch(EXCAVATION_POLYGON_GEOJSON_URL)
+export async function fetchExcavationPolygonIndex(
+  reload = false,
+): Promise<ExcavationPolygonIndex> {
+  const response = reload
+    ? await fetch(EXCAVATION_POLYGON_GEOJSON_URL, { cache: 'reload' })
+    : await fetch(EXCAVATION_POLYGON_GEOJSON_URL)
   if (!response.ok) {
     throw new Error(
       `Excavation polygon assets unavailable (${response.status})`,
@@ -131,4 +189,26 @@ export async function fetchExcavationPolygonIndex(): Promise<ExcavationPolygonIn
   const index = buildExcavationPolygonIndex(collection)
   validateCanonicalCollection(collection, index)
   return index
+}
+
+let indexRequest: Promise<ExcavationPolygonIndex> | undefined
+let refreshRequest: Promise<ExcavationPolygonIndex> | undefined
+
+export function loadExcavationPolygonIndex(
+  reload = false,
+): Promise<ExcavationPolygonIndex> {
+  const existing = reload ? refreshRequest : indexRequest
+  if (existing) return existing
+
+  const request = fetchExcavationPolygonIndex(reload)
+    .catch((error: unknown) => {
+      if (indexRequest === request) indexRequest = undefined
+      throw error
+    })
+    .finally(() => {
+      if (refreshRequest === request) refreshRequest = undefined
+    })
+  indexRequest = request
+  if (reload) refreshRequest = request
+  return request
 }

@@ -1,6 +1,6 @@
 import _ from 'lodash'
 import ApiClient from 'http/ApiClient'
-import { JsonApiClient } from 'http/JsonApiClient'
+import { type FetchJsonOptions, type JsonApiClient } from 'http/JsonApiClient'
 
 function isJsonBody(body: unknown): body is Record<string, unknown> {
   return _.isObject(body)
@@ -23,9 +23,9 @@ export default class JsonApiClientAdapter extends ApiClient {
   fetchJson<T = unknown>(
     path: string,
     authenticate: boolean,
-    ...signal: [AbortSignal?]
+    ...request: [AbortSignal?, FetchJsonOptions?]
   ): Promise<T> {
-    return this.json.fetchJson<T>(path, authenticate, ...signal)
+    return this.json.fetchJson<T>(path, authenticate, ...request)
   }
 
   fetchBlob(

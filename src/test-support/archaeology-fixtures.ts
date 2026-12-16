@@ -58,21 +58,20 @@ export const findspotFactory = Factory.define<Findspot>(
   ({ transientParams, sequence }) => {
     const chance = transientParams.chance ?? defaultChance
 
-    return new Findspot(
-      sequence,
-      chance.pickone(testExcavationSites),
-      chance.word(),
-      chance.word(),
-      chance.word(),
-      chance.pickone(['RESIDENTIAL', 'TEMPLE', 'UNKNOWN']),
-      chance.pickone(['I', 'II', undefined]),
-      dateRangeFactory.build(),
-      excavationPlanFactory.buildList(1),
-      chance.word(),
-      chance.word(),
-      chance.bool(),
-      chance.sentence({ words: 3 }),
-    )
+    return new Findspot(sequence, {
+      site: chance.pickone(testExcavationSites),
+      sector: chance.word(),
+      area: chance.word(),
+      building: chance.word(),
+      buildingType: chance.pickone(['RESIDENTIAL', 'TEMPLE', 'UNKNOWN']),
+      levelLayerPhase: chance.pickone(['I', 'II', undefined]),
+      date: dateRangeFactory.build(),
+      plans: excavationPlanFactory.buildList(1),
+      room: chance.word(),
+      context: chance.word(),
+      primaryContext: chance.bool(),
+      notes: chance.sentence({ words: 3 }),
+    })
   },
 )
 

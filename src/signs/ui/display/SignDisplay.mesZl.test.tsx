@@ -28,6 +28,7 @@ it('shows Kapitel III without tabs to readers and never asks for Kapitel II', as
   expect(await screen.findByText(/Lw\. še \(allg\.\)/)).toBeInTheDocument()
   expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   expect(signService.findMesZlKap2).not.toHaveBeenCalled()
+  expect(signService.findMesZlAnhang2).not.toHaveBeenCalled()
   expect(screen.getByText('Kapitel Ⅲ', { selector: 'strong' })).toBeVisible()
   expect(
     screen.getByRole('link', { name: /Download Borger fonts/ }),

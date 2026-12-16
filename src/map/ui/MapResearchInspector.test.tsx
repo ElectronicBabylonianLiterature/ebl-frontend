@@ -71,7 +71,8 @@ it('shows excavation details without internal polygon identifiers', () => {
   expect(screen.getByText('Excavation area')).toBeVisible()
   expect(screen.queryByText('Polygon ID')).not.toBeInTheDocument()
   expect(screen.queryByText('uruk-area-1')).not.toBeInTheDocument()
-  expect(screen.getByText('uruk')).toBeVisible()
+  expect(screen.queryByText('Site identifier')).not.toBeInTheDocument()
+  expect(screen.queryByText('uruk')).not.toBeInTheDocument()
   expect(screen.getByRole('link')).toHaveAttribute(
     'href',
     buildFragmentSearchLink('Uruk'),
@@ -90,11 +91,33 @@ it('omits unsupported fields and links for an unknown site', () => {
     </MemoryRouter>,
   )
   expect(
-    screen.getByRole('heading', { name: 'Location details' }),
+    screen.getByRole('heading', { name: 'Unnamed excavation area' }),
   ).toBeVisible()
   expect(screen.queryByRole('link')).not.toBeInTheDocument()
   expect(screen.queryByText('Archaeological site')).not.toBeInTheDocument()
 })
+
+it.each([
+  ['uruk', 'Uruk'],
+  ['unknown', 'unknown'],
+])(
+  'distinguishes the %s excavation area from the historical overlay',
+  (siteId, label) => {
+    render(
+      <MemoryRouter>
+        <MapResearchInspector
+          selectionId="area:1"
+          polygon={polygon({ siteId })}
+          showOverlayContext
+          onClose={jest.fn()}
+        />
+      </MemoryRouter>,
+    )
+    expect(
+      screen.getByText(`Selected excavation area · ${label}`),
+    ).toBeVisible()
+  },
+)
 
 it('distinguishes a provenance area without adding unsupported metadata', () => {
   render(

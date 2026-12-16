@@ -4,6 +4,7 @@ import {
   createApiClientTestContext,
   path,
 } from 'http/ApiClient.testSupport'
+import { apiUrl } from 'http/ApiClient'
 
 let context: ApiClientTestContext
 
@@ -61,6 +62,23 @@ describe('HTTP Status Code Handling', () => {
       message: 'Not Found',
       data: {},
     })
+  })
+
+  test('allows callers to handle expected 404 responses without reporting', async () => {
+    const { apiClient, errorReporter } = context
+    fetchMock.mockResponseOnce('', { status: 404 })
+
+    await expect(
+      apiClient.fetchJson(path, false, undefined, {
+        cache: 'no-store',
+        reportNotFound: false,
+      }),
+    ).rejects.toMatchObject({ status: 404 })
+    expect(fetchMock).toHaveBeenCalledWith(
+      apiUrl(path),
+      expect.objectContaining({ cache: 'no-store' }),
+    )
+    expect(errorReporter.captureException).not.toHaveBeenCalled()
   })
 
   test('500 Internal Server Error - captures stack trace', async () => {

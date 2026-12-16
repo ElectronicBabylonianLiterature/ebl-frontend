@@ -24,15 +24,10 @@ export interface Fossey {
   number: number
   suffix?: string
   reference: string
-  newEdition: string
-  secondaryLiterature: string
-  cdliNumber: string
   museumNumber: MuseumNumber | null
-  externalProject: string
-  notes: string
-  transliteration: string
   sign: string
   king?: FosseyKing | null
+  isCf?: boolean
 }
 
 export interface FosseyKing {
@@ -43,6 +38,11 @@ export interface FosseyKing {
 export interface MesZlKap2Entry {
   readonly number: string
   readonly text: string
+}
+
+export interface MesZlKap2Content {
+  readonly entries: readonly MesZlKap2Entry[]
+  readonly appendix: readonly MesZlKap2Entry[]
 }
 
 export interface SignListRecord {

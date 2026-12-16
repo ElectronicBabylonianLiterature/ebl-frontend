@@ -1,12 +1,11 @@
 import FragmentCardThumbnail from 'fragmentarium/ui/search/FragmentCardThumbnail'
 import React from 'react'
-import _ from 'lodash'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import withData from 'http/withData'
 import { QueryItem } from 'query/QueryResult'
 import { Col, Container, Row } from 'react-bootstrap'
 import { Fragment } from 'fragmentarium/domain/fragment'
-import RenderFragmentLines from 'dictionary/ui/search/RenderFragmentLines'
+import ExpandableFragmentMatches from 'fragmentarium/ui/search/ExpandableFragmentMatches'
 import FragmentLink from 'fragmentarium/ui/FragmentLink'
 import FragmentGenresDisplay from 'fragmentarium/ui/search/FragmentGenresDisplay'
 import ReferenceList from 'bibliography/ui/ReferenceList'
@@ -24,6 +23,9 @@ import {
   hasUnsupportedFragmentCardSummary,
 } from 'query/queryItemRenderReady'
 import UnavailableFragmentCard from 'fragmentarium/ui/search/UnavailableFragmentCard'
+import loadFragmentMatchPreview, {
+  FragmentMatchPreview,
+} from 'fragmentarium/ui/search/loadFragmentMatchPreview'
 
 export type FragmentLinesService = Pick<
   FragmentService,
@@ -62,13 +64,17 @@ type FragmentLinesProps = {
 
 function FragmentLinesContent({
   fragment,
+  initialLineIndexes,
   queryItem,
   queryLemmas,
   linesToShow,
   includeLatestRecord,
   fragmentService,
   dossiersService,
-}: FragmentLinesProps & { fragment: Fragment }): JSX.Element {
+}: FragmentLinesProps & {
+  fragment: Fragment
+  initialLineIndexes?: readonly number[]
+}): JSX.Element {
   const { containerRef: thumbnailContainerRef, isNearViewport } =
     useNearViewport()
   const script = fragment.script.period.abbreviation
@@ -128,11 +134,14 @@ function FragmentLinesContent({
           </small>
         </ResponsiveCol>
         <ResponsiveCol className={'mt-4 mb-4 mt-sm-0 mb-sm-0'}>
-          <RenderFragmentLines
+          <ExpandableFragmentMatches
             fragment={fragment}
+            initialLineIndexes={initialLineIndexes}
             linesToShow={linesToShow}
-            totalLines={queryItem.matchCount}
-            lemmaIds={queryLemmas}
+            queryItem={queryItem}
+            queryLemmas={queryLemmas}
+            fragmentService={fragmentService}
+            enableExpansion={!includeLatestRecord}
           />
         </ResponsiveCol>
         <ResponsiveCol className={'fragment-result__preview'}>
@@ -161,19 +170,12 @@ const HydratedFragmentLines = withData<
   {
     active?: number
   },
-  Fragment
+  FragmentMatchPreview
 >(
-  ({ data: fragment, ...props }): JSX.Element => (
-    <FragmentLinesContent fragment={fragment} {...props} />
+  ({ data, ...props }): JSX.Element => (
+    <FragmentLinesContent {...data} {...props} />
   ),
-  ({ fragmentService, queryItem, linesToShow }) => {
-    const excludeLines = _.isEmpty(queryItem.matchingLines)
-    return fragmentService.find(
-      queryItem.museumNumber,
-      _.take(queryItem.matchingLines, linesToShow),
-      excludeLines,
-    )
-  },
+  loadFragmentMatchPreview,
   {
     watch: ({ active }) => [active],
   },

@@ -12,7 +12,7 @@ import { EntrySection } from 'common/ui/entry-page/EntrySection'
 import useEntryPageNavigation from 'common/ui/entry-page/useEntryPageNavigation'
 import SignOverview from 'signs/ui/display/SignOverview'
 import SignSectionContent from 'signs/ui/display/SignSectionContent'
-import useMesZlKap2 from 'signs/ui/display/useMesZlKap2'
+import useMesZlKap2, { hasKap2Content } from 'signs/ui/display/useMesZlKap2'
 import useCompositeSigns from 'signs/ui/display/useCompositeSigns'
 import { isPendingOrNonEmpty } from 'common/hooks/useRequestState'
 import useKeepSectionInView from 'common/ui/entry-page/useKeepSectionInView'
@@ -44,7 +44,7 @@ function SignPage({
     session.isAllowedToReadMesZlKap2(),
   )
   const composites = useCompositeSigns(sign, signService)
-  const hasMesZl = Boolean(sign.mesZl) || isPendingOrNonEmpty(kap2)
+  const hasMesZl = Boolean(sign.mesZl) || hasKap2Content(kap2)
   const hasComposites = isPendingOrNonEmpty(composites)
   const sections = useMemo(
     () =>

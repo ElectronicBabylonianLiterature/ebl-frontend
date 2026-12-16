@@ -22,6 +22,8 @@ import { createTransliteration } from 'transliteration/application/dtos'
 import { TextLineDto } from 'transliteration/domain/text-line'
 import { LineNumber, LineNumberRange } from 'transliteration/domain/line-number'
 import { BaseToken, Token } from 'transliteration/domain/token'
+import sortFragmentQueryPreviewLines from 'fragmentarium/infrastructure/sortFragmentQueryPreviewLines'
+import isNonNegativeInteger from 'common/utils/isNonNegativeInteger'
 
 export type QueryMuseumNumberDto = {
   prefix: string
@@ -35,6 +37,7 @@ export type FragmentQueryPreviewLineDto = TextLineDto & {
 
 export type FragmentQueryPreviewDto = {
   lines: readonly FragmentQueryPreviewLineDto[]
+  totalMatchingLines?: number | null
 }
 
 export type BibliographyDocumentsDto = { readonly [id: string]: CslData }
@@ -121,10 +124,6 @@ function hasRenderablePreview(dto: Partial<QuerySummaryItemDto>): boolean {
   return (
     Array.isArray(preview.lines) && preview.lines.every(isRenderablePreviewLine)
   )
-}
-
-function isNonNegativeInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 export function isSummaryLineIndexes(
@@ -221,7 +220,9 @@ export function createQuerySummaryFragment(
     folios: [],
     record: [],
     text: createTransliteration({
-      lines: dto.matchingLinePreview?.lines ?? [],
+      lines: sortFragmentQueryPreviewLines(
+        dto.matchingLinePreview?.lines ?? [],
+      ),
     }),
     notes: { text: '', parts: [] },
     museum: Museums.HYPERURANION,

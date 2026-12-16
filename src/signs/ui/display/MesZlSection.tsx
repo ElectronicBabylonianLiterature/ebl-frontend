@@ -1,109 +1,44 @@
-import React, { useLayoutEffect, useRef } from 'react'
-import { Alert, Nav, Tab } from 'react-bootstrap'
-import Spinner from 'common/ui/Spinner'
-import MesZlText, { MesZlChapter } from 'signs/ui/display/MesZlText'
-import {
-  BorgerFontCredit,
-  MesZlSourceCard,
-  mesZlChapters,
-} from 'signs/ui/display/MesZlSource'
-import { MesZlKap2State } from 'signs/ui/display/useMesZlKap2'
-import { isPendingOrNonEmpty } from 'common/hooks/useRequestState'
+import React, { useLayoutEffect, useRef, useState } from 'react'
+import { MesZlKap2State, hasKap2Content } from 'signs/ui/display/useMesZlKap2'
+import MesZlChapterTabs, {
+  ChapterContent,
+  chapterTabId,
+} from 'signs/ui/display/MesZlChapterTabs'
+import { MesZlChapter } from 'signs/ui/display/mesZlChapter'
+import useFocusLossReport from 'signs/ui/display/useFocusLossReport'
+import useMesZlLocationState from 'signs/ui/display/useMesZlLocationState'
+import useCitationFocus, {
+  mesZlRootClass,
+} from 'signs/ui/display/useCitationFocus'
 
-function Kap2Entries({ state }: { state: MesZlKap2State }): JSX.Element {
-  switch (state.status) {
-    case 'loaded':
-      return (
-        <>
-          {state.data.map((entry) => (
-            <MesZlText key={entry.number} text={entry.text} chapter="kap2" />
-          ))}
-        </>
-      )
-    case 'error':
-      return (
-        <Alert variant="danger">MesZL Kapitel Ⅱ could not be loaded.</Alert>
-      )
-    default:
-      return (
-        <p className="SignPage__note">
-          <Spinner>Loading Kapitel Ⅱ…</Spinner>
-        </p>
-      )
-  }
-}
-
-function ChapterContent({
-  chapter,
+function SingleChapter({
   kap3,
   kap2,
-}: {
-  chapter: MesZlChapter
-  kap3: string
-  kap2: MesZlKap2State
-}): JSX.Element {
-  return (
-    <>
-      {chapter === 'kap2' ? (
-        <Kap2Entries state={kap2} />
-      ) : (
-        <MesZlText text={kap3} chapter="kap3" />
-      )}
-      <MesZlSourceCard chapter={chapter} />
-      <BorgerFontCredit />
-    </>
-  )
-}
-
-function ChapterTabs({
-  kap3,
-  kap2,
+  body,
   onRemovedWithFocus,
 }: {
   kap3: string
   kap2: MesZlKap2State
+  body: React.MutableRefObject<HTMLDivElement | null>
   onRemovedWithFocus: () => void
 }): JSX.Element {
-  const chapters: readonly MesZlChapter[] = ['kap3', 'kap2']
-  const container = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const element = container.current
-    return () => {
-      if (element?.contains(document.activeElement)) {
-        onRemovedWithFocus()
-      }
-    }
-  }, [onRemovedWithFocus])
+  const container = useFocusLossReport(onRemovedWithFocus)
   return (
-    <div ref={container}>
-      <Tab.Container
-        id="sign-meszl"
-        defaultActiveKey="kap3"
-        transition={false}
-        mountOnEnter
-        unmountOnExit
-      >
-        <Nav
-          variant="tabs"
-          className="SignPage__meszl-tabs"
-          aria-label="MesZL chapters"
-        >
-          {chapters.map((chapter) => (
-            <Nav.Item key={chapter}>
-              <Nav.Link as="button" type="button" eventKey={chapter} lang="de">
-                {mesZlChapters[chapter].tab}
-              </Nav.Link>
-            </Nav.Item>
-          ))}
-        </Nav>
-        <Tab.Content className="SignPage__meszl-body SignPage__meszl-body--tabbed">
-          {chapters.map((chapter) => (
-            <Tab.Pane key={chapter} eventKey={chapter} tabIndex={0}>
-              <ChapterContent chapter={chapter} kap3={kap3} kap2={kap2} />
-            </Tab.Pane>
-          ))}
-        </Tab.Content>
-      </Tab.Container>
+    <div
+      className="SignPage__meszl-body"
+      ref={(element): void => {
+        container.current = element
+        body.current = element
+      }}
+      tabIndex={-1}
+      role="region"
+      aria-label="MesZL"
+    >
+      <ChapterContent
+        chapter={kap3 ? 'kap3' : 'kap2'}
+        kap3={kap3}
+        kap2={kap2}
+      />
     </div>
   )
 }
@@ -115,8 +50,14 @@ export default function MesZlSection({
   kap3: string
   kap2: MesZlKap2State
 }): JSX.Element | null {
-  const showKap2 = isPendingOrNonEmpty(kap2)
-  const body = useRef<HTMLDivElement>(null)
+  const showKap2 = hasKap2Content(kap2)
+  const { chapter, citation, locationKey, remember } = useMesZlLocationState()
+  const [activeChapter, setActiveChapter] = useState<MesZlChapter>(
+    chapter ?? 'kap3',
+  )
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  useCitationFocus(root, citation, locationKey)
+  const body = useRef<HTMLDivElement | null>(null)
   const focusLost = useRef(false)
   const onRemovedWithFocus = useRef(() => {
     focusLost.current = true
@@ -124,34 +65,35 @@ export default function MesZlSection({
   useLayoutEffect(() => {
     if (focusLost.current) {
       focusLost.current = false
-      body.current?.focus()
+      const target =
+        body.current ?? document.getElementById(chapterTabId(activeChapter))
+      target?.focus()
     }
   })
-  if (kap3 && showKap2) {
-    return (
-      <ChapterTabs
-        kap3={kap3}
-        kap2={kap2}
-        onRemovedWithFocus={onRemovedWithFocus}
-      />
-    )
-  }
   if (!kap3 && !showKap2) {
     return null
   }
   return (
-    <div
-      className="SignPage__meszl-body"
-      ref={body}
-      tabIndex={-1}
-      role="region"
-      aria-label="MesZL"
-    >
-      <ChapterContent
-        chapter={kap3 ? 'kap3' : 'kap2'}
-        kap3={kap3}
-        kap2={kap2}
-      />
+    <div className={mesZlRootClass} ref={setRoot}>
+      {kap3 && showKap2 ? (
+        <MesZlChapterTabs
+          kap3={kap3}
+          kap2={kap2}
+          activeChapter={activeChapter}
+          onSelect={(selected): void => {
+            setActiveChapter(selected)
+            remember({ mesZlChapter: selected })
+          }}
+          onRemovedWithFocus={onRemovedWithFocus}
+        />
+      ) : (
+        <SingleChapter
+          kap3={kap3}
+          kap2={kap2}
+          body={body}
+          onRemovedWithFocus={onRemovedWithFocus}
+        />
+      )}
     </div>
   )
 }

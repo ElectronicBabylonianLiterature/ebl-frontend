@@ -29,8 +29,11 @@ exports[`Glossary snapshot 1`] = `
           class="word-info__wrapper"
         >
           <span
+            aria-expanded="false"
+            aria-haspopup="dialog"
             class="word-info__trigger"
             role="button"
+            tabindex="0"
           >
             <span
               class="Transliteration__Word"
@@ -115,8 +118,11 @@ exports[`Glossary snapshot 1`] = `
           class="word-info__wrapper"
         >
           <span
+            aria-expanded="false"
+            aria-haspopup="dialog"
             class="word-info__trigger"
             role="button"
+            tabindex="0"
           >
             <span
               class="Transliteration__Word"

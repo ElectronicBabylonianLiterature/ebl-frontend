@@ -88,10 +88,12 @@ export const createSourceMock = createChapterEditSource as jest.MockedFunction<
   typeof createChapterEditSource
 >
 
-export function createEditLiteFakeApi(): EditLiteFakeApi {
+export function createEditLiteFakeApi(
+  manuscripts: readonly Dto[] = editLiteManuscriptDtos,
+): EditLiteFakeApi {
   const fakeApi = new EditLiteFakeApi()
   fakeApi
-    .allowChapterManuscripts(editLiteChapterId, editLiteManuscriptDtos)
+    .allowChapterManuscripts(editLiteChapterId, manuscripts)
     .allowProvenances(editLiteProvenanceDtos)
     .expectText(editLiteTextDto)
   return fakeApi

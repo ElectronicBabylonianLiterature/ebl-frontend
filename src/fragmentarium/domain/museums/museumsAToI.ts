@@ -189,6 +189,13 @@ export const museumsAToI = {
     url: 'https://www.gw.uni-jena.de/fakultaet/institut-fuer-orientalistik-indogermanistik-ur-und-fruehgeschichtliche-archaeologie/altorientalistik/hilprecht-sammlung',
   },
   HYPERURANION: { key: 'HYPERURANION', name: '', city: '', country: '' },
+  INSTITUTE_OF_ORIENTAL_MANUSCRIPTS: {
+    key: 'INSTITUTE_OF_ORIENTAL_MANUSCRIPTS',
+    name: 'Institute of Oriental Manuscripts of the Russian Academy of Sciences',
+    city: 'Saint Petersburg',
+    country: 'RU',
+    url: 'https://www.orientalstudies.ru/',
+  },
   ISTANBUL_ARKEOLOJI_MUSEUM: {
     key: 'ISTANBUL_ARKEOLOJI_MUSEUM',
     name: 'İstanbul Arkeoloji Müzeleri',

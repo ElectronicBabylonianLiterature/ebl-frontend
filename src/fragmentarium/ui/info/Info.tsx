@@ -11,6 +11,7 @@ import {
 } from 'fragmentarium/domain/fragment'
 import { Genres } from 'fragmentarium/domain/Genres'
 import FragmentService from 'fragmentarium/application/FragmentService'
+import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import { ReferencesHelp } from 'bibliography/ui/ReferencesHelp'
 import 'fragmentarium/ui/info/info.sass'
 import { ProjectList } from 'fragmentarium/ui/info/ResearchProjects'
@@ -24,6 +25,7 @@ import { MesopotamianDate } from 'chronology/domain/Date'
 interface Props {
   fragment: Fragment
   fragmentService: FragmentService
+  findspotService: FindspotService
   dossiersService: DossiersService
   afoRegisterService: AfoRegisterService
   onSave: (save: () => Promise<Fragment>) => void
@@ -33,6 +35,7 @@ interface Props {
 export default function Info({
   fragment,
   fragmentService,
+  findspotService,
   dossiersService,
   afoRegisterService,
   onSave,
@@ -66,6 +69,7 @@ export default function Info({
           updateDate={updateDate}
           updateDatesInText={updateDatesInText}
           fragmentService={fragmentService}
+          findspotService={findspotService}
           dossiersService={dossiersService}
         />
       </div>

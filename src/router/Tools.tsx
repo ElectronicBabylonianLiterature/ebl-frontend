@@ -13,6 +13,7 @@ import type RealiaService from 'realia/application/RealiaService'
 import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type DossiersService from 'dossiers/application/DossiersService'
+import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import { useHistory } from 'router/compat'
 import useScrollToHash from 'common/hooks/useScrollToHash'
 import {
@@ -43,6 +44,7 @@ export default function Tools({
   sumerianDictionaryService,
   dossiersService,
   fragmentService,
+  findspotService,
   activeTab,
 }: {
   markupService: MarkupService
@@ -54,6 +56,7 @@ export default function Tools({
   sumerianDictionaryService: SumerianDictionaryService
   dossiersService: DossiersService
   fragmentService: FragmentService
+  findspotService: FindspotService
   activeTab?: TabId
 }): JSX.Element {
   const session = useContext(SessionContext)
@@ -150,6 +153,7 @@ export default function Tools({
                 sumerianDictionaryService,
                 dossiersService,
                 fragmentService,
+                findspotService,
                 history,
                 location,
                 match: { params: {}, isExact: true, path: '', url: '' },

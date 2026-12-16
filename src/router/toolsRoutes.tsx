@@ -19,6 +19,7 @@ import type SumerianDictionaryService from 'sumerian-dictionary/application/Sume
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type TextService from 'corpus/application/TextService'
 import type DossiersService from 'dossiers/application/DossiersService'
+import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import Tools, { tabIds, getDisplayTitle } from 'router/Tools'
 import { tabDescriptions, getEntityRoutes } from 'router/toolsRoutes.entities'
 
@@ -35,6 +36,7 @@ export default function ToolsRoutes({
   sumerianDictionaryService,
   dossiersService,
   fragmentService,
+  findspotService,
   signSlugs,
   dictionarySlugs,
   bibliographySlugs,
@@ -52,6 +54,7 @@ export default function ToolsRoutes({
   sumerianDictionaryService: SumerianDictionaryService
   dossiersService: DossiersService
   fragmentService: FragmentService
+  findspotService: FindspotService
   signSlugs?: SignSlugs
   dictionarySlugs?: DictionarySlugs
   bibliographySlugs?: BibliographySlugs
@@ -89,6 +92,7 @@ export default function ToolsRoutes({
             sumerianDictionaryService={sumerianDictionaryService}
             dossiersService={dossiersService}
             fragmentService={fragmentService}
+            findspotService={findspotService}
           />
         </HeadTagsService>
       )}
@@ -114,6 +118,7 @@ export default function ToolsRoutes({
               sumerianDictionaryService={sumerianDictionaryService}
               dossiersService={dossiersService}
               fragmentService={fragmentService}
+              findspotService={findspotService}
               activeTab={tabId}
             />
           </HeadTagsService>

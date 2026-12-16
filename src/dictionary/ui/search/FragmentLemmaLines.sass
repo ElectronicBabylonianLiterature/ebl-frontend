@@ -1,4 +1,10 @@
 .fragment-lines-with-lemma
+    &__identifier
+        overflow-wrap: anywhere
+
+        @media (min-width: 992px)
+            max-width: 16rem
+
     &__fragment-number
         vertical-align: top
         font-weight: normal
@@ -10,3 +16,9 @@
         vertical-align: top
         text-align: right
         padding-right: .5rem
+        white-space: nowrap
+
+        @media (max-width: 576px)
+            max-width: 12rem
+            white-space: normal
+            overflow-wrap: anywhere

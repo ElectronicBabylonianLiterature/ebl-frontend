@@ -10,6 +10,7 @@ import type AfoRegisterService from 'afo-register/application/AfoRegisterService
 import type RealiaService from 'realia/application/RealiaService'
 import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
+import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import type DossiersService from 'dossiers/application/DossiersService'
 import SessionContext from 'auth/SessionContext'
 import MemorySession, { Session } from 'auth/Session'
@@ -67,6 +68,7 @@ export function toolsServiceProps(): Omit<ToolsProps, 'activeTab'> {
     sumerianDictionaryService: {} as SumerianDictionaryService,
     dossiersService: {} as DossiersService,
     fragmentService: {} as FragmentService,
+    findspotService: {} as FindspotService,
   }
 }
 
