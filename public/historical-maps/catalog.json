@@ -748,5 +748,68 @@
     "tileSize": 256,
     "defaultOpacity": 0.7,
     "dateLabel": "1989"
+  },
+  {
+    "id": "emar-faist-finkbeiner-2002-general-plan",
+    "siteId": "emar",
+    "siteName": "Emar",
+    "title": "Faist & Finkbeiner 2002, Emar, general plan",
+    "shortTitle": "Faist & Finkbeiner 2002",
+    "description": "Georeferenced historical excavation or site plan. Historical source material and georeferencing may include spatial inaccuracies.",
+    "sourceFilename": "Emar_Balis_general_plan_Faist_Finkbeiner_2002_UTM37N.tif",
+    "sourceChecksum": "a3fef3f2365c2bf26e9ec4841182705c1dcaf57a3ee0dcb0377764297d4c1c4b",
+    "attribution": "B. Faist & U. Finkbeiner 2002, general plan of Emar/Balis. Georeferenced by eBL (UTM 37N, grid fitted to satellite imagery; checked by M. Kellerer).",
+    "type": "raster-tiles",
+    "tiles": [
+      "/historical-maps/emar/emar-faist-finkbeiner-2002-general-plan/tiles/{z}/{x}/{y}.png"
+    ],
+    "bounds": [38.1069435, 35.9840372, 38.1195844, 35.991671],
+    "minZoom": 14,
+    "maxZoom": 18,
+    "tileSize": 256,
+    "defaultOpacity": 0.7,
+    "dateLabel": "2002"
+  },
+  {
+    "id": "emar-finkbeiner-2001-bam32-plan1",
+    "siteId": "emar",
+    "siteName": "Emar",
+    "title": "Finkbeiner 2001 BaM 32, Emar, Plan 1",
+    "shortTitle": "Finkbeiner 2001 BaM 32",
+    "description": "Georeferenced historical excavation or site plan. Historical source material and georeferencing may include spatial inaccuracies.",
+    "sourceFilename": "Emar_BaM32_Plan1_1999_UTM37N.tif",
+    "sourceChecksum": "d33b9271c548e5e498b7212845ae62b06ee251bde1fd33cf22fd5533c4d6db75",
+    "attribution": "U. Finkbeiner, BaM 32 (2001), Plan 1 (excavations 1999). Georeferenced by eBL (UTM 37N; checked by M. Kellerer).",
+    "type": "raster-tiles",
+    "tiles": [
+      "/historical-maps/emar/emar-finkbeiner-2001-bam32-plan1/tiles/{z}/{x}/{y}.png"
+    ],
+    "bounds": [38.107398, 35.9857194, 38.1125298, 35.989062],
+    "minZoom": 15,
+    "maxZoom": 19,
+    "tileSize": 256,
+    "defaultOpacity": 0.7,
+    "dateLabel": "1999"
+  },
+  {
+    "id": "emar-finkbeiner-2002-bam33-plan1",
+    "siteId": "emar",
+    "siteName": "Emar",
+    "title": "Finkbeiner 2002 BaM 33, Emar, Plan 1",
+    "shortTitle": "Finkbeiner 2002 BaM 33",
+    "description": "Georeferenced historical excavation or site plan. Historical source material and georeferencing may include spatial inaccuracies.",
+    "sourceFilename": "Emar_BaM33_Plan1_2001_UTM37N.tif",
+    "sourceChecksum": "eb5ac28d2c7c70313a19197f92b251196fc1f09468f62fe859ea29f4f6e47eed",
+    "attribution": "U. Finkbeiner, BaM 33 (2002), Plan 1 (excavations 2001). Georeferenced by eBL (UTM 37N; checked by M. Kellerer).",
+    "type": "raster-tiles",
+    "tiles": [
+      "/historical-maps/emar/emar-finkbeiner-2002-bam33-plan1/tiles/{z}/{x}/{y}.png"
+    ],
+    "bounds": [38.1073972, 35.9857216, 38.1125273, 35.9890574],
+    "minZoom": 15,
+    "maxZoom": 19,
+    "tileSize": 256,
+    "defaultOpacity": 0.7,
+    "dateLabel": "2001"
   }
 ]

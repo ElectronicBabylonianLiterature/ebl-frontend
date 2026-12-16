@@ -11,9 +11,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Build canonical multi-site findspot map GeoJSON assets from the backend "
-            "metadata transfer and the four site geometry files. Validates content "
+            "metadata transfer and the site geometry files. Validates content "
             "hashes, canonical polygon IDs and counts before atomically publishing "
-            "the five GeoJSON files and manifest.json. Geometry is preserved."
+            "the site and combined GeoJSON files and manifest.json. Geometry is preserved."
         ),
         epilog=(
             "Keep extracted transfers in .map-processing/backend-artifacts. Run "
@@ -27,7 +27,7 @@ def parse_args() -> argparse.Namespace:
         "--findspot-dir",
         type=Path,
         required=True,
-        help="Directory containing assur/kalhu/nippur/uruk.geojson.",
+        help="Directory containing assur/kalhu/nippur/uruk/emar.geojson.",
     )
     parser.add_argument(
         "--artifact-dir",

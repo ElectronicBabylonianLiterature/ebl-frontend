@@ -23,7 +23,7 @@ it('waits for linked-data demand before requesting any site', async () => {
   await waitFor(() =>
     expect(status(result.current, 'assur')).toBe('loaded-empty'),
   )
-  expect(service.fetchMapData).toHaveBeenCalledTimes(4)
+  expect(service.fetchMapData).toHaveBeenCalledTimes(5)
 })
 
 it.each([

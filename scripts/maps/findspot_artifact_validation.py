@@ -12,6 +12,7 @@ SITE_NAMES = {
     "kalhu": "Kalḫu",
     "nippur": "Nippur",
     "uruk": "Uruk",
+    "emar": "Emar",
 }
 
 

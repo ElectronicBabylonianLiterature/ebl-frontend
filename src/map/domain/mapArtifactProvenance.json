@@ -6,7 +6,8 @@
     "kalhu.geojson": "c0196f4d76c9b049bc162b6cf7b42769c423a615e906e08a3352c8918b98936f",
     "nippur.geojson": "1cb185a16c6b8b07f0e3c405bf5d139678b0bb811a521332823fca530dda4aeb",
     "uruk.geojson": "f26ade32a7113e8a6448b39b4a1f1da08b6f2152dbc0c3f25d7f9ff8e295e37b",
-    "all.geojson": "76889053fc36d671273acddce6628f134f1cee0115b62cd3772e3607ca2cc041"
+    "emar.geojson": "84cf8b79a04553194713574e1f10fedcfb82dca72f5cab92c40e23a757804706",
+    "all.geojson": "896a50ecdb1d75433a78e5576918bd4c3615ef48c061dc1c0bcf5752fe33f3fa"
   },
   "sites": {
     "ASSUR": {
@@ -16,8 +17,8 @@
       "mappingSourceRevisions": ["2026-07-27"],
       "mappingSources": ["Assur Tafeln.ods"],
       "artifactSourceRevision": "2026-07-27",
-      "artifactManifestSha256": "bff23b5bcea986d7914cdb6e624708a13a7866fce75782e0db91dff95adcd656",
-      "artifactContractRevision": "sha256:b40cd2c2c0b16f06793bba0d8fb5af2172e702cf7f1a2b4d92692759091db7ea"
+      "artifactManifestSha256": "1f7d9a717a2f92a40968558dc5047707f8509e64e6dd1ff29047848aa399796b",
+      "artifactContractRevision": "sha256:83d04cc4e78f6adf2eca33ad1cfde1059669a3427279ea88fb4a1b62fd0bed16"
     },
     "KALHU": {
       "polygonCount": 12,
@@ -26,8 +27,8 @@
       "mappingSourceRevisions": ["2026-08-05"],
       "mappingSources": ["Kalhu Tafeln.ods"],
       "artifactSourceRevision": "2026-08-05",
-      "artifactManifestSha256": "bff23b5bcea986d7914cdb6e624708a13a7866fce75782e0db91dff95adcd656",
-      "artifactContractRevision": "sha256:b40cd2c2c0b16f06793bba0d8fb5af2172e702cf7f1a2b4d92692759091db7ea"
+      "artifactManifestSha256": "1f7d9a717a2f92a40968558dc5047707f8509e64e6dd1ff29047848aa399796b",
+      "artifactContractRevision": "sha256:83d04cc4e78f6adf2eca33ad1cfde1059669a3427279ea88fb4a1b62fd0bed16"
     },
     "NIPPUR": {
       "polygonCount": 20,
@@ -36,8 +37,8 @@
       "mappingSourceRevisions": ["2026-08-05"],
       "mappingSources": ["Nippur Tafeln.ods"],
       "artifactSourceRevision": "2026-08-05",
-      "artifactManifestSha256": "bff23b5bcea986d7914cdb6e624708a13a7866fce75782e0db91dff95adcd656",
-      "artifactContractRevision": "sha256:b40cd2c2c0b16f06793bba0d8fb5af2172e702cf7f1a2b4d92692759091db7ea"
+      "artifactManifestSha256": "1f7d9a717a2f92a40968558dc5047707f8509e64e6dd1ff29047848aa399796b",
+      "artifactContractRevision": "sha256:83d04cc4e78f6adf2eca33ad1cfde1059669a3427279ea88fb4a1b62fd0bed16"
     },
     "URUK": {
       "polygonCount": 128,
@@ -46,16 +47,28 @@
       "mappingSourceRevisions": ["2026-08-05"],
       "mappingSources": ["Uruk Tafeln aktualisiert 24-07-25.ods"],
       "artifactSourceRevision": "2026-08-05",
-      "artifactManifestSha256": "bff23b5bcea986d7914cdb6e624708a13a7866fce75782e0db91dff95adcd656",
-      "artifactContractRevision": "sha256:b40cd2c2c0b16f06793bba0d8fb5af2172e702cf7f1a2b4d92692759091db7ea"
+      "artifactManifestSha256": "1f7d9a717a2f92a40968558dc5047707f8509e64e6dd1ff29047848aa399796b",
+      "artifactContractRevision": "sha256:83d04cc4e78f6adf2eca33ad1cfde1059669a3427279ea88fb4a1b62fd0bed16"
+    },
+    "EMAR": {
+      "polygonCount": 27,
+      "mappingCount": 37,
+      "mappedPolygonCount": 27,
+      "mappingSourceRevisions": ["2026-12-16"],
+      "mappingSources": [
+        "Emar georeferencing (BaM 32/33 Plan 1; Faist & Finkbeiner 2002; Rutz 2013); georeferencing checked by Moritz Kellerer"
+      ],
+      "artifactSourceRevision": "2026-12-16",
+      "artifactManifestSha256": "1f7d9a717a2f92a40968558dc5047707f8509e64e6dd1ff29047848aa399796b",
+      "artifactContractRevision": "sha256:83d04cc4e78f6adf2eca33ad1cfde1059669a3427279ea88fb4a1b62fd0bed16"
     }
   },
   "handoffContract": {
     "contractVersion": "ebl-map-metadata/1",
-    "contractRevision": "sha256:b40cd2c2c0b16f06793bba0d8fb5af2172e702cf7f1a2b4d92692759091db7ea",
+    "contractRevision": "sha256:83d04cc4e78f6adf2eca33ad1cfde1059669a3427279ea88fb4a1b62fd0bed16",
     "generatorVersion": "map_artifact_generator/3",
     "producer": {
-      "commit": "ad91d1ee6ca0d9d6fb726569ea09052b5f046f67",
+      "commit": "179312b1dfcbf04e8b1dbcd979a60833018d6dd8",
       "dirtyWorktree": false,
       "repository": "ElectronicBabylonianLiterature/ebl-api"
     }

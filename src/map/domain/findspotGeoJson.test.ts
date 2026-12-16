@@ -5,23 +5,26 @@ import type { FeatureCollection, Geometry } from 'geojson'
 
 const root = path.resolve(__dirname, '../../..')
 const expectedAssetDigests = {
-  all: '76889053fc36d671273acddce6628f134f1cee0115b62cd3772e3607ca2cc041',
+  all: '896a50ecdb1d75433a78e5576918bd4c3615ef48c061dc1c0bcf5752fe33f3fa',
   assur: 'd3691796dfe4167898e6cc89db37c8cf0353b0c2360db358e44659096bafecb3',
   kalhu: 'c0196f4d76c9b049bc162b6cf7b42769c423a615e906e08a3352c8918b98936f',
   nippur: '1cb185a16c6b8b07f0e3c405bf5d139678b0bb811a521332823fca530dda4aeb',
   uruk: 'f26ade32a7113e8a6448b39b4a1f1da08b6f2152dbc0c3f25d7f9ff8e295e37b',
+  emar: '84cf8b79a04553194713574e1f10fedcfb82dca72f5cab92c40e23a757804706',
 } as const
 const expectedSites = {
   assur: { count: 134, name: 'Aššur' },
   kalhu: { count: 12, name: 'Kalḫu' },
   nippur: { count: 20, name: 'Nippur' },
   uruk: { count: 128, name: 'Uruk' },
+  emar: { count: 27, name: 'Emar' },
 } as const
 const siteBounds = {
   assur: [43.25, 35.45, 43.27, 35.47],
   kalhu: [43.32, 36.09, 43.36, 36.12],
   nippur: [45.22, 32.11, 45.24, 32.14],
   uruk: [45.62, 31.31, 45.65, 31.34],
+  emar: [38.1, 35.98, 38.12, 35.995],
 } as const
 
 type SiteId = keyof typeof expectedSites
@@ -79,7 +82,7 @@ describe('normalized findspot GeoJSON', () => {
     })
     const combined = readGeoJson('all')
 
-    expect(siteFeatures).toHaveLength(294)
+    expect(siteFeatures).toHaveLength(321)
     expect(combined.type).toBe('FeatureCollection')
     expect(combined.features).toEqual(siteFeatures)
   })
@@ -102,7 +105,7 @@ describe('normalized findspot GeoJSON', () => {
       }
     }
 
-    expect(ids.size).toBe(294)
+    expect(ids.size).toBe(321)
     expect(ids.has('kalhu-ekal-masarti-fort-shalmaneser-d7b0dc777aa9')).toBe(
       true,
     )
