@@ -88,9 +88,10 @@ interface ImageActions {
   onOpenInNewTab: () => void
 }
 
-const ImageButtonGroup: React.FC<{ imageActions: ImageActions }> = ({
-  imageActions,
-}): JSX.Element => {
+const ImageButtonGroup: React.FC<{
+  imageActions: ImageActions
+  openLabel?: string
+}> = ({ imageActions, openLabel = 'Open in New Tab' }): JSX.Element => {
   const { onZoomIn, onZoomOut, onReset, onDownload, onOpenInNewTab } =
     imageActions
   return (
@@ -122,7 +123,7 @@ const ImageButtonGroup: React.FC<{ imageActions: ImageActions }> = ({
       <ButtonWithTooltip
         onClick={onOpenInNewTab}
         iconClass="fas fa-arrow-up-right-from-square"
-        label="Open in New Tab"
+        label={openLabel}
         tooltipId="open-new-tab-tooltip"
       />
     </ButtonGroup>

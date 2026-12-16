@@ -11,11 +11,17 @@ export default function RasterImageViewer({
   fileName,
   description,
   onDownload,
+  onZoomIn,
+  onImageError,
+  openLabel,
 }: {
   image: Blob
   fileName: string
   description: string
   onDownload?: () => void
+  onZoomIn?: () => void
+  onImageError?: () => void
+  openLabel?: string
 }): JSX.Element {
   const { handleDownload, handleOpenInNewTab, imageUrl } = useImageActions(
     image,
@@ -27,10 +33,14 @@ export default function RasterImageViewer({
       initialScale={1}
       minScale={0.5}
       maxScale={8}
+      onTransformed={(_, { scale }) => {
+        if (scale > 1) onZoomIn?.()
+      }}
     >
       {({ zoomIn, zoomOut, resetTransform }) => (
         <div className="photo-container">
           <ImageButtonGroup
+            openLabel={openLabel}
             imageActions={getImageActions({
               zoomIn,
               zoomOut,
@@ -44,6 +54,7 @@ export default function RasterImageViewer({
               <img
                 src={imageUrl}
                 alt={description}
+                onError={onImageError}
                 onClick={(event) => event.preventDefault()}
               />
             </div>

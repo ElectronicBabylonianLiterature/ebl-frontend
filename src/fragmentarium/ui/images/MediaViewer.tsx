@@ -47,6 +47,7 @@ export default function MediaViewer({
       {representation ? (
         <MediaPreview
           fragmentNumber={fragment.number}
+          representations={media.representations}
           mediaId={media.id}
           representation={representation}
           binaryLoader={binaryLoader}
@@ -57,7 +58,7 @@ export default function MediaViewer({
       ) : (
         <p>
           {previewUnavailableMessage(original)}{' '}
-          <Button onClick={download} disabled={downloading}>
+          <Button onClick={() => download()} disabled={downloading}>
             Download original
           </Button>
         </p>
