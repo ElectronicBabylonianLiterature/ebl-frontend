@@ -1,10 +1,12 @@
-import React from 'react'
+import React, { useCallback, useState } from 'react'
 import Word from 'dictionary/domain/Word'
 import AppContent from 'common/ui/AppContent'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import 'dictionary/ui/display/wordInformationDisplay.sass'
 import withData, { WithoutData } from 'http/withData'
-import LogogramsDisplay from 'dictionary/ui/display/WordDisplayLogograms'
+import LogogramsDisplay, {
+  logogramsSection,
+} from 'dictionary/ui/display/WordDisplayLogograms'
 import WordService from 'dictionary/application/WordService'
 import TextService from 'corpus/application/TextService'
 import SignService from 'signs/application/SignService'
@@ -66,6 +68,8 @@ function WordDisplay({
 }): JSX.Element {
   const targetSection = decodeHash(useLocation().hash)
   const sections = wordEntrySections(word)
+  const [hasLogograms, setHasLogograms] = useState(false)
+  const showLogogramsLink = useCallback(() => setHasLogograms(true), [])
   return (
     <AppContent
       crumbs={[
@@ -81,14 +85,23 @@ function WordDisplay({
       <div className="ebl-consistent-links word-entry">
         <WordEntryOverview word={word} wordService={wordService} />
         <WordEntryNavigation
-          sections={[...sections, librarySection, corpusSection]}
+          sections={[
+            ...sections,
+            ...(hasLogograms ? [logogramsSection] : []),
+            librarySection,
+            corpusSection,
+          ]}
         />
         {sections.map(({ content, ...section }) => (
           <WordEntrySection key={section.id} {...section}>
             {content}
           </WordEntrySection>
         ))}
-        <LogogramsDisplay signService={signService} wordId={word._id} />
+        <LogogramsDisplay
+          signService={signService}
+          wordId={word._id}
+          onLogogramsFound={showLogogramsLink}
+        />
         <WordEntrySection {...librarySection}>
           <LazySection
             eager={isTargeted(librarySection, targetSection)}

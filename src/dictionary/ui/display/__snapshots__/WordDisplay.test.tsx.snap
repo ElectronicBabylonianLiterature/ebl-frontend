@@ -123,6 +123,7 @@ exports[`Fetch word correctly displays word parts 1`] = `
           <div
             aria-label="Sources of this entry"
             class="word-entry__badges"
+            role="group"
           >
             <span
               class="word-entry__badge word-entry__badge--cda"
@@ -309,7 +310,7 @@ exports[`Fetch word correctly displays word parts 1`] = `
               <a
                 href="#afo-register"
               >
-                AfO Register
+                AfO Register (Akkadische Glossare und Indizes)
               </a>
             </li>
             <li>
@@ -738,7 +739,7 @@ exports[`Fetch word correctly displays word parts 1`] = `
               class="word-entry__anchor"
               href="#afo-register"
             >
-              AfO Register
+              AfO Register (Akkadische Glossare und Indizes)
             </a>
           </h3>
           <table

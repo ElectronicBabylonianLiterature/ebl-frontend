@@ -1,6 +1,6 @@
 import React from 'react'
 import Word from 'dictionary/domain/Word'
-import { hasOrigin } from 'dictionary/domain/wordSources'
+import { findWordSource, hasOrigin } from 'dictionary/domain/wordSources'
 import { Markdown } from 'common/ui/Markdown'
 import { AfoRegisterRedirectBox } from 'afo-register/ui/AfoRegisterSearch'
 import { WordEntrySectionProps } from 'dictionary/ui/display/WordEntrySection'
@@ -42,7 +42,7 @@ function cdaSection(word: Word): WordEntrySectionContent[] {
     ? [
         {
           id: 'cda',
-          title: 'A Concise Dictionary of Akkadian',
+          title: findWordSource('CDA').title,
           content: <WordCdaSection word={word} showCda={showCda} />,
         },
       ]
@@ -62,12 +62,12 @@ function sourceSections(word: Word): WordEntrySectionContent[] {
     },
     ladIds.length > 0 && {
       id: 'lad',
-      title: 'Leipzig Akkadian Dictionary',
+      title: findWordSource('LAD').title,
       content: <LadEntries ladIds={ladIds} />,
     },
     word.supplementsAkkadianDictionaries && {
       id: 'sad',
-      title: 'Supplement to the Akkadian Dictionaries',
+      title: findWordSource('SAD').title,
       content: (
         <SadSection
           label={word.sadLabel}
@@ -77,12 +77,12 @@ function sourceSections(word: Word): WordEntrySectionContent[] {
     },
     dalRecords.length > 0 && {
       id: 'dal',
-      title: 'Digital Akkadian Lexicon',
+      title: findWordSource('DAL').title,
       content: <DalCards records={dalRecords} />,
     },
     afoRecords.length > 0 && {
       id: 'afo-register',
-      title: 'AfO Register',
+      title: findWordSource('AFO_REGISTER').title,
       content: (
         <>
           <AGI AkkadischeGlossareUndIndices={afoRecords} />

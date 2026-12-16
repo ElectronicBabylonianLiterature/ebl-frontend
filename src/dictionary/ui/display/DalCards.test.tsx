@@ -33,6 +33,30 @@ test('shows a DAL card with its concordance and a link to DAL', () => {
   )
 })
 
+test('shows a DAL card whose optional fields are null', () => {
+  render(
+    <DalCards
+      records={[
+        {
+          id: 'P0345',
+          lemma: 'pašāšu',
+          translation: 'to anoint',
+          pos: null,
+          references: null,
+          bibliography: null,
+          discussion: null,
+          lastEdited: null,
+          version: null,
+        },
+      ]}
+    />,
+  )
+
+  expect(screen.getByText('pašāšu')).toBeInTheDocument()
+  expect(screen.queryByText('Bibliography')).not.toBeInTheDocument()
+  expect(screen.queryByText('Last edited')).not.toBeInTheDocument()
+})
+
 test('shows a DAL card with few data', () => {
   render(
     <DalCards records={[{ id: 'P0344', lemma: 'pašāru', translation: '' }]} />,

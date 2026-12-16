@@ -46,7 +46,7 @@ export default function WordPronunciation({
     }
   }, [url])
 
-  if (url === null || state === 'failed') {
+  if (url === null) {
     return null
   }
 
@@ -81,8 +81,13 @@ export default function WordPronunciation({
       variant="link"
       className="word-pronunciation"
       active={state === 'playing'}
+      disabled={state === 'failed'}
       aria-label="Play pronunciation"
-      title="Synthetic pronunciation (Microsoft Azure neural voice)"
+      title={
+        state === 'failed'
+          ? 'No pronunciation available for this word'
+          : 'Synthetic pronunciation (Microsoft Azure neural voice)'
+      }
       onClick={play}
     >
       <i className="fas fa-volume-high" aria-hidden="true" />

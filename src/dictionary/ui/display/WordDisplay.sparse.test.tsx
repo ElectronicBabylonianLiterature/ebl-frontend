@@ -1,19 +1,16 @@
-import React from 'react'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { HelmetProvider } from 'react-helmet-async'
-import { helmetContext } from 'router/head'
-import SessionContext from 'auth/SessionContext'
-import MemorySession from 'auth/Session'
-import WordDisplay from 'dictionary/ui/display/WordDisplay'
+import { screen } from '@testing-library/react'
 import WordService from 'dictionary/application/WordService'
 import TextService from 'corpus/application/TextService'
 import SignService from 'signs/application/SignService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import Word from 'dictionary/domain/Word'
-import { DictionaryContext } from 'dictionary/ui/dictionary-context'
 import { wordFactory } from 'test-support/word-fixtures'
 import { waitForSpinnerToBeRemoved } from 'test-support/waitForSpinnerToBeRemoved'
+
+import {
+  renderWordDisplay as renderWordDisplayOf,
+  stubWordDisplayServices,
+} from 'test-support/renderWordDisplay'
 
 jest.mock('dictionary/application/WordService')
 jest.mock('corpus/application/TextService')
@@ -26,31 +23,11 @@ const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
 const fragmentService = new (FragmentService as jest.Mock<
   jest.Mocked<FragmentService>
 >)()
+const services = { wordService, textService, signService, fragmentService }
 
 function renderWordDisplay(word: Word): void {
-  wordService.find.mockResolvedValue(word)
-  signService.search.mockResolvedValue([])
-  fragmentService.query.mockResolvedValue({ items: [], matchCountTotal: 0 })
-  textService.query.mockResolvedValue({ items: [], matchCountTotal: 0 })
-  textService.searchLemma.mockResolvedValue([])
-
-  render(
-    <HelmetProvider context={helmetContext}>
-      <MemoryRouter>
-        <SessionContext.Provider value={new MemorySession(['read:words'])}>
-          <DictionaryContext.Provider value={wordService}>
-            <WordDisplay
-              textService={textService}
-              wordService={wordService}
-              fragmentService={fragmentService}
-              signService={signService}
-              wordId={word._id}
-            />
-          </DictionaryContext.Provider>
-        </SessionContext.Provider>
-      </MemoryRouter>
-    </HelmetProvider>,
-  )
+  stubWordDisplayServices(services, word)
+  renderWordDisplayOf(services, word._id)
 }
 
 test('leaves out the dictionary sections of a word without dictionary entries', async () => {
@@ -85,6 +62,8 @@ test('leaves out the AfO Register section for a word without AGI entries', async
   await waitForSpinnerToBeRemoved(screen)
 
   expect(
-    screen.queryByRole('heading', { name: 'AfO Register' }),
+    screen.queryByRole('heading', {
+      name: 'AfO Register (Akkadische Glossare und Indizes)',
+    }),
   ).not.toBeInTheDocument()
 })
