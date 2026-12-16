@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react'
 
 import AppContent from 'common/ui/AppContent'
 import SessionContext from 'auth/SessionContext'
-import Spinner from 'common/ui/Spinner'
+import { LoadingStatus } from 'common/ui/Spinner'
 import { Session } from 'auth/Session'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
@@ -35,7 +35,11 @@ export default function TagSignsView({
       <SessionContext.Consumer>
         {(session: Session): ReactNode =>
           session.isAllowedToReadFragments() ? (
-            <React.Suspense fallback={<Spinner />}>
+            <React.Suspense
+              fallback={
+                <LoadingStatus>Loading sign annotation tools…</LoadingStatus>
+              }
+            >
               <Annotator
                 number={number}
                 fragmentService={fragmentService}

@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react'
 import SessionContext from 'auth/SessionContext'
-import Spinner from 'common/ui/Spinner'
+import { LoadingStatus } from 'common/ui/Spinner'
 import { Route } from 'router/compat'
 import Services from 'router/Services'
 import { HeadTagsService, helmetContext } from 'router/head'
@@ -24,7 +24,9 @@ export default function FullPageRoutes(services: Services): JSX.Element[] {
           >
             <SessionContext.Consumer>
               {(session) => (
-                <React.Suspense fallback={<Spinner />}>
+                <React.Suspense
+                  fallback={<LoadingStatus>Loading fragment…</LoadingStatus>}
+                >
                   <SimpleFragmentView
                     fragmentService={services.fragmentService}
                     session={session}

@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 
-import Spinner from 'common/ui/Spinner'
+import Spinner, { LoadingStatus } from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import SessionContext from 'auth/SessionContext'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
@@ -56,7 +56,9 @@ export default class BibliographyEntryFormController extends Component<
   render(): JSX.Element {
     return (
       <>
-        <React.Suspense fallback={<Spinner />}>
+        <React.Suspense
+          fallback={<LoadingStatus>Loading bibliography form…</LoadingStatus>}
+        >
           <BibliographyEntryForm
             value={this.props.entry}
             onSubmit={this.handleSubmit}

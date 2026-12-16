@@ -18,9 +18,20 @@ export default function Spinner({
         as="span"
         animation="border"
         size="sm"
+        role="status"
         aria-hidden="true"
       />
-      <span role="status">{children || ' Loading...'}</span>
+      {children || ' Loading...'}
     </>
   ) : null
+}
+
+export function LoadingStatus({
+  children,
+}: React.PropsWithChildren): JSX.Element {
+  return (
+    <span role="status">
+      <Spinner>{children}</Spinner>
+    </span>
+  )
 }

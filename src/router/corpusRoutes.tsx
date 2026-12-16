@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react'
 import { Redirect, Route } from 'router/compat'
 
 import BibliographyService from 'bibliography/application/BibliographyService'
-import Spinner from 'common/ui/Spinner'
+import { LoadingStatus } from 'common/ui/Spinner'
 import TextService from 'corpus/application/TextService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import WordService from 'dictionary/application/WordService'
@@ -63,7 +63,9 @@ export default function CorpusRoutes({
       path="/corpus/:genre/:category/:index/:stage/:chapter/edit"
       exact
       render={({ match, location }): ReactNode => (
-        <React.Suspense fallback={<Spinner />}>
+        <React.Suspense
+          fallback={<LoadingStatus>Loading chapter editor…</LoadingStatus>}
+        >
           <ChapterEditLiteView
             textService={textService}
             bibliographyService={bibliographyService}

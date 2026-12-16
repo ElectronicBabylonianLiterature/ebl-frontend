@@ -1,12 +1,12 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
-import Spinner from 'common/ui/Spinner'
+import Spinner, { LoadingStatus } from 'common/ui/Spinner'
 
 const defaultSpinnerText = 'Loading...'
 
 it('Has loading indicator', () => {
   render(<Spinner loading />)
-  expect(screen.getByRole('status')).toHaveTextContent(defaultSpinnerText)
+  expect(screen.getByText(defaultSpinnerText)).toBeInTheDocument()
 })
 
 it('Loading defaults to true', async () => {
@@ -17,7 +17,7 @@ it('Loading defaults to true', async () => {
 it('Shows children', () => {
   const spinnerText = 'Spinning'
   render(<Spinner loading>{spinnerText}</Spinner>)
-  expect(screen.getByRole('status')).toHaveTextContent(spinnerText)
+  expect(screen.getByText(spinnerText)).toBeInTheDocument()
 })
 
 it('Displays nothing if loading false', async () => {
@@ -27,4 +27,14 @@ it('Displays nothing if loading false', async () => {
     </div>,
   )
   expect(screen.getByTestId('wrapper')).toBeEmptyDOMElement()
+})
+
+it('announces an on-demand panel without adding another status to existing spinners', () => {
+  render(
+    <>
+      <Spinner />
+      <LoadingStatus>Loading editor…</LoadingStatus>
+    </>,
+  )
+  expect(screen.getByRole('status')).toHaveTextContent('Loading editor…')
 })

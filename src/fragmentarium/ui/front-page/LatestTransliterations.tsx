@@ -5,7 +5,7 @@ import withData from 'http/withData'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import DossiersService from 'dossiers/application/DossiersService'
 import { QueryResult } from 'query/QueryResult'
-import Spinner from 'common/ui/Spinner'
+import { LoadingStatus } from 'common/ui/Spinner'
 import { CompactFragmentCard } from 'fragmentarium/ui/front-page/LatestTransliterationCard'
 
 const FragmentLines = React.lazy(async () => {
@@ -110,7 +110,11 @@ export default withData<
       )
     }
     return (
-      <React.Suspense fallback={<Spinner />}>
+      <React.Suspense
+        fallback={
+          <LoadingStatus>Loading latest transliterations…</LoadingStatus>
+        }
+      >
         <LatestTransliterationsAll
           data={data}
           fragmentService={fragmentService}

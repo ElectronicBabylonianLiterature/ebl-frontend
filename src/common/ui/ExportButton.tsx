@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Alert, Button, Dropdown } from 'react-bootstrap'
-import Spinner from 'common/ui/Spinner'
+import { LoadingStatus } from 'common/ui/Spinner'
 import usePromiseEffect from 'common/hooks/usePromiseEffect'
 import { applyWhenNotAborted } from 'common/utils/applyWhenCurrent'
 
@@ -93,7 +93,7 @@ export default function ExportButton({
 
   const feedback = loading ? (
     <div className="bg-body border rounded shadow p-3 mb-2">
-      <Spinner>Preparing {format} download…</Spinner>
+      <LoadingStatus>Preparing {format} download…</LoadingStatus>
     </div>
   ) : (
     error && (
