@@ -84,8 +84,12 @@ export default class FakeApi extends FakeApiBase {
     return this.expectGet(`/words/${encodeURIComponent(word._id)}`, word)
   }
 
-  expectUpdateWord(word: Word): FakeApi {
-    return this.expectPost(`/words/${encodeURIComponent(word._id)}`, word, word)
+  expectUpdateWord(word: Word, savedWord: Word = word): FakeApi {
+    return this.expectPost(
+      `/words/${encodeURIComponent(word._id)}?returnWord=true`,
+      word,
+      savedWord,
+    )
   }
 
   allowStatistics(statistics: Dto): FakeApi {

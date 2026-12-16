@@ -12,7 +12,14 @@ export default class Lemma {
   readonly homonym: string
   readonly label: string
 
-  constructor(word: Word) {
+  constructor(word: Word | string) {
+    if (typeof word === 'string') {
+      this.value = word
+      this.lemma = word
+      this.homonym = ''
+      this.label = `${word} (unresolved dictionary entry)`
+      return
+    }
     this.value = word._id
     this.lemma = word.lemma.join(' ')
     this.homonym = word.homonym === 'I' ? '' : ` ${word.homonym}`

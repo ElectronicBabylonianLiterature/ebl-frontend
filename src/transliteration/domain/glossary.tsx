@@ -15,14 +15,15 @@ export type GlossaryEntry = readonly [string, readonly GlossaryToken[]]
 export type GlossaryData = readonly GlossaryEntry[]
 
 export function compareGlossaryEntries(
-  [, [{ dictionaryWord: firstWord }]]: GlossaryEntry,
-  [, [{ dictionaryWord: secondWord }]]: GlossaryEntry,
+  [firstId, firstTokens]: GlossaryEntry,
+  [secondId, secondTokens]: GlossaryEntry,
 ): number {
+  const firstWord = firstTokens[0]?.dictionaryWord
+  const secondWord = secondTokens[0]?.dictionaryWord
   if (firstWord && secondWord) {
     return compareWord(firstWord, secondWord)
-  } else {
-    throw new Error(
-      'Either of the glossary entries is missing the dictionary word.',
-    )
   }
+  if (firstWord) return -1
+  if (secondWord) return 1
+  return firstId.localeCompare(secondId)
 }
