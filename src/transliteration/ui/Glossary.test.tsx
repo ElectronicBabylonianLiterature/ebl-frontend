@@ -12,7 +12,10 @@ import { waitForSpinnerToBeRemoved } from 'test-support/waitForSpinnerToBeRemove
 
 jest.mock('dictionary/application/WordService')
 
-async function setup(missing = false): Promise<RenderResult> {
+async function setup(
+  missing = false,
+  lookup = createDictionaryWord,
+): Promise<RenderResult> {
   const [firstLine, secondLine] = lemmatized
   const text = new Text({
     lines: [firstLine, object, surface, column, secondLine],
@@ -23,7 +26,7 @@ async function setup(missing = false): Promise<RenderResult> {
     .mockImplementation((ids) => {
       const words = [...new Set(ids)]
         .filter((id) => !missing || id !== 'hepû II')
-        .map((id) => createDictionaryWord(id))
+        .map((id) => lookup(id))
       return Promise.resolve(words)
     })
 
@@ -46,6 +49,20 @@ test('Glossary snapshot', async () => {
   const view = await setup()
   await screen.findByText('Glossary')
   expect(view.container).toMatchSnapshot()
+})
+
+test('sorts special characters without changing spellings or dictionary links', async () => {
+  await setup(false, (id) => ({
+    ...createDictionaryWord(id),
+    lemma: [id === 'hepû I' ? 'Ali-tillatī' : 'Aḫa-nirši'],
+  }))
+  const names = await screen.findAllByRole('link', {
+    name: /Ali-tillatī|Aḫa-nirši/,
+  })
+  expect(names).toHaveLength(2)
+  expect(names[0]).toHaveTextContent('Aḫa-nirši II')
+  expect(names[0]).toHaveAttribute('href', '/dictionary/hepû II')
+  expect(names[1]).toHaveTextContent('Ali-tillatī')
 })
 
 test('retains unresolved lemma IDs without crashing the glossary', async () => {
