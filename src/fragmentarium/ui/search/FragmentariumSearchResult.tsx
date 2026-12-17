@@ -222,6 +222,7 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     watch: ({ fragmentQuery, pagination }) => [
       stringify(createPagedFragmentQuery(fragmentQuery, pagination)),
     ],
+    retry: true,
   },
 )
 

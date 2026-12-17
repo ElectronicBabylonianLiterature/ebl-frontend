@@ -96,7 +96,13 @@ export class FragmentCache {
   queryResult(
     key: string,
     fetchValue: () => Promise<QueryResult>,
+    { revalidate = false }: { revalidate?: boolean } = {},
   ): Promise<QueryResult> {
+    // Another editor can change a page or restrict a fragment. Revisit
+    // the API for completed pages while still sharing in-flight requests.
+    if (revalidate) {
+      this.queryResults.delete(key)
+    }
     return this.scoped.getOrFetch(
       this.queryResults,
       this.queryResultRequests,

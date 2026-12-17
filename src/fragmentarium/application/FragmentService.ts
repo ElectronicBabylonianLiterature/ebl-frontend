@@ -194,8 +194,10 @@ export class FragmentService extends FragmentServiceBase {
 
   query(fragmentQuery: FragmentQuery): Promise<QueryResult> {
     return this.prefetchFrom(
-      this.cache.queryResult(queryKey(fragmentQuery), () =>
-        this.fragmentRepository.query(fragmentQuery),
+      this.cache.queryResult(
+        queryKey(fragmentQuery),
+        () => this.fragmentRepository.query(fragmentQuery),
+        { revalidate: fragmentQuery.limit !== undefined },
       ),
     )
   }

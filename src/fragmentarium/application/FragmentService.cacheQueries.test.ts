@@ -22,6 +22,20 @@ beforeEach(() => {
 })
 
 describe('query result caching', () => {
+  test('revalidates completed pages and shares concurrent requests', async () => {
+    const page = { ...query, limit: 10, offset: 0 }
+    fragmentRepository.query
+      .mockResolvedValueOnce(queryResult)
+      .mockResolvedValueOnce(updatedQueryResult)
+
+    const first = service.query(page)
+    const concurrent = service.query(page)
+    await expect(first).resolves.toEqual(queryResult)
+    await expect(concurrent).resolves.toEqual(queryResult)
+    await expect(service.query(page)).resolves.toEqual(updatedQueryResult)
+    expect(fragmentRepository.query).toHaveBeenCalledTimes(2)
+  })
+
   test('caches completed query results', async () => {
     fragmentRepository.query.mockReturnValue(Promise.resolve(queryResult))
 
