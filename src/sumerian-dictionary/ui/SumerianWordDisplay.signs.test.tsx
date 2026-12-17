@@ -26,7 +26,7 @@ async function signsOf(signs: readonly SignPosition[]): Promise<HTMLElement> {
       renderings: [renderingFactory.build({ spelling: 'lugal', signs })],
     }),
   )
-  return region(/^Signs/)
+  return within(region(/^Signs/)).getByRole('table')
 }
 
 it('links a sign eBL identifies to its sign page', async () => {

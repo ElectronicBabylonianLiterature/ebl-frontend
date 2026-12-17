@@ -29,6 +29,7 @@ import {
   SignSpellings,
   SignsNote,
 } from 'sumerian-dictionary/ui/SumerianWordSigns'
+import SumerianSignsKey from 'sumerian-dictionary/ui/SumerianSignsKey'
 import SumerianWordSources from 'sumerian-dictionary/ui/SumerianWordSources'
 import {
   SectionNote,
@@ -120,6 +121,7 @@ function Signs({
 }): JSX.Element {
   return (
     <>
+      <SumerianSignsKey />
       <Subsections word={word} parts={parts} />
       <SignsNote word={word} />
     </>

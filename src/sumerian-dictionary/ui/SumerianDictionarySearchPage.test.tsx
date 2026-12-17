@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import MemorySession from 'auth/Session'
 import { featuredSumerianWordIds } from 'sumerian-dictionary/ui/SumerianDictionaryOverview'
 import {
@@ -102,4 +103,18 @@ it('searches with the state in the URL', async () => {
     ),
   ).toBeChecked()
   expect(sumerianDictionaryService.findSummaries).not.toHaveBeenCalled()
+})
+
+it('folds the introduction and the counts into a disclosure for small screens', async () => {
+  sumerianDictionaryService.findSummaries.mockResolvedValue([])
+  renderSearchPage()
+  const toggle = screen.getByRole('button', { name: 'About this dictionary' })
+  const about = screen.getByRole('region', { name: 'About this dictionary' })
+  expect(within(about).getByText(/unites the Sumerian lexicon/)).toBeVisible()
+  expect(await within(about).findByRole('list')).toBeInTheDocument()
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(toggle).toHaveAttribute('aria-controls', about.id)
+  await userEvent.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(about).toHaveClass('SumerianDictionary__about-content--open')
 })

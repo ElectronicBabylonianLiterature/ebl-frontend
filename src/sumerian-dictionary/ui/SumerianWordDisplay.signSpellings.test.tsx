@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { installMockIntersectionObserver } from 'test-support/intersectionObserverMock'
 import {
   region,
@@ -123,10 +124,12 @@ it('marks a doubtful base and explains the mark', async () => {
       doubtful: true,
     }),
   ])
-  const doubtful = within(subsection('signs-base')).getByTitle(/^Doubtful/)
-  expect(doubtful).toHaveTextContent('ak-lu? (doubtful)')
-  expect(doubtful.title).toEqual(
-    'Doubtful: ePSD2 files this base under kalag, but a review found it cannot write the word (no sign in common, not alike in sound).',
+  const base = within(subsection('signs-base'))
+  expect(base.getByText('ak-lu')).toHaveClass('SumerianDictionary__doubtful')
+  expect(base.getByText('ak-lu')).toHaveTextContent('ak-lu? (doubtful)')
+  await userEvent.click(base.getByRole('button', { name: 'About ak-lu' }))
+  expect(base.getByRole('note', { name: 'About ak-lu' })).toHaveTextContent(
+    'Doubtful: ePSD2 files this base under kalag, but a review found it cannot write the word (no sign in common, not alike in sound). (Esc closes)',
   )
   expect(within(section).getByText(/A spelling marked/)).toBeInTheDocument()
 })
@@ -139,9 +142,12 @@ it('prints an ePSD2 base without its language tag', async () => {
       kind: 'base',
     }),
   ])
-  const spelling = within(subsection('signs-base')).getByText('a₂ ĝal₂')
-  expect(spelling).toHaveAttribute('title', 'ePSD2 writes: a₂ %sux:ĝal₂')
-  expect(spelling).toHaveClass('SumerianDictionary__untagged')
+  const base = within(subsection('signs-base'))
+  expect(base.getByText('a₂ ĝal₂')).toHaveClass('SumerianDictionary__translit')
+  expect(base.queryByRole('button', { name: /^About/ })).not.toBeInTheDocument()
+  expect(region(/^Signs/)).toHaveTextContent(
+    "ePSD2's language tags, such as %sux:, are left out of its bases.",
+  )
 })
 
 it('raises a gloss in the spelling', async () => {

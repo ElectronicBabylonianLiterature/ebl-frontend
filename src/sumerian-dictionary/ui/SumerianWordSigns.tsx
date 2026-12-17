@@ -10,6 +10,11 @@ import {
 } from 'sumerian-dictionary/domain/sumerianSigns'
 import { getDoubtfulBaseTitle } from 'sumerian-dictionary/ui/sumerianSignTitles'
 import SumerianSignSequence from 'sumerian-dictionary/ui/SumerianSignChips'
+import {
+  ExplanationArea,
+  ExplanationButton,
+  useExplanationDisclosure,
+} from 'sumerian-dictionary/ui/SumerianExplanation'
 import { SectionNote } from 'sumerian-dictionary/ui/SumerianWordParts'
 
 function GlossedSpelling({ spelling }: { spelling: string }): JSX.Element {
@@ -28,16 +33,20 @@ function GlossedSpelling({ spelling }: { spelling: string }): JSX.Element {
   )
 }
 
-function UntaggedSpelling({ spelling }: { spelling: string }): JSX.Element {
-  const shown = removeLanguageTags(spelling)
-  return shown === spelling ? (
-    <GlossedSpelling spelling={spelling} />
-  ) : (
-    <span
-      className="SumerianDictionary__untagged"
-      title={`ePSD2 writes: ${spelling}`}
-    >
-      <GlossedSpelling spelling={shown} />
+function SpellingText({ rendering }: { rendering: Rendering }): JSX.Element {
+  const shown = removeLanguageTags(rendering.spelling)
+  const spelling = <GlossedSpelling spelling={shown} />
+  return (
+    <span className="SumerianDictionary__translit">
+      {rendering.doubtful ? (
+        <span className="SumerianDictionary__doubtful">
+          {spelling}
+          <sup>?</sup>
+          <span className="visually-hidden"> (doubtful)</span>
+        </span>
+      ) : (
+        spelling
+      )}
     </span>
   )
 }
@@ -49,31 +58,30 @@ function SpellingCell({
   rendering: Rendering
   filedWord: string
 }): JSX.Element {
-  const spelling = <UntaggedSpelling spelling={rendering.spelling} />
+  const disclosure = useExplanationDisclosure()
   return (
     <td>
-      <span className="SumerianDictionary__translit">
-        {rendering.doubtful ? (
-          <span
-            className="SumerianDictionary__doubtful"
-            title={getDoubtfulBaseTitle(filedWord)}
-          >
-            {spelling}
-            <sup>?</sup>
-            <span className="visually-hidden"> (doubtful)</span>
-          </span>
-        ) : (
-          spelling
+      <ExplanationArea disclosure={disclosure}>
+        <SpellingText rendering={rendering} />
+        {rendering.doubtful && (
+          <ExplanationButton
+            explanation={{
+              id: rendering.spelling,
+              label: removeLanguageTags(rendering.spelling),
+              text: getDoubtfulBaseTitle(filedWord),
+            }}
+            disclosure={disclosure}
+          />
         )}
-      </span>
-      {rendering.printed && rendering.printed !== rendering.spelling && (
-        <span className="SumerianDictionary__printed">
-          printed{' '}
-          <span className="SumerianDictionary__translit">
-            {rendering.printed}
+        {rendering.printed && rendering.printed !== rendering.spelling && (
+          <span className="SumerianDictionary__printed">
+            printed{' '}
+            <span className="SumerianDictionary__translit">
+              {rendering.printed}
+            </span>
           </span>
-        </span>
-      )}
+        )}
+      </ExplanationArea>
     </td>
   )
 }
@@ -108,9 +116,21 @@ export function SignSpellings({
   )
 }
 
+function describeBases(bases: readonly Rendering[]): {
+  hasDoubtfulBase: boolean
+  hasLanguageTags: boolean
+} {
+  return {
+    hasDoubtfulBase: bases.some((base) => base.doubtful),
+    hasLanguageTags: bases.some(
+      ({ spelling }) => removeLanguageTags(spelling) !== spelling,
+    ),
+  }
+}
+
 export function SignsNote({ word }: { word: SumerianWord }): JSX.Element {
-  const hasDoubtfulBase = getSignedRenderings(word.renderings, 'base').some(
-    (rendering) => rendering.doubtful,
+  const { hasDoubtfulBase, hasLanguageTags } = describeBases(
+    getSignedRenderings(word.renderings, 'base'),
   )
   return (
     <SectionNote>
@@ -130,6 +150,14 @@ export function SignsNote({ word }: { word: SumerianWord }): JSX.Element {
       <span className="SumerianDictionary__translit">e(n)</span> — the tablet
       writes the whole sign, and the bracketed sound, shown faint, belongs to
       the word before or after; his printed form stays beside the spelling.
+      {hasLanguageTags && (
+        <>
+          {' '}
+          ePSD2&apos;s language tags, such as{' '}
+          <span className="SumerianDictionary__translit">%sux:</span>, are left
+          out of its bases.
+        </>
+      )}
       {hasDoubtfulBase && (
         <>
           {' '}

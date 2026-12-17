@@ -118,6 +118,49 @@
         background-color: $ebl-color-brand-primary
         border-radius: 0.25rem
 
+@media (max-width: $ebl-breakpoint-sm-max)
+    .SumerianDictionary__forms--attested
+        thead
+            position: absolute
+            width: 1px
+            height: 1px
+            overflow: hidden
+            clip-path: inset(50%)
+            white-space: nowrap
+
+        tbody
+            display: block
+
+        tr
+            display: grid
+            grid-template-columns: auto 1fr
+            gap: 0.15rem 0.6rem
+            align-items: center
+            margin-bottom: 0.5rem
+            padding: 0.45rem 0.6rem
+            border: 1px solid $ebl-color-border-light
+            border-radius: 0.4rem
+
+        td
+            display: block
+            padding: 0
+            border-bottom: 0
+
+        .SumerianDictionary__translit
+            font-weight: 600
+
+        .SumerianDictionary__count
+            width: auto
+            font-size: 0.8rem
+            text-align: left
+            color: $ebl-color-text-secondary
+
+            &::after
+                content: ' instances'
+
+        .SumerianDictionary__share
+            width: auto
+
 .SumerianDictionary__variants
     margin: 0
     padding-left: 1.75rem

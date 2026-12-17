@@ -9,15 +9,9 @@
     font-size: 0.75rem
     color: $ebl-color-text-secondary
 
-.SumerianDictionary__untagged
-    cursor: help
-    border-bottom: 1px dotted $ebl-color-text-secondary
-
 .SumerianDictionary__doubtful
     font-weight: 600
     color: $ebl-color-text-warning
-    cursor: help
-    border-bottom: 1px dotted $ebl-color-text-warning
 
     sup
         margin-left: 0.05em
@@ -100,6 +94,7 @@
 .SumerianDictionary__gloss
     display: inline-flex
     flex-direction: column
+    max-width: 100%
     align-self: flex-start
     align-items: stretch
     padding: 0 0.2rem 0.15rem
@@ -114,6 +109,7 @@
 
 .SumerianDictionary__gloss-signs
     display: flex
+    flex-wrap: wrap
     gap: 0.25rem
 
 .SumerianDictionary__gloss-spelling
@@ -133,3 +129,61 @@
     font-size: 0.7rem
     font-weight: 600
     color: $ebl-color-text-warning
+
+.SumerianDictionary__signs-key
+    display: flex
+    flex-wrap: wrap
+    gap: 0.4rem 1.1rem
+    margin: 0 0 0.6rem
+    padding: 0.5rem 0.65rem
+    font-size: 0.82rem
+    list-style: none
+    background: $ebl-color-surface-subtle
+    border-radius: 0.4rem
+
+    .SumerianDictionary__warning-icon
+        margin-left: 0
+
+.SumerianDictionary__key-chip
+    padding: 0 0.4rem
+    border: 1px dashed $ebl-color-text-secondary
+    border-radius: 0.3rem
+
+.SumerianDictionary__chip-with-info
+    display: inline-flex
+    align-items: flex-end
+    gap: 0.1rem
+
+.SumerianDictionary__info
+    display: inline-flex
+    flex: none
+    align-items: center
+    justify-content: center
+    width: 1.3em
+    height: 1.3em
+    margin: 0 0 0.3rem 0.2rem
+    padding: 0
+    font-size: 0.75rem
+    font-style: normal
+    line-height: 1
+    color: $ebl-color-text-primary
+    background: $ebl-color-surface-primary
+    border: 1px solid $ebl-color-text-secondary
+    border-radius: 50%
+
+    &[aria-expanded='true']
+        color: $ebl-color-surface-primary
+        background: $ebl-color-text-primary
+
+.SumerianDictionary__explanation
+    width: fit-content
+    max-width: 40rem
+    margin: 0.3rem 0 0
+    padding: 0.35rem 0.55rem
+    font-size: 0.82rem
+    background: $ebl-color-surface-primary
+    border: 1px solid $ebl-color-border-light
+    border-radius: 0.4rem
+
+.SumerianDictionary__explanation-hint
+    color: $ebl-color-text-secondary

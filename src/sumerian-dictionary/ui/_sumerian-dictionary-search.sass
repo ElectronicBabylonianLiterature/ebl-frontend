@@ -4,6 +4,51 @@
 .SumerianDictionary__introduction
     margin-bottom: 1rem
 
+.SumerianDictionary__about-toggle
+    display: none
+
+@media (max-width: $ebl-breakpoint-md-max)
+    .SumerianDictionary--search
+        display: flex
+        flex-direction: column
+
+        > *
+            order: 2
+
+        > .sumerian-dictionary-development-notice,
+        > .SumerianDictionary__search-form
+            order: 0
+
+        > .SumerianDictionary__about
+            order: 1
+            margin-bottom: 1.25rem
+
+    .SumerianDictionary__search-form
+        margin-bottom: 1rem
+
+    .SumerianDictionary__about-toggle
+        display: inline-flex
+        gap: 0.4rem
+        align-items: center
+        padding: 0
+        font-weight: 600
+        color: $ebl-color-brand-primary
+        background: none
+        border: 0
+
+        &::before
+            content: '▸'
+
+        &[aria-expanded='true']::before
+            content: '▾'
+
+    .SumerianDictionary__about-content
+        display: none
+        margin-top: 0.5rem
+
+    .SumerianDictionary__about-content--open
+        display: block
+
 .SumerianDictionary__statistics
     display: flex
     padding: 0

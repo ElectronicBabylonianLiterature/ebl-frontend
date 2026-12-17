@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { guestSession } from 'auth/Session'
+import MemorySession, { guestSession } from 'auth/Session'
 import { renderTools, rerenderTools } from 'router/Tools.testSupport'
 
 const mockPush = jest.fn()
@@ -67,4 +67,12 @@ it('removes map-specific navigation when the route changes', async () => {
   expect(
     screen.queryByRole('combobox', { name: 'Choose a tool' }),
   ).not.toBeInTheDocument()
+})
+
+it('gives the Sumerian Dictionary the compact navigation too', async () => {
+  renderTools('sumerian-dictionary', new MemorySession(['read:sumerian-lex']))
+  await screen.findByText('Sumerian Dictionary Mock')
+  expect(screen.getByRole('combobox', { name: 'Choose a tool' })).toHaveValue(
+    'sumerian-dictionary',
+  )
 })

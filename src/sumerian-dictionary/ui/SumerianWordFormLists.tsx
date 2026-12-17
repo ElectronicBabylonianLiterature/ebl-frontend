@@ -74,7 +74,7 @@ export function AttestedSpellings({
   )
   return (
     <>
-      <table className="SumerianDictionary__forms">
+      <table className="SumerianDictionary__forms SumerianDictionary__forms--attested">
         <thead>
           <tr>
             <th>Cuneiform</th>

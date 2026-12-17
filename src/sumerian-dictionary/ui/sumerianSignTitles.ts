@@ -1,10 +1,14 @@
 import {
+  ListNumber,
   SignCandidate,
   SignPosition,
   SignPositionKind,
   UnrenderedReason,
 } from 'sumerian-dictionary/domain/SumerianWordParts'
-import { getSandhiReading } from 'sumerian-dictionary/domain/sumerianSigns'
+import {
+  getListNumberWork,
+  getSandhiReading,
+} from 'sumerian-dictionary/domain/sumerianSigns'
 
 export const knownWrongCharacterWarning =
   'eBL stores this character; it is known to be wrong'
@@ -71,12 +75,11 @@ function characterNotes(candidate: SignCandidate): readonly string[] {
   return candidate.characterList === 'ogsl' ? ['character from OGSL'] : []
 }
 
-export function getSignChipTitle(
+function getSignChipNotes(
   position: SignPosition,
   candidate: SignCandidate,
-): string {
+): readonly string[] {
   return [
-    `${candidate.name} in ${signListText(candidate)}`,
     ...sandhiNotes(position),
     ...(position.optional
       ? [
@@ -90,7 +93,40 @@ export function getSignChipTitle(
     ...(position.gloss
       ? ['written small, as a gloss: it says how the word is pronounced']
       : []),
+  ]
+}
+
+export function getNumberGlyphTitle(listNumber: ListNumber): string {
+  return `eBL gives this sign no character; its number in ${getListNumberWork(listNumber)}`
+}
+
+function getSignChipName(candidate: SignCandidate): string {
+  return `${candidate.name} in ${signListText(candidate)}`
+}
+
+export function getSignChipTitle(
+  position: SignPosition,
+  candidate: SignCandidate,
+): string {
+  return [
+    getSignChipName(candidate),
+    ...getSignChipNotes(position, candidate),
   ].join('; ')
+}
+
+export function getSignChipExplanation(
+  position: SignPosition,
+  candidate: SignCandidate,
+): string | null {
+  const notes = [
+    ...getSignChipNotes(position, candidate),
+    ...(!candidate.utf8 && candidate.listNumber
+      ? [getNumberGlyphTitle(candidate.listNumber)]
+      : []),
+  ]
+  return notes.length > 0
+    ? `${[getSignChipName(candidate), ...notes].join('; ')}.`
+    : null
 }
 
 export function getDoubtfulBaseTitle(filedWord: string): string {
