@@ -90,7 +90,7 @@ it('searches with the state in the URL', async () => {
     entries: [sumerianWordSummaryFactory.build({ citationForm: 'dug₄' })],
   })
   renderSearchPage('/tools/sumerian-dictionary?query=dug₄&kind=names')
-  expect(await screen.findByText('1 lemma')).toBeInTheDocument()
+  expect(await screen.findByText('Showing 1 of 1 lemma')).toBeInTheDocument()
   expect(sumerianDictionaryService.search).toHaveBeenCalledWith(
     { query: 'dug₄', kind: 'names', source: 'attinger', limit: 25, offset: 0 },
     expect.any(AbortSignal),

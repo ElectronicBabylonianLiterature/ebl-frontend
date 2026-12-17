@@ -1,38 +1,77 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import _ from 'lodash'
-import { OverlayTrigger, Popover } from 'react-bootstrap'
 import ExternalLink from 'common/ui/ExternalLink'
 import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
 import { Citation } from 'sumerian-dictionary/domain/SumerianWordParts'
 import { getEtcslUrl } from 'sumerian-dictionary/domain/sumerianWordHelpers'
 
-function CitedWork({ citation }: { citation: Citation }): JSX.Element {
-  const [popoverId] = useState(() => _.uniqueId('SumerianCitedWork-'))
-  const popover = (
-    <Popover id={popoverId}>
-      <Popover.Header>{citation.work}</Popover.Header>
-      <Popover.Body>
-        {citation.etcsl ? (
-          <ExternalLink href={getEtcslUrl(citation.etcsl)}>
-            ETCSL {citation.etcsl}
-          </ExternalLink>
-        ) : (
-          'No ETCSL edition'
-        )}
-      </Popover.Body>
-    </Popover>
-  )
+function getCitationLabel(citation: Citation): string {
+  return [citation.work, citation.passage].filter(Boolean).join(' ')
+}
+
+function CitedPassage({
+  citation,
+  id,
+}: {
+  citation: Citation
+  id: string
+}): JSX.Element {
   return (
-    <OverlayTrigger
-      rootClose
-      overlay={popover}
-      trigger={['click']}
-      placement="top"
+    <div
+      id={id}
+      role="group"
+      aria-label={getCitationLabel(citation)}
+      className="SumerianDictionary__cited-passage"
     >
-      <button type="button" className="SumerianDictionary__work">
-        {citation.work}
+      {getCitationLabel(citation)}
+      {' · '}
+      {citation.etcsl ? (
+        <ExternalLink href={getEtcslUrl(citation.etcsl)}>
+          Open in ETCSL
+        </ExternalLink>
+      ) : (
+        'No ETCSL edition'
+      )}{' '}
+      <span className="SumerianDictionary__cited-passage-hint">
+        (Esc closes)
+      </span>
+    </div>
+  )
+}
+
+function CitedWork({ citation }: { citation: Citation }): JSX.Element {
+  const [passageId] = useState(() => _.uniqueId('SumerianCitedPassage-'))
+  const [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  function closeOnEscape(keyboardEvent: React.KeyboardEvent): void {
+    if (keyboardEvent.key === 'Escape' && open) {
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+  }
+
+  return (
+    <div onKeyDown={closeOnEscape}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="SumerianDictionary__work"
+        aria-expanded={open}
+        aria-controls={passageId}
+        onClick={(): void => setOpen(!open)}
+      >
+        <span className="SumerianDictionary__work-title">{citation.work}</span>
+        <span aria-hidden="true"> ▾</span>
+        {citation.passage && (
+          <span className="SumerianDictionary__passage">
+            {' '}
+            {citation.passage}
+          </span>
+        )}
       </button>
-    </OverlayTrigger>
+      {open && <CitedPassage citation={citation} id={passageId} />}
+    </div>
   )
 }
 
@@ -46,12 +85,6 @@ export default function SumerianWordCitations({
       {word.citations.map((citation, index) => (
         <li key={index}>
           <CitedWork citation={citation} />
-          {citation.passage && (
-            <span className="SumerianDictionary__passage">
-              {' '}
-              {citation.passage}
-            </span>
-          )}
         </li>
       ))}
     </ol>

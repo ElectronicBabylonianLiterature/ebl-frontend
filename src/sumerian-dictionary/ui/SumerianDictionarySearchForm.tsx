@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Button, Form } from 'react-bootstrap'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import normalizeSumerianQuery from 'sumerian-dictionary/domain/normalizeSumerianQuery'
 import {
   getSumerianSearchUrl,
@@ -44,14 +44,24 @@ function RadioGroup<T extends string>({
   )
 }
 
+type Draft = SumerianSearchState & { readonly locationKey: string }
+
+function useDraft(
+  state: SumerianSearchState,
+): [SumerianSearchState, (change: Partial<SumerianSearchState>) => void] {
+  const { key } = useLocation()
+  const [saved, setSaved] = useState<Draft>({ ...state, locationKey: key })
+  const draft =
+    saved.locationKey === key ? saved : { ...state, locationKey: key }
+  return [draft, (change): void => setSaved({ ...draft, ...change })]
+}
+
 export default function SumerianDictionarySearchForm({
   state,
 }: {
   state: SumerianSearchState
 }): JSX.Element {
-  const [query, setQuery] = useState(state.query)
-  const [kind, setKind] = useState(state.kind)
-  const [source, setSource] = useState(state.source)
+  const [{ query, kind, source }, change] = useDraft(state)
   const navigate = useNavigate()
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>): void {
@@ -77,7 +87,7 @@ export default function SumerianDictionarySearchForm({
           <Form.Control
             type="search"
             value={query}
-            onChange={(event): void => setQuery(event.target.value)}
+            onChange={(event): void => change({ query: event.target.value })}
             placeholder="lugal, dug₄, king, roi…"
           />
           <Button type="submit" variant="primary">
@@ -91,14 +101,14 @@ export default function SumerianDictionarySearchForm({
           label="Kind"
           options={kindOptions}
           value={kind}
-          onChange={setKind}
+          onChange={(value): void => change({ kind: value })}
         />
         <RadioGroup
           name="source"
           label="Source"
           options={sourceOptions}
           value={source}
-          onChange={setSource}
+          onChange={(value): void => change({ source: value })}
         />
         <span className="SumerianDictionary__examples">
           Try:{' '}

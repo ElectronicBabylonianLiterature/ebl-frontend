@@ -68,7 +68,7 @@ it('retries a failed first page of results', async () => {
     })
   renderSearchPage('/tools/sumerian-dictionary?query=lugal')
   await retryAfter('Search unavailable')
-  expect(await screen.findByText('1 lemma')).toBeInTheDocument()
+  expect(await screen.findByText('Showing 1 of 1 lemma')).toBeInTheDocument()
   expect(sumerianDictionaryService.search).toHaveBeenCalledTimes(2)
   await waitForSpinnerToBeRemoved(screen)
 })

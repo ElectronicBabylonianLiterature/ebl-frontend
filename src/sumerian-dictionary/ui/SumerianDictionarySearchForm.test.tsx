@@ -42,7 +42,11 @@ it('writes the converted query, kind and source to the URL on submit', async () 
       '/tools/sumerian-dictionary?kind=names&query=%C5%A1u%20dug%E2%82%84&source=epsd2',
     ),
   )
-  expect(await screen.findByText('No results found.')).toBeInTheDocument()
+  expect(
+    await screen.findByText(
+      'No lemmata match šu dug₄ in Proper nouns from ePSD2.',
+    ),
+  ).toHaveAttribute('role', 'status')
 })
 
 it('selects Words and Attinger by default', async () => {
@@ -85,7 +89,7 @@ it.each([
 
 it('offers the example queries as links keeping the filters', async () => {
   renderSearchPage('/tools/sumerian-dictionary?query=x&source=epsd2')
-  await screen.findByText('No results found.')
+  await screen.findByText('No lemmata match x in Words from ePSD2.')
   expect(
     exampleQueries.map((example) =>
       screen.getByRole('link', { name: example }).getAttribute('href'),
@@ -101,11 +105,37 @@ it('offers the example queries as links keeping the filters', async () => {
 
 it('resets the form when the URL changes', async () => {
   renderSearchPage('/tools/sumerian-dictionary?query=x')
-  await screen.findByText('No results found.')
+  await screen.findByText('No lemmata match x in Words from Attinger.')
   fireEvent.click(screen.getByRole('link', { name: 'lugal' }))
   await waitFor(() =>
     expect(screen.getByLabelText('Search Sumerian lemmata')).toHaveValue(
       'lugal',
     ),
   )
+})
+
+it('names no filter in the empty status when all kinds and sources are searched', async () => {
+  renderSearchPage('/tools/sumerian-dictionary?query=x&kind=all&source=any')
+  expect(await screen.findByText('No lemmata match x.')).toBeInTheDocument()
+})
+
+it('keeps the form and its focus when a search is submitted', async () => {
+  renderSearchPage()
+  const field = screen.getByLabelText('Search Sumerian lemmata')
+  const submit = screen.getByRole('button', { name: 'Search' })
+  fireEvent.change(field, { target: { value: 'lugal' } })
+  submit.focus()
+  fireEvent.click(submit)
+  await screen.findByText('No lemmata match lugal in Words from Attinger.')
+  expect(screen.getByLabelText('Search Sumerian lemmata')).toBe(field)
+  expect(submit).toHaveFocus()
+})
+
+it('replaces an unsent draft when the same example is followed again', async () => {
+  renderSearchPage('/tools/sumerian-dictionary?query=lugal')
+  await screen.findByText('No lemmata match lugal in Words from Attinger.')
+  const field = screen.getByLabelText('Search Sumerian lemmata')
+  fireEvent.change(field, { target: { value: 'draft' } })
+  fireEvent.click(screen.getByRole('link', { name: 'lugal' }))
+  await waitFor(() => expect(field).toHaveValue('lugal'))
 })

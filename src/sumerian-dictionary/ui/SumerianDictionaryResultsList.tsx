@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { SumerianWordSummary } from 'sumerian-dictionary/domain/SumerianWordSummary'
 import { getPartOfSpeechLabel } from 'sumerian-dictionary/domain/sumerianDictionaryLabels'
@@ -73,14 +73,23 @@ function Terms({ summary }: { summary: SumerianWordSummary }): JSX.Element {
 
 function ResultItem({
   summary,
+  focused,
 }: {
   summary: SumerianWordSummary
+  focused: boolean
 }): JSX.Element {
   const partOfSpeech = getPartOfSpeechLabel(summary)
+  const titleRef = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    if (focused) {
+      titleRef.current?.focus()
+    }
+  }, [focused])
   return (
     <li className="SumerianDictionary__result">
       <div className="SumerianDictionary__result-header">
         <Link
+          ref={titleRef}
           className="SumerianDictionary__result-title"
           to={getSumerianWordPageUrl(summary.id)}
         >
@@ -137,13 +146,19 @@ function ResultItem({
 
 export default function SumerianDictionaryResultsList({
   summaries,
+  focusIndex = null,
 }: {
   summaries: readonly SumerianWordSummary[]
+  focusIndex?: number | null
 }): JSX.Element {
   return (
-    <ul className="SumerianDictionary__results" aria-label="Lemmas">
-      {summaries.map((summary) => (
-        <ResultItem key={summary.id} summary={summary} />
+    <ul className="SumerianDictionary__results" aria-label="Lemmata">
+      {summaries.map((summary, index) => (
+        <ResultItem
+          key={summary.id}
+          summary={summary}
+          focused={index === focusIndex}
+        />
       ))}
     </ul>
   )

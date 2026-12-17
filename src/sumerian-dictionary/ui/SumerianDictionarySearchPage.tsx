@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import SumerianDictionaryDevelopmentNotice from 'sumerian-dictionary/ui/SumerianDictionaryDevelopmentNotice'
@@ -33,6 +33,7 @@ function AuthorizedSearchPage({
 }): JSX.Element {
   const location = useLocation()
   const state = parseSumerianSearch(location.search)
+  const [status, setStatus] = useState('')
   return (
     <div className="SumerianDictionary">
       <SumerianDictionaryDevelopmentNotice />
@@ -40,11 +41,15 @@ function AuthorizedSearchPage({
       <SumerianDictionaryStatisticsBar
         sumerianDictionaryService={sumerianDictionaryService}
       />
-      <SumerianDictionarySearchForm key={location.search} state={state} />
+      <SumerianDictionarySearchForm state={state} />
+      <p className="SumerianDictionary__status" role="status">
+        {status}
+      </p>
       {state.query ? (
         <SumerianDictionarySearch
           state={state}
           sumerianDictionaryService={sumerianDictionaryService}
+          onStatus={setStatus}
         />
       ) : (
         <SumerianDictionaryFeaturedEntries

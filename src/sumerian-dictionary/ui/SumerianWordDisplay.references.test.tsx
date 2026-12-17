@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { installMockIntersectionObserver } from 'test-support/intersectionObserverMock'
 import {
   region,
@@ -131,27 +131,6 @@ it('keeps lexical and proper-noun compounds apart', async () => {
     within(region(/^In proper nouns/)).getByRole('link', { name: /en-lil₂/ }),
   ).toBeInTheDocument()
   expect(region(/^In proper nouns/)).toHaveTextContent('In proper nouns1')
-})
-
-it('opens each cited work for its ETCSL edition, or says there is none', async () => {
-  const word = sumerianWordFactory.build({
-    citations: [
-      { work: 'ELA', passage: '12', etcsl: '1.8.2.3', compositionId: 'c-1' },
-      { work: 'InBil.', passage: '', etcsl: '', compositionId: '' },
-    ],
-  })
-  await renderWordAndWait(word)
-  const items = within(region(/^Citations/)).getAllByRole('listitem')
-  expect(items.map((item) => item.textContent)).toEqual(['ELA 12', 'InBil.'])
-  fireEvent.click(within(items[0]).getByRole('button', { name: 'ELA' }))
-  expect(
-    await screen.findByRole('link', { name: 'ETCSL 1.8.2.3' }),
-  ).toHaveAttribute(
-    'href',
-    'https://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=c.1.8.2.3',
-  )
-  fireEvent.click(within(items[1]).getByRole('button', { name: 'InBil.' }))
-  expect(await screen.findByText('No ETCSL edition')).toBeInTheDocument()
 })
 
 it('groups cross-reference targets, shows ambiguity and unresolved pointers', async () => {

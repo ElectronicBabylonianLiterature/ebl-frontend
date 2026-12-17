@@ -1,22 +1,22 @@
-import React, { useState } from 'react'
-import { Button } from 'react-bootstrap'
+import React, { useEffect, useState } from 'react'
 import withData from 'http/withData'
 import usePromiseEffect from 'common/hooks/usePromiseEffect'
 import ErrorAlert from 'common/errors/ErrorAlert'
-import Spinner from 'common/ui/Spinner'
 import SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import {
   sumerianSearchPageSize,
   SumerianSearchResult,
   SumerianWordSummary,
 } from 'sumerian-dictionary/domain/SumerianWordSummary'
-import { formatCount } from 'sumerian-dictionary/domain/sumerianWordHelpers'
 import { SumerianSearchState } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
+import { getSearchStatus } from 'sumerian-dictionary/ui/sumerianSearchStatus'
 import SumerianDictionaryResultsList from 'sumerian-dictionary/ui/SumerianDictionaryResultsList'
+import SumerianDictionaryShowMore from 'sumerian-dictionary/ui/SumerianDictionaryShowMore'
 
 interface SearchProps {
   state: SumerianSearchState
   sumerianDictionaryService: SumerianDictionaryService
+  onStatus: (status: string) => void
 }
 
 function searchPage(
@@ -30,6 +30,11 @@ function searchPage(
   )
 }
 
+function useStatus(onStatus: (status: string) => void, status: string): void {
+  useEffect(() => onStatus(status), [onStatus, status])
+  useEffect(() => (): void => onStatus(''), [onStatus])
+}
+
 function SearchResults({
   data,
   ...props
@@ -38,10 +43,15 @@ function SearchResults({
   const [offset, setOffset] = useState(data.entries.length)
   const [exhausted, setExhausted] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [focusIndex, setFocusIndex] = useState<number | null>(null)
   const [error, setError] = useState<Error | null>(null)
   const [run] = usePromiseEffect()
   const entries = [...data.entries, ...more]
   const remaining = data.total - entries.length
+  useStatus(
+    props.onStatus,
+    getSearchStatus(props.state, entries.length, data.total),
+  )
 
   function showMore(): void {
     setLoading(true)
@@ -53,6 +63,7 @@ function SearchResults({
         setMore((previous) => [...previous, ...unseen])
         setOffset(offset + result.entries.length)
         setExhausted(unseen.length === 0)
+        setFocusIndex(unseen.length > 0 ? entries.length : entries.length - 1)
         setLoading(false)
       }),
     ).catch((searchError: Error) => {
@@ -61,26 +72,21 @@ function SearchResults({
     })
   }
 
-  if (data.total === 0) {
-    return <p>No results found.</p>
-  }
   return (
     <>
-      <p className="SumerianDictionary__results-header">
-        {formatCount(data.total)} {data.total === 1 ? 'lemma' : 'lemmata'}
-      </p>
-      <SumerianDictionaryResultsList summaries={entries} />
+      {entries.length > 0 && (
+        <SumerianDictionaryResultsList
+          summaries={entries}
+          focusIndex={focusIndex}
+        />
+      )}
       <ErrorAlert error={error} />
       {remaining > 0 && !exhausted && (
-        <div className="SumerianDictionary__more">
-          {loading ? (
-            <Spinner />
-          ) : (
-            <Button variant="outline-primary" onClick={showMore}>
-              Show more ({formatCount(remaining)} left)
-            </Button>
-          )}
-        </div>
+        <SumerianDictionaryShowMore
+          remaining={remaining}
+          loading={loading}
+          onShowMore={showMore}
+        />
       )}
     </>
   )
