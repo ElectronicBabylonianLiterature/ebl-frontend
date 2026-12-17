@@ -137,7 +137,9 @@ function normalizeTiles(
     )
   )
     return
-  return { width, height, maxDivisor, tileSize: 512 }
+  const revision = normalizeNonEmptyString(value.revision)
+  if (value.revision !== undefined && !revision) return
+  return { width, height, maxDivisor, tileSize: 512, revision }
 }
 
 export function normalizeMediaRepresentations(

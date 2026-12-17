@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
+import withData from 'http/withData'
 import type { Fragment } from 'fragmentarium/domain/fragment'
 import type { MediaResource } from 'fragmentarium/domain/media'
 import type { MediaGalleryServices } from 'fragmentarium/application/MediaGalleryContext'
@@ -14,19 +15,31 @@ import 'fragmentarium/ui/images/MediaGallery.css'
 
 const pageSize = 12
 
-export default function MediaGallery({
-  fragment,
-  media,
-  services,
-  legacyPhoto,
-}: {
+interface GalleryProps {
   fragment: Fragment
   media: readonly MediaResource[]
   services: MediaGalleryServices
   legacyPhoto?: React.ReactNode
-}): JSX.Element {
+}
+
+interface GalleryContentsProps extends GalleryProps {
+  preferredId?: string
+  onRefresh: (mediaId: string) => void
+}
+
+function GalleryContents({
+  fragment,
+  media,
+  services,
+  legacyPhoto,
+  preferredId,
+  onRefresh,
+}: GalleryContentsProps): JSX.Element {
   const orderedMedia = sortMedia(media)
-  const initial = selectInitialMedia(orderedMedia)
+  const initial =
+    (preferredId && selectMediaById(orderedMedia, preferredId)) ||
+    selectInitialMedia(orderedMedia)
+
   const [selectedId, setSelectedId] = useState(initial?.id ?? '')
   const selected =
     selectedId === 'legacy'
@@ -103,12 +116,51 @@ export default function MediaGallery({
       {selectedId === 'legacy' && legacyPhoto}
       {selected && (
         <MediaViewer
-          key={selected.id}
+          key={JSON.stringify([
+            selected.id,
+            selected.representations.tiles?.revision,
+          ])}
+          onRefresh={onRefresh}
           fragment={fragment}
           media={selected}
           binaryLoader={services.binaryLoader}
         />
       )}
     </section>
+  )
+}
+
+const RefreshedGallery = withData<
+  GalleryContentsProps,
+  object,
+  readonly MediaResource[]
+>(
+  ({ data, ...props }) =>
+    data.length ? (
+      <GalleryContents {...props} media={data} />
+    ) : (
+      <>{props.legacyPhoto ?? <p>No images available.</p>}</>
+    ),
+  ({ fragment, services }, signal) =>
+    services.repository.findByFragment(fragment.number, signal),
+  {
+    watch: ({ fragment, services }) => [fragment.number, services],
+    retry: true,
+  },
+)
+
+export default function MediaGallery(props: GalleryProps): JSX.Element {
+  const [refresh, setRefresh] = useState({ attempt: 0, preferredId: '' })
+  const onRefresh = (preferredId: string): void =>
+    setRefresh(({ attempt }) => ({ attempt: attempt + 1, preferredId }))
+  return refresh.attempt ? (
+    <RefreshedGallery
+      key={refresh.attempt}
+      {...props}
+      preferredId={refresh.preferredId}
+      onRefresh={onRefresh}
+    />
+  ) : (
+    <GalleryContents {...props} onRefresh={onRefresh} />
   )
 }

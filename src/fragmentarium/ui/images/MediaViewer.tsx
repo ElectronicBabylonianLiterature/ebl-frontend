@@ -11,6 +11,9 @@ import {
 } from 'fragmentarium/domain/media'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import MediaPreview from 'fragmentarium/ui/images/MediaPreview'
+import PreviewFailure, {
+  requiresMediaRefresh,
+} from 'fragmentarium/ui/images/PreviewFailure'
 import useMediaDownload from 'fragmentarium/ui/images/useMediaDownload'
 
 function previewUnavailableMessage(
@@ -26,10 +29,12 @@ export default function MediaViewer({
   fragment,
   media,
   binaryLoader,
+  onRefresh,
 }: {
   fragment: Fragment
   media: MediaResource
   binaryLoader: MediaBinaryLoader
+  onRefresh?: (mediaId: string) => void
 }): JSX.Element {
   const { download, loadOriginal, downloading, error } = useMediaDownload(
     fragment.number,
@@ -37,6 +42,17 @@ export default function MediaViewer({
     binaryLoader,
   )
   const { original, display } = media.representations
+  if (requiresMediaRefresh(error)) {
+    return (
+      <PreviewFailure
+        error={error}
+        mediaId={media.id}
+        onRefresh={onRefresh}
+        onRetry={() => download()}
+        onDownload={download}
+      />
+    )
+  }
   const representation = display
     ? 'display'
     : canPreviewOriginalInline(original)
@@ -46,6 +62,9 @@ export default function MediaViewer({
     <article aria-label={media.caption ?? `${media.type} ${fragment.number}`}>
       {representation ? (
         <MediaPreview
+          key={media.representations.tiles?.revision}
+          revision={media.representations.tiles?.revision}
+          onRefresh={onRefresh}
           fragmentNumber={fragment.number}
           representations={media.representations}
           mediaId={media.id}

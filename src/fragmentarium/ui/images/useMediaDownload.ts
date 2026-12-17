@@ -14,6 +14,7 @@ export default function useMediaDownload(
   downloading: boolean
   error: Error | null
 } {
+  const revision = media.representations.tiles?.revision
   const controller = useRef<AbortController | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
@@ -24,7 +25,7 @@ export default function useMediaDownload(
       pending.current = undefined
       controller.current?.abort()
     },
-    [binaryLoader, fragmentNumber, media.id],
+    [binaryLoader, fragmentNumber, media.id, revision],
   )
 
   const loadOriginal = useCallback((): Promise<Blob> => {
@@ -32,7 +33,12 @@ export default function useMediaDownload(
     const abort = new AbortController()
     const request = binaryLoader
       .fetch(
-        { fragmentNumber, mediaId: media.id, representation: 'original' },
+        {
+          fragmentNumber,
+          mediaId: media.id,
+          representation: 'original',
+          revision,
+        },
         abort.signal,
       )
       .finally(() => {
@@ -40,7 +46,7 @@ export default function useMediaDownload(
       })
     pending.current = { request, abort }
     return request
-  }, [binaryLoader, fragmentNumber, media.id])
+  }, [binaryLoader, fragmentNumber, media.id, revision])
 
   const download = useCallback(
     (original?: Blob): void => {

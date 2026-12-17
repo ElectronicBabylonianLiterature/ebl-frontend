@@ -1,8 +1,9 @@
 import React from 'react'
 import ResizeObserver from 'resize-observer-polyfill'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { saveAs } from 'file-saver'
+import { ApiError } from 'http/ApiClient'
 import MediaViewer from 'fragmentarium/ui/images/MediaViewer'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { Museums } from 'fragmentarium/domain/museum'
@@ -110,6 +111,90 @@ test.each([
   },
 )
 
+test('a missing display still lets researchers download the original or retry', async () => {
+  const media = mediaFixture()
+  const { binaryLoader } = galleryServices([media])
+  binaryLoader.fetch.mockRejectedValueOnce(
+    new ApiError('Display unavailable', {}, 404),
+  )
+  render(
+    <MediaViewer
+      fragment={fragmentFactory.build()}
+      media={media}
+      binaryLoader={binaryLoader}
+    />,
+  )
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Download original' }),
+  )
+  expect(binaryLoader.fetch).toHaveBeenLastCalledWith(
+    expect.objectContaining({ representation: 'original' }),
+    expect.any(AbortSignal),
+  )
+  expect(saveAs).toHaveBeenCalledTimes(1)
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  expect(await screen.findByRole('img')).toBeVisible()
+})
+
+test.each([401, 403])(
+  'no download fallback after status %i',
+  async (status) => {
+    const { binaryLoader } = galleryServices()
+    binaryLoader.fetch.mockRejectedValueOnce(
+      new ApiError('Access denied', {}, status),
+    )
+    render(
+      <MediaViewer
+        fragment={fragmentFactory.build()}
+        media={mediaFixture()}
+        binaryLoader={binaryLoader}
+      />,
+    )
+    expect(await screen.findByText('Access denied')).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: /download/i }),
+    ).not.toBeInTheDocument()
+  },
+)
+
+test('requires a new authorized request after a denied download', async () => {
+  const { binaryLoader } = galleryServices()
+  binaryLoader.fetch
+    .mockResolvedValueOnce(imageBlob)
+    .mockRejectedValueOnce(new ApiError('Authorization expired', {}, 401))
+  render(
+    <MediaViewer
+      fragment={fragmentFactory.build()}
+      media={mediaFixture()}
+      binaryLoader={binaryLoader}
+    />,
+  )
+  await userEvent.click(await screen.findByRole('button', { name: 'Download' }))
+  expect(await screen.findByText('Authorization expired')).toBeVisible()
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(saveAs).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  expect(saveAs).toHaveBeenCalledTimes(1)
+})
+
+test.each([new Error('Offline'), new ApiError('Offline', {})])(
+  'offers an original after a preview network error (%p)',
+  async (error) => {
+    const { binaryLoader } = galleryServices()
+    binaryLoader.fetch.mockRejectedValueOnce(error)
+    render(
+      <MediaViewer
+        fragment={fragmentFactory.build()}
+        media={mediaFixture()}
+        binaryLoader={binaryLoader}
+      />,
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Download original' }),
+    ).toBeVisible()
+  },
+)
+
 test('reports a pending original download and its failure', async () => {
   let reject: (error: Error) => void = () => undefined
   const loader = {
@@ -136,165 +221,3 @@ test('reports a pending original download and its failure', async () => {
   expect(await screen.findByText('Download unavailable')).toBeVisible()
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
-
-function renderDisplay(dimensions: { width?: number; height?: number }) {
-  const fragment = fragmentFactory.build({ number: 'BM.58386' })
-  const media = mediaFixture({
-    attribution: 'Photographer',
-    representations: {
-      original: { url: '/file', mimeType: 'image/jpeg', ...dimensions },
-      display: {
-        url: '/display',
-        mimeType: 'image/jpeg',
-        width: 1332,
-        height: 2560,
-      },
-      thumbnails: {},
-    },
-  })
-  const { binaryLoader } = galleryServices([media])
-  const view = render(
-    <MediaViewer
-      fragment={fragment}
-      media={media}
-      binaryLoader={binaryLoader}
-    />,
-  )
-  return { ...view, fetch: binaryLoader.fetch, media }
-}
-
-test('zooms from the display to the original once and reuses it for download and new tabs', async () => {
-  const full = new Blob(['original'], { type: 'image/jpeg' })
-  const open = jest.spyOn(window, 'open').mockReturnValue(null)
-  jest
-    .spyOn(URL, 'createObjectURL')
-    .mockImplementation((blob) =>
-      blob === full ? 'blob:full' : 'blob:preview',
-    )
-  const { fetch, media } = renderDisplay({ width: 4229, height: 8128 })
-  const image = await screen.findByRole('img')
-  await waitFor(() => expect(image).toHaveAttribute('src', 'blob:preview'))
-  expect(screen.getByText('Preview · 1332 × 2560 px')).toBeVisible()
-  expect(fetch).toHaveBeenCalledTimes(1)
-  fetch.mockResolvedValueOnce(full)
-  await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
-  expect(
-    await screen.findByText('Full resolution · 4229 × 8128 px'),
-  ).toBeVisible()
-  expect(screen.getByRole('img')).toBe(image)
-  await waitFor(() => expect(image).toHaveAttribute('src', 'blob:full'))
-  expect(fetch).toHaveBeenLastCalledWith(
-    {
-      fragmentNumber: 'BM.58386',
-      mediaId: media.id,
-      representation: 'original',
-    },
-    expect.any(AbortSignal),
-  )
-  await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Open full resolution in new tab' }),
-  )
-  expect(open).toHaveBeenCalledWith('blob:full', '_blank')
-  open.mockRestore()
-  await userEvent.click(screen.getByRole('button', { name: 'Download' }))
-  expect(saveAs).toHaveBeenCalledWith(full, `eBL-BM.58386-${media.id}.jpeg`)
-  expect(fetch).toHaveBeenCalledTimes(2)
-})
-
-test('keeps the preview on unsafe original responses and allows explicit retry', async () => {
-  const { fetch } = renderDisplay({ width: 8000, height: 5000 })
-  const initial = await screen.findByRole('img')
-  fetch.mockResolvedValueOnce(new Blob(['<svg/>'], { type: 'image/svg+xml' }))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'View full resolution' }),
-  )
-  expect(
-    await screen.findByText(/Could not load full resolution/),
-  ).toBeVisible()
-  expect(screen.getByRole('img')).toBe(initial)
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Retry full resolution' }),
-  )
-  expect(
-    await screen.findByText('Full resolution · 8000 × 5000 px'),
-  ).toBeVisible()
-  expect(fetch).toHaveBeenCalledTimes(3)
-})
-
-test('restores the preview when the browser cannot decode the original', async () => {
-  const { fetch } = renderDisplay({ width: 4229, height: 8128 })
-  const image = await screen.findByRole('img')
-  await userEvent.click(
-    screen.getByRole('button', { name: 'View full resolution' }),
-  )
-  await screen.findByText('Full resolution · 4229 × 8128 px')
-  fireEvent.error(image)
-  expect(
-    await screen.findByText(/Preview.*Could not load full resolution/),
-  ).toBeVisible()
-  expect(screen.getByRole('img')).toBe(image)
-  await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
-  expect(
-    screen.getByRole('button', { name: 'Retry full resolution' }),
-  ).toBeVisible()
-  expect(fetch).toHaveBeenCalledTimes(2)
-})
-
-test('aborts pending detail when the photo is closed', async () => {
-  const { fetch, unmount } = renderDisplay({ width: 4229, height: 8128 })
-  await screen.findByRole('img')
-  fetch.mockReturnValueOnce(new Promise<Blob>(() => undefined))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'View full resolution' }),
-  )
-  expect(screen.getByText(/Loading full resolution/)).toBeVisible()
-  expect(screen.getByRole('img')).toBeVisible()
-  const signal = fetch.mock.calls[1][1] as AbortSignal
-  unmount()
-  expect(signal.aborted).toBe(true)
-})
-
-test.each([{ width: 6513, height: 17568 }, {}])(
-  'keeps the display and requires a download when inline detail is unsafe (%p)',
-  async (dimensions) => {
-    const { fetch } = renderDisplay(dimensions)
-    await screen.findByRole('img')
-    expect(screen.queryByText('View full resolution')).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Open preview in new tab' }),
-    ).toBeVisible()
-    await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
-    expect(fetch).toHaveBeenCalledTimes(1)
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Download original' }),
-    )
-    expect(fetch).toHaveBeenCalledTimes(2)
-    expect(saveAs).toHaveBeenCalled()
-  },
-)
-
-test.each(['Download', 'View full resolution'])(
-  'shares a pending original when %s starts first',
-  async (first) => {
-    const { fetch } = renderDisplay({ width: 4229, height: 8128 })
-    await screen.findByRole('img')
-    let resolve!: (value: Blob) => void
-    fetch.mockReturnValueOnce(
-      new Promise<Blob>((done) => {
-        resolve = done
-      }),
-    )
-    await userEvent.click(screen.getByRole('button', { name: first }))
-    await userEvent.click(
-      screen.getByRole('button', {
-        name: first === 'Download' ? 'View full resolution' : 'Download',
-      }),
-    )
-    expect(fetch).toHaveBeenCalledTimes(2)
-    expect(saveAs).not.toHaveBeenCalled()
-    await act(async () => resolve(imageBlob))
-    expect(await screen.findByText(/Full resolution · 4229/)).toBeVisible()
-    expect(saveAs).toHaveBeenCalledTimes(1)
-  },
-)

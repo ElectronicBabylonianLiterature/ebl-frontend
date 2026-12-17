@@ -39,6 +39,7 @@ export interface OriginalMediaRepresentation {
 }
 
 export interface MediaTileSet {
+  readonly revision?: string
   readonly width: number
   readonly height: number
   readonly tileSize: number

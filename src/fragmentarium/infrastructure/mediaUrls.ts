@@ -74,6 +74,13 @@ export function fragmentMediaBinaryUrl({
   fragmentNumber,
   mediaId,
   representation,
+  revision,
 }: MediaBinaryRequest): string {
-  return resolveBinaryUrl(fragmentNumber, mediaId, representation)
+  const path = resolveBinaryUrl(fragmentNumber, mediaId, representation)
+  return revision &&
+    (representation === 'display' ||
+      representation === 'original' ||
+      typeof representation === 'object')
+    ? `${path}&revision=${segment(revision)}`
+    : path
 }

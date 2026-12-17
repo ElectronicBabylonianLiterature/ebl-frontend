@@ -9,6 +9,7 @@ export type MediaBinaryRepresentation =
 export interface MediaBinaryRequest {
   readonly fragmentNumber: string
   readonly mediaId: string
+  readonly revision?: string
   readonly representation: MediaBinaryRepresentation
 }
 

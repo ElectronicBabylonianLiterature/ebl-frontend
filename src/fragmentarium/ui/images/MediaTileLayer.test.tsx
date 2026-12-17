@@ -1,8 +1,11 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import ResizeObserver from 'resize-observer-polyfill'
 import userEvent from '@testing-library/user-event'
-import { visibleTiles } from 'fragmentarium/ui/images/MediaTileLayer'
+import { Context } from 'react-zoom-pan-pinch'
+import MediaTileLayer, {
+  visibleTiles,
+} from 'fragmentarium/ui/images/MediaTileLayer'
 import MediaViewer from 'fragmentarium/ui/images/MediaViewer'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { normalizeMediaRepresentations } from 'fragmentarium/infrastructure/mediaRepresentationMapper'
@@ -26,9 +29,50 @@ const original = {
   url: '/file',
 }
 const viewport = { width: 512, height: 512, top: 0, left: 0 }
-afterEach(() => jest.restoreAllMocks())
+const devicePixelRatio = window.devicePixelRatio
+afterEach(() => {
+  jest.restoreAllMocks()
+  jest.useRealTimers()
+  Object.defineProperty(window, 'devicePixelRatio', {
+    configurable: true,
+    value: devicePixelRatio,
+  })
+})
+
+test('does not request tiles before the transform viewport is attached', () => {
+  jest.useFakeTimers()
+  const { binaryLoader } = galleryServices()
+  type TransformContext = React.ContextType<typeof Context>
+  const context: Partial<TransformContext> = {
+    wrapperComponent: null,
+    onChange: () => () => undefined,
+  }
+  render(
+    <Context.Provider value={context as TransformContext}>
+      <MediaTileLayer
+        tiles={tiles}
+        previewWidth={display.width}
+        fragmentNumber="K.1"
+        mediaId="photo"
+        binaryLoader={binaryLoader}
+        onError={jest.fn()}
+      />
+    </Context.Provider>,
+  )
+  jest.advanceTimersByTime(100)
+  expect(binaryLoader.fetch).not.toHaveBeenCalled()
+})
 
 test('selects only visible tiles at the right level, clipping partial edge tiles', () => {
+  expect(
+    visibleTiles(
+      tiles,
+      1898,
+      { ...viewport, width: 2000 },
+      { ...viewport, width: 20000, height: 20000 },
+      1,
+    ),
+  ).toEqual([])
   expect(
     visibleTiles(tiles, 1898, { ...viewport, width: 900 }, viewport, 2),
   ).toEqual([])
@@ -61,6 +105,9 @@ test('drops untrusted tile geometry while preserving usable media', () => {
   const map = (raw: unknown) =>
     normalizeMediaRepresentations({ original, display, tiles: raw }, 'PHOTO')
   expect(map(tiles)?.tiles).toEqual(tiles)
+  expect(map(null)?.tiles).toBeUndefined()
+  expect(map({ ...tiles, revision: 'two' })?.tiles?.revision).toBe('two')
+  expect(map({ ...tiles, revision: 1 })?.tiles).toBeUndefined()
   expect(
     map({ ...tiles, width: tiles.height, height: tiles.width })?.tiles,
   ).toBeDefined()
@@ -70,6 +117,10 @@ test('drops untrusted tile geometry while preserving usable media', () => {
 })
 
 test('loads detail through the current fragment, retaining preview and retry on tile failure', async () => {
+  Object.defineProperty(window, 'devicePixelRatio', {
+    configurable: true,
+    value: 0,
+  })
   jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:zoom')
   const rect = jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
   rect.mockImplementation(function (this: HTMLElement) {
@@ -117,4 +168,6 @@ test('loads detail through the current fragment, retaining preview and retry on 
   expect(
     screen.getByRole('button', { name: 'Zoom to actual pixels' }),
   ).toBeVisible()
+  fireEvent.error(screen.getByAltText(''))
+  expect(screen.getByText(/Detail unavailable/)).toBeVisible()
 })

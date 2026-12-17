@@ -10,7 +10,7 @@ interface Props {
   fragmentNumber: string
   mediaId: string
   binaryLoader: MediaBinaryLoader
-  onError: () => void
+  onError: (error?: Error) => void
 }
 
 interface Tile {
@@ -78,6 +78,7 @@ function DetailTile({
   source: Props
 }): JSX.Element | null {
   const { binaryLoader, fragmentNumber, mediaId, onError } = source
+  const { revision } = source.tiles
   const { divisor, x, y } = tile
   const [blob, setBlob] = useState<Blob>()
   const url = useObjectUrl(blob)
@@ -86,26 +87,31 @@ function DetailTile({
     const { signal } = controller
     binaryLoader
       .fetch(
-        { fragmentNumber, mediaId, representation: { divisor, x, y } },
+        {
+          fragmentNumber,
+          mediaId,
+          representation: { divisor, x, y },
+          revision,
+        },
         signal,
       )
       .then(
         (data) => {
           if (!signal.aborted) setBlob(data)
         },
-        () => {
-          if (!signal.aborted) onError()
+        (error: Error) => {
+          if (!signal.aborted) onError(error)
         },
       )
     return () => controller.abort()
-  }, [binaryLoader, fragmentNumber, mediaId, divisor, x, y, onError])
+  }, [binaryLoader, fragmentNumber, mediaId, divisor, x, y, revision, onError])
   return url ? (
     <img
       src={url}
       alt=""
       draggable={false}
       style={tile.style}
-      onError={onError}
+      onError={() => onError()}
     />
   ) : null
 }
@@ -113,7 +119,7 @@ function DetailTile({
 export default function MediaTileLayer(props: Props): JSX.Element {
   const context = useTransformContext()
   const layer = useRef<HTMLDivElement>(null)
-  const [ratio, setRatio] = useState(1)
+  const [ratio, setRatio] = useState({ x: 1, y: 1 })
   const [visible, setVisible] = useState<Tile[]>([])
   const { tiles, previewWidth } = props
   useEffect(() => {
@@ -125,7 +131,11 @@ export default function MediaTileLayer(props: Props): JSX.Element {
         const viewport = context.wrapperComponent?.getBoundingClientRect()
         if (image && viewport) {
           // Native integer tile positions avoid seams from fractional layout rounding.
-          setRatio(image.width / context.transformState.scale / tiles.width)
+          const { scale } = context.transformState
+          setRatio({
+            x: image.width / scale / tiles.width,
+            y: image.height / scale / tiles.height,
+          })
           setVisible(
             visibleTiles(
               tiles,
@@ -140,8 +150,9 @@ export default function MediaTileLayer(props: Props): JSX.Element {
     }
     const unsubscribe = context.onChange(update)
     const resize = new ResizeObserver(update)
-    if (layer.current) resize.observe(layer.current)
-    if (context.wrapperComponent) resize.observe(context.wrapperComponent)
+    for (const element of [layer.current, context.wrapperComponent]) {
+      if (element) resize.observe(element)
+    }
     update()
     return () => {
       clearTimeout(timer)
@@ -152,6 +163,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
   return (
     <div ref={layer} className="MediaTileLayer" aria-hidden="true">
       <div
+        data-testid="native-tile-surface"
         style={{
           position: 'absolute',
           left: 0,
@@ -159,7 +171,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
           width: tiles.width,
           height: tiles.height,
           transformOrigin: '0 0',
-          transform: `scale(${ratio})`,
+          transform: `scale(${ratio.x}, ${ratio.y})`,
         }}
       >
         {visible.map((tile) => (

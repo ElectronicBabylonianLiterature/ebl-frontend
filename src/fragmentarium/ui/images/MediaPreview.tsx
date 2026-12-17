@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import withData from 'http/withData'
+import PreviewFailure, {
+  requiresMediaRefresh,
+} from 'fragmentarium/ui/images/PreviewFailure'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { MediaBinaryRequest } from 'fragmentarium/application/MediaBinaryLoader'
 import {
@@ -18,7 +21,12 @@ interface PreviewProps extends MediaBinaryRequest {
   description: string
   loadOriginal?: () => Promise<Blob>
   onDownload: (original?: Blob) => void
+  onRefresh?: (mediaId: string) => void
   attribution?: string
+}
+
+interface AttemptProps extends PreviewProps {
+  onFailure: (error: Error) => void
 }
 
 async function fetchRaster(
@@ -27,14 +35,27 @@ async function fetchRaster(
     fragmentNumber,
     mediaId,
     representation,
-  }: MediaBinaryRequest & { binaryLoader: MediaBinaryLoader },
+    revision,
+    onFailure,
+  }: AttemptProps,
   signal: AbortSignal,
 ): Promise<Blob> {
-  const blob = await binaryLoader.fetch(
-    { fragmentNumber, mediaId, representation },
-    signal,
-  )
-  return checkedRaster(blob)
+  try {
+    const blob = await binaryLoader.fetch(
+      { fragmentNumber, mediaId, representation, revision },
+      signal,
+    )
+    return checkedRaster(blob)
+  } catch (error) {
+    if (
+      !signal.aborted &&
+      representation === 'display' &&
+      error instanceof Error
+    ) {
+      onFailure(error)
+    }
+    throw error
+  }
 }
 
 function checkedRaster(blob: Blob): Blob {
@@ -46,20 +67,30 @@ function checkedRaster(blob: Blob): Blob {
 
 type Detail = 'idle' | 'loading' | 'failed' | Blob
 
-function LoadedPreview(props: PreviewProps & { data: Blob }): JSX.Element {
+function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
   const {
     data,
     fragmentNumber,
     loadOriginal,
     description,
     onDownload,
+    onFailure,
     attribution,
     representation,
     representations,
   } = props
   const tiles = representations?.tiles
   const [tileError, setTileError] = useState(false)
-  const showTileError = useCallback(() => setTileError(true), [])
+  const showTileError = useCallback(
+    (error?: Error) => {
+      if (requiresMediaRefresh(error)) {
+        onFailure(error)
+      } else {
+        setTileError(true)
+      }
+    },
+    [onFailure],
+  )
   const [detail, setDetail] = useState<Detail>('idle')
   const original =
     representation === 'original'
@@ -87,17 +118,18 @@ function LoadedPreview(props: PreviewProps & { data: Blob }): JSX.Element {
         (blob) => {
           if (current) setDetail(blob)
         },
-        () => {
-          if (current) setDetail('failed')
+        (error: Error) => {
+          if (!current) return
+          if (requiresMediaRefresh(error)) onFailure(error)
+          else setDetail('failed')
         },
       )
     return () => {
       current = false
     }
-  }, [loadOriginal, canLoad, detail])
+  }, [loadOriginal, canLoad, detail, onFailure])
 
-  const loadOnZoom = (): void =>
-    setDetail((current) => (current === 'idle' ? 'loading' : current))
+  const loadOnZoom = (): void => setDetail('loading')
   return (
     <>
       <RasterImageViewer
@@ -176,7 +208,7 @@ function LoadedPreview(props: PreviewProps & { data: Blob }): JSX.Element {
   )
 }
 
-export default withData<PreviewProps, object, Blob>(
+const PreviewAttempt = withData<AttemptProps, object, Blob>(
   LoadedPreview,
   fetchRaster,
   {
@@ -189,3 +221,18 @@ export default withData<PreviewProps, object, Blob>(
     retry: true,
   },
 )
+
+export default function MediaPreview(props: PreviewProps): JSX.Element {
+  const [failure, setFailure] = useState<Error>()
+  return failure ? (
+    <PreviewFailure
+      error={failure}
+      onRetry={() => setFailure(undefined)}
+      onRefresh={props.onRefresh}
+      mediaId={props.mediaId}
+      onDownload={props.onDownload}
+    />
+  ) : (
+    <PreviewAttempt {...props} onFailure={setFailure} />
+  )
+}
