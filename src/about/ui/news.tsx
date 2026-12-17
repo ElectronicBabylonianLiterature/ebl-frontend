@@ -4,6 +4,7 @@ import { Container } from 'react-bootstrap'
 import NewsletterTimeline from 'about/ui/NewsletterTimeline'
 import { useHistory } from 'router/compat'
 import 'about/ui/news.sass'
+import newsletter23 from 'about/ui/newsletter/023.md'
 import newsletter22 from 'about/ui/newsletter/022.md'
 import newsletter21 from 'about/ui/newsletter/021.md'
 import newsletter20 from 'about/ui/newsletter/020.md'
@@ -40,6 +41,7 @@ interface Newsletter {
 }
 
 export const newsletters: readonly Newsletter[] = [
+  { content: newsletter23, date: new Date('12/17/2026'), number: 23 },
   { content: newsletter22, date: new Date('05/28/2026'), number: 22 },
   { content: newsletter21, date: new Date('02/10/2026'), number: 21 },
   { content: newsletter20, date: new Date('09/10/2025'), number: 20 },
