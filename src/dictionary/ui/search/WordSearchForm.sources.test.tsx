@@ -26,7 +26,7 @@ it('Defaults to CDA when no origin provided', async () => {
     screen.getByRole('checkbox', { name: 'All sources' }),
   ).not.toBeChecked()
   expect(
-    screen.getByRole('checkbox', { name: 'Concise Dictionary of Akkadian' }),
+    screen.getByRole('checkbox', { name: 'A Concise Dictionary of Akkadian' }),
   ).toBeChecked()
 
   await submitForm(container)
@@ -43,7 +43,11 @@ it('Keeps array inputs for vowelClass and origin', () => {
   })
 
   expect(screen.getByRole('checkbox', { name: 'a/i' })).toBeChecked()
-  expect(screen.getByRole('checkbox', { name: 'AfO Register' })).toBeChecked()
+  expect(
+    screen.getByRole('checkbox', {
+      name: 'AfO Register (Akkadische Glossare und Indizes)',
+    }),
+  ).toBeChecked()
 })
 
 it('Checks the vowel class and source from a single-value URL query', () => {
@@ -52,11 +56,11 @@ it('Checks the vowel class and source from a single-value URL query', () => {
   expect(screen.getByRole('checkbox', { name: 'a/u' })).toBeChecked()
   expect(
     screen.getByRole('checkbox', {
-      name: 'Supplements to the Akkadian Dictionaries',
+      name: 'Supplement to the Akkadian Dictionaries',
     }),
   ).toBeChecked()
   expect(
-    screen.getByRole('checkbox', { name: 'Concise Dictionary of Akkadian' }),
+    screen.getByRole('checkbox', { name: 'A Concise Dictionary of Akkadian' }),
   ).not.toBeChecked()
 })
 
@@ -72,7 +76,9 @@ it('Allows selecting a source when All sources is on', async () => {
   const allSwitch = screen.getByRole('checkbox', { name: 'All sources' })
   expect(allSwitch).toBeChecked()
 
-  const afoSwitch = screen.getByRole('checkbox', { name: 'AfO Register' })
+  const afoSwitch = screen.getByRole('checkbox', {
+    name: 'AfO Register (Akkadische Glossare und Indizes)',
+  })
   await userEvent.click(afoSwitch)
 
   expect(allSwitch).not.toBeChecked()
@@ -91,7 +97,7 @@ it('Toggles all sources off then back to CDA', async () => {
   await userEvent.click(allSwitch)
   expect(allSwitch).not.toBeChecked()
   expect(
-    screen.getByRole('checkbox', { name: 'Concise Dictionary of Akkadian' }),
+    screen.getByRole('checkbox', { name: 'A Concise Dictionary of Akkadian' }),
   ).toBeChecked()
 })
 
@@ -104,11 +110,11 @@ it('Submits multiple origins as repeated params', async () => {
 
   await userEvent.click(screen.getByRole('checkbox', { name: 'All sources' }))
   await userEvent.click(
-    screen.getByRole('checkbox', { name: 'Concise Dictionary of Akkadian' }),
+    screen.getByRole('checkbox', { name: 'A Concise Dictionary of Akkadian' }),
   )
   await userEvent.click(
     screen.getByRole('checkbox', {
-      name: 'Supplements to the Akkadian Dictionaries',
+      name: 'Supplement to the Akkadian Dictionaries',
     }),
   )
 
@@ -130,7 +136,9 @@ it('Removes origin when unchecked', async () => {
     origin: ['CDA', 'AFO_REGISTER'],
   })
 
-  const afoCheckbox = screen.getByRole('checkbox', { name: 'AfO Register' })
+  const afoCheckbox = screen.getByRole('checkbox', {
+    name: 'AfO Register (Akkadische Glossare und Indizes)',
+  })
   expect(afoCheckbox).toBeChecked()
 
   await userEvent.click(afoCheckbox)

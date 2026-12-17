@@ -1,6 +1,11 @@
 import React from 'react'
-import { render } from '@testing-library/react'
-import { JoinMarkdown, OtherForm } from 'dictionary/ui/display/WordDisplayParts'
+import { render, screen } from '@testing-library/react'
+import {
+  AmplifiedMeaningsDetails,
+  JoinMarkdown,
+  OtherForm,
+} from 'dictionary/ui/display/WordDisplayParts'
+import { amplifiedMeaningFactory } from 'test-support/word-fixtures'
 
 test.each([
   [true, /^before ?lemma after more$/],
@@ -23,4 +28,19 @@ test('JoinMarkdown separates all but the last element', () => {
   )
 
   expect(container).toHaveTextContent(/^a\|b\|c$/)
+})
+
+test('AmplifiedMeaningsDetails gives every stem entry its own id', () => {
+  render(
+    <AmplifiedMeaningsDetails
+      amplifiedMeanings={amplifiedMeaningFactory.buildList(2)}
+    />,
+  )
+
+  expect(screen.getAllByRole('listitem').map((item) => item.id)).toEqual([
+    'attested-stem-0-0',
+    'attested-stem-0-1',
+    'attested-stem-1-0',
+    'attested-stem-1-1',
+  ])
 })

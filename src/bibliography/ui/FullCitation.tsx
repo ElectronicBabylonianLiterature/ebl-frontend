@@ -8,8 +8,10 @@ import 'bibliography/ui/FullCitation.css'
 
 export default function FullCitation({
   reference,
+  showNotes = true,
 }: {
   reference: Reference
+  showNotes?: boolean
 }): JSX.Element {
   const parser = Parser()
   const citation = reference.toHtml()
@@ -27,7 +29,7 @@ export default function FullCitation({
         </ExternalLink>
       )}
       {parsed}
-      {reference.notes && (
+      {showNotes && reference.notes && (
         <MarkdownAndHtmlToHtml
           markdownAndHtml={`[${reference.notes}]`}
           className="FullCitation__notes"

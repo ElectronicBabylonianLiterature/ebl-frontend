@@ -43,7 +43,7 @@ test.each([
   ['Root', 'root'],
 ])('%s', async (label, attribute) => {
   fakeApi.expectSearchWords(
-    { [attribute]: query[attribute], origin: query.origin },
+    { [attribute]: query[attribute], origin: ['CDA', 'CDA_ADDENDA'] },
     words,
   )
   appDriver.changeValueByLabel(label, query[attribute])
@@ -55,7 +55,7 @@ test.each([
 
 test('Vowel class', async () => {
   fakeApi.expectSearchWords(
-    { vowelClass: query.vowelClass, origin: query.origin },
+    { vowelClass: query.vowelClass, origin: ['CDA', 'CDA_ADDENDA'] },
     words,
   )
   appDriver.clickByRole('checkbox', /a\/a/)

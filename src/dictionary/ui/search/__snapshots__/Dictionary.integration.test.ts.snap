@@ -773,7 +773,7 @@ exports[`Meaning 1`] = `
                                     for="origin-CDA"
                                     title=""
                                   >
-                                    Concise Dictionary of Akkadian
+                                    A Concise Dictionary of Akkadian
                                   </label>
                                 </div>
                                 <div
@@ -789,7 +789,7 @@ exports[`Meaning 1`] = `
                                     for="origin-AFO_REGISTER"
                                     title=""
                                   >
-                                    AfO Register
+                                    AfO Register (Akkadische Glossare und Indizes)
                                   </label>
                                 </div>
                                 <div
@@ -805,7 +805,39 @@ exports[`Meaning 1`] = `
                                     for="origin-SAD"
                                     title=""
                                   >
-                                    Supplements to the Akkadian Dictionaries
+                                    Supplement to the Akkadian Dictionaries
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-DAL"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-DAL"
+                                    title=""
+                                  >
+                                    Digital Akkadian Lexicon
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-LAD"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-LAD"
+                                    title=""
+                                  >
+                                    Leipzig Akkadian Dictionary
                                   </label>
                                 </div>
                               </div>
@@ -1978,7 +2010,7 @@ exports[`Root 1`] = `
                                     for="origin-CDA"
                                     title=""
                                   >
-                                    Concise Dictionary of Akkadian
+                                    A Concise Dictionary of Akkadian
                                   </label>
                                 </div>
                                 <div
@@ -1994,7 +2026,7 @@ exports[`Root 1`] = `
                                     for="origin-AFO_REGISTER"
                                     title=""
                                   >
-                                    AfO Register
+                                    AfO Register (Akkadische Glossare und Indizes)
                                   </label>
                                 </div>
                                 <div
@@ -2010,7 +2042,39 @@ exports[`Root 1`] = `
                                     for="origin-SAD"
                                     title=""
                                   >
-                                    Supplements to the Akkadian Dictionaries
+                                    Supplement to the Akkadian Dictionaries
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-DAL"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-DAL"
+                                    title=""
+                                  >
+                                    Digital Akkadian Lexicon
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-LAD"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-LAD"
+                                    title=""
+                                  >
+                                    Leipzig Akkadian Dictionary
                                   </label>
                                 </div>
                               </div>
@@ -3183,7 +3247,7 @@ exports[`Vowel class 1`] = `
                                     for="origin-CDA"
                                     title=""
                                   >
-                                    Concise Dictionary of Akkadian
+                                    A Concise Dictionary of Akkadian
                                   </label>
                                 </div>
                                 <div
@@ -3199,7 +3263,7 @@ exports[`Vowel class 1`] = `
                                     for="origin-AFO_REGISTER"
                                     title=""
                                   >
-                                    AfO Register
+                                    AfO Register (Akkadische Glossare und Indizes)
                                   </label>
                                 </div>
                                 <div
@@ -3215,7 +3279,39 @@ exports[`Vowel class 1`] = `
                                     for="origin-SAD"
                                     title=""
                                   >
-                                    Supplements to the Akkadian Dictionaries
+                                    Supplement to the Akkadian Dictionaries
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-DAL"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-DAL"
+                                    title=""
+                                  >
+                                    Digital Akkadian Lexicon
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-LAD"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-LAD"
+                                    title=""
+                                  >
+                                    Leipzig Akkadian Dictionary
                                   </label>
                                 </div>
                               </div>
@@ -4388,7 +4484,7 @@ exports[`Word 1`] = `
                                     for="origin-CDA"
                                     title=""
                                   >
-                                    Concise Dictionary of Akkadian
+                                    A Concise Dictionary of Akkadian
                                   </label>
                                 </div>
                                 <div
@@ -4404,7 +4500,7 @@ exports[`Word 1`] = `
                                     for="origin-AFO_REGISTER"
                                     title=""
                                   >
-                                    AfO Register
+                                    AfO Register (Akkadische Glossare und Indizes)
                                   </label>
                                 </div>
                                 <div
@@ -4420,7 +4516,39 @@ exports[`Word 1`] = `
                                     for="origin-SAD"
                                     title=""
                                   >
-                                    Supplements to the Akkadian Dictionaries
+                                    Supplement to the Akkadian Dictionaries
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-DAL"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-DAL"
+                                    title=""
+                                  >
+                                    Digital Akkadian Lexicon
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-LAD"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-LAD"
+                                    title=""
+                                  >
+                                    Leipzig Akkadian Dictionary
                                   </label>
                                 </div>
                               </div>
@@ -5594,7 +5722,7 @@ exports[`renders dictionary search page 1`] = `
                                     for="origin-CDA"
                                     title=""
                                   >
-                                    Concise Dictionary of Akkadian
+                                    A Concise Dictionary of Akkadian
                                   </label>
                                 </div>
                                 <div
@@ -5610,7 +5738,7 @@ exports[`renders dictionary search page 1`] = `
                                     for="origin-AFO_REGISTER"
                                     title=""
                                   >
-                                    AfO Register
+                                    AfO Register (Akkadische Glossare und Indizes)
                                   </label>
                                 </div>
                                 <div
@@ -5626,7 +5754,39 @@ exports[`renders dictionary search page 1`] = `
                                     for="origin-SAD"
                                     title=""
                                   >
-                                    Supplements to the Akkadian Dictionaries
+                                    Supplement to the Akkadian Dictionaries
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-DAL"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-DAL"
+                                    title=""
+                                  >
+                                    Digital Akkadian Lexicon
+                                  </label>
+                                </div>
+                                <div
+                                  class="form-check form-check-inline form-switch"
+                                >
+                                  <input
+                                    class="form-check-input"
+                                    id="origin-LAD"
+                                    type="checkbox"
+                                  />
+                                  <label
+                                    class="form-check-label"
+                                    for="origin-LAD"
+                                    title=""
+                                  >
+                                    Leipzig Akkadian Dictionary
                                   </label>
                                 </div>
                               </div>

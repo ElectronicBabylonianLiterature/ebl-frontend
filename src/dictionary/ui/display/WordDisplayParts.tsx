@@ -1,9 +1,9 @@
 import React from 'react'
 import { Col, Row } from 'react-bootstrap'
-import { HashLink } from 'react-router-hash-link'
 import 'dictionary/ui/display/wordInformationDisplay.sass'
 import { Markdown } from 'common/ui/Markdown'
-import { AmplifiedMeaning, Form, Derived } from 'dictionary/domain/Word'
+import { AmplifiedMeaning, Form } from 'dictionary/domain/Word'
+import { derivedWordId } from 'dictionary/domain/gagPatterns'
 
 export function OtherForm({ attested, lemma, notes }: Form): JSX.Element {
   const attestedSign = attested ? '' : '*'
@@ -113,10 +113,11 @@ export function SingleDerivative({
     lemmas: readonly string[]
     homonym: string
   }): JSX.Element => {
-    const joinedLemmas = lemmas.join(' ')
     return (
-      <a href={`/dictionary/${encodeURI(`${joinedLemmas} ${homonym}`)}`}>
-        <em>{joinedLemmas}</em>
+      <a
+        href={`/dictionary/${encodeURI(derivedWordId({ lemma: lemmas, homonym }))}`}
+      >
+        <em>{lemmas.join(' ')}</em>
       </a>
     )
   }
@@ -137,60 +138,15 @@ export function SingleDerivative({
   )
 }
 
-export function Derivatives({
-  derivatives,
+function AttestedStemDetail({
+  amplifiedMeaning,
+  stemIndex,
 }: {
-  derivatives: readonly Derived[][]
+  amplifiedMeaning: AmplifiedMeaning
+  stemIndex: number
 }): JSX.Element {
   return (
-    <>
-      {derivatives.map((groupOfDerivatives, index) => (
-        <React.Fragment key={index}>
-          <Join
-            list={groupOfDerivatives}
-            separator={', '}
-            Component={SingleDerivative}
-          />
-          {'; '}
-        </React.Fragment>
-      ))}
-    </>
-  )
-}
-
-export function AmplifiedMeanings({
-  amplifiedMeanings,
-  wordId,
-}: {
-  amplifiedMeanings: readonly AmplifiedMeaning[]
-  wordId: string
-}): JSX.Element {
-  return (
-    <>
-      Attested stems:&nbsp;
-      {amplifiedMeanings.map((amplifiedMeaning, index) => (
-        <span key={index}>
-          <HashLink to={`/dictionary/${wordId}#attested-stem-${index}`}>
-            {amplifiedMeaning.key}
-          </HashLink>
-          {index !== amplifiedMeanings.length - 1 && <>,&nbsp;</>}
-        </span>
-      ))}
-    </>
-  )
-}
-
-export function AmplifiedMeaningsDetails({
-  amplifiedMeanings,
-}: {
-  amplifiedMeanings: readonly AmplifiedMeaning[]
-}): JSX.Element {
-  const AttestedStemDetail = ({
-    amplifiedMeaning,
-  }: {
-    amplifiedMeaning: AmplifiedMeaning
-  }): JSX.Element => (
-    <Row>
+    <Row id={`attested-stem-${stemIndex}`}>
       <Col>
         <Row>
           <strong>{amplifiedMeaning.key}</strong>&nbsp;&nbsp;&nbsp;{' '}
@@ -198,8 +154,11 @@ export function AmplifiedMeaningsDetails({
         </Row>
         <Row>
           <ol>
-            {amplifiedMeaning.entries.map((entry, index) => (
-              <li id={`attested-stem-${index}`} key={index}>
+            {amplifiedMeaning.entries.map((entry, entryIndex) => (
+              <li
+                id={`attested-stem-${stemIndex}-${entryIndex}`}
+                key={entryIndex}
+              >
                 <div className="ml-3">
                   <Markdown text={entry.meaning} />
                 </div>
@@ -210,10 +169,21 @@ export function AmplifiedMeaningsDetails({
       </Col>
     </Row>
   )
+}
+
+export function AmplifiedMeaningsDetails({
+  amplifiedMeanings,
+}: {
+  amplifiedMeanings: readonly AmplifiedMeaning[]
+}): JSX.Element {
   return (
     <Col>
       {amplifiedMeanings.map((amplifiedMeaning, index) => (
-        <AttestedStemDetail key={index} amplifiedMeaning={amplifiedMeaning} />
+        <AttestedStemDetail
+          key={index}
+          amplifiedMeaning={amplifiedMeaning}
+          stemIndex={index}
+        />
       ))}
     </Col>
   )

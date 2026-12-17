@@ -11,6 +11,18 @@ export interface WordQuery {
   origin?: Array<string>
 }
 
+const ORIGIN_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  CDA: ['CDA', 'CDA_ADDENDA'],
+}
+
+export function expandOrigins(
+  origin?: readonly string[],
+): string[] | undefined {
+  return (
+    origin && _.uniq(origin.flatMap((value) => ORIGIN_GROUPS[value] ?? [value]))
+  )
+}
+
 class WordService {
   private readonly wordRepository: WordRepository
 
@@ -28,7 +40,10 @@ class WordService {
 
   search(query: WordQuery, signal?: AbortSignal): Promise<Word[]> {
     return this.wordRepository.search(
-      stringify(query, { skipEmptyString: true, arrayFormat: 'none' }),
+      stringify(
+        { ...query, origin: expandOrigins(query.origin) },
+        { skipEmptyString: true, arrayFormat: 'none' },
+      ),
       signal,
     )
   }

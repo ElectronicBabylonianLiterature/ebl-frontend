@@ -1,5 +1,7 @@
 import {
   installMockIntersectionObserver,
+  observedElementContaining,
+  reportIntersectionOf,
   triggerIntersection,
 } from 'test-support/intersectionObserverMock'
 
@@ -41,5 +43,17 @@ describe('MockIntersectionObserver', () => {
     expect(entries[0].isIntersecting).toBe(true)
     expect(entries[0].boundingClientRect.top).toBe(7)
     expect(entries[1].boundingClientRect.top).toBe(0)
+  })
+
+  it('fails clearly when no observed element contains the text', () => {
+    expect(() => observedElementContaining('missing')).toThrow(
+      'No observed element contains the text "missing".',
+    )
+  })
+
+  it('fails clearly when reporting an unobserved element', () => {
+    expect(() => reportIntersectionOf(document.createElement('div'))).toThrow(
+      'The element is not observed.',
+    )
   })
 })
