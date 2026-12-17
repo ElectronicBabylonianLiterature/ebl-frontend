@@ -10,6 +10,7 @@ import {
   referencesEditRoute,
   referencesEntryRoute,
 } from 'bibliography/ui/referencesRouteContext'
+import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
 
 export default function BibliographyRoutes({
   bibliographyService: _bibliographyService,
@@ -46,7 +47,9 @@ export default function BibliographyRoutes({
       render={({ match, location }): ReactNode => (
         <Redirect
           to={withSearchAndHash(
-            referencesEditRoute(decodeURIComponent(match.params.id ?? '')),
+            referencesEditRoute(
+              decodeUriComponentSafely(match.params.id ?? ''),
+            ),
             location.search,
             location.hash,
           )}
@@ -60,7 +63,9 @@ export default function BibliographyRoutes({
       render={({ match, location }): ReactNode => (
         <Redirect
           to={withSearchAndHash(
-            referencesEntryRoute(decodeURIComponent(match.params.id ?? '')),
+            referencesEntryRoute(
+              decodeUriComponentSafely(match.params.id ?? ''),
+            ),
             location.search,
             location.hash,
           )}

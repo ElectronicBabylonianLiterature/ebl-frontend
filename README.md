@@ -74,9 +74,9 @@ If you prefer to develop locally without using Codespaces, follow these steps:
 
    The install applies the versioned DOCX patch needed for Word export under the production Content Security Policy. For a clean installation, run the command in a fresh checkout. If the native `canvas` dependency fails to build locally, use the development container or install the Cairo, Pango and image libraries listed in the CI workflow.
 
-1. Configure environment variables in `.env.local` (see [Running the application](#running-the-application) section)
+3. Configure environment variables in `.env.local` (see [Running the application](#running-the-application) section)
 
-2. Start the development server:
+4. Start the development server:
 
 ```sh
 yarn start
@@ -86,15 +86,15 @@ yarn start
 
 Run commands in the development container or a POSIX shell.
 
-| Command | Purpose |
-| --- | --- |
-| `yarn lint` | Check application source, scripts, build configuration and stylesheets. |
-| `yarn tsc` | Type-check the application and Vite configuration. |
-| `yarn test` | Run standalone Jest. An interactive terminal defaults to watch mode. |
-| `yarn test:fast --runTestsByPath src/fragmentarium/ui/FragmentLink.test.tsx` | Run a focused test without collecting coverage. |
-| `yarn test:ci:workers` | Run the covered suite with the two workers used by CI. |
-| `yarn test:ci` | Run the covered suite serially and trace open handles. |
-| `yarn test:diag` | Add per-suite heap measurements to the serial diagnostics. |
+| Command                                                                      | Purpose                                                                 |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `yarn lint`                                                                  | Check application source, scripts, build configuration and stylesheets. |
+| `yarn tsc`                                                                   | Type-check the application and Vite configuration.                      |
+| `yarn test`                                                                  | Run standalone Jest. An interactive terminal defaults to watch mode.    |
+| `yarn test:fast --runTestsByPath src/fragmentarium/ui/FragmentLink.test.tsx` | Run a focused test without collecting coverage.                         |
+| `yarn test:ci:workers`                                                       | Run the covered suite with the two workers used by CI.                  |
+| `yarn test:ci`                                                               | Run the covered suite serially and trace open handles.                  |
+| `yarn test:diag`                                                             | Add per-suite heap measurements to the serial diagnostics.              |
 
 Coverage thresholds live in `config/jest-coverage.cjs`. CI uploads `coverage/lcov.info` on qualifying branches and treats forced worker shutdown as a failure. Use `yarn test:diag:handles` to investigate. The CI build step runs `yarn build:ci-stable` after separate lint and type-check steps.
 
@@ -155,6 +155,10 @@ In production, add the API domain to _img-src_ in the Content Security Policy.
 ### Reallexikon der Assyriologie (RlA)
 
 The realia pages show the RlA page for an article from `https://publikationen.badw.de`: volumes 1–14 as `.jpg` scans and volume 15 as single-page PDFs embedded in an `<object>`. In a production environment this domain must be in _img-src_, _object-src_ and _frame-src_ in CSP, because browsers frame the PDF viewer.
+
+### Sumerian Dictionary
+
+The Sumerian Dictionary (`/tools/sumerian-dictionary`) is readable only with the `read:sumerian-lex` scope. The scope must exist on the Auth0 API before the frontend is released, because every login asks for all scopes in `src/auth/applicationScopes.json`. Without the scope the tab is hidden and both pages show a notice without fetching anything. The pages read `/sumerian-words` from the eBL API with the access token, so the API endpoints and the data import have to be deployed first. The search box only rewrites transliteration (`sz` → `š`, digits → subscripts, see `normalizeSumerianQuery`); accents and punctuation are sent as typed, so meaning searches such as `fève` or `goats,ears` work, and the API folds `ĝ`/`g`, `š`/`s` and the like. A comma inside a word becomes part of `s,`/`t,` (→ `ṣ`/`ṭ`) only before a vowel, digit or hyphen, and only in words that look like transliteration: words with a digit, hyphen, `{}`, `sz`, `š`/`ṣ`/`ṭ`/`ĝ`/`ḫ`, or no lowercase letters (sign names such as `S,A`). The search defaults to Words and Attinger; All and Any source are written into the URL when chosen. Borger's Akkadian equivalents are not shown for now: the API still sends them, but the results badge, the statistic and the entry section are left out.
 
 ## Running the application
 

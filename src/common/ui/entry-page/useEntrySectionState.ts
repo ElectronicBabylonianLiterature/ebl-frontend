@@ -52,10 +52,10 @@ function focusedDescendant(element: HTMLElement | null): HTMLElement | null {
     : null
 }
 
-export function scrollToSection(id: string): void {
+export function scrollToSection(id: string): () => void {
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
       const element = document.getElementById(id)
       const focused = focusedDescendant(element)
       if (focused) {
@@ -66,4 +66,5 @@ export function scrollToSection(id: string): void {
       moveFocusTo(element)
     })
   })
+  return (): void => cancelAnimationFrame(frame)
 }

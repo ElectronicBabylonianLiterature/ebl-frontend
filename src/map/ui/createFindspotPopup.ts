@@ -1,5 +1,6 @@
 import type { FindspotProperties } from 'map/domain/provenanceToGeoJson'
 import { buildFragmentSearchLink } from 'map/domain/mapLinks'
+import { isPlainLeftClick } from 'common/utils/pointerClicks'
 
 export interface FindspotPopupProperties extends Pick<
   FindspotProperties,
@@ -29,14 +30,6 @@ function formatCoordinates(coordinates: {
     'E',
     'W',
   )}`
-}
-
-function hasModifierKey(event: MouseEvent): boolean {
-  return event.metaKey || event.altKey || event.ctrlKey || event.shiftKey
-}
-
-function isPlainLeftClick(event: MouseEvent): boolean {
-  return event.button === 0 && !hasModifierKey(event)
 }
 
 function createRow(text: string): HTMLDivElement {

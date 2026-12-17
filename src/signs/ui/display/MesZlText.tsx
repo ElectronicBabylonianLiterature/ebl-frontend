@@ -1,6 +1,7 @@
 import React from 'react'
 import { useHistory } from 'router/compat'
 import MarkdownAndHtmlToHtml from 'common/utils/MarkdownAndHtmlToHtml'
+import { isPlainLeftClick } from 'common/utils/pointerClicks'
 import { mesZlParagraphsMarkup, mesZlToMarkup } from 'signs/domain/mesZlMarkup'
 import { MesZlChapter } from 'signs/ui/display/mesZlChapter'
 import useMesZlLocationState from 'signs/ui/display/useMesZlLocationState'
@@ -8,12 +9,6 @@ import { citationHref, citationIndex } from 'signs/ui/display/useCitationFocus'
 import 'signs/ui/display/MesZl.sass'
 
 export type { MesZlChapter } from 'signs/ui/display/mesZlChapter'
-
-const MODIFIER_KEYS = ['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const
-
-function isPlainLeftClick(event: React.MouseEvent): boolean {
-  return event.button === 0 && !MODIFIER_KEYS.some((key) => event[key])
-}
 
 function internalReference(event: React.MouseEvent): HTMLAnchorElement | null {
   const reference = (event.target as HTMLElement).closest<HTMLAnchorElement>(

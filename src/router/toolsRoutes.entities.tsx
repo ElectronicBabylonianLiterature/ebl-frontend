@@ -14,6 +14,10 @@ import type WordService from 'dictionary/application/WordService'
 import type BibliographyService from 'bibliography/application/BibliographyService'
 import type RealiaService from 'realia/application/RealiaService'
 import RealiaDisplay from 'realia/ui/RealiaDisplay'
+import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
+import { sumerianWordDescription } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
+import Spinner from 'common/ui/Spinner'
+import type { CachedMarkupService } from 'markup/application/MarkupService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type TextService from 'corpus/application/TextService'
 import BibliographyViewer from 'bibliography/ui/BibliographyViewer'
@@ -22,12 +26,19 @@ import SignDisplay from 'signs/ui/display/SignDisplay'
 import WordEditor from 'dictionary/ui/editor/WordEditor'
 import WordDisplay from 'dictionary/ui/display/WordDisplay'
 import type { TabId } from 'router/Tools'
+import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
+
+const SumerianWordDisplay = React.lazy(
+  () => import('sumerian-dictionary/ui/SumerianWordDisplay'),
+)
 
 export const tabDescriptions: Record<TabId, string> = {
   signs:
     'Search and explore cuneiform signs with palaeographic details at the eBL.',
   dictionary:
     'Browse the Akkadian dictionary with CDA guide words and references at the eBL.',
+  'sumerian-dictionary':
+    'Search the Sumerian Dictionary of Attinger and ePSD2 lemmata at the eBL.',
   references:
     'Search the comprehensive bibliography of cuneiform publications at the eBL.',
   'afo-register':
@@ -53,6 +64,8 @@ export function getEntityRoutes({
   textService,
   bibliographyService,
   realiaService,
+  sumerianDictionaryService,
+  cachedMarkupService,
   fragmentService,
   signSlugs,
   dictionarySlugs,
@@ -65,6 +78,8 @@ export function getEntityRoutes({
   textService: TextService
   bibliographyService: BibliographyService
   realiaService: RealiaService
+  sumerianDictionaryService: SumerianDictionaryService
+  cachedMarkupService: CachedMarkupService
   fragmentService: FragmentService
   signSlugs?: SignSlugs
   dictionarySlugs?: DictionarySlugs
@@ -77,7 +92,7 @@ export function getEntityRoutes({
       path="/tools/realia/:id"
       exact
       render={({ match }): ReactNode => {
-        const entryId = decodeURIComponent(match.params.id ?? '')
+        const entryId = decodeUriComponentSafely(match.params.id ?? '')
         return (
           <HeadTagsService
             title={`Realia: ${entryId} - eBL`}
@@ -93,6 +108,25 @@ export function getEntityRoutes({
       })}
     />,
     <Route
+      key="tools-sumerian-dictionary-display"
+      path="/tools/sumerian-dictionary/:id"
+      exact
+      render={({ match }): ReactNode => (
+        <HeadTagsService
+          title="Sumerian Dictionary - eBL"
+          description={sumerianWordDescription}
+        >
+          <React.Suspense fallback={<Spinner />}>
+            <SumerianWordDisplay
+              sumerianDictionaryService={sumerianDictionaryService}
+              markupService={cachedMarkupService}
+              id={decodeUriComponentSafely(match.params.id ?? '')}
+            />
+          </React.Suspense>
+        </HeadTagsService>
+      )}
+    />,
+    <Route
       key="tools-sign-display"
       path="/tools/signs/:id"
       exact
@@ -104,7 +138,7 @@ export function getEntityRoutes({
           <SignDisplay
             signService={signService}
             wordService={wordService}
-            id={decodeURIComponent(match.params.id ?? '')}
+            id={decodeUriComponentSafely(match.params.id ?? '')}
           />
         </HeadTagsService>
       )}
@@ -120,7 +154,7 @@ export function getEntityRoutes({
       render={({ match }): ReactNode => (
         <WordEditor
           wordService={wordService}
-          id={decodeURIComponent(match.params.id ?? '')}
+          id={decodeUriComponentSafely(match.params.id ?? '')}
         />
       )}
     />,
@@ -138,7 +172,7 @@ export function getEntityRoutes({
             wordService={wordService}
             fragmentService={fragmentService}
             signService={signService}
-            wordId={decodeURIComponent(match.params.id ?? '')}
+            wordId={decodeUriComponentSafely(match.params.id ?? '')}
           />
         </HeadTagsService>
       )}

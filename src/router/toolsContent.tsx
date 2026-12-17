@@ -16,6 +16,7 @@ import type WordService from 'dictionary/application/WordService'
 import type BibliographyService from 'bibliography/application/BibliographyService'
 import type AfoRegisterService from 'afo-register/application/AfoRegisterService'
 import type RealiaService from 'realia/application/RealiaService'
+import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import type DossiersService from 'dossiers/application/DossiersService'
@@ -29,6 +30,9 @@ import {
 } from 'router/toolsConfig'
 
 const MapTab = React.lazy(() => import('map/ui/MapTab'))
+const SumerianDictionarySearchPage = React.lazy(
+  () => import('sumerian-dictionary/ui/SumerianDictionarySearchPage'),
+)
 
 export function ToolsIntroduction(): JSX.Element {
   return (
@@ -65,6 +69,7 @@ export function getContent({
   bibliographyService,
   afoRegisterService,
   realiaService,
+  sumerianDictionaryService,
   dossiersService,
   fragmentService,
   findspotService,
@@ -79,6 +84,7 @@ export function getContent({
   bibliographyService: BibliographyService
   afoRegisterService: AfoRegisterService
   realiaService: RealiaService
+  sumerianDictionaryService: SumerianDictionaryService
   dossiersService: DossiersService
   fragmentService: FragmentService
   findspotService: FindspotService
@@ -91,6 +97,13 @@ export function getContent({
   const contentByTab: Partial<Record<TabId, React.ReactElement>> = {
     signs: <Signs {...routeProps} signService={signService} />,
     dictionary: <Dictionary wordService={wordService} {...routeProps} />,
+    'sumerian-dictionary': (
+      <React.Suspense fallback={<Spinner />}>
+        <SumerianDictionarySearchPage
+          sumerianDictionaryService={sumerianDictionaryService}
+        />
+      </React.Suspense>
+    ),
     references: (
       <BibliographyReferencesContent
         bibliographyService={bibliographyService}

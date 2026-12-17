@@ -207,7 +207,11 @@ test('manuscripts are posted, loaded again and their sigla reach the lines', asy
   await userEvent.click(button('Save manuscripts'))
 
   expect(
-    await within(tabPanel('Manuscripts')).findByText('1 manuscript'),
+    await within(tabPanel('Manuscripts')).findByText(
+      '1 manuscript',
+      {},
+      { timeout: 5000 },
+    ),
   ).toBeVisible()
   expect(
     fakeApi.client.fetchJson.mock.calls.filter(

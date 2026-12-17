@@ -2,6 +2,7 @@ import React from 'react'
 import { Pagination } from 'react-bootstrap'
 import { useLocation } from 'react-router-dom'
 import { useHistory } from 'router/compat'
+import { isPlainLeftClick } from 'common/utils/pointerClicks'
 import { updatePaginationSearchParam } from 'fragmentarium/ui/search/pagination'
 
 export default function PaginationControl({
@@ -42,13 +43,7 @@ export default function PaginationControl({
           event.preventDefault()
           return
         }
-        const hasModifierKey = [
-          event.metaKey,
-          event.ctrlKey,
-          event.shiftKey,
-          event.altKey,
-        ].some(Boolean)
-        if (event.button !== 0 || hasModifierKey) {
+        if (!isPlainLeftClick(event)) {
           return
         }
 

@@ -68,6 +68,12 @@ describe('beforeSend', () => {
     expect(beforeSend(errorEvent, { originalException: apiError })).toBeNull()
   })
 
+  test('Ignores an ApiError whose name was changed by minification', () => {
+    const apiError = new ApiError('msg', {})
+    apiError.name = 'e'
+    expect(beforeSend(errorEvent, { originalException: apiError })).toBeNull()
+  })
+
   test('Ignores AbortError', () => {
     const abortError = new Error('msg')
     abortError.name = 'AbortError'

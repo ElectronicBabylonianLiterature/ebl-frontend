@@ -1,0 +1,162 @@
+import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
+import {
+  Alias,
+  AkkadianEquivalent,
+  Citation,
+  CrossReference,
+  Match,
+} from 'sumerian-dictionary/domain/SumerianWordParts'
+import {
+  AttingerVariantRenderingDto,
+  Epsd2BaseRenderingDto,
+  Epsd2FormDto,
+  RenderingDto,
+  SignedRenderingDto,
+  toEpsd2Form,
+  toRenderings,
+  WithOptional,
+} from 'sumerian-dictionary/infrastructure/sumerianRenderingDto'
+import { SumerianWordSummary } from 'sumerian-dictionary/domain/SumerianWordSummary'
+import {
+  toWordLink,
+  WordLinkDto,
+} from 'sumerian-dictionary/infrastructure/sumerianWordLinkDto'
+import {
+  CompoundLinkDto,
+  toCompoundLink,
+} from 'sumerian-dictionary/infrastructure/sumerianCompoundDto'
+
+type CrossReferenceDto = Omit<
+  WithOptional<CrossReference, 'ambiguous'>,
+  'targets' | 'nameTargets'
+> & {
+  readonly targets: readonly WordLinkDto[]
+  readonly nameTargets: readonly WordLinkDto[]
+}
+
+type MatchDto = WithOptional<
+  Match,
+  'curatedOid' | 'curatedStatus' | 'oidStatus' | 'review'
+>
+
+export type SumerianWordDto = Omit<
+  WithOptional<SumerianWord, 'atf' | 'truncated'>,
+  | 'id'
+  | 'epsd2Forms'
+  | 'renderings'
+  | 'head'
+  | 'compounds'
+  | 'nameCompounds'
+  | 'crossReferences'
+  | 'aliases'
+  | 'akkadianEquivalents'
+  | 'citations'
+  | 'attestation'
+  | 'sources'
+  | 'match'
+> & {
+  readonly _id: string
+  readonly epsd2Forms: readonly Epsd2FormDto[]
+  readonly attingerKeyRenderings: readonly SignedRenderingDto[]
+  readonly attingerVariantRenderings: readonly AttingerVariantRenderingDto[]
+  readonly epsd2BaseRenderings: readonly Epsd2BaseRenderingDto[]
+  readonly epsd2FormRenderings: readonly RenderingDto[]
+  readonly head: WordLinkDto | null
+  readonly compounds: readonly CompoundLinkDto[]
+  readonly nameCompounds: readonly CompoundLinkDto[]
+  readonly crossReferences: readonly CrossReferenceDto[]
+  readonly aliases: readonly WithOptional<Alias, 'meanings' | 'uncertain'>[]
+  readonly akkadianEquivalents: readonly WithOptional<
+    AkkadianEquivalent,
+    'indexNumbers'
+  >[]
+  readonly citations: readonly WithOptional<
+    Citation,
+    'passage' | 'etcsl' | 'compositionId'
+  >[]
+  readonly attestation: Partial<SumerianWord['attestation']>
+  readonly sources: Partial<SumerianWord['sources']>
+  readonly match: MatchDto
+}
+
+export type SumerianWordSummaryDto = Omit<
+  WithOptional<SumerianWordSummary, 'matchedAlias'>,
+  'id'
+> & { readonly _id: string }
+
+function toCrossReference(dto: CrossReferenceDto): CrossReference {
+  return {
+    ...dto,
+    targets: dto.targets.map(toWordLink),
+    nameTargets: dto.nameTargets.map(toWordLink),
+    ambiguous: dto.ambiguous ?? false,
+  }
+}
+
+function toMatch(dto: MatchDto): Match {
+  return {
+    ...dto,
+    curatedOid: dto.curatedOid ?? '',
+    curatedStatus: dto.curatedStatus ?? '',
+    oidStatus: dto.oidStatus ?? '',
+    review: dto.review ?? [],
+  }
+}
+
+export function toSumerianWord({
+  _id,
+  attingerKeyRenderings,
+  attingerVariantRenderings,
+  epsd2BaseRenderings,
+  epsd2FormRenderings,
+  ...dto
+}: SumerianWordDto): SumerianWord {
+  return {
+    ...dto,
+    id: _id,
+    atf: dto.atf ?? '',
+    truncated: dto.truncated ?? false,
+    epsd2Forms: dto.epsd2Forms.map(toEpsd2Form),
+    renderings: [
+      ...toRenderings(attingerKeyRenderings, 'attinger', 'key'),
+      ...toRenderings(attingerVariantRenderings, 'attinger', 'variant'),
+      ...toRenderings(epsd2BaseRenderings, 'epsd2', 'base'),
+      ...toRenderings(epsd2FormRenderings, 'epsd2', 'form'),
+    ],
+    head: dto.head ? toWordLink(dto.head) : null,
+    compounds: dto.compounds.map(toCompoundLink),
+    nameCompounds: dto.nameCompounds.map(toCompoundLink),
+    crossReferences: dto.crossReferences.map(toCrossReference),
+    aliases: dto.aliases.map((alias) => ({
+      ...alias,
+      meanings: alias.meanings ?? [],
+      uncertain: alias.uncertain ?? false,
+    })),
+    akkadianEquivalents: dto.akkadianEquivalents.map((equivalent) => ({
+      ...equivalent,
+      indexNumbers: equivalent.indexNumbers ?? '',
+    })),
+    citations: dto.citations.map((citation) => ({
+      ...citation,
+      passage: citation.passage ?? '',
+      etcsl: citation.etcsl ?? '',
+      compositionId: citation.compositionId ?? '',
+    })),
+    attestation: {
+      count: dto.attestation.count ?? 0,
+      periods: dto.attestation.periods ?? [],
+    },
+    sources: {
+      attinger: dto.sources.attinger ?? null,
+      epsd2: dto.sources.epsd2 ?? null,
+    },
+    match: toMatch(dto.match),
+  }
+}
+
+export function toSumerianWordSummary({
+  _id,
+  ...dto
+}: SumerianWordSummaryDto): SumerianWordSummary {
+  return { ...dto, id: _id, matchedAlias: dto.matchedAlias ?? '' }
+}
