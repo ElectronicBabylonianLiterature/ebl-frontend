@@ -52,6 +52,7 @@ export const SumerianDictionaryStatisticsBar = withData<
   ),
   ({ sumerianDictionaryService }, signal) =>
     sumerianDictionaryService.statistics(signal),
+  { retry: true },
 )
 
 export const SumerianDictionaryFeaturedEntries = withData<
@@ -59,12 +60,16 @@ export const SumerianDictionaryFeaturedEntries = withData<
   ServiceProps,
   readonly SumerianWordSummary[]
 >(
-  ({ data }): JSX.Element => (
-    <>
-      <p className="SumerianDictionary__results-header">Selected entries</p>
-      <SumerianDictionaryResultsList summaries={data} />
-    </>
-  ),
+  ({ data }): JSX.Element =>
+    data.length > 0 ? (
+      <>
+        <p className="SumerianDictionary__results-header">Selected entries</p>
+        <SumerianDictionaryResultsList summaries={data} />
+      </>
+    ) : (
+      <></>
+    ),
   ({ sumerianDictionaryService }, signal) =>
     sumerianDictionaryService.findSummaries(featuredSumerianWordIds, signal),
+  { retry: true },
 )

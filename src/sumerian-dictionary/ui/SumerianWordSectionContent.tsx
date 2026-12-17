@@ -45,7 +45,7 @@ type SectionContent = (props: {
 }) => JSX.Element
 
 export const attingerEdition =
-  'P. Attinger, Glossaire sumérien–français, 3rd edition (manuscript)'
+  'P. Attinger, Glossaire sumérien–français, revised version (manuscript)'
 
 const subsectionContent: Record<SumerianSubsectionId, WordContent> = {
   'attinger-meanings': AttingerMeanings,

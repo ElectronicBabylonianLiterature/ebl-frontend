@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
 import { aliasRelationLabels } from 'sumerian-dictionary/domain/sumerianDictionaryLabels'
 import {
@@ -59,7 +59,10 @@ export function AttestedSpellings({
 }: {
   word: SumerianWord
 }): JSX.Element {
-  const forms = sortEpsd2FormsByCount(word.epsd2Forms)
+  const forms = useMemo(
+    () => sortEpsd2FormsByCount(word.epsd2Forms),
+    [word.epsd2Forms],
+  )
   const largestShare = Math.max(...forms.map((form) => form.percent), 1)
   const { shown, hiddenCount, expanded, toggle } = useShowAll(
     forms,
@@ -82,8 +85,11 @@ export function AttestedSpellings({
               <td>
                 <SumerianCuneiform
                   renderings={word.renderings}
-                  source="epsd2"
-                  spelling={form.spelling}
+                  query={{
+                    source: 'epsd2',
+                    kind: 'form',
+                    spelling: form.spelling,
+                  }}
                 />
               </td>
               <td className="SumerianDictionary__translit">{form.spelling}</td>

@@ -1,6 +1,4 @@
 import {
-  getHeadCuneiform,
-  getKeyRenderingSpellings,
   getPartialPieces,
   getSpellingCuneiform,
 } from 'sumerian-dictionary/domain/sumerianRendering'
@@ -15,7 +13,43 @@ describe('getPartialPieces', () => {
     })
     expect(getPartialPieces(rendering)).toEqual([
       { kind: 'sign', value: '𒀊𒋛' },
-      { kind: 'missing', value: 'n' },
+      { kind: 'missing', value: 'n', reason: 'noCharacter' },
+    ])
+  })
+
+  it('keeps repeated tokens, one per mark, in order', () => {
+    const rendering = renderingFactory.build({
+      spelling: '{+x-x}igi',
+      cuneiform: ['XX𒅆'],
+      complete: false,
+      unrendered: [
+        { token: 'x', reason: 'unread' },
+        { token: 'x', reason: 'unread' },
+      ],
+    })
+    expect(getPartialPieces(rendering)).toEqual([
+      { kind: 'missing', value: 'x', reason: 'unread' },
+      { kind: 'missing', value: 'x', reason: 'unread' },
+      { kind: 'sign', value: '𒅆' },
+    ])
+  })
+
+  it('places repeated tokens between signs', () => {
+    const rendering = renderingFactory.build({
+      spelling: 'igi n lal n ĝal₂',
+      cuneiform: ['𒅆X𒇲X𒅅'],
+      complete: false,
+      unrendered: [
+        { token: 'N', reason: 'noCharacter' },
+        { token: 'N', reason: 'noCharacter' },
+      ],
+    })
+    expect(getPartialPieces(rendering)).toEqual([
+      { kind: 'sign', value: '𒅆' },
+      { kind: 'missing', value: 'n', reason: 'noCharacter' },
+      { kind: 'sign', value: '𒇲' },
+      { kind: 'missing', value: 'n', reason: 'noCharacter' },
+      { kind: 'sign', value: '𒅅' },
     ])
   })
 
@@ -26,20 +60,23 @@ describe('getPartialPieces', () => {
       unrendered: [{ token: 'gap', reason: 'gap' }],
     })
     expect(getPartialPieces(rendering)).toEqual([
-      { kind: 'missing', value: 'gap' },
+      { kind: 'missing', value: 'gap', reason: 'gap' },
       { kind: 'sign', value: '𒀊' },
     ])
   })
 
-  it('appends the tokens after the signs when marks and tokens disagree', () => {
+  it('appends each token after the signs when marks and tokens disagree', () => {
     const rendering = renderingFactory.build({
       cuneiform: ['𒀊??'],
       complete: false,
-      unrendered: [{ token: 'ŋa₂', reason: 'unresolved' }],
+      unrendered: [
+        { token: 'ŋa₂', reason: 'unresolved' },
+        { token: '', reason: 'gap' },
+      ],
     })
     expect(getPartialPieces(rendering)).toEqual([
       { kind: 'sign', value: '𒀊' },
-      { kind: 'missing', value: 'ŋa₂' },
+      { kind: 'missing', value: 'ŋa₂', reason: 'unresolved' },
     ])
   })
 
@@ -66,18 +103,74 @@ describe('getSpellingCuneiform', () => {
     const renderings = [
       renderingFactory.build({ spelling: 'lu-ga-al', cuneiform: ['𒇻𒂵𒀠'] }),
       renderingFactory.build({
-        spelling: 'lu₂-ga-al',
-        printed: 'lu-ga-al',
+        spelling: 'lu-ga-al',
         cuneiform: ['𒇽𒂵𒀠', '𒇽𒂵𒀠𒀠'],
         knownWrongCharacters: ['𒀠'],
       }),
       renderingFactory.build({ spelling: 'lu-ga-al', cuneiform: ['𒇻𒂵𒀠'] }),
       renderingFactory.build({ spelling: 'lu-ga-al', source: 'epsd2' }),
     ]
-    expect(getSpellingCuneiform(renderings, 'attinger', ' lu-ga-al ')).toEqual({
+    expect(
+      getSpellingCuneiform(renderings, {
+        source: 'attinger',
+        kind: 'key',
+        spelling: ' lu-ga-al ',
+      }),
+    ).toEqual({
       complete: '𒇻𒂵𒀠 / 𒇽𒂵𒀠',
       partial: [],
       knownWrongCharacters: ['𒀠'],
+    })
+  })
+
+  describe('keeps citation forms and variant spellings apart (sux-004613)', () => {
+    const renderings = [
+      renderingFactory.build({
+        kind: 'key',
+        spelling: '{ma₂}maru',
+        cuneiform: ['𒈣𒋽', '𒈣𒌉'],
+      }),
+      renderingFactory.build({
+        kind: 'variant',
+        spelling: 'maru',
+        printed: '{ma₂}maru',
+        cuneiform: ['𒋽', '𒌉'],
+        knownWrongCharacters: ['TE@g'],
+      }),
+      renderingFactory.build({
+        kind: 'base',
+        source: 'epsd2',
+        spelling: '{ma₂}maru',
+        cuneiform: ['𒈣'],
+      }),
+    ]
+
+    it.each([
+      ['key', '{ma₂}maru', '𒈣𒋽', []],
+      ['variant', '{ma₂}maru', '𒋽', ['TE@g']],
+      ['variant', 'maru', '𒋽', ['TE@g']],
+      ['key', 'maru', '', []],
+    ] as const)(
+      '%s %s shows %s',
+      (kind, spelling, complete, knownWrongCharacters) => {
+        expect(
+          getSpellingCuneiform(renderings, {
+            source: 'attinger',
+            kind,
+            spelling,
+          }),
+        ).toEqual({ complete, partial: [], knownWrongCharacters })
+      },
+    )
+
+    it('never matches a base', () => {
+      expect(
+        getSpellingCuneiform(renderings, {
+          source: 'epsd2',
+          kind: 'form',
+          spelling: '{ma₂}maru',
+        }).complete,
+      ).toEqual('')
     })
   })
 
@@ -90,91 +183,40 @@ describe('getSpellingCuneiform', () => {
       }),
       renderingFactory.build({
         spelling: 'ab-si-n',
-        complete: false,
-        cuneiform: ['𒀊𒋛?'],
-        unrendered: [{ token: 'n', reason: 'noCharacter' }],
-        knownWrongCharacters: ['𒋛'],
-      }),
-    ]
-    expect(getSpellingCuneiform(renderings, 'attinger', 'ab-si-n')).toEqual({
-      complete: '',
-      partial: [
-        { kind: 'sign', value: '𒀊𒋛' },
-        { kind: 'missing', value: 'n' },
-      ],
-      knownWrongCharacters: ['𒋛'],
-    })
-  })
-
-  it('falls back to the partial rendering when the complete one is empty', () => {
-    const renderings = [
-      renderingFactory.build({
-        spelling: 'ab-si-n',
         complete: true,
         cuneiform: [''],
       }),
       renderingFactory.build({
         spelling: 'ab-si-n',
         complete: false,
-        cuneiform: ['𒀊?'],
-        unrendered: [{ token: 'si', reason: 'unread' }],
+        cuneiform: ['𒀊𒋛?'],
+        unrendered: [{ token: 'n', reason: 'noCharacter' }],
+        knownWrongCharacters: ['𒋛'],
       }),
     ]
-    expect(getSpellingCuneiform(renderings, 'attinger', 'ab-si-n')).toEqual({
+    expect(
+      getSpellingCuneiform(renderings, {
+        source: 'attinger',
+        kind: 'key',
+        spelling: 'ab-si-n',
+      }),
+    ).toEqual({
       complete: '',
       partial: [
-        { kind: 'sign', value: '𒀊' },
-        { kind: 'missing', value: 'si' },
+        { kind: 'sign', value: '𒀊𒋛' },
+        { kind: 'missing', value: 'n', reason: 'noCharacter' },
       ],
-      knownWrongCharacters: [],
+      knownWrongCharacters: ['𒋛'],
     })
   })
 
   it('is empty when nothing renders the spelling', () => {
-    expect(getSpellingCuneiform([], 'epsd2', 'lugal')).toEqual({
-      complete: '',
-      partial: [],
-      knownWrongCharacters: [],
-    })
-  })
-})
-
-describe('getKeyRenderingSpellings', () => {
-  it('lists each key spelling once, in order', () => {
-    const renderings = [
-      renderingFactory.build({ spelling: 'lugal', kind: 'key' }),
-      renderingFactory.build({ spelling: 'lu-gal', kind: 'variant' }),
-      renderingFactory.build({ spelling: 'lugal', kind: 'key' }),
-      renderingFactory.build({ spelling: 'lugal₂', kind: 'key' }),
-    ]
-    expect(getKeyRenderingSpellings(renderings)).toEqual(['lugal', 'lugal₂'])
-  })
-})
-
-describe('getHeadCuneiform', () => {
-  it('uses the first complete key rendering', () => {
-    const renderings = [
-      renderingFactory.build({ kind: 'key', complete: false }),
-      renderingFactory.build({ kind: 'key', cuneiform: ['𒈗', '𒈗𒈗'] }),
-    ]
-    expect(getHeadCuneiform({ renderings, citationForm: 'lugal' })).toEqual('𒈗')
-  })
-
-  it('falls back to the ePSD2 form equal to the citation form', () => {
-    const renderings = [
-      renderingFactory.build({
-        kind: 'form',
+    expect(
+      getSpellingCuneiform([], {
         source: 'epsd2',
+        kind: 'form',
         spelling: 'lugal',
-        cuneiform: ['𒈗'],
       }),
-    ]
-    expect(getHeadCuneiform({ renderings, citationForm: 'lugal' })).toEqual('𒈗')
-  })
-
-  it('is empty without either', () => {
-    expect(getHeadCuneiform({ renderings: [], citationForm: 'lugal' })).toEqual(
-      '',
-    )
+    ).toEqual({ complete: '', partial: [], knownWrongCharacters: [] })
   })
 })

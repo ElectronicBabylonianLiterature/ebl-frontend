@@ -115,7 +115,7 @@ const SumerianWordWithData = withData<
 >(
   SumerianWordPage,
   (props, signal) => props.sumerianDictionaryService.find(props.id, signal),
-  { watch: (props) => [props.id] },
+  { watch: (props) => [props.id], retry: true },
 )
 
 export default function SumerianWordDisplay(props: {

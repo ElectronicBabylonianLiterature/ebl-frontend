@@ -1,5 +1,4 @@
-import React from 'react'
-import withData from 'http/withData'
+import React, { useEffect, useState } from 'react'
 import MarkupService from 'markup/application/MarkupService'
 import Markup from 'transliteration/ui/markup'
 import { MarkupPart } from 'transliteration/domain/markup'
@@ -23,22 +22,25 @@ export function CitationFormText({
   )
 }
 
-const AtfCitationForm = withData<
-  { atf: string },
-  { markupService: MarkupService },
-  readonly MarkupPart[]
->(
-  ({ data }): JSX.Element => (
-    <Markup
-      parts={data}
-      container="span"
-      className="SumerianDictionary__atf-citation-form"
-    />
-  ),
-  ({ markupService, atf }, signal) =>
-    markupService.fromString(`@sux{${atf}}`, signal),
-  { watch: ({ atf }) => [atf] },
-)
+function useCitationMarkup(
+  atf: string,
+  markupService: MarkupService,
+): readonly MarkupPart[] {
+  const [parts, setParts] = useState<readonly MarkupPart[]>([])
+  useEffect(() => {
+    setParts([])
+    if (!atf) {
+      return
+    }
+    const abortController = new AbortController()
+    markupService
+      .fromString(`@sux{${atf}}`, abortController.signal)
+      .then(setParts)
+      .catch(() => setParts([]))
+    return (): void => abortController.abort()
+  }, [atf, markupService])
+  return parts
+}
 
 export default function SumerianCitationForm({
   citationForm,
@@ -49,8 +51,13 @@ export default function SumerianCitationForm({
   atf: string
   markupService: MarkupService
 }): JSX.Element {
-  return atf ? (
-    <AtfCitationForm atf={atf} markupService={markupService} />
+  const parts = useCitationMarkup(atf, markupService)
+  return parts.length > 0 ? (
+    <Markup
+      parts={parts}
+      container="span"
+      className="SumerianDictionary__atf-citation-form"
+    />
   ) : (
     <CitationFormText citationForm={citationForm} />
   )

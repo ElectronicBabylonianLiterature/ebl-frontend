@@ -165,6 +165,7 @@ const fullyCoveredPaths = [
   'src/sumerian-dictionary/infrastructure/SumerianDictionaryRepository.ts',
   'src/sumerian-dictionary/infrastructure/sumerianRenderingDto.ts',
   'src/sumerian-dictionary/infrastructure/sumerianWordDto.ts',
+  'src/sumerian-dictionary/infrastructure/sumerianWordDtoShape.ts',
   'src/sumerian-dictionary/ui/SumerianCitationForm.tsx',
   'src/sumerian-dictionary/ui/SumerianCuneiform.tsx',
   'src/sumerian-dictionary/ui/SumerianDictionaryAccess.tsx',

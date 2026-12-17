@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import MemorySession from 'auth/Session'
 import { installMockIntersectionObserver } from 'test-support/intersectionObserverMock'
 import {
@@ -13,6 +14,7 @@ import {
   sumerianWordFactory,
   wordLinkFactory,
 } from 'test-support/sumerian-dictionary-fixtures'
+import { IncompatibleEntryError } from 'sumerian-dictionary/infrastructure/sumerianWordDtoShape'
 
 jest.mock('sumerian-dictionary/application/SumerianDictionaryService')
 jest.mock('markup/application/MarkupService')
@@ -28,6 +30,21 @@ it('refuses the page without the read:sumerian-lex scope and fetches nothing', (
     screen.getByText(/available to authorised users only/),
   ).toBeInTheDocument()
   expect(sumerianDictionaryService.find).not.toHaveBeenCalled()
+})
+
+it('reports an entry it cannot read and lets the reader retry', async () => {
+  const word = sumerianWordFactory.build({ citationForm: 'lugal' })
+  sumerianDictionaryService.find.mockRejectedValueOnce(
+    new IncompatibleEntryError(),
+  )
+  renderWord(word)
+  expect(
+    await screen.findByText(/cannot read yet. Please try again later./),
+  ).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+    /^lugal/,
+  )
 })
 
 it('fetches the word with a signal', async () => {
@@ -55,6 +72,28 @@ it('shows the title block with the head cuneiform and guide word', async () => {
   )
 })
 
+it('warns in the title when the head character is known to be wrong', async () => {
+  const word = sumerianWordFactory.build({
+    citationForm: 'LAK225',
+    renderings: [
+      renderingFactory.build({
+        kind: 'form',
+        source: 'epsd2',
+        spelling: 'LAK225',
+        cuneiform: ['𒓺'],
+        knownWrongCharacters: ['LAK225'],
+      }),
+    ],
+  })
+  await renderWordAndWait(word)
+  const heading = screen.getByRole('heading', { level: 1 })
+  expect(
+    within(heading).getByRole('img', {
+      name: 'eBL stores this character; it is known to be wrong: LAK225',
+    }),
+  ).toBeInTheDocument()
+})
+
 it('renders the citation form from eBL-ATF where present', async () => {
   markupService.fromString.mockResolvedValue([
     { type: 'EmphasisPart', text: 'marked-up' },
@@ -67,6 +106,27 @@ it('renders the citation form from eBL-ATF where present', async () => {
     expect.any(AbortSignal),
   )
 })
+
+it.each([
+  ['fails', (): Promise<never> => Promise.reject(new Error('unavailable'))],
+  ['returns no parts', (): Promise<never[]> => Promise.resolve([])],
+])(
+  'keeps the citation form in the title when the markup %s',
+  async (_, read) => {
+    markupService.fromString.mockImplementation(read)
+    const word = sumerianWordFactory.build({
+      citationForm: 'lugal',
+      atf: 'lugal',
+    })
+    await renderWordAndWait(word)
+    await waitFor(() =>
+      expect(markupService.fromString).toHaveBeenCalledTimes(1),
+    )
+    const heading = screen.getByRole('heading', { level: 1 })
+    expect(heading).toHaveTextContent(/^lugal/)
+    expect(within(heading).queryByRole('alert')).not.toBeInTheDocument()
+  },
+)
 
 it('shows every metadata item that has a value', async () => {
   const word = sumerianWordFactory.build({

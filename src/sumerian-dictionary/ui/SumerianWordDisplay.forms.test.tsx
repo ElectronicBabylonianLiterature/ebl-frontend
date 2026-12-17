@@ -50,7 +50,7 @@ it('shows the citation forms with their cuneiform and a known-wrong warning', as
   expect(within(forms).getByRole('listitem')).toHaveTextContent('lugal𒈗')
   expect(
     within(forms).getByRole('img', {
-      name: 'eBL stores this character; it is known to be wrong',
+      name: 'eBL stores this character; it is known to be wrong: 𒈗',
     }),
   ).toHaveAttribute(
     'title',
@@ -78,7 +78,41 @@ it('shows a partial rendering with the unrendered token in Latin', async () => {
   expect(within(variants).getByText('n')).toHaveClass(
     'SumerianDictionary__cuneiform-missing',
   )
+  expect(within(variants).getByText('n')).toHaveAttribute(
+    'title',
+    'Not a sign: written in Latin.',
+  )
   expect(within(variants).getByText('Gilg. 12')).toBeInTheDocument()
+})
+
+it('keeps repeated unread signs in their places (o0030606)', async () => {
+  const word = sumerianWordFactory.build({
+    epsd2Forms: [{ spelling: '{+x-x}igi', count: 2, percent: 100, tags: [] }],
+    renderings: [
+      renderingFactory.build({
+        spelling: '{+x-x}igi',
+        source: 'epsd2',
+        kind: 'form',
+        complete: false,
+        cuneiform: ['XX𒅆'],
+        unrendered: [
+          { token: 'x', reason: 'unread' },
+          { token: 'x', reason: 'unread' },
+        ],
+      }),
+    ],
+  })
+  await renderWordAndWait(word)
+  const row = within(region(/^Attested spellings/)).getAllByRole('row')[1]
+  expect(row).toHaveTextContent(/^xx𒅆\{\+x-x\}igi/)
+  within(row)
+    .getAllByText('x')
+    .forEach((piece) =>
+      expect(piece).toHaveAttribute(
+        'title',
+        'A sign the spelling leaves unread.',
+      ),
+    )
 })
 
 it('leaves the cuneiform out when nothing renders a variant', async () => {

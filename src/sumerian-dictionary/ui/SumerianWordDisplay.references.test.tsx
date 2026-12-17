@@ -67,7 +67,7 @@ it('names Attinger’s edition and entry at the head of his section', async () =
   })
   await renderWordAndWait(word)
   expect(region(/^Attinger’s Glossaire/)).toHaveTextContent(
-    'P. Attinger, Glossaire sumérien–français, 3rd edition (manuscript). ' +
+    'P. Attinger, Glossaire sumérien–français, revised version (manuscript). ' +
       'Everything in this section is Attinger’s.',
   )
 })
@@ -88,7 +88,7 @@ it('adds the Attinger entry to the edition line when the word has one', async ()
   })
   await renderWordAndWait(word)
   expect(region(/^Attinger’s Glossaire/)).toHaveTextContent(
-    '3rd edition (manuscript) · entry att-02133. Everything',
+    'revised version (manuscript) · entry att-02133. Everything',
   )
 })
 

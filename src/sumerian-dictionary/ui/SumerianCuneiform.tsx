@@ -1,15 +1,15 @@
 import React from 'react'
 import {
   getSpellingCuneiform,
+  hasCuneiform,
   SpellingCuneiform,
+  SpellingQuery,
 } from 'sumerian-dictionary/domain/sumerianRendering'
+import { Rendering } from 'sumerian-dictionary/domain/SumerianWordParts'
 import {
-  Rendering,
-  SumerianSource,
-} from 'sumerian-dictionary/domain/SumerianWordParts'
-
-export const knownWrongCharacterWarning =
-  'eBL stores this character; it is known to be wrong'
+  getKnownWrongCharacterText,
+  unrenderedTitles,
+} from 'sumerian-dictionary/ui/sumerianSignTitles'
 
 function CuneiformContent({
   cuneiform,
@@ -27,7 +27,7 @@ function CuneiformContent({
           <span
             key={index}
             className="SumerianDictionary__cuneiform-missing"
-            title="Not a sign: written in Latin"
+            title={unrenderedTitles[piece.reason]}
           >
             {piece.value}
           </span>
@@ -37,32 +37,50 @@ function CuneiformContent({
   )
 }
 
-export default function SumerianCuneiform({
-  renderings,
-  source,
-  spelling,
+function KnownWrongCharacterIcon({
+  characters,
 }: {
-  renderings: readonly Rendering[]
-  source: SumerianSource
-  spelling: string
-}): JSX.Element | null {
-  const cuneiform = getSpellingCuneiform(renderings, source, spelling)
-  if (!cuneiform.complete && cuneiform.partial.length === 0) {
-    return null
-  }
+  characters: readonly string[]
+}): JSX.Element {
+  const text = getKnownWrongCharacterText(characters)
   return (
-    <span className="SumerianDictionary__cuneiform">
+    <i
+      className="fas fa-exclamation-triangle SumerianDictionary__warning-icon"
+      title={text}
+      aria-label={text}
+      role="img"
+    />
+  )
+}
+
+export function CuneiformView({
+  cuneiform,
+  className,
+}: {
+  cuneiform: SpellingCuneiform
+  className: string
+}): JSX.Element | null {
+  return hasCuneiform(cuneiform) ? (
+    <span className={className}>
       <CuneiformContent cuneiform={cuneiform} />
       {cuneiform.knownWrongCharacters.length > 0 && (
-        <i
-          className="fas fa-exclamation-triangle SumerianDictionary__warning-icon"
-          title={`${knownWrongCharacterWarning}: ${cuneiform.knownWrongCharacters.join(
-            ' ',
-          )}`}
-          aria-label={knownWrongCharacterWarning}
-          role="img"
-        />
+        <KnownWrongCharacterIcon characters={cuneiform.knownWrongCharacters} />
       )}
     </span>
+  ) : null
+}
+
+export default function SumerianCuneiform({
+  renderings,
+  query,
+}: {
+  renderings: readonly Rendering[]
+  query: SpellingQuery
+}): JSX.Element | null {
+  return (
+    <CuneiformView
+      cuneiform={getSpellingCuneiform(renderings, query)}
+      className="SumerianDictionary__cuneiform"
+    />
   )
 }

@@ -1,14 +1,19 @@
 import _ from 'lodash'
 import {
   Rendering,
+  RenderingKind,
   SumerianSource,
+  UnrenderedReason,
   UnrenderedToken,
 } from 'sumerian-dictionary/domain/SumerianWordParts'
 
-export interface CuneiformPiece {
-  readonly kind: 'sign' | 'missing'
-  readonly value: string
-}
+export type CuneiformPiece =
+  | { readonly kind: 'sign'; readonly value: string }
+  | {
+      readonly kind: 'missing'
+      readonly value: string
+      readonly reason: UnrenderedReason
+    }
 
 export interface SpellingCuneiform {
   readonly complete: string
@@ -16,24 +21,59 @@ export interface SpellingCuneiform {
   readonly knownWrongCharacters: readonly string[]
 }
 
+export interface SpellingQuery {
+  readonly source: SumerianSource
+  readonly kind: Exclude<RenderingKind, 'base'>
+  readonly spelling: string
+}
+
+type RenderingIndex = ReadonlyMap<string, readonly Rendering[]>
+
 const placeholders = new Set(['?', 'X'])
 const completeSeparator = ' / '
+const emptyCuneiform: SpellingCuneiform = {
+  complete: '',
+  partial: [],
+  knownWrongCharacters: [],
+}
+const renderingIndexes = new WeakMap<readonly Rendering[], RenderingIndex>()
+
+function indexKey(
+  source: SumerianSource,
+  kind: RenderingKind,
+  spelling: string,
+): string {
+  return [source, kind, spelling.trim()].join('\u0000')
+}
 
 function renderingSpellings(rendering: Rendering): readonly string[] {
   const spelling = rendering.spelling.trim()
-  return _.uniq([spelling, rendering.printed.trim() || spelling])
+  return rendering.kind === 'variant'
+    ? _.uniq([spelling, rendering.printed.trim() || spelling])
+    : [spelling]
 }
 
-function rendersSpelling(
-  rendering: Rendering,
-  source: SumerianSource,
-  spelling: string,
-): boolean {
-  return (
-    rendering.source === source &&
-    rendering.kind !== 'base' &&
-    renderingSpellings(rendering).includes(spelling.trim())
-  )
+function indexBySpelling(renderings: readonly Rendering[]): RenderingIndex {
+  const byKey = new Map<string, Rendering[]>()
+  renderings
+    .filter((rendering) => rendering.kind !== 'base')
+    .forEach((rendering) =>
+      renderingSpellings(rendering).forEach((spelling) => {
+        const key = indexKey(rendering.source, rendering.kind, spelling)
+        byKey.set(key, [...(byKey.get(key) ?? []), rendering])
+      }),
+    )
+  return byKey
+}
+
+function getSpellingIndex(renderings: readonly Rendering[]): RenderingIndex {
+  const cached = renderingIndexes.get(renderings)
+  if (cached) {
+    return cached
+  }
+  const built = indexBySpelling(renderings)
+  renderingIndexes.set(renderings, built)
+  return built
 }
 
 function isShownComplete(rendering: Rendering): boolean {
@@ -44,6 +84,14 @@ function unrenderedTokenText({ token, reason }: UnrenderedToken): string {
   return reason === 'noCharacter' && token.length === 1
     ? token.toLowerCase()
     : token
+}
+
+function toMissingPiece(token: UnrenderedToken): CuneiformPiece {
+  return {
+    kind: 'missing',
+    value: unrenderedTokenText(token),
+    reason: token.reason,
+  }
 }
 
 function appendPiece(
@@ -61,7 +109,7 @@ function appendPiece(
 
 function placePieces(
   characters: readonly string[],
-  tokens: readonly string[],
+  tokens: readonly UnrenderedToken[],
 ): readonly CuneiformPiece[] {
   return characters.reduce<{
     pieces: readonly CuneiformPiece[]
@@ -70,10 +118,7 @@ function placePieces(
     ({ pieces, next }, character) =>
       placeholders.has(character)
         ? {
-            pieces: appendPiece(pieces, {
-              kind: 'missing',
-              value: tokens[next],
-            }),
+            pieces: appendPiece(pieces, toMissingPiece(tokens[next])),
             next: next + 1,
           }
         : {
@@ -92,27 +137,19 @@ export function getPartialPieces(
   if (signs.length === 0) {
     return null
   }
-  const tokens = _.uniq(
-    rendering.unrendered.map(unrenderedTokenText).filter(Boolean),
-  )
-  const marks = characters.length - signs.length
-  if (marks === tokens.length) {
+  const tokens = rendering.unrendered.filter((token) => token.token)
+  if (characters.length - signs.length === tokens.length) {
     return placePieces(characters, tokens)
   }
-  const signPiece: CuneiformPiece = { kind: 'sign', value: signs.join('') }
-  return tokens.length > 0
-    ? [signPiece, { kind: 'missing', value: tokens.join(' ') }]
-    : [signPiece]
+  return [
+    { kind: 'sign', value: signs.join('') },
+    ...tokens.map(toMissingPiece),
+  ]
 }
 
-export function getSpellingCuneiform(
-  renderings: readonly Rendering[],
-  source: SumerianSource,
-  spelling: string,
+function toSpellingCuneiform(
+  matching: readonly Rendering[],
 ): SpellingCuneiform {
-  const matching = renderings.filter((rendering) =>
-    rendersSpelling(rendering, source, spelling),
-  )
   const complete = matching.filter(isShownComplete)
   if (complete.length > 0) {
     return {
@@ -125,14 +162,31 @@ export function getSpellingCuneiform(
       ),
     }
   }
-  const partial = matching
-    .map((rendering) => ({ rendering, pieces: getPartialPieces(rendering) }))
-    .find(({ pieces }) => pieces !== null)
-  return {
-    complete: '',
-    partial: partial?.pieces ?? [],
-    knownWrongCharacters: partial?.rendering.knownWrongCharacters ?? [],
-  }
+  const partial = _.first(
+    matching.flatMap((rendering) => {
+      const pieces = getPartialPieces(rendering)
+      return pieces ? [{ rendering, pieces }] : []
+    }),
+  )
+  return partial
+    ? {
+        complete: '',
+        partial: partial.pieces,
+        knownWrongCharacters: partial.rendering.knownWrongCharacters,
+      }
+    : emptyCuneiform
+}
+
+export function getSpellingCuneiform(
+  renderings: readonly Rendering[],
+  query: SpellingQuery,
+): SpellingCuneiform {
+  const key = indexKey(query.source, query.kind, query.spelling)
+  return toSpellingCuneiform(getSpellingIndex(renderings).get(key) ?? [])
+}
+
+export function hasCuneiform(cuneiform: SpellingCuneiform): boolean {
+  return Boolean(cuneiform.complete) || cuneiform.partial.length > 0
 }
 
 export function getKeyRenderingSpellings(
@@ -151,11 +205,21 @@ export function getHeadCuneiform({
 }: {
   renderings: readonly Rendering[]
   citationForm: string
-}): string {
+}): SpellingCuneiform {
   const key = renderings.find(
     (rendering) => rendering.kind === 'key' && isShownComplete(rendering),
   )
-  return key
-    ? key.cuneiform[0]
-    : getSpellingCuneiform(renderings, 'epsd2', citationForm).complete
+  if (key) {
+    return {
+      complete: key.cuneiform[0],
+      partial: [],
+      knownWrongCharacters: key.knownWrongCharacters,
+    }
+  }
+  const form = getSpellingCuneiform(renderings, {
+    source: 'epsd2',
+    kind: 'form',
+    spelling: citationForm,
+  })
+  return form.complete ? form : emptyCuneiform
 }

@@ -2,9 +2,12 @@ import {
   SignCandidate,
   SignPosition,
   SignPositionKind,
+  UnrenderedReason,
 } from 'sumerian-dictionary/domain/SumerianWordParts'
 import { getSandhiReading } from 'sumerian-dictionary/domain/sumerianSigns'
-import { knownWrongCharacterWarning } from 'sumerian-dictionary/ui/SumerianCuneiform'
+
+export const knownWrongCharacterWarning =
+  'eBL stores this character; it is known to be wrong'
 
 export interface NotASignLabel {
   readonly label: string
@@ -30,6 +33,19 @@ export const notASignLabels: Record<
     title: 'No sign list resolves this reading.',
   },
   gloss: { label: 'not a sign', title: 'Written in Latin, not a sign.' },
+}
+
+export const unrenderedTitles: Record<UnrenderedReason, string> = {
+  unread: notASignLabels.unread.title,
+  unresolved: notASignLabels.unresolved.title,
+  gap: notASignLabels.gap.title,
+  noCharacter: 'Not a sign: written in Latin.',
+}
+
+export function getKnownWrongCharacterText(
+  characters: readonly string[],
+): string {
+  return `${knownWrongCharacterWarning}: ${characters.join(' ')}`
 }
 
 function signListText(candidate: SignCandidate): string {

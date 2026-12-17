@@ -8,11 +8,11 @@ import {
   SumerianWordSummary,
 } from 'sumerian-dictionary/domain/SumerianWordSummary'
 import {
-  SumerianWordDto,
   SumerianWordSummaryDto,
   toSumerianWord,
   toSumerianWordSummary,
 } from 'sumerian-dictionary/infrastructure/sumerianWordDto'
+import { assertSumerianWordDto } from 'sumerian-dictionary/infrastructure/sumerianWordDtoShape'
 
 const basePath = '/sumerian-words'
 const authenticate = true
@@ -26,12 +26,12 @@ export default class SumerianDictionaryRepository {
 
   find(id: string, signal?: AbortSignal): Promise<SumerianWord> {
     return this.apiClient
-      .fetchJson<SumerianWordDto>(
+      .fetchJson<unknown>(
         `${basePath}/${encodeURIComponent(id)}`,
         authenticate,
         signal,
       )
-      .then(toSumerianWord)
+      .then((dto) => toSumerianWord(assertSumerianWordDto(dto)))
   }
 
   search(

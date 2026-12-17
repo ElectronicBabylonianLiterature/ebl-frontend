@@ -80,9 +80,11 @@ export interface SignPosition {
   readonly printed: string
 }
 
+export type UnrenderedReason = 'unread' | 'unresolved' | 'gap' | 'noCharacter'
+
 export interface UnrenderedToken {
   readonly token: string
-  readonly reason: string
+  readonly reason: UnrenderedReason
 }
 
 export interface Rendering {

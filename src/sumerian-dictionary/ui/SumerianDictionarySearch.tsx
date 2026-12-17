@@ -91,5 +91,6 @@ export default withData<SearchProps, unknown, SumerianSearchResult>(
   (props, signal) => searchPage(props, 0, signal),
   {
     watch: ({ state }) => [state.query, state.kind, state.source],
+    retry: true,
   },
 )

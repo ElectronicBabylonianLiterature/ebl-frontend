@@ -11,8 +11,7 @@ export function CitationForms({ word }: { word: SumerianWord }): JSX.Element {
           <span className="SumerianDictionary__translit">{spelling}</span>
           <SumerianCuneiform
             renderings={word.renderings}
-            source="attinger"
-            spelling={spelling}
+            query={{ source: 'attinger', kind: 'key', spelling }}
           />
         </li>
       ))}
@@ -35,8 +34,11 @@ export function VariantSpellings({
             </span>
             <SumerianCuneiform
               renderings={word.renderings}
-              source="attinger"
-              spelling={form.spelling}
+              query={{
+                source: 'attinger',
+                kind: 'variant',
+                spelling: form.spelling,
+              }}
             />
           </div>
           {form.attestations && (

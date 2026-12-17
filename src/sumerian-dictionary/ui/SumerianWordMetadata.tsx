@@ -12,6 +12,7 @@ import {
 import { getHeadCuneiform } from 'sumerian-dictionary/domain/sumerianRendering'
 import { formatCount } from 'sumerian-dictionary/domain/sumerianWordHelpers'
 import SumerianCitationForm from 'sumerian-dictionary/ui/SumerianCitationForm'
+import { CuneiformView } from 'sumerian-dictionary/ui/SumerianCuneiform'
 import { SumerianWordLink } from 'sumerian-dictionary/ui/SumerianWordParts'
 
 function TranslitList({ values }: { values: readonly string[] }): JSX.Element {
@@ -27,7 +28,6 @@ export function SumerianWordHeading({
   word: SumerianWord
   markupService: MarkupService
 }): JSX.Element {
-  const cuneiform = getHeadCuneiform(word)
   return (
     <h1 className="SumerianDictionary__heading">
       <span>
@@ -40,11 +40,10 @@ export function SumerianWordHeading({
           <span className="SumerianDictionary__homonym"> {word.homonym}</span>
         )}
       </span>
-      {cuneiform && (
-        <span className="SumerianDictionary__heading-cuneiform">
-          {cuneiform}
-        </span>
-      )}
+      <CuneiformView
+        cuneiform={getHeadCuneiform(word)}
+        className="SumerianDictionary__heading-cuneiform"
+      />
       {word.guideWord && (
         <span className="SumerianDictionary__guide-word">
           “{word.guideWord}”
