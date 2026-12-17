@@ -14,6 +14,7 @@ import MediaPreview from 'fragmentarium/ui/images/MediaPreview'
 import PreviewFailure, {
   requiresMediaRefresh,
 } from 'fragmentarium/ui/images/PreviewFailure'
+import MediaReferences from 'fragmentarium/ui/images/MediaReferences'
 import useMediaDownload from 'fragmentarium/ui/images/useMediaDownload'
 
 function previewUnavailableMessage(
@@ -88,6 +89,10 @@ export default function MediaViewer({
       <footer className="Photo__copyright">
         {media.caption && <p>{media.caption}</p>}
         {media.attribution && <p>{media.attribution}</p>}
+        <MediaReferences
+          media={media}
+          fragmentReferences={fragment.references}
+        />
         <small>
           <ReactMarkdown>{fragment.museum.copyright ?? ''}</ReactMarkdown>
         </small>

@@ -23,7 +23,7 @@ it('waits for linked-data demand before requesting any site', async () => {
   await waitFor(() =>
     expect(status(result.current, 'assur')).toBe('loaded-empty'),
   )
-  expect(service.fetchMapData).toHaveBeenCalledTimes(4)
+  expect(service.fetchMapData).toHaveBeenCalledTimes(5)
 })
 
 it.each([
@@ -88,7 +88,7 @@ it('aborts requests when demand is disabled and hides their prior results', asyn
     ({ enabled }) => useFragmentMapData(service, index, enabled),
     { initialProps: { enabled: true } },
   )
-  await waitFor(() => expect(result.current.findspots).toHaveLength(4))
+  await waitFor(() => expect(result.current.findspots).toHaveLength(5))
   const signal = (service.fetchMapData as jest.Mock).mock
     .calls[0][1] as AbortSignal
   rerender({ enabled: false })

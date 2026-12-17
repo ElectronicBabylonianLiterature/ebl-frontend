@@ -22,6 +22,8 @@ export type OriginalMediaMimeType =
 
 export interface MediaReference {
   readonly id: string
+  readonly pages?: string
+  readonly notes?: string
 }
 
 export interface RasterMediaRepresentation {

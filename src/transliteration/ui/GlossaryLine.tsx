@@ -25,14 +25,23 @@ export default function GlossaryLine({
   const shouldUseRouterLinks =
     useRouterLinks === undefined ? useRouterLinksFromContext : useRouterLinks
 
+  const firstToken = tokens[0]
+  if (!firstToken) return <></>
+  const word = firstToken.dictionaryWord
+
   return (
     <div>
-      <GlossaryLemma
-        word={tokens[0].dictionaryWord as DictionaryWord}
-        useRouterLinks={shouldUseRouterLinks}
-      />
-      {', '}
-      <GlossaryGuideword word={tokens[0].dictionaryWord as DictionaryWord} />
+      {word ? (
+        <>
+          <GlossaryLemma word={word} useRouterLinks={shouldUseRouterLinks} />
+          {', '}
+          <GlossaryGuideword word={word} />
+        </>
+      ) : (
+        <span className="text-warning">
+          {firstToken.uniqueLemma} (unresolved dictionary entry)
+        </span>
+      )}
       {': '}
       {_(tokens)
         .groupBy((token) => token.value)
