@@ -25,7 +25,7 @@ const statisticLabels: readonly (readonly [
   keyof SumerianDictionaryStatistics,
   string,
 ])[] = [
-  ['lemmas', 'lemmas'],
+  ['lemmas', 'lemmata'],
   ['attinger', 'from Attinger'],
   ['aligned', 'aligned with ePSD2'],
   ['epsd2Only', 'ePSD2 only'],

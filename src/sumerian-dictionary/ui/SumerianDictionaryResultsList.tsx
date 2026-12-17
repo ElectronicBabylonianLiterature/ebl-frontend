@@ -29,7 +29,9 @@ export function getSourceBadges(
       badge(
         'ePSD2',
         summary.epsd2FormCount > 0
-          ? `${formatCount(summary.epsd2FormCount)} forms`
+          ? `${formatCount(summary.epsd2FormCount)} ${
+              summary.epsd2FormCount === 1 ? 'form' : 'forms'
+            }`
           : '',
       ),
     summary.citationCount > 0 && badge('Citations', summary.citationCount),
@@ -48,7 +50,10 @@ function Terms({ summary }: { summary: SumerianWordSummary }): JSX.Element {
     ),
     summary.guideWord && `“${summary.guideWord}”`,
     summary.englishSenses.length > 0 &&
-      summary.englishSenses.slice(0, englishSensesShown).join('; '),
+      summary.englishSenses
+        .filter((sense) => sense !== summary.guideWord)
+        .slice(0, englishSensesShown)
+        .join('; '),
   ].filter(Boolean)
   return (
     <>
@@ -95,9 +100,12 @@ function ResultItem({
         {partOfSpeech && (
           <span className="SumerianDictionary__pos">{partOfSpeech}</span>
         )}
+        {summary.language === 'EMESAL' && (
+          <span className="SumerianDictionary__pos">Emesal</span>
+        )}
         {summary.hasEmesal && (
           <span className="SumerianDictionary__pos SumerianDictionary__pos--muted">
-            Emesal
+            Has Emesal forms
           </span>
         )}
       </div>

@@ -10,7 +10,7 @@ import {
   sourceOptions,
 } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
 
-export const exampleQueries = ['lugal', 'dug4', 'king', 'šarru', 'szu']
+export const exampleQueries = ['lugal', 'dug₄', 'king', 'roi', 'szu']
 
 function RadioGroup<T extends string>({
   name,
@@ -27,7 +27,7 @@ function RadioGroup<T extends string>({
 }): JSX.Element {
   return (
     <fieldset className="SumerianDictionary__search-options">
-      <legend className="visually-hidden">{label}</legend>
+      <legend className="SumerianDictionary__search-legend">{label}</legend>
       {options.map(([option, optionLabel]) => (
         <Form.Check
           key={option}
@@ -72,13 +72,13 @@ export default function SumerianDictionarySearchForm({
       autoComplete="off"
     >
       <Form.Group controlId="sumerian-dictionary-query">
-        <Form.Label className="fw-bold">Search Sumerian lemmas</Form.Label>
+        <Form.Label className="fw-bold">Search Sumerian lemmata</Form.Label>
         <div className="SumerianDictionary__search-row">
           <Form.Control
             type="search"
             value={query}
             onChange={(event): void => setQuery(event.target.value)}
-            placeholder="lugal, dug4, king, šarru…"
+            placeholder="lugal, dug₄, king, roi…"
           />
           <Button type="submit" variant="primary">
             Search

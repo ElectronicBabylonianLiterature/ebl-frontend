@@ -23,7 +23,7 @@ function location(): HTMLElement {
 
 it('writes the converted query, kind and source to the URL on submit', async () => {
   renderSearchPage()
-  fireEvent.change(screen.getByLabelText('Search Sumerian lemmas'), {
+  fireEvent.change(screen.getByLabelText('Search Sumerian lemmata'), {
     target: { value: ' szu dug4 ' },
   })
   fireEvent.click(
@@ -60,7 +60,7 @@ it('selects Words and Attinger by default', async () => {
 
 it('keeps ĝ as typed', async () => {
   renderSearchPage()
-  fireEvent.change(screen.getByLabelText('Search Sumerian lemmas'), {
+  fireEvent.change(screen.getByLabelText('Search Sumerian lemmata'), {
     target: { value: 'ĝeš' },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Search' }))
@@ -76,7 +76,7 @@ it.each([
   ['gods, kings', '/tools/sumerian-dictionary?query=gods%2C%20kings'],
 ])('sends the meaning query %p as typed', async (query, url) => {
   renderSearchPage()
-  fireEvent.change(screen.getByLabelText('Search Sumerian lemmas'), {
+  fireEvent.change(screen.getByLabelText('Search Sumerian lemmata'), {
     target: { value: query },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Search' }))
@@ -94,7 +94,7 @@ it('offers the example queries as links keeping the filters', async () => {
     '/tools/sumerian-dictionary?query=lugal&source=epsd2',
     '/tools/sumerian-dictionary?query=dug%E2%82%84&source=epsd2',
     '/tools/sumerian-dictionary?query=king&source=epsd2',
-    '/tools/sumerian-dictionary?query=%C5%A1arru&source=epsd2',
+    '/tools/sumerian-dictionary?query=roi&source=epsd2',
     '/tools/sumerian-dictionary?query=%C5%A1u&source=epsd2',
   ])
 })
@@ -104,7 +104,7 @@ it('resets the form when the URL changes', async () => {
   await screen.findByText('No results found.')
   fireEvent.click(screen.getByRole('link', { name: 'lugal' }))
   await waitFor(() =>
-    expect(screen.getByLabelText('Search Sumerian lemmas')).toHaveValue(
+    expect(screen.getByLabelText('Search Sumerian lemmata')).toHaveValue(
       'lugal',
     ),
   )

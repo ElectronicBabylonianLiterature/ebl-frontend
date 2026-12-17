@@ -38,7 +38,7 @@ it('shows the total and appends the next page on Show more', async () => {
     .mockResolvedValueOnce({ total: 1027, entries: firstPage })
     .mockResolvedValueOnce({ total: 1027, entries: secondPage })
   renderSearchPage('/tools/sumerian-dictionary?query=lugal')
-  expect(await screen.findByText('1,027 lemmas')).toBeInTheDocument()
+  expect(await screen.findByText('1,027 lemmata')).toBeInTheDocument()
   expect(lemmaRows()).toHaveLength(25)
 
   fireEvent.click(
@@ -66,7 +66,7 @@ it('hides Show more when everything is shown', async () => {
     entries: secondPage,
   })
   renderSearchPage('/tools/sumerian-dictionary?query=lugal')
-  expect(await screen.findByText('2 lemmas')).toBeInTheDocument()
+  expect(await screen.findByText('2 lemmata')).toBeInTheDocument()
   expect(
     screen.queryByRole('button', { name: /Show more/ }),
   ).not.toBeInTheDocument()
@@ -149,7 +149,7 @@ it('drops the appended rows when the query changes during Show more', async () =
     await screen.findByRole('button', { name: 'Show more (5 left)' }),
   )
   fireEvent.click(screen.getByRole('link', { name: 'king' }))
-  expect(await screen.findByText('3 lemmas')).toBeInTheDocument()
+  expect(await screen.findByText('3 lemmata')).toBeInTheDocument()
   await act(async () => resolvePendingPage({ total: 30, entries: secondPage }))
   expect(lemmaRows()).toHaveLength(3)
   expect(sumerianDictionaryService.search).toHaveBeenLastCalledWith(

@@ -119,7 +119,7 @@ it('keeps lexical and proper-noun compounds apart', async () => {
     within(compounds)
       .getAllByRole('columnheader')
       .map((header) => header.textContent),
-  ).toEqual(['Form', 'Meaning'])
+  ).toEqual(['Form', 'Guide word'])
   const [, row] = within(compounds).getAllByRole('row')
   expect(within(row).getByRole('link', { name: 'gub I' })).toHaveAttribute(
     'href',

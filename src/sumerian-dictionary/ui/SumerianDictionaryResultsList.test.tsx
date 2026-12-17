@@ -44,9 +44,9 @@ it('shows a full row', () => {
   )
   expect(within(row).getByText('ĝeš').tagName).toEqual('SUP')
   expect(row).toHaveTextContent(
-    'ĝešlugal II𒈗NounEmesal' +
+    'ĝešlugal II𒈗NounHas Emesal forms' +
       'Attinger sends lu-gal here' +
-      'roi; maître · “king” · king; lord; owner; master' +
+      'roi; maître · “king” · lord; owner; master; ruler' +
       'AttingerePSD2(1,200 forms)Citations(3)Compounds(4)See also(5)',
   )
   expect(within(row).getByText('roi; maître').tagName).toEqual('I')
@@ -66,4 +66,20 @@ it('shows a bare row with the Attinger part of speech', () => {
 
 it('omits empty badges', () => {
   expect(getSourceBadges(sumerianWordSummaryFactory.build())).toEqual([])
+})
+
+it('labels an Emesal lemma and counts a single ePSD2 form', () => {
+  const row = rowFor(
+    sumerianWordSummaryFactory.build({
+      citationForm: 'umun',
+      language: 'EMESAL',
+      hasEmesal: false,
+      hasAttinger: false,
+      hasEpsd2: true,
+      epsd2FormCount: 1,
+    }),
+  )
+  expect(within(row).getByText('Emesal')).toBeInTheDocument()
+  expect(row).not.toHaveTextContent('Has Emesal forms')
+  expect(row).toHaveTextContent('ePSD2(1 form)')
 })

@@ -54,6 +54,10 @@ export function RedirectedForms({ word }: { word: SumerianWord }): JSX.Element {
   )
 }
 
+export function formatShare(count: number, percent: number): string {
+  return count > 0 && percent === 0 ? '<0.1 %' : `${percent} %`
+}
+
 export function AttestedSpellings({
   word,
 }: {
@@ -63,7 +67,7 @@ export function AttestedSpellings({
     () => sortEpsd2FormsByCount(word.epsd2Forms),
     [word.epsd2Forms],
   )
-  const largestShare = Math.max(...forms.map((form) => form.percent), 1)
+  const largestShare = Math.max(0, ...forms.map((form) => form.percent)) || 1
   const { shown, hiddenCount, expanded, toggle } = useShowAll(
     forms,
     epsd2FormsShown,
@@ -97,15 +101,10 @@ export function AttestedSpellings({
                 {formatCount(form.count)}
               </td>
               <td className="SumerianDictionary__share">
-                <div
-                  className="SumerianDictionary__bar"
-                  title={`${form.percent} %`}
-                  role="meter"
-                  aria-label="Share"
-                  aria-valuenow={form.percent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
+                <span className="SumerianDictionary__percent">
+                  {formatShare(form.count, form.percent)}
+                </span>
+                <div className="SumerianDictionary__bar" aria-hidden="true">
                   <span
                     style={{ width: `${(form.percent / largestShare) * 100}%` }}
                   />
@@ -115,6 +114,7 @@ export function AttestedSpellings({
           ))}
         </tbody>
       </table>
+      <SectionNote>Bars are scaled to the most frequent spelling.</SectionNote>
       {hiddenCount > 0 && (
         <ShowAllToggle
           expanded={expanded}

@@ -9,7 +9,7 @@ function CompoundTable({ links }: { links: readonly WordLink[] }): JSX.Element {
       <thead>
         <tr>
           <th>Form</th>
-          <th>Meaning</th>
+          <th>Guide word</th>
         </tr>
       </thead>
       <tbody>
@@ -18,7 +18,13 @@ function CompoundTable({ links }: { links: readonly WordLink[] }): JSX.Element {
             <td>
               <SumerianWordLink link={link} showGuideWord={false} />
             </td>
-            <td>{link.guideWord}</td>
+            <td>
+              {link.guideWord || (
+                <span className="SumerianDictionary__missing">
+                  no guide word
+                </span>
+              )}
+            </td>
           </tr>
         ))}
       </tbody>

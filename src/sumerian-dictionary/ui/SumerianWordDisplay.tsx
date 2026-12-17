@@ -1,7 +1,5 @@
 import React, { useMemo } from 'react'
 import withData, { WithoutData } from 'http/withData'
-import SessionContext from 'auth/SessionContext'
-import { Session } from 'auth/Session'
 import AppContent from 'common/ui/AppContent'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import EntryNavMenu from 'common/ui/entry-page/EntryNavMenu'
@@ -17,12 +15,15 @@ import SumerianWordMetadata, {
   SumerianWordHeading,
 } from 'sumerian-dictionary/ui/SumerianWordMetadata'
 import SumerianWordSectionContent from 'sumerian-dictionary/ui/SumerianWordSectionContent'
-import { SumerianRestrictedNotice } from 'sumerian-dictionary/ui/SumerianDictionaryAccess'
+import { SumerianDictionaryAccess } from 'sumerian-dictionary/ui/SumerianDictionaryAccess'
 import {
   buildSumerianWordSections,
   sumerianWordTopId,
 } from 'sumerian-dictionary/ui/sumerianWordSections'
 import { HeadTags } from 'router/head'
+import SumerianEntryNotFound, {
+  isEntryNotFound,
+} from 'sumerian-dictionary/ui/SumerianEntryNotFound'
 import { sumerianWordDescription } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'sumerian-dictionary/ui/SumerianDictionary.sass'
@@ -113,7 +114,16 @@ const SumerianWordWithData = withData<
 >(
   SumerianWordPage,
   (props, signal) => props.sumerianDictionaryService.find(props.id, signal),
-  { watch: (props) => [props.id], retry: true },
+  {
+    watch: (props) => [props.id],
+    retry: true,
+    errorView: (error, props) =>
+      isEntryNotFound(error) ? (
+        <AppContent crumbs={sectionCrumbs} hideHeading>
+          <SumerianEntryNotFound id={props.id} />
+        </AppContent>
+      ) : null,
+  },
 )
 
 export default function SumerianWordDisplay(props: {
@@ -122,16 +132,8 @@ export default function SumerianWordDisplay(props: {
   markupService: MarkupService
 }): JSX.Element {
   return (
-    <SessionContext.Consumer>
-      {(session: Session): JSX.Element =>
-        session.isAllowedToReadSumerianWords() ? (
-          <SumerianWordWithData {...props} />
-        ) : (
-          <AppContent crumbs={sectionCrumbs} hideHeading>
-            <SumerianRestrictedNotice />
-          </AppContent>
-        )
-      }
-    </SessionContext.Consumer>
+    <SumerianDictionaryAccess>
+      <SumerianWordWithData {...props} />
+    </SumerianDictionaryAccess>
   )
 }

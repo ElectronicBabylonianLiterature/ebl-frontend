@@ -24,11 +24,12 @@ beforeEach(() => {
   installMockIntersectionObserver()
 })
 
-it('refuses the page without the read:sumerian-lex scope and fetches nothing', () => {
+it('hides the entry without the read:sumerian-lex scope and fetches nothing', () => {
   renderWord(sumerianWordFactory.build(), { session: new MemorySession([]) })
   expect(
-    screen.getByText(/available to authorised users only/),
+    screen.getByRole('heading', { name: '404 - Not Found' }),
   ).toBeInTheDocument()
+  expect(screen.queryByText(/Sumerian/)).not.toBeInTheDocument()
   expect(sumerianDictionaryService.find).not.toHaveBeenCalled()
 })
 

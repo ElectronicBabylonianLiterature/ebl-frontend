@@ -67,7 +67,7 @@ function SearchResults({
   return (
     <>
       <p className="SumerianDictionary__results-header">
-        {formatCount(data.total)} {data.total === 1 ? 'lemma' : 'lemmas'}
+        {formatCount(data.total)} {data.total === 1 ? 'lemma' : 'lemmata'}
       </p>
       <SumerianDictionaryResultsList summaries={entries} />
       <ErrorAlert error={error} />

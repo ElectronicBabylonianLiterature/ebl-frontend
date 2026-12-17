@@ -47,6 +47,7 @@ it('names a link without a citation form by the entry id', async () => {
   expect(
     within(region(/^Compounds/)).getByRole('link', { name: 'o0029228' }),
   ).toHaveAttribute('href', '/tools/sumerian-dictionary/o0029228')
+  expect(region(/^Compounds/)).toHaveTextContent('no guide word')
 })
 
 it('names the ePSD2 link by its id when the headword is empty', async () => {

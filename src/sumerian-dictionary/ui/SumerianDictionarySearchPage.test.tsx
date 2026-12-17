@@ -19,11 +19,12 @@ beforeEach(() => {
   )
 })
 
-it('refuses the page without the scope and fetches nothing', () => {
+it('hides the page without the scope and fetches nothing', () => {
   renderSearchPage(undefined, new MemorySession(['read:realia']))
   expect(
-    screen.getByText(/available to authorised users only/),
+    screen.getByRole('heading', { name: '404 - Not Found' }),
   ).toBeInTheDocument()
+  expect(screen.queryByText(/Sumerian/)).not.toBeInTheDocument()
   expect(sumerianDictionaryService.statistics).not.toHaveBeenCalled()
   expect(sumerianDictionaryService.findSummaries).not.toHaveBeenCalled()
 })
@@ -34,8 +35,9 @@ it('does not search a linked query without the scope', () => {
     new MemorySession(['read:realia']),
   )
   expect(
-    screen.getByText(/available to authorised users only/),
+    screen.getByRole('heading', { name: '404 - Not Found' }),
   ).toBeInTheDocument()
+  expect(screen.queryByText(/Sumerian/)).not.toBeInTheDocument()
   expect(sumerianDictionaryService.search).not.toHaveBeenCalled()
   expect(sumerianDictionaryService.statistics).not.toHaveBeenCalled()
 })
@@ -56,7 +58,7 @@ it('shows the notice, the introduction and the statistics in order', async () =>
       .getAllByRole('listitem')
       .map((item) => item.textContent),
   ).toEqual([
-    '23,903 lemmas',
+    '23,903 lemmata',
     '10,356 from Attinger',
     '4,751 aligned with ePSD2',
     '13,547 ePSD2 only',
@@ -93,7 +95,7 @@ it('searches with the state in the URL', async () => {
     { query: 'dug₄', kind: 'names', source: 'attinger', limit: 25, offset: 0 },
     expect.any(AbortSignal),
   )
-  expect(screen.getByLabelText('Search Sumerian lemmas')).toHaveValue('dug₄')
+  expect(screen.getByLabelText('Search Sumerian lemmata')).toHaveValue('dug₄')
   expect(
     within(screen.getByRole('group', { name: 'Kind' })).getByLabelText(
       'Proper nouns',

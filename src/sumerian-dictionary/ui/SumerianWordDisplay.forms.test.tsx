@@ -184,13 +184,13 @@ it('shows ePSD2 spellings most frequent first, ten at a time', async () => {
   const table = within(region(/^Attested spellings/)).getByRole('table')
   const rows = within(table).getAllByRole('row')
   expect(rows).toHaveLength(11)
-  expect(rows[1]).toHaveTextContent('𒈗s1010,000')
-  const largest = within(rows[1]).getByRole('meter', { name: 'Share' })
-  expect(largest).toHaveAttribute('aria-valuenow', '10')
-  expect(largest).toContainHTML('<span style="width: 100%;"></span>')
-  const next = within(rows[2]).getByRole('meter', { name: 'Share' })
-  expect(next).toHaveAttribute('title', '9 %')
-  expect(next).toContainHTML('<span style="width: 90%;"></span>')
+  expect(rows[1]).toHaveTextContent('𒈗s1010,00010 %')
+  expect(rows[1]).toContainHTML('<span style="width: 100%;"></span>')
+  expect(rows[2]).toHaveTextContent('9 %')
+  expect(rows[2]).toContainHTML('<span style="width: 90%;"></span>')
+  expect(region(/^Attested spellings/)).toHaveTextContent(
+    'Bars are scaled to the most frequent spelling.',
+  )
 
   fireEvent.click(screen.getByRole('button', { name: 'Show all 11 spellings' }))
   expect(within(table).getAllByRole('row')).toHaveLength(12)
