@@ -133,9 +133,18 @@ def _validate_site(
         f"{site} mapped count disagrees",
     )
     _require(
-        all(row.get("sourceRevision") == summary["sourceRevision"] for row in mappings),
+        all(_revision_agrees(row, summary["sourceRevision"]) for row in mappings),
         f"{site} mapping revisions disagree",
     )
+
+
+def _revision_agrees(row: dict[str, Any], site_revision: str) -> bool:
+    """Automatic mappings carry the export's revision; curated rows keep the
+    revision of the review that produced them."""
+    revision = row.get("sourceRevision")
+    if row.get("matchMethod") == "curated":
+        return isinstance(revision, str) and bool(revision.strip())
+    return revision == site_revision
 
 
 def load_transfer_contract(artifact_dir: Path) -> TransferContract | None:
