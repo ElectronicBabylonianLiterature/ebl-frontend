@@ -13,12 +13,13 @@ from findspot_artifact_manifest import build_manifest
 from findspot_artifact_validation import load_inventory, load_mapping
 from findspot_geometry_identity import geometry_checksum
 
-SITES = ("assur", "kalhu", "nippur", "uruk")
+SITES = ("assur", "kalhu", "nippur", "uruk", "emar")
 DEFAULT_EXPECTATIONS = {
     "assur": {"features": 134, "inventory": 134, "mappings": 315, "mapped": 133},
     "kalhu": {"features": 12, "inventory": 12, "mappings": 7, "mapped": 7},
     "nippur": {"features": 20, "inventory": 20, "mappings": 18, "mapped": 9},
     "uruk": {"features": 128, "inventory": 128, "mappings": 129, "mapped": 125},
+    "emar": {"features": 27, "inventory": 27, "mappings": 37, "mapped": 27},
 }
 
 

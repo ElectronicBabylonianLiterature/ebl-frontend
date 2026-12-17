@@ -64,3 +64,62 @@ it('uses preserved identifiers if a site or area name is unavailable', () => {
     screen.getByRole('option', { name: 'uruk-area-1' }),
   ).toBeInTheDocument()
 })
+
+it('points to the chooser when the clicked area overlaps others', () => {
+  const overlapping = ['uruk-area-1', 'uruk-area-2', 'uruk-area-3']
+  const index = new Map([
+    [
+      'uruk',
+      overlapping.map((polygonId, position) => ({
+        ...polygon,
+        polygonId,
+        name: position === 2 ? null : `Area ${position + 1}`,
+      })),
+    ],
+  ])
+  const { rerender } = render(
+    <MapExcavationBrowser
+      polygonIndex={index}
+      selectedId="uruk-area-1"
+      onSelect={jest.fn()}
+      overlappingIds={overlapping}
+    />,
+  )
+  const note = screen.getByRole('status')
+  expect(note).toHaveTextContent(
+    '3 areas overlap where you clicked: Area 1, Area 2, uruk-area-3. Choose another one in this list.',
+  )
+  expect(screen.getByRole('combobox')).toHaveAttribute(
+    'aria-describedby',
+    note.id,
+  )
+
+  rerender(
+    <MapExcavationBrowser
+      polygonIndex={index}
+      selectedId="uruk-area-1"
+      onSelect={jest.fn()}
+      overlappingIds={['uruk-area-1', 'missing-area']}
+    />,
+  )
+  expect(screen.getByRole('status')).toHaveTextContent(
+    '2 areas overlap where you clicked: Area 1, missing-area.',
+  )
+
+  for (const [selectedId, overlappingIds] of [
+    [null, overlapping],
+    ['other', overlapping],
+    ['uruk-area-1', ['uruk-area-1']],
+  ] as const) {
+    rerender(
+      <MapExcavationBrowser
+        polygonIndex={index}
+        selectedId={selectedId}
+        onSelect={jest.fn()}
+        overlappingIds={overlappingIds}
+      />,
+    )
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox')).not.toHaveAttribute('aria-describedby')
+  }
+})

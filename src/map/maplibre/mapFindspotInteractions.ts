@@ -33,7 +33,10 @@ export interface FindspotMapHandlers {
   getInteractionVersion: () => number
   camera: MapCameraOwnership
   onFindspotSelect?: (id: string) => void
-  onExcavationSelect?: (polygonId: string) => void
+  onExcavationSelect?: (
+    polygonId: string,
+    overlappingPolygonIds: readonly string[],
+  ) => void
   navigate: (path: string) => void
   reportError: (error: Error) => void
 }
@@ -125,12 +128,16 @@ function handleMapClick(
     openFindspotPopup(map, findspot, handlers)
     return
   }
-  const [area] = queryFindspotFeatures(map, event.point, [
-    EXCAVATION_AREA_FILL_LAYER_ID,
-  ])
-  if (typeof area?.properties?.id === 'string') {
+  const areaIds = [
+    ...new Set(
+      queryFindspotFeatures(map, event.point, [EXCAVATION_AREA_FILL_LAYER_ID])
+        .map((area) => area.properties?.id)
+        .filter((id): id is string => typeof id === 'string'),
+    ),
+  ]
+  if (areaIds.length > 0) {
     handlers.camera.claim()
-    handlers.onExcavationSelect?.(area.properties.id)
+    handlers.onExcavationSelect?.(areaIds[0], areaIds)
   }
 }
 

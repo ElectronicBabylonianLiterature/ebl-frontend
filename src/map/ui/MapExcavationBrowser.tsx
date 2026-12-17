@@ -6,20 +6,41 @@ interface Props {
   readonly polygonIndex: ExcavationPolygonIndex
   readonly selectedId: string | null
   readonly onSelect: (id: string, trigger: HTMLSelectElement) => void
+  readonly overlappingIds?: readonly string[]
+}
+
+const OVERLAP_NOTE_ID = 'map-excavation-browser-overlap'
+
+function overlapNames(
+  polygonIndex: ExcavationPolygonIndex,
+  ids: readonly string[],
+): string[] {
+  const names = new Map(
+    [...polygonIndex.values()]
+      .flat()
+      .map((polygon) => [polygon.polygonId, polygon.name ?? polygon.polygonId]),
+  )
+  return ids.map((id) => names.get(id) ?? id)
 }
 
 export default function MapExcavationBrowser({
   polygonIndex,
   selectedId,
   onSelect,
+  overlappingIds = [],
 }: Props): JSX.Element | null {
   if (polygonIndex.size === 0) return null
+  const showOverlap =
+    overlappingIds.length > 1 &&
+    selectedId !== null &&
+    overlappingIds.includes(selectedId)
   return (
     <div className="map-excavation-browser">
       <label htmlFor="map-excavation-browser">Inspect excavation area</label>
       <select
         id="map-excavation-browser"
         className="form-select"
+        aria-describedby={showOverlap ? OVERLAP_NOTE_ID : undefined}
         value={selectedId ?? ''}
         onChange={(event) => {
           if (event.currentTarget.value) {
@@ -41,6 +62,17 @@ export default function MapExcavationBrowser({
           </optgroup>
         ))}
       </select>
+      {showOverlap && (
+        <p
+          id={OVERLAP_NOTE_ID}
+          className="map-excavation-browser__overlap"
+          role="status"
+        >
+          {overlappingIds.length} areas overlap where you clicked:{' '}
+          {overlapNames(polygonIndex, overlappingIds).join(', ')}. Choose
+          another one in this list.
+        </p>
+      )}
     </div>
   )
 }

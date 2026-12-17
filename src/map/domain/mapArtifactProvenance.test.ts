@@ -26,7 +26,7 @@ it('bundles exactly the generated public manifest used by the canonical geometry
   )
 })
 
-it.each(['assur', 'kalhu', 'nippur', 'uruk'])(
+it.each(['assur', 'kalhu', 'nippur', 'uruk', 'emar'])(
   'exports canonical API identity and actual source revisions for %s',
   (siteId) => {
     const provenance = exportPolygonProvenance(siteId)
