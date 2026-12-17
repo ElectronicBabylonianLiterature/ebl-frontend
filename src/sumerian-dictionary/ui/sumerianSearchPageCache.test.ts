@@ -3,6 +3,7 @@ import {
   findSearchPage,
   keepSearchPage,
   sumerianSearchPageCacheSize,
+  sumerianSearchPageLifetimeInMilliseconds,
   SumerianSearchPageState,
 } from 'sumerian-dictionary/ui/sumerianSearchPageCache'
 
@@ -50,4 +51,14 @@ it('forgets every page when the session changes', () => {
   const signedOut = new MemorySession([])
   expect(findSearchPage(signedOut, 'first')).toBeUndefined()
   expect(findSearchPage(session, 'first')).toBeUndefined()
+})
+
+it('forgets a page after its lifetime', () => {
+  const now = jest.spyOn(Date, 'now').mockReturnValue(1000)
+  keepSearchPage(session, 'first', pageAt(10))
+  now.mockReturnValue(999 + sumerianSearchPageLifetimeInMilliseconds)
+  expect(findSearchPage(session, 'first')).toEqual(pageAt(10))
+  now.mockReturnValue(1000 + sumerianSearchPageLifetimeInMilliseconds)
+  expect(findSearchPage(session, 'first')).toBeUndefined()
+  now.mockRestore()
 })

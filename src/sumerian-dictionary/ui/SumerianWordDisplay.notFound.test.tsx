@@ -18,7 +18,10 @@ it('shows a not-found page with a way back to search', async () => {
   )
   renderWord(word)
   expect(
-    await screen.findByRole('heading', { name: 'Entry not found' }),
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Entry not found',
+    }),
   ).toBeInTheDocument()
   expect(screen.getByText('all').tagName).toEqual('CODE')
   expect(

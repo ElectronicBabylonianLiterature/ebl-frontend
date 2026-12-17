@@ -77,17 +77,30 @@ it('hides Show more when everything is shown', async () => {
 })
 
 it('reports a failed Show more and lets it be tried again', async () => {
+  const lastPage = sumerianWordSummaryFactory.buildList(5)
   sumerianDictionaryService.search
     .mockResolvedValueOnce({ total: 30, entries: firstPage })
     .mockRejectedValueOnce(new Error('Server unavailable'))
+    .mockResolvedValueOnce({ total: 30, entries: lastPage })
   renderSearchPage('/tools/sumerian-dictionary?query=lugal')
   fireEvent.click(
     await screen.findByRole('button', { name: 'Show more (5 left)' }),
   )
   expect(await screen.findByText('Server unavailable')).toBeInTheDocument()
+  expect(lemmaRows()).toHaveLength(25)
+  fireEvent.click(screen.getByRole('button', { name: 'Show more (5 left)' }))
+  await waitForElementToBeRemoved(() =>
+    screen.queryByRole('button', { name: 'Loading more…' }),
+  )
+  expect(screen.queryByText('Server unavailable')).not.toBeInTheDocument()
+  expect(lemmaRows()).toHaveLength(30)
   expect(
-    screen.getByRole('button', { name: 'Show more (5 left)' }),
-  ).toBeInTheDocument()
+    screen.queryByRole('button', { name: /Show more/ }),
+  ).not.toBeInTheDocument()
+  const offsets = sumerianDictionaryService.search.mock.calls.map(
+    ([query]) => query.offset,
+  )
+  expect(offsets).toEqual([0, 25, 25])
 })
 
 it('skips rows already shown and asks for the page after the one received', async () => {
@@ -140,6 +153,27 @@ it('hides Show more when a page adds no new rows', async () => {
   ).not.toBeInTheDocument()
   expect(lemmaRows()).toHaveLength(25)
   expect(within(lemmaRows()[24]).getByRole('link')).toHaveFocus()
+})
+
+it('returns focus to the last row after a Show more that adds nothing', async () => {
+  sumerianDictionaryService.search
+    .mockResolvedValueOnce({ total: 30, entries: firstPage })
+    .mockResolvedValueOnce({ total: 30, entries: secondPage.slice(0, 1) })
+    .mockResolvedValueOnce({ total: 30, entries: [] })
+  renderSearchPage('/tools/sumerian-dictionary?query=lugal')
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Show more (5 left)' }),
+  )
+  const showMore = await screen.findByRole('button', {
+    name: 'Show more (4 left)',
+  })
+  expect(within(lemmaRows()[25]).getByRole('link')).toHaveFocus()
+  showMore.focus()
+  fireEvent.click(showMore)
+  await waitForElementToBeRemoved(() =>
+    screen.queryByRole('button', { name: /Loading more…|Show more/ }),
+  )
+  expect(within(lemmaRows()[25]).getByRole('link')).toHaveFocus()
 })
 
 it('drops the appended rows when the query changes during Show more', async () => {

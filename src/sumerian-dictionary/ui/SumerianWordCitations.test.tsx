@@ -38,6 +38,7 @@ it('opens each cited work for its ETCSL edition, or says there is none', async (
   ])
   const button = within(items[0]).getByRole('button', { name: 'ELA 12' })
   expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(button).not.toHaveAttribute('aria-controls')
   fireEvent.click(button)
   expect(button).toHaveAttribute('aria-expanded', 'true')
   const passage = within(items[0]).getByRole('group', { name: 'ELA 12' })

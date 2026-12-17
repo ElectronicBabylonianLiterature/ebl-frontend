@@ -5,6 +5,7 @@ import {
   renderWordAndWait,
 } from 'sumerian-dictionary/ui/SumerianWordDisplay.testSupport'
 import { sumerianWordFactory } from 'test-support/sumerian-dictionary-fixtures'
+import * as sumerianRendering from 'sumerian-dictionary/domain/sumerianRendering'
 
 jest.mock('sumerian-dictionary/application/SumerianDictionaryService')
 jest.mock('markup/application/MarkupService')
@@ -84,7 +85,7 @@ it('heads the navigation with the title, guide word and part of speech', async (
   ])
 })
 
-it('shows the sources with alignment, curation and de-duplicated periods', async () => {
+it('shows the sources with alignment, curation and the periods in the order given', async () => {
   await renderWordAndWait(word)
   const sources = region(/Sources$/)
   expect(sources).toHaveTextContent(
@@ -122,4 +123,15 @@ it('collapses a section from its heading and keeps the menu in sync', async () =
   expect(
     within(navigation()).getByRole('button', { name: 'Expand ePSD2' }),
   ).toHaveAttribute('aria-expanded', 'false')
+})
+
+it('keeps the sections from rendering again when a section is toggled', async () => {
+  await renderWordAndWait(word)
+  const cuneiformLookups = jest.spyOn(sumerianRendering, 'getSpellingCuneiform')
+  const toggle = screen.getByRole('button', { name: 'ePSD2' })
+  fireEvent.click(toggle)
+  fireEvent.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(cuneiformLookups).not.toHaveBeenCalled()
+  cuneiformLookups.mockRestore()
 })

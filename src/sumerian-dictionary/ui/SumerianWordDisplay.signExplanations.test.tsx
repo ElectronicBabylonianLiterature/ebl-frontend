@@ -84,8 +84,13 @@ it('opens and closes the explanation of a sign below its sequence', async () => 
   const section = await signsOf([knownWrong])
   const button = within(section).getByRole('button', { name: 'About KA' })
   expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(button).not.toHaveAttribute('aria-controls')
   await userEvent.click(button)
   const note = within(section).getByRole('note', { name: 'About KA' })
+  const announcing = within(section)
+    .getAllByRole('status')
+    .filter((status) => within(status).queryByRole('note') !== null)
+  expect(announcing).toHaveLength(1)
   expect(note).toHaveTextContent(
     'KA in the eBL sign list; eBL stores this character; it is known to be wrong. (Esc closes)',
   )

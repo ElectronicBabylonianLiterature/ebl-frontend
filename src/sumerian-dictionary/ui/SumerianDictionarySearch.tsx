@@ -10,7 +10,9 @@ import {
 } from 'sumerian-dictionary/domain/SumerianWordSummary'
 import { SumerianSearchState } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
 import { getSearchStatus } from 'sumerian-dictionary/ui/sumerianSearchStatus'
-import SumerianDictionaryResultsList from 'sumerian-dictionary/ui/SumerianDictionaryResultsList'
+import SumerianDictionaryResultsList, {
+  ResultFocusRequest,
+} from 'sumerian-dictionary/ui/SumerianDictionaryResultsList'
 import SumerianDictionaryShowMore from 'sumerian-dictionary/ui/SumerianDictionaryShowMore'
 import {
   findSearchPage,
@@ -65,7 +67,9 @@ function SearchResults({
   const [offset, setOffset] = useState(kept?.offset ?? data.entries.length)
   const [exhausted, setExhausted] = useState(kept?.exhausted ?? false)
   const [loading, setLoading] = useState(false)
-  const [focusIndex, setFocusIndex] = useState<number | null>(null)
+  const [focusRequest, setFocusRequest] = useState<ResultFocusRequest | null>(
+    null,
+  )
   const [error, setError] = useState<Error | null>(null)
   const [run] = usePromiseEffect()
   const entries = [...data.entries, ...more]
@@ -96,7 +100,9 @@ function SearchResults({
         setMore((previous) => [...previous, ...unseen])
         setOffset(offset + result.entries.length)
         setExhausted(unseen.length === 0)
-        setFocusIndex(unseen.length > 0 ? entries.length : entries.length - 1)
+        setFocusRequest({
+          index: unseen.length > 0 ? entries.length : entries.length - 1,
+        })
         setLoading(false)
       }),
     ).catch((searchError: Error) => {
@@ -110,7 +116,7 @@ function SearchResults({
       {entries.length > 0 && (
         <SumerianDictionaryResultsList
           summaries={entries}
-          focusIndex={focusIndex}
+          focusRequest={focusRequest}
         />
       )}
       <ErrorAlert error={error} />

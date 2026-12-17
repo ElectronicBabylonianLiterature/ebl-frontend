@@ -58,7 +58,7 @@ function CitedWork({ citation }: { citation: Citation }): JSX.Element {
         type="button"
         className="SumerianDictionary__work"
         aria-expanded={open}
-        aria-controls={passageId}
+        aria-controls={open ? passageId : undefined}
         onClick={(): void => setOpen(!open)}
       >
         <span className="SumerianDictionary__work-title">{citation.work}</span>

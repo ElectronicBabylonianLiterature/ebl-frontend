@@ -135,7 +135,7 @@ const sectionContent: Record<SumerianSectionId, SectionContent> = {
   sources: SumerianWordSources,
 }
 
-export default function SumerianWordSectionContent({
+function SumerianWordSectionContent({
   section,
   word,
 }: {
@@ -145,3 +145,5 @@ export default function SumerianWordSectionContent({
   const Content = sectionContent[section.id]
   return <Content word={word} parts={section.parts} />
 }
+
+export default React.memo(SumerianWordSectionContent)

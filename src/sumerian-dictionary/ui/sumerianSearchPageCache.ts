@@ -1,4 +1,5 @@
 import { Session } from 'auth/Session'
+import { CacheEntry, getCachedValue, setCachedValue } from 'common/utils/cache'
 import {
   SumerianSearchResult,
   SumerianWordSummary,
@@ -13,11 +14,14 @@ export interface SumerianSearchPageState {
 }
 
 export const sumerianSearchPageCacheSize = 20
+export const sumerianSearchPageLifetimeInMilliseconds = 5 * 60 * 1000
 
-const pages = new Map<string, SumerianSearchPageState>()
+type SearchPages = Map<string, CacheEntry<SumerianSearchPageState>>
+
+const pages: SearchPages = new Map()
 let pagesSession: Session | null = null
 
-function pagesFor(session: Session): Map<string, SumerianSearchPageState> {
+function pagesFor(session: Session): SearchPages {
   if (session !== pagesSession) {
     pages.clear()
     pagesSession = session
@@ -29,7 +33,7 @@ export function findSearchPage(
   session: Session,
   submission: string,
 ): SumerianSearchPageState | undefined {
-  return pagesFor(session).get(submission)
+  return getCachedValue(pagesFor(session), submission) ?? undefined
 }
 
 export function keepSearchPage(
@@ -37,10 +41,11 @@ export function keepSearchPage(
   submission: string,
   page: SumerianSearchPageState,
 ): void {
-  const sessionPages = pagesFor(session)
-  sessionPages.delete(submission)
-  sessionPages.set(submission, page)
-  if (sessionPages.size > sumerianSearchPageCacheSize) {
-    sessionPages.delete(sessionPages.keys().next().value as string)
-  }
+  setCachedValue({
+    cache: pagesFor(session),
+    key: submission,
+    value: page,
+    maximumCacheSize: sumerianSearchPageCacheSize,
+    cacheEntryLifetimeInMilliseconds: sumerianSearchPageLifetimeInMilliseconds,
+  })
 }

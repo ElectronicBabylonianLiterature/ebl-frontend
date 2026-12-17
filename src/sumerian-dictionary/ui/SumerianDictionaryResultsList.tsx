@@ -71,20 +71,24 @@ function Terms({ summary }: { summary: SumerianWordSummary }): JSX.Element {
   )
 }
 
+export interface ResultFocusRequest {
+  readonly index: number
+}
+
 function ResultItem({
   summary,
-  focused,
+  focusRequest,
 }: {
   summary: SumerianWordSummary
-  focused: boolean
+  focusRequest: ResultFocusRequest | null
 }): JSX.Element {
   const partOfSpeech = getPartOfSpeechLabel(summary)
   const titleRef = useRef<HTMLAnchorElement>(null)
   useEffect(() => {
-    if (focused) {
+    if (focusRequest) {
       titleRef.current?.focus()
     }
-  }, [focused])
+  }, [focusRequest])
   return (
     <li className="SumerianDictionary__result">
       <div className="SumerianDictionary__result-header">
@@ -146,10 +150,10 @@ function ResultItem({
 
 export default function SumerianDictionaryResultsList({
   summaries,
-  focusIndex = null,
+  focusRequest = null,
 }: {
   summaries: readonly SumerianWordSummary[]
-  focusIndex?: number | null
+  focusRequest?: ResultFocusRequest | null
 }): JSX.Element {
   return (
     <ul className="SumerianDictionary__results" aria-label="Lemmata">
@@ -157,7 +161,7 @@ export default function SumerianDictionaryResultsList({
         <ResultItem
           key={summary.id}
           summary={summary}
-          focused={index === focusIndex}
+          focusRequest={focusRequest?.index === index ? focusRequest : null}
         />
       ))}
     </ul>

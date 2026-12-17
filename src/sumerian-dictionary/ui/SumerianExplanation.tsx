@@ -41,13 +41,14 @@ export function ExplanationButton({
   explanation: Explanation
   disclosure: ExplanationDisclosure
 }): JSX.Element {
+  const expanded = disclosure.open?.id === explanation.id
   return (
     <button
       type="button"
       className="SumerianDictionary__info"
       aria-label={`About ${explanation.label}`}
-      aria-expanded={disclosure.open?.id === explanation.id}
-      aria-controls={disclosure.regionId}
+      aria-expanded={expanded}
+      aria-controls={expanded ? disclosure.regionId : undefined}
       onClick={(clickEvent): void =>
         disclosure.toggle(explanation, clickEvent.currentTarget)
       }
@@ -69,19 +70,21 @@ export function ExplanationArea({
   return (
     <div className={className} onKeyDown={disclosure.closeOnEscape}>
       {children}
-      {disclosure.open && (
-        <p
-          id={disclosure.regionId}
-          role="note"
-          aria-label={`About ${disclosure.open.label}`}
-          className="SumerianDictionary__explanation"
-        >
-          {disclosure.open.text}{' '}
-          <span className="SumerianDictionary__explanation-hint">
-            (Esc closes)
-          </span>
-        </p>
-      )}
+      <div role="status">
+        {disclosure.open && (
+          <p
+            id={disclosure.regionId}
+            role="note"
+            aria-label={`About ${disclosure.open.label}`}
+            className="SumerianDictionary__explanation"
+          >
+            {disclosure.open.text}{' '}
+            <span className="SumerianDictionary__explanation-hint">
+              (Esc closes)
+            </span>
+          </p>
+        )}
+      </div>
     </div>
   )
 }

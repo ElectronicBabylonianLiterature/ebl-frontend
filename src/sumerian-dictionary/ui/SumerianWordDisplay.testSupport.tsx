@@ -22,21 +22,20 @@ export const markupService = new (MarkupService as jest.Mock<
 
 export const readerSession = new MemorySession(['read:sumerian-lex'])
 
-export function renderWord(
-  word: SumerianWord,
-  {
-    session = readerSession,
-    initialEntry = '/',
-  }: { session?: Session; initialEntry?: string } = {},
+type RenderOptions = { session?: Session; initialEntry?: string }
+
+export function renderEntry(
+  id: string,
+  service: SumerianDictionaryService,
+  { session = readerSession, initialEntry = '/' }: RenderOptions = {},
 ): RenderResult {
-  sumerianDictionaryService.find.mockResolvedValue(word)
   return render(
     <HelmetProvider>
       <MemoryRouter initialEntries={[initialEntry]}>
         <SessionContext.Provider value={session}>
           <SumerianWordDisplay
-            id={word.id}
-            sumerianDictionaryService={sumerianDictionaryService}
+            id={id}
+            sumerianDictionaryService={service}
             markupService={markupService}
           />
           <LocationDisplay />
@@ -46,9 +45,17 @@ export function renderWord(
   )
 }
 
+export function renderWord(
+  word: SumerianWord,
+  options?: RenderOptions,
+): RenderResult {
+  sumerianDictionaryService.find.mockResolvedValue(word)
+  return renderEntry(word.id, sumerianDictionaryService, options)
+}
+
 export async function renderWordAndWait(
   word: SumerianWord,
-  options?: { session?: Session; initialEntry?: string },
+  options?: RenderOptions,
 ): Promise<RenderResult> {
   const view = renderWord(word, options)
   await waitForSpinnerToBeRemoved(screen)

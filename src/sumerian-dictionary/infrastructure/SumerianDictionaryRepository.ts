@@ -17,7 +17,7 @@ import { assertSumerianWordDto } from 'sumerian-dictionary/infrastructure/sumeri
 const basePath = '/sumerian-words'
 const authenticate = true
 const reservedIds: ReadonlySet<string> = new Set(['', 'all', 'statistics'])
-const notFoundStatus = 404
+export const notFoundStatus = 404
 
 function rejectReservedId(id: string): Promise<never> {
   return Promise.reject(
