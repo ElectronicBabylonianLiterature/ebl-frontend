@@ -5,7 +5,6 @@ import Annotation from 'fragmentarium/domain/annotation'
 export type ContentProps = {
   annotation: Annotation
   onDelete: (annotation: Annotation) => Promise<void>
-  contentScale: number
   setHovering: (annotation: Annotation | null) => void
   displayCards: boolean
   disabled: boolean
@@ -13,7 +12,6 @@ export type ContentProps = {
 
 export default function Content({
   setHovering,
-  contentScale,
   annotation,
   onDelete,
   displayCards,
@@ -22,20 +20,28 @@ export default function Content({
   const { geometry, data, outdated } = annotation
 
   const cardStyle = outdated ? 'warning' : 'light'
-  const textStyle = outdated ? 'white' : undefined
   const sign = data.signName ? data.signName : ''
 
   useEffect(() => {
     setHovering(annotation)
-    function debug(event) {
-      if (event.code === 'Delete' && !disabled) {
-        onDelete(annotation).then()
+    function deleteOnKey(event: KeyboardEvent): void {
+      if (
+        event.key === 'Delete' &&
+        !event.repeat &&
+        !disabled &&
+        !(
+          event.target instanceof HTMLElement &&
+          event.target.closest('input,textarea,select,[contenteditable]')
+        )
+      ) {
+        event.preventDefault()
+        void onDelete(annotation)
       }
     }
 
-    document.addEventListener('keypress', debug, false)
+    document.addEventListener('keydown', deleteOnKey, false)
     return () => {
-      document.removeEventListener('keypress', debug, false)
+      document.removeEventListener('keydown', deleteOnKey, false)
       setHovering(null)
     }
   }, [annotation, setHovering, onDelete, disabled])
@@ -45,7 +51,7 @@ export default function Content({
       data-testid={'content'}
       key={data.id}
       style={{
-        transform: `scale(${contentScale})`,
+        transform: 'scale(var(--annotation-scale, 1))',
         transformOrigin: 'top left',
         position: 'absolute',
         left: `${geometry.x}%`,
@@ -53,7 +59,7 @@ export default function Content({
       }}
     >
       {displayCards && (
-        <Card bg={cardStyle} text={textStyle}>
+        <Card bg={cardStyle} text="dark">
           <Card.Body className={'p-1'}>
             {data.value}
             {sign && `/ ${sign}`}

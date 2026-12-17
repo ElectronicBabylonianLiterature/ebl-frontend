@@ -8,7 +8,7 @@ import Sign, {
 } from 'signs/domain/Sign'
 import { stringify } from 'common/utils/queryString'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
-import { AnnotationTokenType } from 'fragmentarium/domain/annotation'
+import { associateSigns, SignResults } from 'signs/application/associateSigns'
 import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
 import _ from 'lodash'
 import { MesopotamianDate } from 'chronology/domain/Date'
@@ -18,36 +18,6 @@ class SignRepository {
 
   constructor(apiClient: ApiClient) {
     this.apiClient = apiClient
-  }
-
-  private handleEmptySignSearchResults(
-    token: AnnotationToken,
-    signSearchResults: Sign[],
-  ) {
-    const isValidResult = signSearchResults.length > 0
-    if (token.type === AnnotationTokenType.HasSign && !isValidResult) {
-      throw Error(
-        `Reading '${token.name}' with subIndex '${token.subIndex}' has no corresponding Sign.`,
-      )
-    } else {
-      return isValidResult ? token.attachSign(signSearchResults[0]) : token
-    }
-  }
-
-  private attachSignToToken(
-    token: AnnotationToken,
-    signal?: AbortSignal,
-  ): Promise<AnnotationToken> | AnnotationToken {
-    if (token.couldCorrespondingSignExist() && !token.hasSign) {
-      return this.search(
-        {
-          value: token.name.toLowerCase(),
-          subIndex: token.subIndex as number,
-        },
-        signal,
-      ).then((results) => this.handleEmptySignSearchResults(token, results))
-    }
-    return token
   }
 
   private processCroppedAnnotations = (
@@ -68,11 +38,14 @@ class SignRepository {
   associateSigns(
     tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>,
     signal?: AbortSignal,
+    results?: SignResults,
   ): Promise<ReadonlyArray<ReadonlyArray<AnnotationToken>>> {
-    const tokensWithSigns = tokens.map((tokensRow) =>
-      tokensRow.map((token) => this.attachSignToToken(token, signal)),
+    return associateSigns(
+      tokens,
+      (query, signal) => this.search(query, signal),
+      signal,
+      results,
     )
-    return Promise.all(tokensWithSigns.map((token) => Promise.all(token)))
   }
 
   getCentroidImages(

@@ -5,6 +5,7 @@ import {
 } from 'fragmentarium/domain/annotation'
 import {
   fragmentService,
+  initial,
   largeGeometry,
   resetAnnotationState,
   setUp,
@@ -13,14 +14,6 @@ import {
 import { annotations as existingAnnotations } from 'test-support/test-annotation'
 
 beforeEach(resetAnnotationState)
-
-it('zooming rescales the content inversely', () => {
-  const { result } = setUp()
-
-  act(() => result.current.onZoom({ state: { scale: 4 } }))
-
-  expect(result.current.contentScale).toBe(0.25)
-})
 
 it('toggling automatic selection flips it back and forth', () => {
   const { result } = setUp()
@@ -137,7 +130,10 @@ it('deleting an annotation saves what is left', async () => {
   await act(() => result.current.onDelete(existingAnnotations[0]))
 
   expect(result.current.annotations).toHaveLength(0)
-  expect(fragmentService.updateAnnotations).toHaveBeenCalledWith('K.1', [])
+  expect(fragmentService.updateAnnotations).toHaveBeenCalledWith({
+    ...initial,
+    annotations: [],
+  })
 })
 
 it('surfaces a failure to save', async () => {
@@ -155,16 +151,19 @@ it('saving the current annotations clears the saving flag', async () => {
 
   await act(async () => result.current.saveCurrentAnnotations())
 
-  expect(fragmentService.updateAnnotations).toHaveBeenCalledWith(
-    'K.1',
-    result.current.annotations,
-  )
+  expect(fragmentService.updateAnnotations).toHaveBeenCalledWith({
+    ...initial,
+    annotations: result.current.annotations,
+  })
   expect(result.current.isSaving).toBe(false)
 })
 
 it('generating annotations appends them', async () => {
   const generated = existingAnnotations
-  fragmentService.generateAnnotations.mockResolvedValueOnce(generated)
+  fragmentService.generateAnnotations.mockResolvedValueOnce({
+    ...initial,
+    annotations: generated,
+  })
   const { result } = setUp([])
 
   await act(async () => result.current.generateAnnotations())
@@ -190,7 +189,10 @@ describe('deleting everything', () => {
 
     await act(async () => result.current.deleteAllAnnotations())
 
-    expect(fragmentService.updateAnnotations).toHaveBeenCalledWith('K.1', [])
+    expect(fragmentService.updateAnnotations).toHaveBeenCalledWith({
+      ...initial,
+      annotations: [],
+    })
     expect(result.current.isDeleting).toBe(false)
   })
 

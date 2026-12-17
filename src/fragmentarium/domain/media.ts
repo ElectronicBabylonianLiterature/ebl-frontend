@@ -34,6 +34,8 @@ export interface RasterMediaRepresentation {
 }
 
 export interface OriginalMediaRepresentation {
+  readonly revision?: string
+  readonly annotationReady?: boolean
   readonly url: string
   readonly mimeType: OriginalMediaMimeType
   readonly width?: number

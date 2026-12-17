@@ -49,6 +49,7 @@ interface FragmentProps {
   folios: ReadonlyArray<Folio>
   record: ReadonlyArray<RecordEntry>
   text: Text
+  textRevision?: string
   notes: Notes
   museum: Museum
   references: ReadonlyArray<Reference>
@@ -89,6 +90,7 @@ export class Fragment {
   readonly folios: ReadonlyArray<Folio>
   readonly record: ReadonlyArray<RecordEntry>
   readonly text: Text
+  readonly textRevision?: string
   readonly notes: Notes
   readonly museum: Museum
   readonly references: ReadonlyArray<Reference>
@@ -126,6 +128,7 @@ export class Fragment {
     this.folios = props.folios
     this.record = props.record
     this.text = props.text
+    if (props.textRevision) this.textRevision = props.textRevision
     this.notes = props.notes
     this.museum = props.museum
     this.references = props.references

@@ -30,14 +30,15 @@ export default function TagSignsView({
     >
       <SessionContext.Consumer>
         {(session: Session): ReactNode =>
-          session.isAllowedToReadFragments() ? (
+          session.isAllowedToReadFragments() &&
+          session.isAllowedToAnnotateFragments() ? (
             <Annotator
               number={number}
               fragmentService={fragmentService}
               signService={signService}
             />
           ) : (
-            'Please log in to tag signs.'
+            'Please log in with annotation permission to tag signs.'
           )
         }
       </SessionContext.Consumer>

@@ -8,9 +8,9 @@ export type AnnotationFragmentService = Pick<
   'updateAnnotations' | 'generateAnnotations'
 >
 
-export type ZoomEvent = { state: { scale: number } }
-
 export type AnnotationPersistence = {
+  annotationRevision: number
+  cancelGeneration: () => void
   deleteAllAnnotations: () => void
   error: Error | null
   generateAnnotations: () => void
@@ -22,28 +22,18 @@ export type AnnotationPersistence = {
   saveCurrentAnnotations: () => void
 }
 
-export type FragmentAnnotationState = {
+export type FragmentAnnotationState = AnnotationPersistence & {
+  dirty: boolean
   annotation: RawAnnotation
   annotations: readonly Annotation[]
-  contentScale: number
-  deleteAllAnnotations: () => void
   displayCards: boolean
-  error: Error | null
-  generateAnnotations: () => void
   handleSelection: (annotation: RawAnnotation | Annotation) => void
   hovering: Annotation | null
   isAutomaticSelected: boolean
   isChangeExistingMode: boolean
-  isDeleting: boolean
   isDisableAnnotating: boolean
-  isGenerateAnnotationsLoading: boolean
-  isSaving: boolean
-  isWriting: boolean
   onChange: (annotation: RawAnnotation) => void
-  onClick: () => void
-  onDelete: (annotation: Annotation) => Promise<void>
-  onZoom: (event: ZoomEvent) => void
-  saveCurrentAnnotations: () => void
+  onClick: (selection?: RawAnnotation) => void
   setHovering: Dispatch<SetStateAction<Annotation | null>>
   toggleAutomaticSelection: () => void
   toggleDisplayCards: () => void

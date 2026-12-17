@@ -1,6 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter as Router } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import * as serviceWorker from 'serviceWorker'
 
@@ -23,10 +23,12 @@ const errorReporter = new SentryErrorReporter()
 const container = document.getElementById('root')
 if (!container) throw new Error('Failed to find the root element')
 const root = createRoot(container)
-root.render(
-  <ErrorReporterContext.Provider value={errorReporter}>
-    <ErrorBoundary>
-      <Router>
+// Use a data router so editors can block push, replace and back navigation.
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: (
+      <ErrorBoundary>
         <div className="mh-100">
           <div>
             <InjectedAuth0Provider>
@@ -34,8 +36,13 @@ root.render(
             </InjectedAuth0Provider>
           </div>
         </div>
-      </Router>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    ),
+  },
+])
+root.render(
+  <ErrorReporterContext.Provider value={errorReporter}>
+    <RouterProvider router={router} />
   </ErrorReporterContext.Provider>,
 )
 

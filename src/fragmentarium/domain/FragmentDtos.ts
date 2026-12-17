@@ -147,6 +147,7 @@ export default interface FragmentDto {
   uncuratedReferences: readonly UncuratedReferenceDto[] | null
   traditionalReferences: readonly TraditionalReference[]
   atf: string
+  textRevision?: string
   hasPhoto: boolean
   mediaSummary?: unknown
   genres: readonly GenreDto[]

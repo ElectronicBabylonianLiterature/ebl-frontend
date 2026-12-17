@@ -92,13 +92,46 @@ const ImageButtonGroup: React.FC<{
   imageActions: ImageActions
   openLabel?: string
   actualSize?: () => void
+  annotation?: { pan: boolean; togglePan: () => void }
 }> = ({
   imageActions,
   actualSize,
+  annotation,
   openLabel = 'Open in New Tab',
 }): JSX.Element => {
   const { onZoomIn, onZoomOut, onReset, onDownload, onOpenInNewTab } =
     imageActions
+  if (annotation)
+    return (
+      <ButtonGroup aria-label="Photograph controls" className="mb-2">
+        <Button variant="outline-dark" onClick={onZoomIn}>
+          Zoom In +
+        </Button>
+        <Button variant="outline-dark" onClick={onZoomOut}>
+          Zoom Out −
+        </Button>
+        {actualSize && (
+          <Button
+            variant="outline-dark"
+            onClick={actualSize}
+            aria-label="Zoom to actual pixels"
+          >
+            1:1
+          </Button>
+        )}
+        <Button variant="outline-dark" onClick={onReset}>
+          Reset
+        </Button>
+        <Button
+          variant="outline-dark"
+          active={annotation.pan}
+          aria-pressed={annotation.pan}
+          onClick={annotation.togglePan}
+        >
+          Pan
+        </Button>
+      </ButtonGroup>
+    )
   return (
     <ButtonGroup className="photo-controls">
       <ButtonWithTooltip

@@ -36,6 +36,11 @@ const fileName = 'Babel_Project_01_cropped.svg'
 const word: Word = wordFactory.build()
 const lemmaSuggestions = new Map([['foo', new LemmaOption(word)]])
 
+const binding = {
+  fragmentNumber: fragment.number,
+  mediaId: 'photo',
+  revision: 'one',
+}
 const testData: TestData<FragmentService>[] = [
   new TestData('statistics', [], fragmentRepository.statistics, resultStub, [
     undefined,
@@ -91,20 +96,28 @@ const testData: TestData<FragmentService>[] = [
   ),
   new TestData(
     'findAnnotations',
-    [fragment.number],
+    [binding],
     fragmentRepository.findAnnotations,
     resultStub,
-    [fragment.number, false, undefined],
+    [binding, false, undefined],
   ),
   new TestData(
     'generateAnnotations',
-    [fragment.number, true],
+    [binding],
     fragmentRepository.findAnnotations,
     resultStub,
+    [binding, true, undefined],
   ),
   new TestData(
     'updateAnnotations',
-    [fragment.number, resultStub],
+    [
+      {
+        ...binding,
+        textRevision: 'a'.repeat(64),
+        annotationRevision: 0,
+        annotations: [],
+      },
+    ],
     fragmentRepository.updateAnnotations,
     resultStub,
     undefined,

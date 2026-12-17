@@ -1,80 +1,80 @@
-import Content from 'fragmentarium/ui/image-annotation/annotation-tool/Content'
+import React, { useLayoutEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { Button } from 'react-bootstrap'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
-import SignService from 'signs/application/SignService'
-import AnnotationTool from 'fragmentarium/ui/image-annotation/annotation-tool/Annotation'
-import { RectangleSelector } from 'react-image-annotation/lib/selectors'
-import Editor from 'fragmentarium/ui/image-annotation/annotation-tool/Editor'
-import { Fragment } from 'fragmentarium/domain/fragment'
-import Annotation, { RawAnnotation } from 'fragmentarium/domain/annotation'
-import FragmentService from 'fragmentarium/application/FragmentService'
-import React from 'react'
-import _ from 'lodash'
-import Highlight from 'fragmentarium/ui/image-annotation/annotation-tool/Highlight'
-import withData from 'http/withData'
-import useObjectUrl from 'common/hooks/useObjectUrl'
-import ErrorAlert from 'common/errors/ErrorAlert'
-import { createAnnotationTokens } from 'fragmentarium/ui/image-annotation/annotation-tool/mapTokensToAnnotationTokens'
-import FragmentAnnotationToolbar from 'fragmentarium/ui/image-annotation/annotation-tool/FragmentAnnotationToolbar'
-import useFragmentAnnotationState from 'fragmentarium/ui/image-annotation/annotation-tool/useFragmentAnnotationState'
-
-const annotationOverlayStyle: React.CSSProperties = {
-  background: 'rgba(0, 0, 0, 0.4)',
-  borderRadius: '5px',
-  bottom: '4px',
-  color: 'white',
-  fontSize: '12px',
-  fontWeight: 'bold',
-  opacity: 0,
-  padding: '10px',
-  pointerEvents: 'none',
-  position: 'absolute',
-  right: '4px',
-  transition: 'opacity 0.21s ease-in-out',
-  userSelect: 'none',
-}
+import {
+  AnnotationSet,
+  isBoundingBoxLargeEnough,
+} from 'fragmentarium/domain/annotation'
+import type { Draft } from '../AnnotationWorkspace'
+import { AnnotationFragmentService } from './fragmentAnnotationStateTypes'
+import FragmentAnnotationToolbar from './FragmentAnnotationToolbar'
+import useFragmentAnnotationState from './useFragmentAnnotationState'
+import Editor from './Editor'
+import AnnotationSurface from './AnnotationSurface'
 
 interface Props {
   tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>
-  image: Blob
-  fragment: Fragment
-  initialAnnotations: readonly Annotation[]
-  fragmentService: FragmentService
-  signService: SignService
+  initial: AnnotationSet
+  fragmentService: AnnotationFragmentService
+  target: HTMLDivElement
+  pan: boolean
+  detailBlocked: boolean
+  invalidate: (error: Error) => void
+  setBusy: (busy: boolean) => void
+  remember: (draft?: Draft) => void
 }
-export default withData<
-  Omit<Props, 'tokens'>,
-  { fragment: Fragment; signService: SignService },
-  ReadonlyArray<ReadonlyArray<AnnotationToken>>
->(
-  ({ data, ...props }) => <FragmentAnnotation {...props} tokens={data} />,
-  ({ fragment, signService }, signal) =>
-    signService.associateSigns(createAnnotationTokens(fragment.text), signal),
-)
 
-function FragmentAnnotation({
+export default function FragmentAnnotation({
   tokens,
-  fragment,
-  image,
-  initialAnnotations,
+  initial,
   fragmentService,
-}: Props): React.ReactElement {
-  const imageUrl = useObjectUrl(image)
+  target,
+  pan,
+  detailBlocked,
+  invalidate,
+  setBusy,
+  remember,
+}: Props): JSX.Element {
   const state = useFragmentAnnotationState({
     tokens,
-    fragment,
-    initialAnnotations,
+    initial,
     fragmentService,
+    invalidate,
   })
-
+  const {
+    annotations,
+    annotation,
+    annotationRevision,
+    dirty,
+    isWriting,
+    isGenerateAnnotationsLoading,
+  } = state
+  useLayoutEffect(() => {
+    remember(
+      dirty
+        ? { ...initial, annotations, annotationRevision, selection: annotation }
+        : undefined,
+    )
+  }, [remember, dirty, annotations, annotationRevision, annotation, initial])
+  useLayoutEffect(() => {
+    setBusy(isWriting)
+    return () => setBusy(false)
+  }, [isWriting, setBusy])
+  const tooSmall =
+    annotation.geometry && !isBoundingBoxLargeEnough(annotation.geometry)
+  const disabled = isWriting || isGenerateAnnotationsLoading || detailBlocked
   return (
     <>
-      {state.error && <ErrorAlert error={state.error} />}
+      {state.error && (
+        <div role="alert">Annotation request failed. {state.error.message}</div>
+      )}
       <FragmentAnnotationToolbar
-        isGenerateAnnotationsLoading={state.isGenerateAnnotationsLoading}
+        isGenerateAnnotationsLoading={isGenerateAnnotationsLoading}
         isAutomaticSelected={state.isAutomaticSelected}
         isDeleting={state.isDeleting}
         isSaving={state.isSaving}
-        isWriting={state.isWriting}
+        isWriting={disabled}
         displayCards={state.displayCards}
         isChangeExistingMode={state.isChangeExistingMode}
         generateAnnotations={state.generateAnnotations}
@@ -83,74 +83,35 @@ function FragmentAnnotation({
         saveCurrentAnnotations={state.saveCurrentAnnotations}
         toggleDisplayCards={state.toggleDisplayCards}
       />
-      <AnnotationTool
-        allowTouch
-        onZoom={state.onZoom}
-        disableAnnotation={state.isDisableAnnotating}
-        src={imageUrl}
-        alt={fragment.number}
-        annotations={state.annotations}
-        type={RectangleSelector.TYPE}
-        value={state.annotation}
+      {isGenerateAnnotationsLoading && (
+        <Button onClick={state.cancelGeneration}>Cancel generation</Button>
+      )}
+      <p role="status">
+        {dirty ? 'Unsaved changes. ' : ''}
+        {tooSmall
+          ? 'Draw a larger box. Each side must span at least 0.3% of the photograph.'
+          : annotation.geometry
+            ? 'Select a reading or press Escape to cancel.'
+            : ''}
+      </p>
+      <Editor
+        disabled={
+          disabled || tooSmall || !(annotation.geometry || state.toggled)
+        }
+        annotation={state.toggled ?? annotation}
         onChange={state.onChange}
-        renderEditor={(props: {
-          annotation: RawAnnotation
-          onChange: (annotation: RawAnnotation) => void
-        }) => (
-          <Editor
-            {...props}
-            disabled={
-              !(
-                (state.annotation && state.annotation.geometry) ||
-                state.isChangeExistingMode
-              )
-            }
-            annotation={state.toggled ? state.toggled : props.annotation}
-            handleSelection={state.handleSelection}
-            hoveringAnnotation={state.hovering}
-            annotations={state.annotations}
-            tokens={tokens}
-          />
-        )}
-        renderHighlight={(props: {
-          key?: React.Key
-          annotation: RawAnnotation
-          active: boolean
-        }) => {
-          const { key, ...highlightProps } = props
-
-          return (
-            <Highlight
-              key={key}
-              {...highlightProps}
-              scale={state.contentScale}
-              isToggled={_.isEqual(state.toggled, props.annotation)}
-            />
-          )
-        }}
-        renderContent={(props) => {
-          const { key, ...contentProps } = props as {
-            key?: React.Key
-            annotation: Annotation
-          }
-
-          return (
-            <Content
-              key={key}
-              {...contentProps}
-              displayCards={state.displayCards}
-              setHovering={state.setHovering}
-              contentScale={state.contentScale}
-              onDelete={state.onDelete}
-              disabled={state.isWriting || state.isGenerateAnnotationsLoading}
-            />
-          )
-        }}
-        renderOverlay={() => (
-          <div style={annotationOverlayStyle}>Click and Drag to Annotate</div>
-        )}
-        onClick={state.onClick}
+        handleSelection={state.handleSelection}
+        hoveringAnnotation={state.hovering}
+        annotations={annotations}
+        tokens={tokens}
       />
+      {createPortal(
+        <AnnotationSurface
+          state={state}
+          disabled={disabled || pan || state.isDisableAnnotating}
+        />,
+        target,
+      )}
     </>
   )
 }

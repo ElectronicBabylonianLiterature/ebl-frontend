@@ -11,6 +11,7 @@ interface Props {
   mediaId: string
   binaryLoader: MediaBinaryLoader
   onError: (error?: Error) => void
+  onLimit?: (limited: boolean) => void
 }
 
 interface Tile {
@@ -28,10 +29,13 @@ export function visibleTiles(
   image: Bounds,
   viewport: Bounds,
   density: number,
+  onLimit?: (limited: boolean) => void,
 ): Tile[] {
   const { width, height, tileSize, maxDivisor } = tiles
-  if (!image.width || !image.height || image.width * density <= previewWidth)
+  if (!image.width || !image.height || image.width * density <= previewWidth) {
+    onLimit?.(false)
     return []
+  }
   let divisor = 1
   while (divisor < maxDivisor && image.width * density * divisor * 2 <= width)
     divisor *= 2
@@ -42,6 +46,7 @@ export function visibleTiles(
     Math.ceil(
       (viewport.height * height) / (image.height * tileSize * divisor),
     ) + 1
+  onLimit?.(columns * rows > 96)
   if (columns * rows > 96) return []
   const step = tileSize * divisor
   const left = ((viewport.left - image.left) / image.width) * width
@@ -80,6 +85,9 @@ function DetailTile({
   const { binaryLoader, fragmentNumber, mediaId, onError } = source
   const { revision } = source.tiles
   const { divisor, x, y } = tile
+  const width = Math.ceil(Number(tile.style.width) / divisor)
+  const height = Math.ceil(Number(tile.style.height) / divisor)
+  const [decoded, setDecoded] = useState(false)
   const [blob, setBlob] = useState<Blob>()
   const url = useObjectUrl(blob)
   useEffect(() => {
@@ -110,7 +118,18 @@ function DetailTile({
       src={url}
       alt=""
       draggable={false}
-      style={tile.style}
+      loading="eager"
+      width={width}
+      height={height}
+      style={{ ...tile.style, visibility: decoded ? 'visible' : 'hidden' }}
+      onLoad={({ currentTarget }) => {
+        if (
+          currentTarget.naturalWidth === width &&
+          currentTarget.naturalHeight === height
+        )
+          setDecoded(true)
+        else onError(new Error('Unexpected image tile dimensions.'))
+      }}
       onError={() => onError()}
     />
   ) : null
@@ -121,7 +140,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
   const layer = useRef<HTMLDivElement>(null)
   const [ratio, setRatio] = useState({ x: 1, y: 1 })
   const [visible, setVisible] = useState<Tile[]>([])
-  const { tiles, previewWidth } = props
+  const { tiles, previewWidth, onLimit } = props
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const update = (): void => {
@@ -143,6 +162,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
               image,
               viewport,
               window.devicePixelRatio || 1,
+              onLimit,
             ),
           )
         }
@@ -159,7 +179,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
       unsubscribe()
       resize.disconnect()
     }
-  }, [context, tiles, previewWidth])
+  }, [context, tiles, previewWidth, onLimit])
   return (
     <div ref={layer} className="MediaTileLayer" aria-hidden="true">
       <div

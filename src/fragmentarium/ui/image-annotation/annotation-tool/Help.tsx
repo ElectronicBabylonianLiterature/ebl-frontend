@@ -7,57 +7,42 @@ export default function Help(): JSX.Element {
     <Popover
       id={_.uniqueId('Help-')}
       title="Annotation Help"
-      style={{ maxWidth: '30%' }}
+      style={{ maxWidth: 'min(28rem, 95vw)' }}
     >
       <Popover.Body>
+        <p>
+          Check the photograph ID before editing. Drag a box, then select a
+          reading. Press <kbd>Esc</kbd> to cancel a selection.
+        </p>
         <ul>
           <li>
-            <b>
-              <code>Esc</code>
-            </b>{' '}
-            &quot;Esc&quot; will reset selection mode
+            Hold <kbd>Shift</kbd> while dragging or choose <b>Pan</b> to move
+            the photograph. Use <b>1:1</b> for native detail when available.
           </li>
           <li>
-            <b>
-              <code>y + Select Annotation</code>
-            </b>
-            : Change Reading/Sign on existing Annotation
+            Hold <kbd>Y</kbd> and select a box to change its reading.
+            <b> Show Card</b> displays the reading when you hover over a box.
           </li>
           <li>
-            <b>
-              <code>Shift + Panning</code>
-            </b>
-            : Disable Selection and perform Panning
+            <b>Automatic Selection</b> creates blank boxes. Changing a reading
+            in this mode can also replace readings in boxes to its right. Review
+            the entire line before saving.
           </li>
           <li>
-            <b>
-              <code>Show </code>
-            </b>
-            : <br />
-            If this key is toggled, outdated annotations and the
-            &quot;content&quot; box will be shown when hovering over an
-            annotation. If this key is not toggled, the &quot;content&quot; box
-            will not be shown and you can delete an annotation by pressing the
-            &quot;Delete&quot; key while hovering over an annotation.
-            <br /> Every annotation is considered outdated if the
-            transliteration has changed after somebody has annotated the
-            fragment. Outdated annotation will be shown in yellow. Sometimes if
-            a join has been found, every annotation will be outdated because the
-            existing transliteration will be deleted due to the join.
+            <b>Generate Annotations</b> adds suggested boxes. Review them and
+            select <b>Save</b> to commit all changes to this photograph.
           </li>
           <li>
-            <b>
-              <code>Automatic Selection</code>
-            </b>
-            : <br /> If Automatic Selection is active, annotations will
-            automatically become blank one selection. Once multiple annotations
-            one a horizontal line have been created one can select the first
-            annotation while clicking the <code>y</code> key. All Annotations to
-            the right of this selection will have a reading assigned
-            automatically. This way one can quickly create annotations for a
-            whole line.
+            Press <kbd>Delete</kbd> over a box or use the card’s delete button.
+            Deleting a box immediately saves the remaining annotations,
+            including your other edits.
           </li>
         </ul>
+        <p>
+          If the photograph, text or saved annotations change while you are
+          editing, download your draft before reloading. Compare it with the
+          current version before making any further changes.
+        </p>
       </Popover.Body>
     </Popover>
   )

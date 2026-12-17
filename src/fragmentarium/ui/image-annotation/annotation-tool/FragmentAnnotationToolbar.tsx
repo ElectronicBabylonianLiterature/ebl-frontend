@@ -33,7 +33,7 @@ export default function FragmentAnnotationToolbar({
 }): JSX.Element {
   return (
     <>
-      <ButtonGroup>
+      <ButtonGroup className="flex-wrap" aria-label="Annotation tools">
         <Button
           variant="outline-dark"
           onClick={generateAnnotations}
@@ -47,6 +47,7 @@ export default function FragmentAnnotationToolbar({
         </Button>
         <Button
           variant="outline-dark"
+          aria-pressed={isAutomaticSelected}
           active={isAutomaticSelected}
           onClick={toggleAutomaticSelection}
         >
@@ -67,6 +68,7 @@ export default function FragmentAnnotationToolbar({
           {isSaving ? <Spinner loading={true} /> : 'Save'}
         </Button>
         <Button
+          aria-pressed={displayCards}
           active={displayCards}
           variant="outline-dark"
           onClick={toggleDisplayCards}

@@ -83,9 +83,16 @@ export function normalizeOriginalRepresentation(
     return undefined
   }
 
-  return isSvgMediaMimeType(mimeType) && !isSvgAllowedAsOriginal(mediaType)
-    ? undefined
-    : { ...rest, mimeType }
+  if (isSvgMediaMimeType(mimeType) && !isSvgAllowedAsOriginal(mediaType)) return
+  const revision =
+    isRecord(representation) && normalizeNonEmptyString(representation.revision)
+  return {
+    ...rest,
+    mimeType,
+    ...(revision
+      ? { revision, annotationReady: representation.annotationReady === true }
+      : {}),
+  }
 }
 
 function normalizeThumbnailMap(

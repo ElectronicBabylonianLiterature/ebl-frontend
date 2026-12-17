@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
-import Annotation, { RawAnnotation } from 'fragmentarium/domain/annotation'
-import { Fragment } from 'fragmentarium/domain/fragment'
+import Annotation, {
+  RawAnnotation,
+  AnnotationSet,
+} from 'fragmentarium/domain/annotation'
 import automaticAlignment from 'fragmentarium/ui/image-annotation/annotation-tool/automatic-alignment'
 import initializeAnnotations from 'fragmentarium/ui/image-annotation/annotation-tool/initializeAnnotations'
 import useAnnotationKeyboardShortcuts from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationKeyboardShortcuts'
@@ -15,64 +17,53 @@ import {
 import {
   AnnotationFragmentService,
   FragmentAnnotationState,
-  ZoomEvent,
 } from 'fragmentarium/ui/image-annotation/annotation-tool/fragmentAnnotationStateTypes'
 
 export default function useFragmentAnnotationState({
   tokens,
-  fragment,
-  initialAnnotations,
+  initial,
+  invalidate,
   fragmentService,
 }: {
   tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>
-  fragment: Fragment
-  initialAnnotations: readonly Annotation[]
+  initial: AnnotationSet
+  invalidate: (error: Error) => void
   fragmentService: AnnotationFragmentService
 }): FragmentAnnotationState {
-  const [isChangeExistingMode, setIsChangeExistingMode] = useState(false)
   const [isAutomaticSelected, setIsAutomaticSelected] = useState(false)
   const [displayCards, setDisplayCards] = useState(false)
-  const [contentScale, setContentScale] = useState(0.3)
-  const [toggled, setToggled] = useState<Annotation | null>(null)
+  const [selectedId, setSelectedId] = useState<string>()
   const [hovering, setHovering] = useState<Annotation | null>(null)
   const [annotation, setAnnotation] = useState<RawAnnotation>({})
-  const [annotations, setAnnotations] = useState<readonly Annotation[]>(
-    initializeAnnotations(initialAnnotations, tokens),
+  const [annotations, setAnnotations] = useState<readonly Annotation[]>(() =>
+    initializeAnnotations(initial.annotations, tokens),
   )
   const [savedAnnotations, setSavedAnnotations] = useState(annotations)
+  const toggled = findAnnotationById(selectedId, annotations)
+  const isChangeExistingMode = Boolean(toggled)
 
   const reset = useCallback((): void => {
-    setToggled(null)
-    setIsChangeExistingMode(false)
+    setSelectedId(undefined)
     setIsAutomaticSelected(false)
     setAnnotation({})
   }, [])
 
   const { isChangeExistingModeButtonPressed, isDisableAnnotating } =
-    useAnnotationKeyboardShortcuts({
-      reset,
-      annotations,
-      savedAnnotations,
-      fragmentNumber: fragment.number,
-    })
+    useAnnotationKeyboardShortcuts({ reset })
 
   const persistence = useAnnotationPersistence({
     fragmentService,
-    fragmentNumber: fragment.number,
+    initial,
+    invalidate,
     annotations,
     setAnnotations,
     setSavedAnnotations,
     reset,
   })
 
-  const leaveChangeExistingMode = (): void => {
-    setToggled(null)
-    setIsChangeExistingMode(false)
-  }
-
   const onChange = (updated: RawAnnotation): void => {
     if (isChangeExistingMode && updated.selection && !hovering) {
-      leaveChangeExistingMode()
+      setSelectedId(undefined)
     }
     setAnnotation(updated)
   }
@@ -88,7 +79,7 @@ export default function useFragmentAnnotationState({
         ? automaticAlignment(tokens, replaced.annotation, replaced.annotations)
         : replaced.annotations,
     )
-    leaveChangeExistingMode()
+    setSelectedId(undefined)
   }
 
   const handleSelection = (selection: RawAnnotation | Annotation): void => {
@@ -107,21 +98,20 @@ export default function useFragmentAnnotationState({
     }
   }
 
-  const onClick = (): void => {
+  const onClick = (selection = annotation): void => {
     if (isChangeExistingModeButtonPressed) {
-      setToggled(hovering)
-      setIsChangeExistingMode(true)
+      setSelectedId(hovering?.data.id)
     }
-    if (isAutomaticSelected && annotation.selection && annotation.geometry) {
-      handleSelection(toAutomaticAnnotation(annotation))
+    if (isAutomaticSelected && selection.selection && selection.geometry) {
+      handleSelection(toAutomaticAnnotation(selection))
     }
   }
 
   return {
     ...persistence,
+    dirty: annotations !== savedAnnotations || Boolean(annotation.geometry),
     annotation,
     annotations,
-    contentScale,
     displayCards,
     handleSelection,
     hovering,
@@ -130,7 +120,6 @@ export default function useFragmentAnnotationState({
     isDisableAnnotating,
     onChange,
     onClick,
-    onZoom: (event: ZoomEvent): void => setContentScale(1 / event.state.scale),
     setHovering,
     toggleAutomaticSelection: (): void =>
       setIsAutomaticSelected(!isAutomaticSelected),

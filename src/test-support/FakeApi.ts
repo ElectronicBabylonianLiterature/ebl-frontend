@@ -50,10 +50,22 @@ export default class FakeApi extends FakeApiBase {
     return this.expectGet(`${createChapterUrl(id)}/extant_lines`, extantLines)
   }
 
-  expectAnnotations(number: string, annotationDtos: readonly Dto[]): FakeApi {
+  expectAnnotations(
+    number: string,
+    annotationDtos: readonly Dto[],
+    mediaId: string,
+    revision: string,
+  ): FakeApi {
     return this.expectGet(
-      `/fragments/${number}/annotations?generateAnnotations=false`,
-      { annotations: annotationDtos },
+      `/fragments/${number}/annotations?${stringify({ generateAnnotations: false, mediaId, revision })}`,
+      {
+        fragmentNumber: number,
+        mediaId,
+        revision,
+        textRevision: 'a'.repeat(64),
+        annotationRevision: 0,
+        annotations: annotationDtos,
+      },
     )
   }
 

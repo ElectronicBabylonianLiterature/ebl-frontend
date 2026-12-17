@@ -1,6 +1,6 @@
 import React from 'react'
 import ResizeObserver from 'resize-observer-polyfill'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { saveAs } from 'file-saver'
 import { ApiError } from 'http/ApiClient'
@@ -108,7 +108,14 @@ test.each(['success', 'failure'])(
     )
     rerender(gallery('two'))
     settle()
-    expect(await screen.findByAltText('')).toBeVisible()
+    const tile = await screen.findByAltText('')
+    expect(tile).not.toBeVisible()
+    Object.defineProperties(tile, {
+      naturalWidth: { value: 512 },
+      naturalHeight: { value: 512 },
+    })
+    fireEvent.load(tile)
+    expect(tile).toBeVisible()
     expect(screen.queryByText(/photograph has changed/)).not.toBeInTheDocument()
   },
 )

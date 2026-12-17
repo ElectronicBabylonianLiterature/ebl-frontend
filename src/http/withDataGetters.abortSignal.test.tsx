@@ -4,7 +4,9 @@ import FragmentService from 'fragmentarium/application/FragmentService'
 import SignService from 'signs/application/SignService'
 import MarkupService from 'markup/application/MarkupService'
 import Annotator from 'fragmentarium/ui/image-annotation/Annotator'
-import FragmentAnnotation from 'fragmentarium/ui/image-annotation/annotation-tool/FragmentAnnotation'
+import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
+import { galleryServices } from 'fragmentarium/ui/images/gallery.testSupport'
+import { photo } from 'fragmentarium/ui/image-annotation/annotation.testSupport'
 import PeriodSearchFormGroup from 'fragmentarium/ui/search/SearchFormPeriod'
 import Markup from 'markup/ui/markup'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
@@ -22,27 +24,39 @@ const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
 const markupService = new (MarkupService as jest.Mock<
   jest.Mocked<MarkupService>
 >)()
-const fragment = fragmentFactory.build()
+const fragment = fragmentFactory.build({ textRevision: 'a'.repeat(64) })
 
-it('Annotator passes its signal to findPhoto', async () => {
-  const pending = pendingRead()
-  fragmentService.find.mockResolvedValue(fragment)
-  fragmentService.findPhoto.mockImplementation(pending.read)
-
-  const { unmount } = render(
-    <Annotator
-      number={fragment.number}
-      fragmentService={fragmentService}
-      signService={signService}
-    />,
-  )
-
-  await expectAbortedOnUnmount(pending, unmount)
-  expect(fragmentService.findPhoto).toHaveBeenCalledWith(
-    fragment,
-    pending.signals[0],
-  )
-})
+it.each(['display', 'signs'])(
+  'Annotator aborts the %s request',
+  async (stage) => {
+    const pending = pendingRead()
+    const media = galleryServices([photo])
+    fragmentService.reloadFragment.mockResolvedValue(fragment)
+    fragmentService.findAnnotations.mockResolvedValue({
+      fragmentNumber: fragment.number,
+      mediaId: photo.id,
+      revision: 'one',
+      textRevision: 'a'.repeat(64),
+      annotationRevision: 0,
+      annotations: [],
+    })
+    signService.associateSigns.mockResolvedValue([])
+    if (stage === 'display')
+      media.binaryLoader.fetch.mockImplementation(pending.read)
+    else signService.associateSigns.mockImplementation(pending.read)
+    const { unmount } = render(
+      <MediaGalleryContext.Provider value={media}>
+        <Annotator
+          number={fragment.number}
+          fragmentService={fragmentService}
+          signService={signService}
+        />
+      </MediaGalleryContext.Provider>,
+    )
+    await expectAbortedOnUnmount(pending, unmount)
+    expect(fragmentService.findPhoto).not.toHaveBeenCalled()
+  },
+)
 
 it('PeriodSearchFormGroup passes its signal to fetchPeriods', async () => {
   const pending = pendingRead()
@@ -74,23 +88,6 @@ it('Markup passes its signal to fromString', async () => {
     'some text',
     pending.signals[0],
   )
-})
-
-it('FragmentAnnotation passes its signal to associateSigns', async () => {
-  const pending = pendingRead()
-  signService.associateSigns.mockImplementation(pending.read)
-
-  const { unmount } = render(
-    <FragmentAnnotation
-      image={new Blob()}
-      fragment={fragment}
-      initialAnnotations={[]}
-      fragmentService={fragmentService}
-      signService={signService}
-    />,
-  )
-
-  await expectAbortedOnUnmount(pending, unmount)
 })
 
 it('PeriodSearchFormGroup reports a cleared period as empty', async () => {

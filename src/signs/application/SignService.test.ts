@@ -71,7 +71,7 @@ const testData: TestData<SignService>[] = [
     [[], abortSignal],
     signRepository.associateSigns,
     [],
-    [[], abortSignal],
+    [[], abortSignal, undefined],
   ),
 ]
 

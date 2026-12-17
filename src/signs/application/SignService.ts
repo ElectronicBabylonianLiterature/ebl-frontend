@@ -1,3 +1,4 @@
+import type { SignResults } from 'signs/application/associateSigns'
 import Sign, {
   MesZlKap2Entry,
   OrderedSign,
@@ -34,8 +35,9 @@ export default class SignService {
   associateSigns(
     tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>,
     signal?: AbortSignal,
+    results?: SignResults,
   ): Promise<ReadonlyArray<ReadonlyArray<AnnotationToken>>> {
-    return this.signsRepository.associateSigns(tokens, signal)
+    return this.signsRepository.associateSigns(tokens, signal, results)
   }
 
   search(signQuery: SignQuery, signal?: AbortSignal): Promise<Sign[]> {

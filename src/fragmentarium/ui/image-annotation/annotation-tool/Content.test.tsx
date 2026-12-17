@@ -22,7 +22,6 @@ function renderContent(
     <Content
       annotation={shown}
       onDelete={onDelete}
-      contentScale={1}
       setHovering={setHovering}
       displayCards={displayCards}
       disabled={disabled}
@@ -32,7 +31,7 @@ function renderContent(
 }
 
 function pressDelete(): void {
-  fireEvent.keyPress(document, { code: 'Delete', charCode: 127 })
+  fireEvent.keyDown(document, { key: 'Delete' })
 }
 
 it('deletes the annotation from its card', async () => {
@@ -54,7 +53,7 @@ it('deletes the annotation with the Delete key', () => {
 it('ignores other keys', () => {
   const { onDelete } = renderContent(false)
 
-  fireEvent.keyPress(document, { code: 'KeyA', charCode: 97 })
+  fireEvent.keyDown(document, { code: 'KeyA', charCode: 97 })
 
   expect(onDelete).not.toHaveBeenCalled()
 })
@@ -100,4 +99,12 @@ it('hides the card when cards are not displayed', () => {
   expect(
     screen.queryByRole('button', { name: 'Delete' }),
   ).not.toBeInTheDocument()
+})
+
+it('ignores held keys and editing a field', () => {
+  const { onDelete } = renderContent(false)
+  fireEvent.keyDown(document, { key: 'Delete', repeat: true })
+  render(<input aria-label="field" />)
+  fireEvent.keyDown(screen.getByLabelText('field'), { key: 'Delete' })
+  expect(onDelete).not.toHaveBeenCalled()
 })
