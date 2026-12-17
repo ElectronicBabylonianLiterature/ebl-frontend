@@ -72,3 +72,18 @@ it('retries a failed first page of results', async () => {
   expect(sumerianDictionaryService.search).toHaveBeenCalledTimes(2)
   await waitForSpinnerToBeRemoved(screen)
 })
+
+it('runs an identical submission again after a failure', async () => {
+  sumerianDictionaryService.search
+    .mockRejectedValueOnce(new Error('Search unavailable'))
+    .mockResolvedValueOnce({
+      total: 1,
+      entries: [sumerianWordSummaryFactory.build({ citationForm: 'lugal' })],
+    })
+  renderSearchPage('/tools/sumerian-dictionary?query=lugal')
+  expect(await screen.findByText('Search unavailable')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+  expect(await screen.findByText('Showing 1 of 1 lemma')).toBeInTheDocument()
+  expect(sumerianDictionaryService.search).toHaveBeenCalledTimes(2)
+  await waitForSpinnerToBeRemoved(screen)
+})

@@ -153,6 +153,7 @@ it('SumerianDictionarySearch passes its signal to search', async () => {
   const { unmount } = render(
     <SumerianDictionarySearch
       state={{ query: 'lugal', kind: 'all', source: 'any' }}
+      submission="first"
       sumerianDictionaryService={sumerianDictionaryService}
       onStatus={jest.fn()}
     />,

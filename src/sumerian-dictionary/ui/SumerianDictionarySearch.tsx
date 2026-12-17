@@ -15,6 +15,7 @@ import SumerianDictionaryShowMore from 'sumerian-dictionary/ui/SumerianDictionar
 
 interface SearchProps {
   state: SumerianSearchState
+  submission: string
   sumerianDictionaryService: SumerianDictionaryService
   onStatus: (status: string) => void
 }
@@ -96,7 +97,12 @@ export default withData<SearchProps, unknown, SumerianSearchResult>(
   SearchResults,
   (props, signal) => searchPage(props, 0, signal),
   {
-    watch: ({ state }) => [state.query, state.kind, state.source],
+    watch: ({ state, submission }) => [
+      state.query,
+      state.kind,
+      state.source,
+      submission,
+    ],
     retry: true,
   },
 )

@@ -51,6 +51,7 @@ function AuthorizedSearchPage({
       {state.query ? (
         <SumerianDictionarySearch
           state={state}
+          submission={location.key}
           sumerianDictionaryService={sumerianDictionaryService}
           onStatus={setStatus}
         />
