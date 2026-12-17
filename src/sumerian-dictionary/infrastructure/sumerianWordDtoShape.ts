@@ -47,16 +47,16 @@ function hasPeriodObjects(attestation: Record<string, unknown>): boolean {
   )
 }
 
+const entryChecks: readonly ((value: Record<string, unknown>) => boolean)[] = [
+  (value) => typeof value._id === 'string',
+  (value) => requiredArrays.every((key) => Array.isArray(value[key])),
+  (value) => isRecord(value.attestation) && hasPeriodObjects(value.attestation),
+  (value) => isRecord(value.sources),
+  (value) => isRecord(value.match),
+]
+
 export function isSumerianWordDto(value: unknown): value is SumerianWordDto {
-  return (
-    isRecord(value) &&
-    typeof value._id === 'string' &&
-    requiredArrays.every((key) => Array.isArray(value[key])) &&
-    isRecord(value.attestation) &&
-    hasPeriodObjects(value.attestation) &&
-    isRecord(value.sources) &&
-    isRecord(value.match)
-  )
+  return isRecord(value) && entryChecks.every((check) => check(value))
 }
 
 export function assertSumerianWordDto(value: unknown): SumerianWordDto {
