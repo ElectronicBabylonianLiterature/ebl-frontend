@@ -4,6 +4,7 @@ import {
   useLocation,
   useNavigationType,
 } from 'react-router-dom'
+import { hasModifierKey } from 'common/utils/pointerClicks'
 
 let returnTarget: string | null = null
 
@@ -20,13 +21,7 @@ export default function useTabletMapReturnFocus(findspotId: number) {
   }, [navigationType, target])
 
   const rememberFocus = (event: MouseEvent<HTMLAnchorElement>): void => {
-    const modified = [
-      event.altKey,
-      event.ctrlKey,
-      event.metaKey,
-      event.shiftKey,
-    ].some(Boolean)
-    if (event.detail === 0 && !modified && !event.defaultPrevented)
+    if (event.detail === 0 && !hasModifierKey(event) && !event.defaultPrevented)
       returnTarget = target
   }
 

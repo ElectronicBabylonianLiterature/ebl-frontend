@@ -33,6 +33,14 @@ const sectionCrumbs = [
   new SectionCrumb('Sumerian Dictionary'),
 ]
 
+function inSection(content: JSX.Element): JSX.Element {
+  return (
+    <AppContent crumbs={sectionCrumbs} hideHeading>
+      {content}
+    </AppContent>
+  )
+}
+
 function AuthorizedSumerianWord({
   word,
   markupService,
@@ -118,11 +126,9 @@ const SumerianWordWithData = withData<
     watch: (props) => [props.id],
     retry: true,
     errorView: (error, props) =>
-      isEntryNotFound(error) ? (
-        <AppContent crumbs={sectionCrumbs} hideHeading>
-          <SumerianEntryNotFound id={props.id} />
-        </AppContent>
-      ) : null,
+      isEntryNotFound(error)
+        ? inSection(<SumerianEntryNotFound id={props.id} />)
+        : null,
   },
 )
 
@@ -132,7 +138,7 @@ export default function SumerianWordDisplay(props: {
   markupService: MarkupService
 }): JSX.Element {
   return (
-    <SumerianDictionaryAccess>
+    <SumerianDictionaryAccess frame={inSection}>
       <SumerianWordWithData {...props} />
     </SumerianDictionaryAccess>
   )

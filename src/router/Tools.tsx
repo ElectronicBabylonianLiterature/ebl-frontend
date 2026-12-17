@@ -4,6 +4,7 @@ import classNames from 'classnames'
 import { Link, useLocation } from 'react-router-dom'
 import SessionContext from 'auth/SessionContext'
 import AppContent from 'common/ui/AppContent'
+import { isPlainLeftClick } from 'common/utils/pointerClicks'
 import 'router/tools.sass'
 import type MarkupService from 'markup/application/MarkupService'
 import type SignService from 'signs/application/SignService'
@@ -134,7 +135,11 @@ export default function Tools({
                   className={`tools-nav__item ${
                     selectedTab === tab.id ? 'active' : ''
                   }`}
-                  onClick={() => handleSelect(tab.id)}
+                  onClick={(event: React.MouseEvent) => {
+                    if (isPlainLeftClick(event)) {
+                      handleSelect(tab.id)
+                    }
+                  }}
                 >
                   <span className="tools-nav__icon" aria-hidden="true">
                     {tab.icon}

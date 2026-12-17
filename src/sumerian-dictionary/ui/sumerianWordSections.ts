@@ -205,5 +205,6 @@ export function buildSumerianWordSections(
       heading: definition.label,
       parts,
       subsections: parts.length > 1 ? parts : [],
+      anchors: parts.map((part) => part.id),
     }))
 }

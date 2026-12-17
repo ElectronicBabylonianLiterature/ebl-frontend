@@ -1,3 +1,4 @@
+import { getEntrySectionByAnchor } from 'common/ui/entry-page/entryNavSections'
 import { buildSumerianWordSections } from 'sumerian-dictionary/ui/sumerianWordSections'
 import {
   renderingFactory,
@@ -65,6 +66,9 @@ it('groups the parts by source and lists sub-parts only when there are several',
     { heading: 'Signs', parts: ['signs-key'], subsections: [] },
     { heading: 'Sources', parts: [], subsections: [] },
   ])
+  expect(
+    getEntrySectionByAnchor(buildSumerianWordSections(word))['signs-key'],
+  ).toBe('signs')
 })
 
 it('hides an ePSD2 section without meanings or spellings and keeps the Signs for its bases', () => {

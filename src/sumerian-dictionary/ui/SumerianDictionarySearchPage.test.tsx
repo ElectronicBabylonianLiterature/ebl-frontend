@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import MemorySession from 'auth/Session'
+import MemorySession, { guestSession } from 'auth/Session'
 import { featuredSumerianWordIds } from 'sumerian-dictionary/ui/SumerianDictionaryOverview'
 import {
   renderSearchPage,
@@ -20,12 +20,14 @@ beforeEach(() => {
   )
 })
 
-it('hides the page without the scope and fetches nothing', () => {
-  renderSearchPage(undefined, new MemorySession(['read:realia']))
+it('asks a guest to log in and fetches nothing', () => {
+  renderSearchPage(undefined, guestSession)
   expect(
-    screen.getByRole('heading', { name: '404 - Not Found' }),
+    screen.getByText('Please log in to browse the Sumerian Dictionary.'),
   ).toBeInTheDocument()
-  expect(screen.queryByText(/Sumerian/)).not.toBeInTheDocument()
+  expect(
+    screen.queryByLabelText('Search Sumerian lemmata'),
+  ).not.toBeInTheDocument()
   expect(sumerianDictionaryService.statistics).not.toHaveBeenCalled()
   expect(sumerianDictionaryService.findSummaries).not.toHaveBeenCalled()
 })
@@ -36,9 +38,11 @@ it('does not search a linked query without the scope', () => {
     new MemorySession(['read:realia']),
   )
   expect(
-    screen.getByRole('heading', { name: '404 - Not Found' }),
+    screen.getByText(
+      /Your account does not have access to the Sumerian Dictionary yet/,
+    ),
   ).toBeInTheDocument()
-  expect(screen.queryByText(/Sumerian/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Please log in/)).not.toBeInTheDocument()
   expect(sumerianDictionaryService.search).not.toHaveBeenCalled()
   expect(sumerianDictionaryService.statistics).not.toHaveBeenCalled()
 })

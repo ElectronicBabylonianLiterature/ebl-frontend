@@ -54,8 +54,14 @@ export default function useEntryPageNavigation(
   const navigationType = useNavigationType()
   const handledLocation = useRef<string | null>(null)
   const handledHash = useRef<string | null>(null)
+  const cancelScroll = useRef<() => void>(() => undefined)
+  useEffect(() => {
+    const pendingScroll = cancelScroll
+    return (): void => pendingScroll.current()
+  }, [])
   useEffect(() => {
     if (!selectedId) {
+      handledLocation.current = null
       return
     }
     const locationKey = `${location.key}${location.hash}`
@@ -75,7 +81,8 @@ export default function useEntryPageNavigation(
       openSection(sectionId)
     }
     selectActiveSection(selectedId)
-    scrollToSection(selectedId)
+    cancelScroll.current()
+    cancelScroll.current = scrollToSection(selectedId)
   }, [
     location.key,
     location.hash,

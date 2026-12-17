@@ -154,6 +154,7 @@ it('SumerianDictionarySearch passes its signal to search', async () => {
     <SumerianDictionarySearch
       state={{ query: 'lugal', kind: 'all', source: 'any' }}
       submission="first"
+      session={new MemorySession(['read:sumerian-lex'])}
       sumerianDictionaryService={sumerianDictionaryService}
       onStatus={jest.fn()}
     />,

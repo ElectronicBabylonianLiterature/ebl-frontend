@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import MemorySession from 'auth/Session'
+import MemorySession, { guestSession } from 'auth/Session'
 import { installMockIntersectionObserver } from 'test-support/intersectionObserverMock'
 import {
   markupService,
@@ -24,12 +24,22 @@ beforeEach(() => {
   installMockIntersectionObserver()
 })
 
-it('hides the entry without the read:sumerian-lex scope and fetches nothing', () => {
+it('tells a reader without the read:sumerian-lex scope and fetches nothing', () => {
   renderWord(sumerianWordFactory.build(), { session: new MemorySession([]) })
   expect(
-    screen.getByRole('heading', { name: '404 - Not Found' }),
+    screen.getByText(
+      /Your account does not have access to the Sumerian Dictionary yet/,
+    ),
   ).toBeInTheDocument()
-  expect(screen.queryByText(/Sumerian/)).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Tools' })).toBeInTheDocument()
+  expect(sumerianDictionaryService.find).not.toHaveBeenCalled()
+})
+
+it('asks a guest to log in on an entry link', () => {
+  renderWord(sumerianWordFactory.build(), { session: guestSession })
+  expect(
+    screen.getByText('Please log in to browse the Sumerian Dictionary.'),
+  ).toBeInTheDocument()
   expect(sumerianDictionaryService.find).not.toHaveBeenCalled()
 })
 

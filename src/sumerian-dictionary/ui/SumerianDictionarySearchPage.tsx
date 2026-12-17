@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import SessionContext from 'auth/SessionContext'
 import SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import SumerianDictionaryAbout from 'sumerian-dictionary/ui/SumerianDictionaryAbout'
 import SumerianDictionaryDevelopmentNotice from 'sumerian-dictionary/ui/SumerianDictionaryDevelopmentNotice'
@@ -35,6 +36,7 @@ function AuthorizedSearchPage({
   const location = useLocation()
   const state = parseSumerianSearch(location.search)
   const [status, setStatus] = useState('')
+  const session = useContext(SessionContext)
   return (
     <div className="SumerianDictionary SumerianDictionary--search">
       <SumerianDictionaryDevelopmentNotice />
@@ -52,6 +54,7 @@ function AuthorizedSearchPage({
         <SumerianDictionarySearch
           state={state}
           submission={location.key}
+          session={session}
           sumerianDictionaryService={sumerianDictionaryService}
           onStatus={setStatus}
         />
