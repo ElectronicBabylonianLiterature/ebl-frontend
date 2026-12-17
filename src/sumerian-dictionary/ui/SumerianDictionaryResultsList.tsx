@@ -42,7 +42,9 @@ export function getSourceBadges(
 function Terms({ summary }: { summary: SumerianWordSummary }): JSX.Element {
   const terms = [
     summary.frenchSenses.length > 0 && (
-      <i key="french">{summary.frenchSenses.join('; ')}</i>
+      <i key="french" lang="fr">
+        {summary.frenchSenses.join('; ')}
+      </i>
     ),
     summary.guideWord && `“${summary.guideWord}”`,
     summary.englishSenses.length > 0 &&

@@ -5,7 +5,6 @@ import {
   Citation,
   CrossReference,
   Match,
-  WordLink,
 } from 'sumerian-dictionary/domain/SumerianWordParts'
 import {
   AttingerVariantRenderingDto,
@@ -18,8 +17,14 @@ import {
   WithOptional,
 } from 'sumerian-dictionary/infrastructure/sumerianRenderingDto'
 import { SumerianWordSummary } from 'sumerian-dictionary/domain/SumerianWordSummary'
-
-export type WordLinkDto = WithOptional<WordLink, 'homonym' | 'guideWord'>
+import {
+  toWordLink,
+  WordLinkDto,
+} from 'sumerian-dictionary/infrastructure/sumerianWordLinkDto'
+import {
+  CompoundLinkDto,
+  toCompoundLink,
+} from 'sumerian-dictionary/infrastructure/sumerianCompoundDto'
 
 type CrossReferenceDto = Omit<
   WithOptional<CrossReference, 'ambiguous'>,
@@ -57,8 +62,8 @@ export type SumerianWordDto = Omit<
   readonly epsd2BaseRenderings: readonly Epsd2BaseRenderingDto[]
   readonly epsd2FormRenderings: readonly RenderingDto[]
   readonly head: WordLinkDto | null
-  readonly compounds: readonly WordLinkDto[]
-  readonly nameCompounds: readonly WordLinkDto[]
+  readonly compounds: readonly CompoundLinkDto[]
+  readonly nameCompounds: readonly CompoundLinkDto[]
   readonly crossReferences: readonly CrossReferenceDto[]
   readonly aliases: readonly WithOptional<Alias, 'meanings' | 'uncertain'>[]
   readonly akkadianEquivalents: readonly WithOptional<
@@ -78,15 +83,6 @@ export type SumerianWordSummaryDto = Omit<
   WithOptional<SumerianWordSummary, 'matchedAlias'>,
   'id'
 > & { readonly _id: string }
-
-export function toWordLink(dto: WordLinkDto): WordLink {
-  return {
-    id: dto.id,
-    citationForm: dto.citationForm,
-    homonym: dto.homonym ?? '',
-    guideWord: dto.guideWord ?? '',
-  }
-}
 
 function toCrossReference(dto: CrossReferenceDto): CrossReference {
   return {
@@ -128,8 +124,8 @@ export function toSumerianWord({
       ...toRenderings(epsd2FormRenderings, 'epsd2', 'form'),
     ],
     head: dto.head ? toWordLink(dto.head) : null,
-    compounds: dto.compounds.map(toWordLink),
-    nameCompounds: dto.nameCompounds.map(toWordLink),
+    compounds: dto.compounds.map(toCompoundLink),
+    nameCompounds: dto.nameCompounds.map(toCompoundLink),
     crossReferences: dto.crossReferences.map(toCrossReference),
     aliases: dto.aliases.map((alias) => ({
       ...alias,

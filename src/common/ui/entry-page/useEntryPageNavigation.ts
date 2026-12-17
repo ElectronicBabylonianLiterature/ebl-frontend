@@ -11,14 +11,10 @@ import {
   scrollToSection,
   useEntrySectionState,
 } from 'common/ui/entry-page/useEntrySectionState'
+import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
 
 export function hashSectionId(hash: string): string | null {
-  const raw = hash.replace(/^#/, '')
-  try {
-    return decodeURIComponent(raw) || null
-  } catch {
-    return raw
-  }
+  return decodeUriComponentSafely(hash.replace(/^#/, '')) || null
 }
 
 export interface EntryPageNavigation {

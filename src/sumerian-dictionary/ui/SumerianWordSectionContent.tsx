@@ -26,10 +26,8 @@ import {
 import SumerianWordCitations from 'sumerian-dictionary/ui/SumerianWordCitations'
 import { SumerianWordSeeAlso } from 'sumerian-dictionary/ui/SumerianWordReferences'
 import {
-  BaseSigns,
-  KeySigns,
+  SignSpellings,
   SignsNote,
-  VariantSigns,
 } from 'sumerian-dictionary/ui/SumerianWordSigns'
 import SumerianWordSources from 'sumerian-dictionary/ui/SumerianWordSources'
 import {
@@ -59,9 +57,20 @@ const subsectionContent: Record<SumerianSubsectionId, WordContent> = {
   'attinger-see-also': SumerianWordSeeAlso,
   'epsd2-meanings': Epsd2Meanings,
   'epsd2-spellings': AttestedSpellings,
-  'signs-key': KeySigns,
-  'signs-variant': VariantSigns,
-  'signs-base': BaseSigns,
+}
+
+function SubsectionContent({
+  word,
+  part,
+}: {
+  word: SumerianWord
+  part: SumerianSubsectionDefinition
+}): JSX.Element {
+  if (part.signKind !== undefined) {
+    return <SignSpellings word={word} kind={part.signKind} />
+  }
+  const Content = subsectionContent[part.id]
+  return <Content word={word} />
 }
 
 function Subsections({
@@ -73,14 +82,11 @@ function Subsections({
 }): JSX.Element {
   return (
     <>
-      {parts.map((part) => {
-        const Content = subsectionContent[part.id]
-        return (
-          <SumerianSubsection key={part.id} part={part} word={word}>
-            <Content word={word} />
-          </SumerianSubsection>
-        )
-      })}
+      {parts.map((part) => (
+        <SumerianSubsection key={part.id} part={part} word={word}>
+          <SubsectionContent word={word} part={part} />
+        </SumerianSubsection>
+      ))}
     </>
   )
 }

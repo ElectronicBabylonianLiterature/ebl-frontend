@@ -50,6 +50,7 @@ it('shows a full row', () => {
       'AttingerePSD2(1,200 forms)Citations(3)Compounds(4)See also(5)',
   )
   expect(within(row).getByText('roi; maître').tagName).toEqual('I')
+  expect(within(row).getByText('roi; maître')).toHaveAttribute('lang', 'fr')
 })
 
 it('shows a bare row with the Attinger part of speech', () => {

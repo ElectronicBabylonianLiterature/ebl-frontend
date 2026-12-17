@@ -15,9 +15,8 @@ import type BibliographyService from 'bibliography/application/BibliographyServi
 import type RealiaService from 'realia/application/RealiaService'
 import RealiaDisplay from 'realia/ui/RealiaDisplay'
 import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
-import SumerianWordDisplay, {
-  sumerianWordDescription,
-} from 'sumerian-dictionary/ui/SumerianWordDisplay'
+import { sumerianWordDescription } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
+import Spinner from 'common/ui/Spinner'
 import type { CachedMarkupService } from 'markup/application/MarkupService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type TextService from 'corpus/application/TextService'
@@ -27,6 +26,11 @@ import SignDisplay from 'signs/ui/display/SignDisplay'
 import WordEditor from 'dictionary/ui/editor/WordEditor'
 import WordDisplay from 'dictionary/ui/display/WordDisplay'
 import type { TabId } from 'router/Tools'
+import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
+
+const SumerianWordDisplay = React.lazy(
+  () => import('sumerian-dictionary/ui/SumerianWordDisplay'),
+)
 
 export const tabDescriptions: Record<TabId, string> = {
   signs:
@@ -88,7 +92,7 @@ export function getEntityRoutes({
       path="/tools/realia/:id"
       exact
       render={({ match }): ReactNode => {
-        const entryId = decodeURIComponent(match.params.id ?? '')
+        const entryId = decodeUriComponentSafely(match.params.id ?? '')
         return (
           <HeadTagsService
             title={`Realia: ${entryId} - eBL`}
@@ -112,11 +116,13 @@ export function getEntityRoutes({
           title="Sumerian Dictionary - eBL"
           description={sumerianWordDescription}
         >
-          <SumerianWordDisplay
-            sumerianDictionaryService={sumerianDictionaryService}
-            markupService={cachedMarkupService}
-            id={decodeURIComponent(match.params.id ?? '')}
-          />
+          <React.Suspense fallback={<Spinner />}>
+            <SumerianWordDisplay
+              sumerianDictionaryService={sumerianDictionaryService}
+              markupService={cachedMarkupService}
+              id={decodeUriComponentSafely(match.params.id ?? '')}
+            />
+          </React.Suspense>
         </HeadTagsService>
       )}
     />,
@@ -132,7 +138,7 @@ export function getEntityRoutes({
           <SignDisplay
             signService={signService}
             wordService={wordService}
-            id={decodeURIComponent(match.params.id ?? '')}
+            id={decodeUriComponentSafely(match.params.id ?? '')}
           />
         </HeadTagsService>
       )}
@@ -148,7 +154,7 @@ export function getEntityRoutes({
       render={({ match }): ReactNode => (
         <WordEditor
           wordService={wordService}
-          id={decodeURIComponent(match.params.id ?? '')}
+          id={decodeUriComponentSafely(match.params.id ?? '')}
         />
       )}
     />,
@@ -166,7 +172,7 @@ export function getEntityRoutes({
             wordService={wordService}
             fragmentService={fragmentService}
             signService={signService}
-            wordId={decodeURIComponent(match.params.id ?? '')}
+            wordId={decodeUriComponentSafely(match.params.id ?? '')}
           />
         </HeadTagsService>
       )}

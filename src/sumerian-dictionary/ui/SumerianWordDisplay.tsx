@@ -23,6 +23,7 @@ import {
   sumerianWordTopId,
 } from 'sumerian-dictionary/ui/sumerianWordSections'
 import { HeadTags } from 'router/head'
+import { sumerianWordDescription } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'sumerian-dictionary/ui/SumerianDictionary.sass'
 
@@ -30,9 +31,6 @@ const sectionCrumbs = [
   new SectionCrumb('Tools'),
   new SectionCrumb('Sumerian Dictionary'),
 ]
-
-export const sumerianWordDescription =
-  'Sumerian Dictionary entry at the electronic Babylonian Library (eBL).'
 
 function AuthorizedSumerianWord({
   word,

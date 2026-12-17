@@ -78,7 +78,7 @@ function SpellingCell({
   )
 }
 
-function SignSpellings({
+export function SignSpellings({
   word,
   kind,
 }: {
@@ -106,18 +106,6 @@ function SignSpellings({
       </tbody>
     </table>
   )
-}
-
-export function KeySigns({ word }: { word: SumerianWord }): JSX.Element {
-  return <SignSpellings word={word} kind="key" />
-}
-
-export function VariantSigns({ word }: { word: SumerianWord }): JSX.Element {
-  return <SignSpellings word={word} kind="variant" />
-}
-
-export function BaseSigns({ word }: { word: SumerianWord }): JSX.Element {
-  return <SignSpellings word={word} kind="base" />
 }
 
 export function SignsNote({ word }: { word: SumerianWord }): JSX.Element {

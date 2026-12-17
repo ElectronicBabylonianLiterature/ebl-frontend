@@ -40,7 +40,7 @@ export default function SumerianWordSources({
         <SourceRow label="ePSD2">
           <ExternalLink href={getEpsd2Url(epsd2.oid)}>
             <span className="SumerianDictionary__translit">
-              {epsd2.headword}
+              {epsd2.headword || epsd2.oid}
             </span>
           </ExternalLink>{' '}
           <small>({epsd2.oid})</small>

@@ -12,7 +12,6 @@ import Dictionary from 'dictionary/ui/search/Dictionary'
 import BibliographyReferencesContent from 'bibliography/ui/BibliographyReferencesContent'
 import AfoRegisterSearchPage from 'afo-register/ui/AfoRegisterSearchPage'
 import RealiaSearchPage from 'realia/ui/RealiaSearchPage'
-import SumerianDictionarySearchPage from 'sumerian-dictionary/ui/SumerianDictionarySearchPage'
 import type WordService from 'dictionary/application/WordService'
 import type BibliographyService from 'bibliography/application/BibliographyService'
 import type AfoRegisterService from 'afo-register/application/AfoRegisterService'
@@ -31,6 +30,9 @@ import {
 } from 'router/toolsConfig'
 
 const MapTab = React.lazy(() => import('map/ui/MapTab'))
+const SumerianDictionarySearchPage = React.lazy(
+  () => import('sumerian-dictionary/ui/SumerianDictionarySearchPage'),
+)
 
 export function ToolsIntroduction(): JSX.Element {
   return (
@@ -96,9 +98,11 @@ export function getContent({
     signs: <Signs {...routeProps} signService={signService} />,
     dictionary: <Dictionary wordService={wordService} {...routeProps} />,
     'sumerian-dictionary': (
-      <SumerianDictionarySearchPage
-        sumerianDictionaryService={sumerianDictionaryService}
-      />
+      <React.Suspense fallback={<Spinner />}>
+        <SumerianDictionarySearchPage
+          sumerianDictionaryService={sumerianDictionaryService}
+        />
+      </React.Suspense>
     ),
     references: (
       <BibliographyReferencesContent

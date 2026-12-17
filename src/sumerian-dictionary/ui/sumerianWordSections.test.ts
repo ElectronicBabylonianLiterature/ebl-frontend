@@ -67,7 +67,7 @@ it('groups the parts by source and lists sub-parts only when there are several',
   ])
 })
 
-it('keeps a source section for its source alone and the Signs for its bases', () => {
+it('hides an ePSD2 section without meanings or spellings and keeps the Signs for its bases', () => {
   const sections = buildSumerianWordSections(
     sumerianWordFactory.build({
       renderings: [renderingFactory.build({ source: 'epsd2', kind: 'base' })],
@@ -78,7 +78,6 @@ it('keeps a source section for its source alone and the Signs for its bases', ()
     }),
   )
   expect(sections.map((section) => section.heading)).toEqual([
-    'ePSD2',
     'Signs',
     'Sources',
   ])

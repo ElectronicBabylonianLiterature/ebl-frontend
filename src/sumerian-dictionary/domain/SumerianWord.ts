@@ -15,6 +15,7 @@ import {
   WordLink,
   WordSources,
 } from 'sumerian-dictionary/domain/SumerianWordParts'
+import { CompoundLink } from 'sumerian-dictionary/domain/SumerianCompound'
 
 export interface SumerianWord {
   readonly id: string
@@ -38,8 +39,8 @@ export interface SumerianWord {
   readonly epsd2Forms: readonly Epsd2Form[]
   readonly renderings: readonly Rendering[]
   readonly head: WordLink | null
-  readonly compounds: readonly WordLink[]
-  readonly nameCompounds: readonly WordLink[]
+  readonly compounds: readonly CompoundLink[]
+  readonly nameCompounds: readonly CompoundLink[]
   readonly crossReferences: readonly CrossReference[]
   readonly aliases: readonly Alias[]
   readonly akkadianEquivalents: readonly AkkadianEquivalent[]

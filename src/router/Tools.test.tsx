@@ -43,9 +43,11 @@ describe('Tools', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('renders sumerian dictionary content', () => {
+  it('renders sumerian dictionary content', async () => {
     renderTools('sumerian-dictionary')
-    expect(screen.getByText('Sumerian Dictionary Mock')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Sumerian Dictionary Mock'),
+    ).toBeInTheDocument()
   })
 
   it('shows the Sumerian Dictionary nav item with the read:sumerian-lex scope', () => {

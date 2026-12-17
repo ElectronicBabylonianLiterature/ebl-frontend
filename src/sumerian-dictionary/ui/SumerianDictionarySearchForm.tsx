@@ -3,25 +3,12 @@ import { Button, Form } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
 import normalizeSumerianQuery from 'sumerian-dictionary/domain/normalizeSumerianQuery'
 import {
-  SumerianSourceFilter,
-  SumerianWordKind,
-} from 'sumerian-dictionary/domain/SumerianWordSummary'
-import {
   getSumerianSearchUrl,
+  kindOptions,
+  SearchOptions,
   SumerianSearchState,
+  sourceOptions,
 } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
-
-const kindOptions: readonly (readonly [SumerianWordKind, string])[] = [
-  ['all', 'All'],
-  ['words', 'Words'],
-  ['names', 'Proper nouns'],
-]
-
-const sourceOptions: readonly (readonly [SumerianSourceFilter, string])[] = [
-  ['any', 'Any source'],
-  ['attinger', 'Attinger'],
-  ['epsd2', 'ePSD2'],
-]
 
 export const exampleQueries = ['lugal', 'dug4', 'king', 'šarru', 'szu']
 
@@ -34,7 +21,7 @@ function RadioGroup<T extends string>({
 }: {
   name: string
   label: string
-  options: readonly (readonly [T, string])[]
+  options: SearchOptions<T>
   value: T
   onChange: (value: T) => void
 }): JSX.Element {

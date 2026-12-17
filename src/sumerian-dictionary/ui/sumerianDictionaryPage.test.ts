@@ -1,4 +1,6 @@
 import {
+  kindOptions,
+  sourceOptions,
   getSumerianSearchUrl,
   getSumerianWordPageUrl,
   parseSumerianSearch,
@@ -22,6 +24,17 @@ describe('parseSumerianSearch', () => {
       parseSumerianSearch('?query=a&query=b&kind=verbs&source=borger'),
     ).toEqual({ query: '', kind: 'words', source: 'attinger' })
   })
+
+  it.each([
+    ['szu', 'šu'],
+    ['dug4', 'dug₄'],
+    ['  lugal  ', 'lugal'],
+  ])(
+    'normalises the query %s in the URL as the form does: %s',
+    (query, normalised) => {
+      expect(parseSumerianSearch(`?query=${query}`).query).toEqual(normalised)
+    },
+  )
 
   it('keeps All and Any source when the URL names them', () => {
     expect(parseSumerianSearch('?query=lugal&kind=all&source=any')).toEqual({
@@ -50,4 +63,22 @@ describe('getSumerianSearchUrl', () => {
       '/tools/sumerian-dictionary?kind=all&query=dug%E2%82%84&source=any',
     )
   })
+})
+
+describe('search options', () => {
+  it.each(kindOptions.map(([kind]) => kind))(
+    'keeps the kind %s through a URL round trip',
+    (kind) => {
+      const url = getSumerianSearchUrl({ query: 'lugal', kind, source: 'any' })
+      expect(parseSumerianSearch(url.split('?')[1]).kind).toEqual(kind)
+    },
+  )
+
+  it.each(sourceOptions.map(([source]) => source))(
+    'keeps the source %s through a URL round trip',
+    (source) => {
+      const url = getSumerianSearchUrl({ query: 'lugal', kind: 'all', source })
+      expect(parseSumerianSearch(url.split('?')[1]).source).toEqual(source)
+    },
+  )
 })

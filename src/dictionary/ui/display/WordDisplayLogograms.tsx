@@ -7,6 +7,7 @@ import Sign from 'signs/domain/Sign'
 import { flatten } from 'lodash'
 import { LiteratureRedirectBox } from 'common/ui/LiteratureRedirectBox'
 import { EmptySection } from 'dictionary/ui/display/EmptySection'
+import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
 
 function filterLogogramsData(
   signs: readonly Sign[],
@@ -89,6 +90,9 @@ export default withData<
     return <LogogramsDisplay signs={signs} wordId={wordId} {...props} />
   },
   ({ signService, wordId }, signal) => {
-    return signService.search({ wordId: decodeURIComponent(wordId) }, signal)
+    return signService.search(
+      { wordId: decodeUriComponentSafely(wordId) },
+      signal,
+    )
   },
 )

@@ -87,10 +87,14 @@ describe('Auth0AuthenticationService session', () => {
   })
 
   describe('login', () => {
-    test('calls loginWithRedirect with current pathname', () => {
+    test('calls loginWithRedirect with the current path, query and hash', () => {
       const originalPathname = window.location.pathname
       Object.defineProperty(window, 'location', {
-        value: { pathname: '/test-path' },
+        value: {
+          pathname: '/test-path',
+          search: '?query=lugal',
+          hash: '#signs-base',
+        },
         writable: true,
       })
 
@@ -105,7 +109,7 @@ describe('Auth0AuthenticationService session', () => {
       authService.login()
 
       expect(mockAuth0Client.loginWithRedirect).toHaveBeenCalledWith({
-        appState: { targetUrl: '/test-path' },
+        appState: { targetUrl: '/test-path?query=lugal#signs-base' },
       })
 
       Object.defineProperty(window, 'location', {

@@ -6,7 +6,10 @@ import {
   summaryDto,
 } from 'sumerian-dictionary/infrastructure/sumerianWordDtoTestData'
 
-jest.mock('http/ApiClient')
+jest.mock('http/ApiClient', () => ({
+  ...jest.createMockFromModule<object>('http/ApiClient'),
+  ApiError: jest.requireActual('http/ApiClient').ApiError,
+}))
 
 const apiClient = new (ApiClient as jest.Mock<jest.Mocked<ApiClient>>)()
 const repository = new SumerianDictionaryRepository(apiClient)
@@ -24,6 +27,17 @@ describe('find', () => {
       signal,
     )
   })
+
+  it.each(['all', 'statistics', '', ' '])(
+    'answers the reserved id "%s" as not found without a request',
+    async (id) => {
+      await expect(repository.find(id)).rejects.toMatchObject({
+        name: 'ApiError',
+        status: 404,
+      })
+      expect(apiClient.fetchJson).not.toHaveBeenCalled()
+    },
+  )
 
   it('fills every optional field the API leaves out', async () => {
     apiClient.fetchJson.mockResolvedValueOnce(minimalWordDto)

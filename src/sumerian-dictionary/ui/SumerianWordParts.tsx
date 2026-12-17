@@ -46,7 +46,7 @@ export function SumerianWordLink({
   const details = [link.homonym, showGuideWord ? link.guideWord : '']
   return (
     <Link to={getSumerianWordPageUrl(link.id)}>
-      <CitationFormText citationForm={link.citationForm} />
+      <CitationFormText citationForm={link.citationForm || link.id} />
       {details.filter(Boolean).map((detail, index) => (
         <React.Fragment key={index}>
           {' '}

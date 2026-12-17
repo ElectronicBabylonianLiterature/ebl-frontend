@@ -1,4 +1,4 @@
-import ApiClient from 'http/ApiClient'
+import ApiClient, { ApiError } from 'http/ApiClient'
 import { stringify } from 'common/utils/queryString'
 import { SumerianWord } from 'sumerian-dictionary/domain/SumerianWord'
 import {
@@ -16,6 +16,18 @@ import { assertSumerianWordDto } from 'sumerian-dictionary/infrastructure/sumeri
 
 const basePath = '/sumerian-words'
 const authenticate = true
+const reservedIds: ReadonlySet<string> = new Set(['', 'all', 'statistics'])
+const notFoundStatus = 404
+
+function rejectReservedId(id: string): Promise<never> {
+  return Promise.reject(
+    new ApiError(
+      `No Sumerian dictionary entry has the id "${id}".`,
+      {},
+      notFoundStatus,
+    ),
+  )
+}
 
 export default class SumerianDictionaryRepository {
   private readonly apiClient: ApiClient
@@ -25,6 +37,9 @@ export default class SumerianDictionaryRepository {
   }
 
   find(id: string, signal?: AbortSignal): Promise<SumerianWord> {
+    if (reservedIds.has(id.trim())) {
+      return rejectReservedId(id)
+    }
     return this.apiClient
       .fetchJson<unknown>(
         `${basePath}/${encodeURIComponent(id)}`,

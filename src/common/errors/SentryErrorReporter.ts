@@ -1,9 +1,13 @@
 import * as Sentry from '@sentry/react'
 import { ErrorReporter } from 'ErrorReporterContext'
+import { ApiError } from 'http/ApiClient'
 
 function isIgnored(error: string | Error | null | undefined): boolean {
   if (error) {
-    return ['ApiError', 'AbortError'].includes(error['name'])
+    return (
+      error instanceof ApiError ||
+      ['ApiError', 'AbortError'].includes(error['name'])
+    )
   } else {
     return false
   }

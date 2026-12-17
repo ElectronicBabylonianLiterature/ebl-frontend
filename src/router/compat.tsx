@@ -1,11 +1,5 @@
 import React from 'react'
-import {
-  Navigate,
-  matchPath,
-  useLocation,
-  useMatch,
-  useNavigate,
-} from 'react-router-dom'
+import { Navigate, matchPath, useLocation, useNavigate } from 'react-router-dom'
 
 type MatchParams = Record<string, string | undefined>
 
@@ -39,7 +33,6 @@ export function Route({
   computedMatch,
 }: RouteProps): JSX.Element | null {
   const location = useLocation()
-  const matchPattern = useMatch('*')
   const match =
     computedMatch ??
     (path
@@ -50,7 +43,7 @@ export function Route({
 
   const matchResult: MatchResult = {
     params: match.params ?? {},
-    path: path ?? matchPattern?.pattern.path ?? undefined,
+    path: path ?? '*',
     url: location.pathname,
     isExact: true,
   }

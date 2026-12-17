@@ -22,17 +22,24 @@ export type SumerianSubsectionId =
   | 'attinger-see-also'
   | 'epsd2-meanings'
   | 'epsd2-spellings'
-  | 'signs-key'
-  | 'signs-variant'
-  | 'signs-base'
 
-export interface SumerianSubsectionDefinition {
-  readonly id: SumerianSubsectionId
+export type SumerianSignsSubsectionId = `signs-${SignedRenderingKind}`
+
+interface SubsectionFields {
   readonly label: string
   readonly heading: string
   readonly note: (word: SumerianWord) => string
   readonly isPresent: (word: SumerianWord) => boolean
 }
+
+export type SumerianSubsectionDefinition = SubsectionFields &
+  (
+    | { readonly id: SumerianSubsectionId; readonly signKind?: undefined }
+    | {
+        readonly id: SumerianSignsSubsectionId
+        readonly signKind: SignedRenderingKind
+      }
+  )
 
 interface SumerianSectionDefinition {
   readonly id: SumerianSectionId
@@ -57,7 +64,6 @@ function subsection(
 }
 
 function signsSubsection(
-  id: SumerianSubsectionId,
   kind: SignedRenderingKind,
   label: string,
   heading: string,
@@ -66,7 +72,8 @@ function signsSubsection(
   const count = (word: SumerianWord): number =>
     getSignedRenderings(word.renderings, kind).length
   return {
-    id,
+    id: `signs-${kind}`,
+    signKind: kind,
     label,
     heading,
     note: (word) => note(count(word)),
@@ -136,7 +143,7 @@ const sectionDefinitions: readonly SumerianSectionDefinition[] = [
   {
     id: 'epsd2',
     label: 'ePSD2',
-    isPresent: (word) => word.sources.epsd2 !== null,
+    isPresent: () => false,
     subsections: [
       subsection(
         'epsd2-meanings',
@@ -156,22 +163,16 @@ const sectionDefinitions: readonly SumerianSectionDefinition[] = [
     label: 'Signs',
     isPresent: () => false,
     subsections: [
-      signsSubsection(
-        'signs-key',
-        'key',
-        'Attinger citation forms',
-        'Attinger',
-        (count) => (count > 1 ? 'citation forms' : 'citation form'),
+      signsSubsection('key', 'Attinger citation forms', 'Attinger', (count) =>
+        count > 1 ? 'citation forms' : 'citation form',
       ),
       signsSubsection(
-        'signs-variant',
         'variant',
         'Attinger non-standard spellings',
         'Attinger',
         () => 'non-standard spellings, in the order he prints them',
       ),
       signsSubsection(
-        'signs-base',
         'base',
         'ePSD2 bases',
         'ePSD2',

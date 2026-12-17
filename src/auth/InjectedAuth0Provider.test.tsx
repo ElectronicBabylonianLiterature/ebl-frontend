@@ -119,6 +119,23 @@ describe('onRedirectCallback', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/test-path')
   })
 
+  test('keeps the query and hash of the target url', () => {
+    renderProvider()
+    redirectWith({ targetUrl: '/tools/sumerian-dictionary?query=lugal#signs' })
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/tools/sumerian-dictionary?query=lugal#signs',
+    )
+  })
+
+  test('stays on this site for a target url of another origin', () => {
+    renderProvider()
+    redirectWith({ targetUrl: 'https://example.com/tools' })
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      window.location.pathname,
+    )
+    expect(screen.getByTestId('location')).not.toHaveTextContent('example')
+  })
+
   test.each([
     ['an app state without target url', {}],
     ['an undefined app state', undefined],
