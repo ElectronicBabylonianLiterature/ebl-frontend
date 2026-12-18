@@ -34,8 +34,13 @@ test('compares entries by their dictionary words', () => {
   ).toBeLessThan(0)
 })
 
-test('rejects entries without a dictionary word', () => {
-  expect(() =>
-    compareGlossaryEntries(entry(createDictionaryWord('hepû I')), entry(null)),
-  ).toThrow('Either of the glossary entries is missing the dictionary word.')
+test('sorts missing dictionary words after resolved entries', () => {
+  const resolved = entry(createDictionaryWord('hepû I'))
+  const missing = entry(null)
+  expect(compareGlossaryEntries(resolved, missing)).toBeLessThan(0)
+  expect(compareGlossaryEntries(missing, resolved)).toBeGreaterThan(0)
+  expect(compareGlossaryEntries(missing, missing)).toBe(0)
+  expect(
+    compareGlossaryEntries(['a I', missing[1]], ['z I', missing[1]]),
+  ).toBeLessThan(0)
 })

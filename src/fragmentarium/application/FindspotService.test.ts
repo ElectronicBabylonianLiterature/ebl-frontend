@@ -52,6 +52,7 @@ describe('map-data site support', () => {
     ['kalhu', 'KALHU'],
     ['nippur', 'NIPPUR'],
     ['uruk', 'URUK'],
+    ['emar', 'EMAR'],
   ])('maps %s to the verified backend site %s', async (siteId, siteParam) => {
     findspotRepository.fetchMapData.mockResolvedValueOnce(expectedMapData)
 

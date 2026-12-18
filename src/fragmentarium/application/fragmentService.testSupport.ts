@@ -21,6 +21,7 @@ jest.mock('dictionary/infrastructure/WordRepository', () => {
 export const fragmentRepository = {
   statistics: jest.fn(),
   find: jest.fn(),
+  findFresh: jest.fn(),
   updateLemmatization: jest.fn(),
   updateGenres: jest.fn(),
   updateScript: jest.fn(),

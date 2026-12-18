@@ -103,7 +103,7 @@ describe('multi-site canonicalization contract', () => {
     }
     expect(
       readJson<FeatureCollection>(path.join(directory, 'all.geojson')).features,
-    ).toHaveLength(6)
+    ).toHaveLength(7)
   })
 
   it('matches every reviewed golden output byte for byte', () => {

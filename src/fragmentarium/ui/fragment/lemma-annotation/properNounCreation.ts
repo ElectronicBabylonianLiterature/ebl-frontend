@@ -22,6 +22,7 @@ function hasWordId(value: Word): value is Word {
 
 export function formatProperNounInput(input: string): string {
   const latinOnly = input
+    .normalize('NFC')
     .replace(/[^a-zA-Z\u00C0-\u024F\u1E00-\u1EFF\s-]/g, '')
     .trim()
   if (latinOnly.length === 0) {
@@ -57,7 +58,10 @@ export function findMatchState(
   inputValue: string,
   words: readonly Word[],
 ): MatchState {
-  const exact = words.find((word) => word.lemma[0] === inputValue)
+  const exact = words.find(
+    (word) =>
+      word.lemma.join(' ').normalize('NFC') === inputValue.normalize('NFC'),
+  )
   if (exact) {
     return {
       exactMatch: exact.lemma[0],

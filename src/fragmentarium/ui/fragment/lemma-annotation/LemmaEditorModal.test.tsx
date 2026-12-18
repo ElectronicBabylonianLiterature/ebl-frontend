@@ -8,6 +8,7 @@ import WordService from 'dictionary/application/WordService'
 import EditableToken from 'fragmentarium/ui/fragment/linguistic-annotation/EditableToken'
 import { kurToken } from 'test-support/test-tokens'
 import { wordFactory } from 'test-support/word-fixtures'
+import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 
 jest.mock('dictionary/application/WordService')
 jest.mock(
@@ -44,6 +45,7 @@ const mockCallbacks = {
   onMultiApply: jest.fn(),
   onMultiReset: jest.fn(),
   onProperNounCreated: jest.fn(),
+  onProperNounCorrected: jest.fn(),
 }
 let confirmSuggestionSpy: jest.SpyInstance
 interface OverrideProps {
@@ -175,3 +177,67 @@ describe('LemmaEditorModal', () => {
     expect(screen.queryByLabelText('edit-token-lemmas')).not.toBeInTheDocument()
   })
 })
+
+it.each([true, false])(
+  'shows personal-name correction only when dictionary editing is allowed (%s)',
+  async (allowed) => {
+    const personalName = wordFactory.build({
+      _id: 'Sin-naṣir I',
+      lemma: ['Sin-naṣir'],
+      namedEntityTags: ['PN'],
+    })
+    const selected = new EditableToken(kurToken, 0, 0, 0, [
+      new LemmaOption(personalName),
+    ])
+    render(
+      <SessionContext.Provider
+        value={new MemorySession(allowed ? ['write:words'] : [])}
+      >
+        <LemmaEditorModal
+          token={selected}
+          title="Lemma Editor"
+          process={null}
+          isDirty={false}
+          wordService={wordServiceMock}
+          {...mockCallbacks}
+        />
+      </SessionContext.Provider>,
+    )
+    const correction = screen.queryByRole('button', {
+      name: 'Correct personal name Sin-naṣir',
+    })
+    if (allowed) {
+      expect(correction).toBeVisible()
+      fireEvent.click(correction!)
+      expect(
+        screen.getByLabelText('Correct existing personal name'),
+      ).toBeVisible()
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(
+        screen.queryByLabelText('Correct existing personal name'),
+      ).not.toBeInTheDocument()
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Correct personal name Sin-naṣir' }),
+      )
+      const corrected = { ...personalName, lemma: ['Corrected'] }
+      wordServiceMock.correctProperNoun.mockResolvedValueOnce(corrected)
+      fireEvent.change(
+        screen.getByLabelText('Correct existing personal name'),
+        {
+          target: { value: 'Corrected' },
+        },
+      )
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Save correction' }),
+      )
+      expect(mockCallbacks.onProperNounCorrected).toHaveBeenCalledWith(
+        corrected,
+      )
+      expect(
+        screen.queryByLabelText('Correct existing personal name'),
+      ).not.toBeInTheDocument()
+    } else {
+      expect(correction).not.toBeInTheDocument()
+    }
+  },
+)

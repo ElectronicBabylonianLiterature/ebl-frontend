@@ -16,6 +16,7 @@ export const SITE_IDS: readonly MapSiteId[] = [
   'kalhu',
   'nippur',
   'uruk',
+  'emar',
 ]
 export const SITES = {
   assur: {
@@ -37,6 +38,11 @@ export const SITES = {
     param: 'URUK',
     name: 'Uruk',
     polygonId: 'uruk-area-a-checksum',
+  },
+  emar: {
+    param: 'EMAR',
+    name: 'Emar',
+    polygonId: 'emar-area-a-checksum',
   },
 } as const
 

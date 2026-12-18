@@ -67,7 +67,7 @@ it('selects an excavation polygon without fabricating an exact-findspot route', 
   )
   markLayersAdded('excavation-area-fill')
   clickFeature('excavation-area-fill', { id: 'uruk-area', siteId: 'uruk' })
-  expect(onExcavationSelect).toHaveBeenCalledWith('uruk-area')
+  expect(onExcavationSelect).toHaveBeenCalledWith('uruk-area', ['uruk-area'])
 })
 
 it('ignores a malformed polygon ID and supports selection without a callback', () => {
@@ -80,4 +80,33 @@ it('ignores a malformed polygon ID and supports selection without a callback', (
   expect(() =>
     clickFeature('ebl-unclustered-points', { name: 'Babylon', count: 1 }),
   ).not.toThrow()
+})
+
+it('reports every distinct overlapping area while selecting the topmost', () => {
+  const onExcavationSelect = jest.fn()
+  renderHarness(
+    <HookHarness
+      provenances={[makeProvenance()]}
+      onExcavationSelect={onExcavationSelect}
+    />,
+  )
+  markLayersAdded('excavation-area-fill')
+  const area = (id: unknown) => ({ type: 'Feature', properties: { id } })
+  mockQueryRenderedFeatures.mockImplementation((_point, options) =>
+    (options as { layers: string[] }).layers.includes('excavation-area-fill')
+      ? [
+          area('temple'),
+          area('locus-1'),
+          area('temple'),
+          area(7),
+          area('m-i-nw'),
+        ]
+      : [],
+  )
+  act(() => triggerMapEvent('click', { point: { x: 10, y: 20 } }))
+  expect(onExcavationSelect).toHaveBeenCalledWith('temple', [
+    'temple',
+    'locus-1',
+    'm-i-nw',
+  ])
 })

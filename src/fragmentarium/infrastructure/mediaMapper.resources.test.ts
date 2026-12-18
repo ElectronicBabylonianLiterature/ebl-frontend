@@ -172,6 +172,12 @@ describe('media resource normalization', () => {
 
   test('normalizes valid media references only', () => {
     expect(normalizeMediaReference({ id: 'ref-1' })).toEqual({ id: 'ref-1' })
+    expect(
+      normalizeMediaReference({ id: 'ref-1', pages: '23', notes: 'copy' }),
+    ).toEqual({ id: 'ref-1', pages: '23', notes: 'copy' })
+    expect(
+      normalizeMediaReference({ id: 'ref-1', pages: '', notes: 7 }),
+    ).toEqual({ id: 'ref-1' })
     expect(normalizeMediaReference({ id: '' })).toBeUndefined()
     expect(normalizeMediaReference(null)).toBeUndefined()
   })

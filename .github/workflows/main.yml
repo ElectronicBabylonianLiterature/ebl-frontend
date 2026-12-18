@@ -111,7 +111,7 @@ jobs:
       # A stacked PR is measured against its own base, so uploading it would
       # overwrite the master baseline with a partial figure. Stacked PRs
       # therefore report no coverage to qlty - check them locally with
-      # `yarn test:ci`, which enforces the same thresholds from craco.config.js.
+      # `yarn test:ci`, which uses the same config/jest-coverage.cjs thresholds.
       - uses: qltysh/qlty-action/coverage@08a0a862c159eae9b9003081da6663d96efef637 # v2.3.0
         if: github.event_name == 'push' || github.event_name == 'merge_group' || github.base_ref == 'master'
         with:

@@ -61,6 +61,7 @@ describe('fetchMapData compatibility', () => {
     ['KALHU', 'Kalḫu'],
     ['NIPPUR', 'Nippur'],
     ['URUK', 'Uruk'],
+    ['EMAR', 'Emar'],
   ])('maps exact verified site contract %s', async (siteId, siteName) => {
     const row = {
       ...expectedMapData[0],
