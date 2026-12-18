@@ -228,3 +228,29 @@ it('assigns readings left to right after a manual edit, preserving list order', 
     ['5', 'two-four'],
   ])
 })
+
+it('keeps the explicit edit when another row already uses a proposed reading', () => {
+  const [, , , anchor, middle, right] = annotations
+  const otherRow = new Annotation(annotations[0].geometry, {
+    ...anchor.data,
+    id: 'outside',
+    path: [7],
+    value: 'two-five',
+  })
+  const boxes = [otherRow, anchor, middle, right]
+  expect(automaticAlignment(tokens, anchor, boxes)).toBe(boxes)
+})
+
+it('allows readings to move between boxes being realigned', () => {
+  const [, , , anchor, middle, right] = annotations
+  const shifted = new Annotation(right.geometry, {
+    ...right.data,
+    path: [6],
+    value: 'two-four',
+  })
+  expect(
+    automaticAlignment(tokens, anchor, [anchor, middle, shifted]).map(
+      (box) => box.data.path,
+    ),
+  ).toEqual([[5], [6], [7]])
+})
