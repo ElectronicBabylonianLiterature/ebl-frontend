@@ -41,7 +41,7 @@ test.each([401, 403, 404, 409, 503])(
       },
     )
     render(galleryElement(undefined, services))
-    expect(await screen.findByText('Display unavailable')).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeVisible()
     const button = screen.queryByRole('button', { name: 'Legacy photo' })
     if (status === 503) expect(button).toBeVisible()
     else expect(button).not.toBeInTheDocument()
