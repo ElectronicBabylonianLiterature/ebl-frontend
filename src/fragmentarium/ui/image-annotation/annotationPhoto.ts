@@ -33,7 +33,7 @@ export function annotationPhoto(
     return
   const { width: w, height: h } = display
   const matches = (x: number, y: number) =>
-    Math.abs(w * y - h * x) <= Math.max(x, y)
+    Math.abs(w * y - h * x) <= 2 * Math.max(x, y)
   if (
     tiles
       ? !matches(tiles.width, tiles.height)
