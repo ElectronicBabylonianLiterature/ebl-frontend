@@ -44,7 +44,7 @@ async function renderAnnotateView(): Promise<void> {
     </MemoryRouter>,
   )
 
-  await screen.findByRole('button', { name: 'Save' }, { timeout: 10000 })
+  await screen.findByRole('button', { name: 'Save' })
   await screen.findByRole('img')
 }
 
