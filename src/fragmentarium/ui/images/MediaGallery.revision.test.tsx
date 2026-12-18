@@ -67,7 +67,7 @@ afterEach(() => jest.restoreAllMocks())
 test('refreshing a removed photo clears stale pixels without fetching the original', async () => {
   const services = galleryServices([])
   services.binaryLoader.fetch.mockRejectedValueOnce(
-    new ApiError('Removed', {}, 409),
+    new ApiError('Removed', {}, 404),
   )
   render(
     <MediaGallery

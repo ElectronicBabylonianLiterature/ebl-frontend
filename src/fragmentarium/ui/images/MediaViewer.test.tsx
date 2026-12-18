@@ -37,6 +37,7 @@ test('preserves original EXIF credits without requiring museum copyright', async
     representations: {
       original: {
         url: '/original',
+        revision: 'source-version',
         mimeType: 'image/jpeg',
         width: 8000,
         height: 5000,
@@ -59,6 +60,13 @@ test('preserves original EXIF credits without requiring museum copyright', async
       media={media}
       binaryLoader={services.binaryLoader}
     />,
+  )
+  expect(services.binaryLoader.fetch).toHaveBeenCalledWith(
+    expect.objectContaining({
+      representation: 'original',
+      revision: 'source-version',
+    }),
+    expect.any(AbortSignal),
   )
   expect(await screen.findByText('Photograph by Jane Doe')).toBeVisible()
   expect(screen.queryByText(/The Trustees/)).not.toBeInTheDocument()
@@ -111,11 +119,11 @@ test.each([
   },
 )
 
-test('a missing display still lets researchers download the original or retry', async () => {
+test('a temporarily unavailable display still lets researchers download the original or retry', async () => {
   const media = mediaFixture()
   const { binaryLoader } = galleryServices([media])
   binaryLoader.fetch.mockRejectedValueOnce(
-    new ApiError('Display unavailable', {}, 404),
+    new ApiError('Display unavailable', {}, 503),
   )
   render(
     <MediaViewer
@@ -136,7 +144,7 @@ test('a missing display still lets researchers download the original or retry', 
   expect(await screen.findByRole('img')).toBeVisible()
 })
 
-test.each([401, 403])(
+test.each([401, 403, 404])(
   'no download fallback after status %i',
   async (status) => {
     const { binaryLoader } = galleryServices()

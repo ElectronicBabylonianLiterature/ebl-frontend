@@ -49,8 +49,8 @@ async function fetchRaster(
   } catch (error) {
     if (
       !signal.aborted &&
-      representation === 'display' &&
-      error instanceof Error
+      error instanceof Error &&
+      (representation === 'display' || requiresMediaRefresh(error))
     ) {
       onFailure(error)
     }
@@ -80,6 +80,7 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
     representations,
   } = props
   const tiles = representations?.tiles
+  const [limited, setLimited] = useState(false)
   const [tileError, setTileError] = useState(false)
   const showTileError = useCallback(
     (error?: Error) => {
@@ -108,7 +109,6 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
     ? representations?.original
     : representations?.display
 
-  // Keep the preview and the user's current pan and zoom while fetching detail.
   useEffect(() => {
     if (!canLoad || !loadOriginal || detail !== 'loading') return
     let current = true
@@ -143,6 +143,7 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
               fragmentNumber={fragmentNumber}
               mediaId={props.mediaId}
               onError={showTileError}
+              onLimit={setLimited}
             />
           ) : undefined
         }
@@ -168,7 +169,11 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
             ` · ${dimensions.width} × ${dimensions.height} px`}
           {tiles &&
             !tileError &&
+            !limited &&
             ` · Zoom detail up to ${tiles.width} × ${tiles.height} px`}
+          {limited &&
+            !tileError &&
+            ' · Detail limited. Zoom in to see more detail.'}
           {tileError && ' · Detail unavailable. Showing preview.'}
           {detail === 'loading' && ' · Loading full resolution…'}
           {detail === 'failed' && ' · Could not load full resolution.'}

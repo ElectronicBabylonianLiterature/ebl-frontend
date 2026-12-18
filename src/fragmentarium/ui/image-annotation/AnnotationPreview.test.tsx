@@ -1,4 +1,5 @@
 import React from 'react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import ResizeObserver from 'resize-observer-polyfill'
 import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
@@ -10,9 +11,12 @@ import {
 } from 'fragmentarium/ui/images/gallery.testSupport'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { ApiError } from 'http/ApiClient'
-import Annotator from './Annotator'
-import { largePhoto, imageSize } from './annotation.testSupport'
-
+import Annotator from 'fragmentarium/ui/image-annotation/Annotator'
+import {
+  largePhoto,
+  imageSize,
+  loadEditablePreview,
+} from 'fragmentarium/ui/image-annotation/annotation.testSupport'
 global.ResizeObserver = ResizeObserver
 jest.mock('fragmentarium/application/FragmentService')
 jest.mock('signs/application/SignService')
@@ -52,14 +56,8 @@ function setup() {
         signService={signService}
       />
     </MediaGalleryContext.Provider>,
+    { wrapper: AnnotationSession },
   )
-}
-async function preview() {
-  const image = await screen.findByRole('img', { name: 'K.1' })
-  imageSize(image)
-  fireEvent.load(image)
-  await screen.findByText('Save')
-  return image
 }
 
 it('rejects invalid images and retries only the pinned display', async () => {
@@ -73,7 +71,7 @@ it('rejects invalid images and retries only the pinned display', async () => {
   fireEvent.click(await screen.findByText('Retry preview'))
   fireEvent.error(await screen.findByRole('img', { name: 'K.1' }))
   fireEvent.click(await screen.findByText('Retry preview'))
-  await preview()
+  await loadEditablePreview()
   expect(fragmentService.findAnnotations).toHaveBeenCalledTimes(1)
   const { calls } = media.binaryLoader.fetch.mock
   expect(calls.map(([r]) => r.representation)).toEqual(Array(4).fill('display'))
@@ -96,7 +94,7 @@ it('keeps the preview on failed detail and invalidates on a concealed access err
     .mockResolvedValueOnce(new Blob(['tile'], { type: 'image/png' }))
     .mockRejectedValueOnce(new ApiError('Removed', {}, 404))
   setup()
-  const image = await preview()
+  const image = await loadEditablePreview()
   const tile = await screen.findByAltText('')
   expect(media.binaryLoader.fetch).toHaveBeenLastCalledWith(
     expect.objectContaining({
@@ -139,7 +137,7 @@ function pointer(
 
 it('draws in the transformed viewport frame and never draws during pan', async () => {
   setup()
-  await preview()
+  await loadEditablePreview()
   const target = screen.getByTestId('annotation__target')
   jest.spyOn(target, 'getBoundingClientRect').mockReturnValue({
     left: -50,
@@ -208,7 +206,7 @@ it('draws in the transformed viewport frame and never draws during pan', async (
 
 it('inverts label and card scaling on zoom', async () => {
   setup()
-  await preview()
+  await loadEditablePreview()
   const surface = screen.getByRole('group', {
     name: 'Photograph and sign boxes',
   })
@@ -225,7 +223,7 @@ it('inverts label and card scaling on zoom', async () => {
 
 it('locks after a previously loaded preview becomes unreadable', async () => {
   setup()
-  const image = await preview()
+  const image = await loadEditablePreview()
   fireEvent.error(image)
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Preview no longer available',
@@ -241,7 +239,7 @@ it('retains the preview but blocks editing above the visible tile limit', async 
     height: 8000,
   } as DOMRect)
   setup()
-  const image = await preview()
+  const image = await loadEditablePreview()
   expect(await screen.findByText(/Zoom in further/)).toBeVisible()
   expect(screen.getByText('Save')).toBeDisabled()
   expect(screen.getByRole('img')).toBe(image)

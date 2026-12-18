@@ -1,4 +1,5 @@
 import { act, renderHook, RenderHookResult } from '@testing-library/react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import useAnnotationKeyboardShortcuts from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationKeyboardShortcuts'
 
 const buttonY = 89
@@ -11,7 +12,9 @@ type Shortcuts = ReturnType<typeof useAnnotationKeyboardShortcuts>
 const reset = jest.fn()
 
 function setUp(): RenderHookResult<Shortcuts, unknown> {
-  return renderHook(() => useAnnotationKeyboardShortcuts({ reset }))
+  return renderHook(() => useAnnotationKeyboardShortcuts({ reset }), {
+    wrapper: AnnotationSession,
+  })
 }
 
 function press(keyCode: number, type: 'keydown' | 'keyup'): void {

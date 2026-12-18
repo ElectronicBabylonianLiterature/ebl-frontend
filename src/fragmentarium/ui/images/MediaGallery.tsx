@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
-import withData from 'http/withData'
+import GalleryLoader from 'fragmentarium/ui/images/GalleryLoader'
 import type { Fragment } from 'fragmentarium/domain/fragment'
 import type { MediaResource } from 'fragmentarium/domain/media'
 import type { MediaGalleryServices } from 'fragmentarium/application/MediaGalleryContext'
@@ -119,6 +119,7 @@ function GalleryContents({
           key={JSON.stringify([
             selected.id,
             selected.representations.tiles?.revision,
+            selected.representations.original.revision,
           ])}
           onRefresh={onRefresh}
           fragment={fragment}
@@ -130,36 +131,21 @@ function GalleryContents({
   )
 }
 
-const RefreshedGallery = withData<
-  GalleryContentsProps,
-  object,
-  readonly MediaResource[]
->(
-  ({ data, ...props }) =>
-    data.length ? (
-      <GalleryContents {...props} media={data} />
-    ) : (
-      <>{props.legacyPhoto ?? <p>No images available.</p>}</>
-    ),
-  ({ fragment, services }, signal) =>
-    services.repository.findByFragment(fragment.number, signal),
-  {
-    watch: ({ fragment, services }) => [fragment.number, services],
-    retry: true,
-  },
-)
-
 export default function MediaGallery(props: GalleryProps): JSX.Element {
   const [refresh, setRefresh] = useState({ attempt: 0, preferredId: '' })
   const onRefresh = (preferredId: string): void =>
     setRefresh(({ attempt }) => ({ attempt: attempt + 1, preferredId }))
   return refresh.attempt ? (
-    <RefreshedGallery
-      key={refresh.attempt}
-      {...props}
-      preferredId={refresh.preferredId}
-      onRefresh={onRefresh}
-    />
+    <GalleryLoader key={refresh.attempt} {...props}>
+      {(media) => (
+        <GalleryContents
+          {...props}
+          media={media}
+          preferredId={refresh.preferredId}
+          onRefresh={onRefresh}
+        />
+      )}
+    </GalleryLoader>
   ) : (
     <GalleryContents {...props} onRefresh={onRefresh} />
   )

@@ -3,8 +3,11 @@ import { Button } from 'react-bootstrap'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import MediaTileLayer from 'fragmentarium/ui/images/MediaTileLayer'
 import RasterImageViewer from 'fragmentarium/ui/images/RasterImageViewer'
-import { invalidatesPhoto, useAnnotationStage } from './useAnnotationStage'
-import type { AnnotationPhoto } from './annotationPhoto'
+import {
+  invalidatesPhoto,
+  useAnnotationStage,
+} from 'fragmentarium/ui/image-annotation/useAnnotationStage'
+import type { AnnotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
 
 interface Props {
   photo: AnnotationPhoto
@@ -91,7 +94,10 @@ function PreviewAttempt({
     )
   return (
     <>
-      <p>Drag to draw. Hold Shift or select Pan to move the photograph.</p>
+      <p>
+        Drag to draw. Tap a box to edit it. Hold Shift or select Pan to move the
+        photograph.
+      </p>
       <RasterImageViewer
         image={preview.data}
         description={binding.fragmentNumber}

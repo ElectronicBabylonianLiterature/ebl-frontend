@@ -6,12 +6,14 @@ import {
   AnnotationSet,
   isBoundingBoxLargeEnough,
 } from 'fragmentarium/domain/annotation'
-import type { Draft } from '../AnnotationWorkspace'
-import { AnnotationFragmentService } from './fragmentAnnotationStateTypes'
-import FragmentAnnotationToolbar from './FragmentAnnotationToolbar'
-import useFragmentAnnotationState from './useFragmentAnnotationState'
-import Editor from './Editor'
-import AnnotationSurface from './AnnotationSurface'
+import type { Draft } from 'fragmentarium/ui/image-annotation/AnnotationWorkspace'
+import { AnnotationFragmentService } from 'fragmentarium/ui/image-annotation/annotation-tool/fragmentAnnotationStateTypes'
+import FragmentAnnotationToolbar from 'fragmentarium/ui/image-annotation/annotation-tool/FragmentAnnotationToolbar'
+import useFragmentAnnotationState from 'fragmentarium/ui/image-annotation/annotation-tool/useFragmentAnnotationState'
+import Editor from 'fragmentarium/ui/image-annotation/annotation-tool/Editor'
+import AnnotationSurface from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSurface'
+import BoxControls from 'fragmentarium/ui/image-annotation/annotation-tool/BoxControls'
+import { maximumAnnotations } from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationBoxes'
 
 interface Props {
   tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>
@@ -63,13 +65,18 @@ export default function FragmentAnnotation({
   }, [isWriting, setBusy])
   const tooSmall =
     annotation.geometry && !isBoundingBoxLargeEnough(annotation.geometry)
-  const disabled = isWriting || isGenerateAnnotationsLoading || detailBlocked
+  const disabled =
+    !state.authorized ||
+    isWriting ||
+    isGenerateAnnotationsLoading ||
+    detailBlocked
   return (
     <>
       {state.error && (
         <div role="alert">Annotation request failed. {state.error.message}</div>
       )}
       <FragmentAnnotationToolbar
+        atLimit={annotations.length >= maximumAnnotations}
         isGenerateAnnotationsLoading={isGenerateAnnotationsLoading}
         isAutomaticSelected={state.isAutomaticSelected}
         isDeleting={state.isDeleting}
@@ -86,8 +93,10 @@ export default function FragmentAnnotation({
       {isGenerateAnnotationsLoading && (
         <Button onClick={state.cancelGeneration}>Cancel generation</Button>
       )}
+      <BoxControls state={state} disabled={disabled} />
       <p role="status">
         {dirty ? 'Unsaved changes. ' : ''}
+        {state.toggled && 'Choose a reading to reassign this box.'}
         {tooSmall
           ? 'Draw a larger box. Each side must span at least 0.3% of the photograph.'
           : annotation.geometry

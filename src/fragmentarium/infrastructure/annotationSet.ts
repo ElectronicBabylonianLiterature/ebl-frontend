@@ -30,7 +30,6 @@ function validRows(rows: AnnotationSetDto['annotations']): boolean {
       y >= 0 &&
       width > 0 &&
       height > 0 &&
-      // Match the server tolerance when percentages round at the far edge.
       x + width <= 100 + 1e-9 &&
       y + height <= 100 + 1e-9 &&
       typeof signName === 'string' &&

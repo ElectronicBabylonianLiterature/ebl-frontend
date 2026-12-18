@@ -5,6 +5,7 @@ import HelpTrigger from 'common/ui/HelpTrigger'
 import Help from 'fragmentarium/ui/image-annotation/annotation-tool/Help'
 
 export default function FragmentAnnotationToolbar({
+  atLimit = false,
   isGenerateAnnotationsLoading,
   isAutomaticSelected,
   isDeleting,
@@ -18,6 +19,7 @@ export default function FragmentAnnotationToolbar({
   saveCurrentAnnotations,
   toggleDisplayCards,
 }: {
+  atLimit?: boolean
   isGenerateAnnotationsLoading: boolean
   isAutomaticSelected: boolean
   isDeleting: boolean
@@ -37,7 +39,7 @@ export default function FragmentAnnotationToolbar({
         <Button
           variant="outline-dark"
           onClick={generateAnnotations}
-          disabled={isWriting}
+          disabled={isWriting || atLimit}
         >
           {isGenerateAnnotationsLoading ? (
             <Spinner loading={true} />
@@ -77,11 +79,9 @@ export default function FragmentAnnotationToolbar({
         </Button>
       </ButtonGroup>
 
-      <ButtonGroup className={'ml-3 '} vertical size={'sm'}>
-        <Button variant="outline-dark" disabled>
-          Mode: {isChangeExistingMode ? 'change existing' : 'default'}
-        </Button>
-      </ButtonGroup>
+      <span className="ms-2">
+        Mode: {isChangeExistingMode ? 'change existing' : 'default'}
+      </span>
       <HelpTrigger overlay={Help()} className={'m-2'} />
       <span className="text-danger">&#8592; Please read this!</span>
     </>

@@ -1,4 +1,5 @@
 import React from 'react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { saveAs } from 'file-saver'
 import ResizeObserver from 'resize-observer-polyfill'
@@ -13,8 +14,11 @@ import {
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { annotations } from 'test-support/test-annotation'
 import { ApiError } from 'http/ApiClient'
-import Annotator from './Annotator'
-import { photo, imageSize } from './annotation.testSupport'
+import Annotator from 'fragmentarium/ui/image-annotation/Annotator'
+import {
+  photo,
+  loadPreview,
+} from 'fragmentarium/ui/image-annotation/annotation.testSupport'
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }))
 jest.mock('fragmentarium/application/FragmentService')
@@ -43,7 +47,7 @@ let media: ReturnType<typeof galleryServices>
 function view() {
   return (
     <MediaGalleryContext.Provider value={media}>
-      {editor}
+      <AnnotationSession>{editor}</AnnotationSession>
     </MediaGalleryContext.Provider>
   )
 }
@@ -67,15 +71,6 @@ beforeEach(() => {
   })
 })
 afterEach(() => jest.restoreAllMocks())
-
-async function loadPreview() {
-  const image = await screen.findByRole('img', { name: 'K.1' })
-  expect(image).toHaveAttribute('width', '600')
-  expect(image).toHaveAttribute('loading', 'eager')
-  imageSize(image)
-  fireEvent.load(image)
-  return image
-}
 
 it('does not request a legacy photo when media is unavailable', () => {
   render(editor)

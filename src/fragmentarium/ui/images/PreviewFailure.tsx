@@ -5,7 +5,8 @@ import { ApiError } from 'http/ApiClient'
 
 export function requiresMediaRefresh(error?: Error | null): error is ApiError {
   return (
-    error instanceof ApiError && [401, 403, 409].includes(error.status ?? 0)
+    error instanceof ApiError &&
+    [401, 403, 404, 409].includes(error.status ?? 0)
   )
 }
 

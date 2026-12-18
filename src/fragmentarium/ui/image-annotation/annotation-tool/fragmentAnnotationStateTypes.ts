@@ -1,6 +1,9 @@
 import { Dispatch, SetStateAction } from 'react'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
-import Annotation, { RawAnnotation } from 'fragmentarium/domain/annotation'
+import Annotation, {
+  Geometry,
+  RawAnnotation,
+} from 'fragmentarium/domain/annotation'
 import FragmentService from 'fragmentarium/application/FragmentService'
 
 export type AnnotationFragmentService = Pick<
@@ -23,6 +26,10 @@ export type AnnotationPersistence = {
 }
 
 export type FragmentAnnotationState = AnnotationPersistence & {
+  authorized: boolean
+  limitMessage?: string
+  selectBox: (id?: string) => void
+  applyBox: (geometry: Geometry) => void
   dirty: boolean
   annotation: RawAnnotation
   annotations: readonly Annotation[]

@@ -42,8 +42,6 @@ export default function RasterImageViewer({
   const surface = useRef<HTMLDivElement>(null)
   const drawing = annotation && !annotation.pan
   useLayoutEffect(() => {
-    // The overlay is a portal. Intercept single-touch starts on its DOM
-    // ancestor before the zoom library's native touch pan listener runs.
     const element = surface.current
     if (!drawing || !element) return
     const preventPan = (event: TouchEvent): void => {
@@ -62,7 +60,6 @@ export default function RasterImageViewer({
       minScale={0.5}
       maxScale={nativeWidth ? 512 : 8}
       onTransformed={(_, { scale }) => {
-        // Invert label and card scaling without rerendering every reading on zoom.
         if (annotation)
           surface.current?.style.setProperty(
             '--annotation-scale',

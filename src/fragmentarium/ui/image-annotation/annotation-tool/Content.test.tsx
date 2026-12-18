@@ -1,4 +1,5 @@
 import React from 'react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Content from 'fragmentarium/ui/image-annotation/annotation-tool/Content'
@@ -26,6 +27,7 @@ function renderContent(
       displayCards={displayCards}
       disabled={disabled}
     />,
+    { wrapper: AnnotationSession },
   )
   return { onDelete, setHovering, unmount }
 }
@@ -42,10 +44,16 @@ it('deletes the annotation from its card', async () => {
   expect(onDelete).toHaveBeenCalledWith(annotation)
 })
 
-it('deletes the annotation with the Delete key', () => {
+it('deletes with the Delete key only on the focused card action', () => {
   const { onDelete } = renderContent(false)
 
   pressDelete()
+  expect(onDelete).not.toHaveBeenCalled()
+  const button = screen.getByRole('button', { name: 'Delete' })
+  button.focus()
+  fireEvent.keyDown(button, { key: 'Delete', repeat: true })
+  expect(onDelete).not.toHaveBeenCalled()
+  fireEvent.keyDown(button, { key: 'Delete' })
 
   expect(onDelete).toHaveBeenCalledWith(annotation)
 })
@@ -94,7 +102,9 @@ it('shows an outdated annotation without a sign name', () => {
 })
 
 it('hides the card when cards are not displayed', () => {
-  renderContent(false, annotation, false)
+  const { onDelete } = renderContent(false, annotation, false)
+  pressDelete()
+  expect(onDelete).not.toHaveBeenCalled()
 
   expect(
     screen.queryByRole('button', { name: 'Delete' }),

@@ -1,3 +1,4 @@
+import { rejectOnAbort } from 'common/utils/abortError'
 import Reference from 'bibliography/domain/Reference'
 import { AnnotationSet } from 'fragmentarium/domain/annotation'
 import { Fragment, Script } from 'fragmentarium/domain/fragment'
@@ -57,7 +58,10 @@ export class FragmentServiceBase {
   }
 
   reloadFragment(number: string, signal?: AbortSignal): Promise<Fragment> {
-    return this.refresh(this.fragmentRepository.findFresh(number, signal))
+    return rejectOnAbort(
+      this.fragmentRepository.findFresh(number, signal),
+      signal,
+    ).then((fragment) => rejectOnAbort(this.injectReferences(fragment), signal))
   }
 
   updateScript(number: string, script: Script): Promise<Fragment> {

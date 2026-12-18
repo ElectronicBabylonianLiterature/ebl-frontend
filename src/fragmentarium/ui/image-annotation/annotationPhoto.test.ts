@@ -1,5 +1,8 @@
-import { photo, largePhoto } from './annotation.testSupport'
-import { annotationPhoto } from './annotationPhoto'
+import {
+  photo,
+  largePhoto,
+} from 'fragmentarium/ui/image-annotation/annotation.testSupport'
+import { annotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
 
 const { original, display, tiles } = largePhoto.representations
 it.each([

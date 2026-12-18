@@ -20,7 +20,8 @@ export default function Help(): JSX.Element {
             the photograph. Use <b>1:1</b> for native detail when available.
           </li>
           <li>
-            Hold <kbd>Y</kbd> and select a box to change its reading.
+            Tap a box or choose it from the list to change its reading. Use the
+            coordinate fields to draw, move or resize a box.
             <b> Show Card</b> displays the reading when you hover over a box.
           </li>
           <li>
@@ -33,9 +34,9 @@ export default function Help(): JSX.Element {
             select <b>Save</b> to commit all changes to this photograph.
           </li>
           <li>
-            Press <kbd>Delete</kbd> over a box or use the card’s delete button.
-            Deleting a box immediately saves the remaining annotations,
-            including your other edits.
+            Use Delete selected box or the card’s Delete button. Deletion saves
+            immediately unless you have unsaved edits. In that case, select Save
+            to commit your changes.
           </li>
         </ul>
         <p>

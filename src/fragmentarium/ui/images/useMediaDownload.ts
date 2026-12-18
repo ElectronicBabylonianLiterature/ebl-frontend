@@ -14,7 +14,9 @@ export default function useMediaDownload(
   downloading: boolean
   error: Error | null
 } {
-  const revision = media.representations.tiles?.revision
+  const revision =
+    media.representations.original.revision ??
+    media.representations.tiles?.revision
   const controller = useRef<AbortController | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState<Error | null>(null)

@@ -12,8 +12,6 @@ export interface AnnotationPhoto {
   tiles?: MediaTileSet
 }
 
-// Displays and tiles are upright. Original metadata can still describe
-// encoded axes, so allow EXIF rotation and a pixel of preview rounding.
 export function annotationPhoto(
   fragmentNumber: string,
   media: MediaResource,

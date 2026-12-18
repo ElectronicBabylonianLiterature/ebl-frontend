@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import Annotation, { RawAnnotation } from 'fragmentarium/domain/annotation'
-import { FragmentAnnotationState } from './fragmentAnnotationStateTypes'
-import Highlight from './Highlight'
-import Content from './Content'
+import { FragmentAnnotationState } from 'fragmentarium/ui/image-annotation/annotation-tool/fragmentAnnotationStateTypes'
+import Highlight from 'fragmentarium/ui/image-annotation/annotation-tool/Highlight'
+import Content from 'fragmentarium/ui/image-annotation/annotation-tool/Content'
 
 type Point = { x: number; y: number }
 
@@ -58,13 +58,24 @@ export default function AnnotationSurface({
   state: FragmentAnnotationState
   disabled: boolean
 }): JSX.Element {
-  const drawing = useRef<{ start: Point; id: number }>()
+  const drawing = useRef<{
+    start: Point
+    id: number
+    left: number
+    top: number
+  }>()
   const [box, setBox] = useState<RawAnnotation>()
   const [hover, setHover] = useState<Annotation>()
   const cancel = (): void => {
     drawing.current = undefined
     setBox(undefined)
   }
+  useLayoutEffect(() => {
+    if (disabled) {
+      cancel()
+      setHover(undefined)
+    }
+  }, [disabled])
   const visible = hover && state.annotations.includes(hover) ? hover : undefined
   const geometry = (box ?? state.annotation).geometry
   const move = (event: React.PointerEvent<HTMLDivElement>): void => {
@@ -117,9 +128,14 @@ export default function AnnotationSurface({
           )
             return cancel()
           const point = relativePoint(event)
-          setHover(smallestAt(point, state.annotations))
+          setHover(undefined)
           event.currentTarget.setPointerCapture?.(event.pointerId)
-          drawing.current = { start: point, id: event.pointerId }
+          drawing.current = {
+            start: point,
+            id: event.pointerId,
+            left: event.clientX,
+            top: event.clientY,
+          }
         }}
         onPointerMove={move}
         onPointerCancel={cancel}
@@ -134,11 +150,25 @@ export default function AnnotationSurface({
             event.pointerId !== drag.id
           )
             return
-          const selection = rectangle(drag.start, relativePoint(event))
+          const end = relativePoint(event)
+          const hit = smallestAt(end, state.annotations)
+          setHover(hit)
+          const distance = Math.hypot(
+            event.clientX - drag.left,
+            event.clientY - drag.top,
+          )
+          if (
+            distance === 0 ||
+            (hit && event.pointerType === 'touch' && distance <= 5)
+          ) {
+            state.selectBox(hit?.data.id)
+            return
+          }
+          const selection = rectangle(drag.start, end)
           if (selection.geometry?.width && selection.geometry.height) {
             state.onChange(selection)
             if (state.isAutomaticSelected) state.onClick(selection)
-          } else state.onClick()
+          }
         }}
       />
       {visible && (

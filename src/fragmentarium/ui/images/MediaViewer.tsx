@@ -59,12 +59,16 @@ export default function MediaViewer({
     : canPreviewOriginalInline(original)
       ? 'original'
       : null
+  const revision =
+    representation === 'original'
+      ? (original.revision ?? media.representations.tiles?.revision)
+      : media.representations.tiles?.revision
   return (
     <article aria-label={media.caption ?? `${media.type} ${fragment.number}`}>
       {representation ? (
         <MediaPreview
-          key={media.representations.tiles?.revision}
-          revision={media.representations.tiles?.revision}
+          key={revision}
+          revision={revision}
           onRefresh={onRefresh}
           fragmentNumber={fragment.number}
           representations={media.representations}

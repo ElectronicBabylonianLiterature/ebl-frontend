@@ -1,6 +1,7 @@
 import React, { ReactElement, useEffect } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import Annotation from 'fragmentarium/domain/annotation'
+import useAnnotationAccess from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationAccess'
 
 export type ContentProps = {
   annotation: Annotation
@@ -18,33 +19,16 @@ export default function Content({
   disabled,
 }: ContentProps): ReactElement {
   const { geometry, data, outdated } = annotation
+  const authorized = useAnnotationAccess()
+  const canDelete = authorized && !disabled && displayCards
 
   const cardStyle = outdated ? 'warning' : 'light'
   const sign = data.signName ? data.signName : ''
 
   useEffect(() => {
     setHovering(annotation)
-    function deleteOnKey(event: KeyboardEvent): void {
-      if (
-        event.key === 'Delete' &&
-        !event.repeat &&
-        !disabled &&
-        !(
-          event.target instanceof HTMLElement &&
-          event.target.closest('input,textarea,select,[contenteditable]')
-        )
-      ) {
-        event.preventDefault()
-        void onDelete(annotation)
-      }
-    }
-
-    document.addEventListener('keydown', deleteOnKey, false)
-    return () => {
-      document.removeEventListener('keydown', deleteOnKey, false)
-      setHovering(null)
-    }
-  }, [annotation, setHovering, onDelete, disabled])
+    return () => setHovering(null)
+  }, [annotation, setHovering])
 
   return (
     <div
@@ -68,7 +52,18 @@ export default function Content({
             <Button
               size={'sm'}
               variant="danger"
-              disabled={disabled}
+              disabled={!canDelete}
+              onKeyDown={(event) => {
+                if (
+                  canDelete &&
+                  event.key === 'Delete' &&
+                  !event.repeat &&
+                  event.currentTarget === document.activeElement
+                ) {
+                  event.preventDefault()
+                  void onDelete(annotation)
+                }
+              }}
               onClick={() => onDelete(annotation)}
             >
               Delete

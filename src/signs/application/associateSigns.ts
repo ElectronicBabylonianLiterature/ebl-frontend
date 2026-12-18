@@ -12,8 +12,6 @@ function queryFor(token: AnnotationToken) {
   return { value: token.name.toLowerCase(), subIndex: token.subIndex }
 }
 
-// Cache completed lookups only within one editor. Required readings take
-// precedence when the same query also appears on an optional token.
 export async function associateSigns(
   rows: Rows,
   search: (query: SignQuery, signal?: AbortSignal) => Promise<Sign[]>,

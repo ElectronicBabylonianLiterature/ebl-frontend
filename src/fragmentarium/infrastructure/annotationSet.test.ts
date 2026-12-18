@@ -1,4 +1,7 @@
-import { readAnnotationSet, AnnotationSetDto } from './annotationSet'
+import {
+  readAnnotationSet,
+  AnnotationSetDto,
+} from 'fragmentarium/infrastructure/annotationSet'
 import { annotationsDto } from 'test-support/test-annotation'
 
 const binding = { fragmentNumber: 'K.1', mediaId: 'photo', revision: 'one' }

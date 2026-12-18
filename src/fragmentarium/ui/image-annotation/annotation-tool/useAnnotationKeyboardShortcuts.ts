@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
+import useAnnotationAccess from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationAccess'
 const buttonY = 89
 const buttonEscape = 27
 const buttonShift = 16
@@ -16,9 +17,23 @@ export default function useAnnotationKeyboardShortcuts({
     setIsChangeExistingModeButtonPressed,
   ] = useState(false)
   const [isDisableAnnotating, setIsDisableAnnotating] = useState(false)
+  const authorized = useAnnotationAccess()
 
   const onPressingDown = useCallback(
     (event: KeyboardEvent): void => {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest(
+            'input,textarea,select,[contenteditable],[role="dialog"]',
+          ))
+      )
+        return
       switch (event.keyCode) {
         case buttonEscape:
           reset()
@@ -47,14 +62,24 @@ export default function useAnnotationKeyboardShortcuts({
     [setIsChangeExistingModeButtonPressed],
   )
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const release = (): void => {
+      setIsChangeExistingModeButtonPressed(false)
+      setIsDisableAnnotating(false)
+    }
+    if (!authorized) {
+      release()
+      return
+    }
+    window.addEventListener('blur', release)
     document.addEventListener('keydown', onPressingDown, false)
     document.addEventListener('keyup', onReleaseButton, false)
     return (): void => {
+      window.removeEventListener('blur', release)
       document.removeEventListener('keydown', onPressingDown, false)
       document.removeEventListener('keyup', onReleaseButton, false)
     }
-  }, [onPressingDown, onReleaseButton])
+  }, [authorized, onPressingDown, onReleaseButton])
 
   return { isChangeExistingModeButtonPressed, isDisableAnnotating }
 }

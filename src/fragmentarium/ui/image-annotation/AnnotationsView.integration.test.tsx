@@ -15,7 +15,10 @@ import { breadcrumbs, getServices } from 'test-support/appDriverHelpers'
 import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
 import ApiMediaBinaryLoader from 'fragmentarium/infrastructure/ApiMediaBinaryLoader'
 import ApiMediaRepository from 'fragmentarium/infrastructure/ApiMediaRepository'
-import { photo, imageSize } from './annotation.testSupport'
+import {
+  photo,
+  imageSize,
+} from 'fragmentarium/ui/image-annotation/annotation.testSupport'
 global.ResizeObserver = ResizeObserver
 
 mockObjectUrl('mock url')

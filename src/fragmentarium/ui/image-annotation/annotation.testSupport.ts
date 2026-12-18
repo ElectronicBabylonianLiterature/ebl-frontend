@@ -1,4 +1,5 @@
 import type { MediaResource } from 'fragmentarium/domain/media'
+import { fireEvent, screen } from '@testing-library/react'
 import { mediaFixture } from 'fragmentarium/ui/images/gallery.testSupport'
 
 export const photo = mediaFixture({
@@ -40,4 +41,19 @@ export function imageSize(image: HTMLElement, width = 600, height = 400): void {
     naturalWidth: { value: width, configurable: true },
     naturalHeight: { value: height, configurable: true },
   })
+}
+
+export async function loadPreview(): Promise<HTMLElement> {
+  const image = await screen.findByRole('img', { name: 'K.1' })
+  expect(image).toHaveAttribute('width', '600')
+  expect(image).toHaveAttribute('loading', 'eager')
+  imageSize(image)
+  fireEvent.load(image)
+  return image
+}
+
+export async function loadEditablePreview(): Promise<HTMLElement> {
+  const image = await loadPreview()
+  await screen.findByText('Save')
+  return image
 }

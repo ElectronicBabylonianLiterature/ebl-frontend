@@ -6,10 +6,10 @@ import {
 } from 'fragmentarium/application/MediaGalleryContext'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import SignService from 'signs/application/SignService'
-import { annotationPhoto } from './annotationPhoto'
-import { useAnnotationStage } from './useAnnotationStage'
-import AnnotationNavigation from './AnnotationNavigation'
-import AnnotationWorkspace from './AnnotationWorkspace'
+import { annotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
+import { useAnnotationStage } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
+import AnnotationNavigation from 'fragmentarium/ui/image-annotation/AnnotationNavigation'
+import AnnotationWorkspace from 'fragmentarium/ui/image-annotation/AnnotationWorkspace'
 
 interface Props {
   number: string

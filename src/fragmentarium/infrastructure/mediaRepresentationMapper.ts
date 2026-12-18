@@ -136,7 +136,6 @@ function normalizeTiles(
     value.tileSize !== 512
   )
     return
-  // Rotated captures can have their two axes exchanged.
   if (
     !(
       (width === original.width && height === original.height) ||

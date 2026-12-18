@@ -11,16 +11,20 @@ import Annotation, {
 } from 'fragmentarium/domain/annotation'
 import SerialQueue from 'common/utils/SerialQueue'
 import { ApiError } from 'http/ApiClient'
-import { invalidatesPhoto } from '../useAnnotationStage'
+import { invalidatesPhoto } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
+import { maximumAnnotations } from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationBoxes'
+import useAnnotationAccess from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationAccess'
 import {
   AnnotationFragmentService,
   AnnotationPersistence,
-} from './fragmentAnnotationStateTypes'
+} from 'fragmentarium/ui/image-annotation/annotation-tool/fragmentAnnotationStateTypes'
 
 export default function useAnnotationPersistence({
   fragmentService,
   initial,
   annotations,
+  appendAnnotations,
+  dirty,
   setAnnotations,
   setSavedAnnotations,
   reset,
@@ -29,6 +33,8 @@ export default function useAnnotationPersistence({
   fragmentService: AnnotationFragmentService
   initial: AnnotationSet
   annotations: readonly Annotation[]
+  appendAnnotations: (additions: readonly Annotation[]) => void
+  dirty: boolean
   setAnnotations: Dispatch<SetStateAction<readonly Annotation[]>>
   setSavedAnnotations: (annotations: readonly Annotation[]) => void
   reset: () => void
@@ -45,6 +51,16 @@ export default function useAnnotationPersistence({
   const version = useRef(initial.annotationRevision)
   const active = useRef(true)
   const generation = useRef<AbortController>()
+  const authorized = useAnnotationAccess()
+  const accessVersion = useRef(0)
+
+  useLayoutEffect(() => {
+    if (!authorized) {
+      accessVersion.current++
+      generation.current?.abort()
+      setGenerating(false)
+    }
+  }, [authorized])
 
   useLayoutEffect(() => {
     active.current = true
@@ -70,12 +86,22 @@ export default function useAnnotationPersistence({
   const saveAnnotations = (
     updated: readonly Annotation[],
   ): Promise<boolean> => {
+    if (!authorized || !active.current) return Promise.resolve(false)
+    if (updated.length > maximumAnnotations) {
+      setError(
+        new Error(
+          `Reduce the selection to ${maximumAnnotations} boxes before saving.`,
+        ),
+      )
+      return Promise.resolve(false)
+    }
+    const access = accessVersion.current
     cancelGeneration()
     setError(null)
     setPending((count) => count + 1)
     return queue.current
       .enqueue(async () => {
-        if (!active.current) return false
+        if (!active.current || access !== accessVersion.current) return false
         try {
           const saved = await fragmentService.updateAnnotations({
             ...binding,
@@ -86,8 +112,6 @@ export default function useAnnotationPersistence({
           if (!active.current) return false
           version.current = saved.annotationRevision
           setSavedAnnotations(updated)
-          // Keep edits made while a save was in flight. A failed deletion
-          // never removes the user's local annotations.
           if (updated !== annotations)
             setAnnotations((current) =>
               current === annotations ? updated : current,
@@ -102,7 +126,13 @@ export default function useAnnotationPersistence({
       .finally(() => setPending((count) => count - 1))
   }
   const generateAnnotations = async (): Promise<void> => {
-    if (!active.current || pending) return
+    if (
+      !authorized ||
+      !active.current ||
+      pending ||
+      annotations.length >= maximumAnnotations
+    )
+      return
     generation.current?.abort()
     const controller = new AbortController()
     generation.current = controller
@@ -119,7 +149,7 @@ export default function useAnnotationPersistence({
         generated.textRevision !== initial.textRevision
       )
         throw new ApiError('Annotations changed during generation.', {}, 409)
-      setAnnotations((current) => [...current, ...generated.annotations])
+      appendAnnotations(generated.annotations)
     } catch (reason) {
       if (!controller.signal.aborted) fail(reason as Error)
     } finally {
@@ -136,16 +166,28 @@ export default function useAnnotationPersistence({
     cancelGeneration,
     generateAnnotations,
     onDelete: async (annotation: Annotation): Promise<void> => {
-      await saveAnnotations(
-        annotations.filter((other) => annotation.data.id !== other.data.id),
+      if (!authorized || !active.current) return
+      const remaining = annotations.filter(
+        (other) => annotation.data.id !== other.data.id,
       )
+      if (remaining.length === annotations.length) return
+      if (dirty || annotations.length > maximumAnnotations) {
+        cancelGeneration()
+        setAnnotations(remaining)
+        setError(null)
+      } else {
+        await saveAnnotations(remaining)
+      }
     },
     saveCurrentAnnotations: () => {
       setIsSaving(true)
       saveAnnotations(annotations).finally(() => setIsSaving(false))
     },
     deleteAllAnnotations: () => {
-      if (window.confirm('Delete all annotations on this photograph?')) {
+      if (
+        authorized &&
+        window.confirm('Delete all annotations on this photograph?')
+      ) {
         setIsDeleting(true)
         saveAnnotations([])
           .then((saved) => saved && reset())

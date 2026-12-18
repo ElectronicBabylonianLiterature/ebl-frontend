@@ -10,11 +10,11 @@ import type {
   RawAnnotation,
 } from 'fragmentarium/domain/annotation'
 import { ApiError } from 'http/ApiClient'
-import type { AnnotationPhoto } from './annotationPhoto'
-import { useAnnotationStage } from './useAnnotationStage'
-import AnnotationPreview from './AnnotationPreview'
-import FragmentAnnotation from './annotation-tool/FragmentAnnotation'
-import { createAnnotationTokens } from './annotation-tool/mapTokensToAnnotationTokens'
+import type { AnnotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
+import { useAnnotationStage } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
+import AnnotationPreview from 'fragmentarium/ui/image-annotation/AnnotationPreview'
+import FragmentAnnotation from 'fragmentarium/ui/image-annotation/annotation-tool/FragmentAnnotation'
+import { createAnnotationTokens } from 'fragmentarium/ui/image-annotation/annotation-tool/mapTokensToAnnotationTokens'
 
 interface Props {
   photo: AnnotationPhoto
@@ -128,7 +128,6 @@ function Session({
         ),
       )
   }, [mismatch, invalidate])
-  // Scope successful lookups to this photo and authorization session.
   const signs = useAnnotationStage(
     'signs',
     useCallback(

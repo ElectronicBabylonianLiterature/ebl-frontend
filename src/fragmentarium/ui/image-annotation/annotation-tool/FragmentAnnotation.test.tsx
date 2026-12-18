@@ -1,4 +1,5 @@
 import React from 'react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import SignService from 'signs/application/SignService'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -78,6 +79,7 @@ const setup = async (): Promise<void> => {
         fragmentService={fragmentService}
       />
     </MemoryRouter>,
+    { wrapper: AnnotationSession },
   )
   jest
     .spyOn(screen.getByTestId('annotation__target'), 'getBoundingClientRect')
@@ -110,7 +112,7 @@ it('hover makes editor button dark', async () => {
 
 it('Change existing annotation', async () => {
   await setup()
-  expect(screen.getAllByText(/erin₂/).length).toBe(2)
+  expect(screen.getAllByText(/erin₂/).length).toBe(3)
   expect(screen.getByTestId('annotation__box')).toBeVisible()
   fireEvent.keyDown(screen.getByTestId('annotation__box'), {
     key: 'y',
@@ -124,7 +126,7 @@ it('Change existing annotation', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'kur' }))
   await userEvent.hover(screen.getByTestId('annotation__target'))
   await screen.findByText('Delete')
-  await waitFor(() => expect(screen.getAllByText(/kur/).length).toBe(3))
+  await waitFor(() => expect(screen.getAllByText(/kur/).length).toBe(4))
   const expectedData = tokens.flat().filter((token) => token.value === 'kur')[0]
   const expectedAnnotation = new Annotation(initialAnnotation.geometry, {
     id: initialAnnotation.data.id,

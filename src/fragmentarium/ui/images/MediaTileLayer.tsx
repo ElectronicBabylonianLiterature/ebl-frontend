@@ -39,7 +39,6 @@ export function visibleTiles(
   let divisor = 1
   while (divisor < maxDivisor && image.width * density * divisor * 2 <= width)
     divisor *= 2
-  // Bound simultaneous decoded pixels even on very large monitors.
   const columns =
     Math.ceil((viewport.width * width) / (image.width * tileSize * divisor)) + 1
   const rows =
@@ -149,7 +148,6 @@ export default function MediaTileLayer(props: Props): JSX.Element {
         const image = layer.current?.getBoundingClientRect()
         const viewport = context.wrapperComponent?.getBoundingClientRect()
         if (image && viewport) {
-          // Native integer tile positions avoid seams from fractional layout rounding.
           const { scale } = context.transformState
           setRatio({
             x: image.width / scale / tiles.width,

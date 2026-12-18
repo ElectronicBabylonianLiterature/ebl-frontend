@@ -1,4 +1,4 @@
-import { associateSigns } from './associateSigns'
+import { associateSigns } from 'signs/application/associateSigns'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 import { AnnotationTokenType } from 'fragmentarium/domain/annotation'
 import { signFactory } from 'test-support/sign-fixtures'

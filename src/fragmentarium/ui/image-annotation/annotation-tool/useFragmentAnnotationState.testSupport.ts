@@ -1,4 +1,5 @@
 import { renderHook, RenderHookResult } from '@testing-library/react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import Annotation from 'fragmentarium/domain/annotation'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 import useFragmentAnnotationState from 'fragmentarium/ui/image-annotation/annotation-tool/useFragmentAnnotationState'
@@ -42,13 +43,15 @@ export const fragmentService: jest.Mocked<AnnotationFragmentService> = {
 export function setUp(
   initialAnnotations: readonly Annotation[] = existingAnnotations,
 ): RenderHookResult<FragmentAnnotationState, unknown> {
-  return renderHook(() =>
-    useFragmentAnnotationState({
-      tokens,
-      initial: { ...initial, annotations: initialAnnotations },
-      invalidate,
-      fragmentService,
-    }),
+  return renderHook(
+    () =>
+      useFragmentAnnotationState({
+        tokens,
+        initial: { ...initial, annotations: initialAnnotations },
+        invalidate,
+        fragmentService,
+      }),
+    { wrapper: AnnotationSession },
   )
 }
 
