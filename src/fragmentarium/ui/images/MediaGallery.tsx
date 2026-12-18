@@ -1,4 +1,3 @@
-import usePhotoFallback from 'fragmentarium/ui/images/mediaPhotoFallback'
 import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
 import type { Fragment } from 'fragmentarium/domain/fragment'
@@ -29,15 +28,10 @@ export default function MediaGallery({
   const orderedMedia = sortMedia(media)
   const initial = selectInitialMedia(orderedMedia)
   const [selectedId, setSelectedId] = useState(initial?.id ?? '')
-  const { binaryLoader, offerLegacy, onErrorCapture } = usePhotoFallback(
-    services.binaryLoader,
-    media,
-    selectedId,
-  )
-  const showingLegacy = selectedId === '' && Boolean(legacyPhoto)
-  const selected = showingLegacy
-    ? null
-    : (selectMediaById(orderedMedia, selectedId) ?? initial)
+  const selected =
+    selectedId === 'legacy'
+      ? undefined
+      : (selectMediaById(orderedMedia, selectedId) ?? initial)
   const [page, setPage] = useState(() =>
     Math.floor(
       Math.max(
@@ -49,20 +43,17 @@ export default function MediaGallery({
   const lastPage = Math.max(0, Math.ceil(orderedMedia.length / pageSize) - 1)
   const activePage = Math.min(page, lastPage)
   return (
-    <section
-      onErrorCapture={onErrorCapture}
-      aria-label={`Images of ${fragment.number}`}
-    >
+    <section aria-label={`Images of ${fragment.number}`}>
       <div
         className="MediaGallery__thumbnails"
         role="group"
         aria-label="Choose an image"
       >
-        {legacyPhoto && offerLegacy && (
+        {legacyPhoto && (
           <Button
-            variant={showingLegacy ? 'primary' : 'outline-secondary'}
-            aria-pressed={showingLegacy}
-            onClick={() => setSelectedId('')}
+            variant={selectedId === 'legacy' ? 'primary' : 'outline-secondary'}
+            aria-pressed={selectedId === 'legacy'}
+            onClick={() => setSelectedId('legacy')}
           >
             Legacy photo
           </Button>
@@ -109,13 +100,13 @@ export default function MediaGallery({
           </Button>
         </nav>
       )}
-      {showingLegacy && legacyPhoto}
+      {selectedId === 'legacy' && legacyPhoto}
       {selected && (
         <MediaViewer
           key={selected.id}
           fragment={fragment}
           media={selected}
-          binaryLoader={binaryLoader}
+          binaryLoader={services.binaryLoader}
         />
       )}
     </section>

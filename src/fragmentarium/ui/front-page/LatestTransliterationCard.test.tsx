@@ -77,12 +77,9 @@ test('reports an unsupported summary without hydrating details', () => {
   )
 })
 
-test('shows a legacy-only thumbnail', async () => {
+test('ignores a legacy-only thumbnail', async () => {
   const fragment = fragmentFactory.build({ hasPhoto: true })
   fragmentService.find.mockReturnValue(Promise.resolve(fragment))
-  fragmentService.findThumbnail.mockResolvedValue({
-    blob: new Blob([''], { type: 'image/jpeg' }),
-  })
 
   renderCard({
     museumNumber: fragment.number,
@@ -92,9 +89,9 @@ test('shows a legacy-only thumbnail', async () => {
 
   expect(await screen.findByText(fragment.number)).toBeInTheDocument()
   expect(
-    await screen.findByAltText(`Preview of ${fragment.number}`),
-  ).toBeVisible()
-  expect(fragmentService.findThumbnail).toHaveBeenCalledWith(fragment, 'small')
+    screen.queryByAltText(`Preview of ${fragment.number}`),
+  ).not.toBeInTheDocument()
+  expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
 })
 
 test('omits the record date and description when absent', async () => {
@@ -150,7 +147,7 @@ test('renders a render-ready query item without hydrating details', async () => 
   expect(fragmentService.find).not.toHaveBeenCalled()
 })
 
-test('uses a legacy thumbnail path without fetching a thumbnail blob', async () => {
+test('ignores a legacy thumbnail path without fetching a thumbnail blob', async () => {
   const latestQueryItem = makeReadyItem({
     thumbnailPath: '/fragments/K.1/thumbnail/small',
     fragment: fragmentFactory.build(
@@ -173,8 +170,8 @@ test('uses a legacy thumbnail path without fetching a thumbnail blob', async () 
 
   await screen.findByText(latestQueryItem.museumNumber)
   expect(
-    screen.getByAltText(`Preview of ${latestQueryItem.museumNumber}`),
-  ).toHaveAttribute('src', 'http://example.com/fragments/K.1/thumbnail/small')
+    screen.queryByAltText(`Preview of ${latestQueryItem.museumNumber}`),
+  ).not.toBeInTheDocument()
   expect(fragmentService.find).not.toHaveBeenCalled()
   expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
 })

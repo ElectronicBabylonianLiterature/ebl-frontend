@@ -150,11 +150,7 @@ function FragmentLinesContent({
           <ErrorBoundary>
             <div ref={thumbnailContainerRef}>
               {hasFragmentCardThumbnail(fragment) && isNearViewport && (
-                <FragmentCardThumbnail
-                  fragment={fragment}
-                  fragmentService={fragmentService}
-                  queryItem={queryItem}
-                />
+                <FragmentCardThumbnail fragment={fragment} />
               )}
             </div>
           </ErrorBoundary>

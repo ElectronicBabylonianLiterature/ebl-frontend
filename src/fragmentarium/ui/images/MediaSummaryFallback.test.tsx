@@ -31,10 +31,7 @@ function renderSummary(
   })
   render(
     <MediaGalleryContext.Provider value={services}>
-      <MediaSummaryThumbnail
-        fragment={fragment}
-        fallback={<span>Legacy</span>}
-      />
+      <MediaSummaryThumbnail fragment={fragment} />
     </MediaGalleryContext.Provider>,
   )
   return { fragment, services }
@@ -61,6 +58,6 @@ test.each([
   { number: 'K.2', id: mediaId },
 ])('ignores an unbound or mismatched fallback %#', ({ number, id }) => {
   const { services } = renderSummary(number, id)
-  expect(screen.getByText('Legacy')).toBeVisible()
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
   expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
 })

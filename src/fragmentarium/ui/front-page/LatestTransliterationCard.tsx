@@ -23,12 +23,8 @@ const LATEST_CARD_LINES_TO_SHOW = 3
 
 function CompactFragmentCardContent({
   fragment,
-  fragmentService,
-  queryItem,
 }: {
   fragment: Fragment
-  fragmentService: FragmentService
-  queryItem: QueryItem
 }): JSX.Element {
   const { containerRef: thumbnailContainerRef, isNearViewport } =
     useNearViewport()
@@ -47,12 +43,7 @@ function CompactFragmentCardContent({
         {hasFragmentCardThumbnail(fragment) && isNearViewport && (
           <ErrorBoundary>
             <div className="latest-addition-card__thumbnail">
-              <FragmentCardThumbnail
-                fragment={fragment}
-                fragmentService={fragmentService}
-                queryItem={queryItem}
-                linked={false}
-              />
+              <FragmentCardThumbnail fragment={fragment} linked={false} />
             </div>
           </ErrorBoundary>
         )}
@@ -107,12 +98,8 @@ const HydratedCompactFragmentCard = withData<
   unknown,
   Fragment
 >(
-  ({ data: fragment, fragmentService, queryItem }): JSX.Element => (
-    <CompactFragmentCardContent
-      fragment={fragment}
-      fragmentService={fragmentService}
-      queryItem={queryItem}
-    />
+  ({ data: fragment }): JSX.Element => (
+    <CompactFragmentCardContent fragment={fragment} />
   ),
   ({ fragmentService, queryItem }) => {
     const { lines, excludeLines } = fragmentPreviewLookup(
@@ -131,13 +118,7 @@ export function CompactFragmentCard({
   fragmentService: FragmentService
 }): JSX.Element {
   if (hasRenderReadyFragment(queryItem, { includeLatestRecord: true })) {
-    return (
-      <CompactFragmentCardContent
-        fragment={queryItem.fragment}
-        fragmentService={fragmentService}
-        queryItem={queryItem}
-      />
-    )
+    return <CompactFragmentCardContent fragment={queryItem.fragment} />
   }
 
   if (hasUnsupportedFragmentCardSummary(queryItem)) {

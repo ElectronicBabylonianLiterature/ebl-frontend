@@ -14,7 +14,6 @@ export const mediaArchitectureModules = [
   'fragmentarium/ui/images/MediaThumbnail',
   'fragmentarium/ui/images/MediaSummaryThumbnail',
   'fragmentarium/ui/images/MediaViewer',
-  'fragmentarium/ui/images/mediaPhotoFallback',
   'fragmentarium/domain/media',
   'fragmentarium/domain/mediaGallery',
   'fragmentarium/infrastructure/mediaDtos',

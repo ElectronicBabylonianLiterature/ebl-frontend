@@ -7,7 +7,6 @@ import MediaGallery from 'fragmentarium/ui/images/MediaGallery'
 interface Props {
   fragment: Fragment
   services: MediaGalleryServices
-  legacyPhoto?: React.ReactNode
 }
 
 export default function FragmentMediaGallery(props: Props): JSX.Element {

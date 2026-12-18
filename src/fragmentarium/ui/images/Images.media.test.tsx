@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import {
   galleryServices,
@@ -43,23 +42,20 @@ test.each([401, 403, 404, 409, 503])(
     render(galleryElement(undefined, services))
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeVisible()
     const button = screen.queryByRole('button', { name: 'Legacy photo' })
-    if (status === 503) expect(button).toBeVisible()
-    else expect(button).not.toBeInTheDocument()
+    expect(button).not.toBeInTheDocument()
     expect(fragmentService.findPhoto).not.toHaveBeenCalled()
   },
 )
 
-test('offers a legacy photo when display bytes cannot decode', async () => {
+test('never substitutes legacy photos for failed display bytes', async () => {
   render(galleryElement())
   fireEvent.error(await screen.findByAltText('Fragment K.1'))
-  await userEvent.click(
-    await screen.findByRole('button', { name: 'Legacy photo' }),
-  )
-  expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
+  expect(screen.queryByText('Legacy photo')).not.toBeInTheDocument()
+  expect(fragmentService.findPhoto).not.toHaveBeenCalled()
 })
 
 test.each([true, false])(
-  'shows a legacy-only photo without requesting the media list (gallery enabled=%s)',
+  'ignores a legacy-only flag without requesting the media list (gallery enabled=%s)',
   async (enabled) => {
     const services = galleryServices([])
     const fragment = fragmentFactory.build(
@@ -73,24 +69,16 @@ test.each([true, false])(
     )
     render(galleryElement(fragment, enabled ? services : null))
 
-    expect(screen.getByRole('tab', { name: 'Photo' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     expect(services.repository.findByFragment).not.toHaveBeenCalled()
-    expect(fragmentService.findPhoto).toHaveBeenCalledWith(
-      fragment,
-      expect.any(AbortSignal),
-    )
+    expect(fragmentService.findPhoto).not.toHaveBeenCalled()
   },
 )
 
-test('shows the legacy photo if the gallery has no migrated results', async () => {
+test('shows an empty state despite an old hasPhoto flag', async () => {
   render(galleryElement(undefined, galleryServices([])))
-
-  expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
-  expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
+  expect(await screen.findByText('No images available.')).toBeVisible()
+  expect(fragmentService.findPhoto).not.toHaveBeenCalled()
 })
 
 test.each([401, 403])(
@@ -165,16 +153,12 @@ test.each([
     }),
   ],
 ] as const)(
-  'keeps the legacy photo accessible beside %s without a photo display',
+  'does not offer legacy alongside %s without a photo display',
   async (name, item) => {
     render(galleryElement(undefined, galleryServices([item])))
     expect(await screen.findByRole('button', { name })).toBeVisible()
     expect(fragmentService.findPhoto).not.toHaveBeenCalled()
-    const legacyPhoto = screen.getByRole('button', { name: 'Legacy photo' })
-    await userEvent.click(legacyPhoto)
-    expect(legacyPhoto).toHaveAttribute('aria-pressed', 'true')
-    expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
-    expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Legacy photo')).not.toBeInTheDocument()
   },
 )
 
@@ -202,15 +186,14 @@ test('does not request new-only photos through the legacy endpoint with gallery 
   expect(fragmentService.findPhoto).not.toHaveBeenCalled()
 })
 
-test('keeps unsupported response diagnostics and shows the legacy photo', async () => {
+test('keeps unsupported response diagnostics without a legacy request', async () => {
   const services = galleryServices()
   services.repository.findByFragment.mockRejectedValue(
     new UnsupportedMediaResponseError('Unsupported media response'),
   )
   render(galleryElement(undefined, services))
   expect(await screen.findByText('Unsupported media response')).toBeVisible()
-  expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
-  expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
+  expect(fragmentService.findPhoto).not.toHaveBeenCalled()
 })
 
 test.each([undefined, { count: 0, types: [] }])(

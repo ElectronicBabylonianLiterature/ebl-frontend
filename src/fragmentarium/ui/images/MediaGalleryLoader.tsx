@@ -10,11 +10,10 @@ import ErrorAlert from 'common/errors/ErrorAlert'
 interface Props {
   fragment: Fragment
   services: MediaGalleryServices
-  legacyPhoto?: React.ReactNode
   children: (media: readonly MediaResource[]) => JSX.Element
 }
 
-export function canRecoverMedia(error: unknown): boolean {
+function canRecoverMedia(error: unknown): boolean {
   return (
     error instanceof UnsupportedMediaResponseError ||
     (error instanceof ApiError &&
@@ -29,19 +28,10 @@ const GalleryRequest = withData<
   object,
   readonly MediaResource[] | Error
 >(
-  ({ data, children, legacyPhoto, retry }) => {
+  ({ data, children, retry }) => {
     if (data instanceof Error)
-      return (
-        <>
-          <ErrorAlert error={data} onRetry={retry} />
-          {legacyPhoto}
-        </>
-      )
-    return data.length ? (
-      children(data)
-    ) : (
-      <>{legacyPhoto ?? <p>No images available.</p>}</>
-    )
+      return <ErrorAlert error={data} onRetry={retry} />
+    return data.length ? children(data) : <p>No images available.</p>
   },
   async ({ fragment, services }, signal) => {
     try {

@@ -17,17 +17,13 @@ function renderFailure(error: Error): RenderResult & {
     hasPhoto: true,
   })
   const element = (sessionServices = services): JSX.Element => (
-    <FragmentMediaGallery
-      fragment={fragment}
-      services={sessionServices}
-      legacyPhoto={<img alt="Legacy K.1" />}
-    />
+    <FragmentMediaGallery fragment={fragment} services={sessionServices} />
   )
   return { ...render(element()), services, element }
 }
 
 test.each([500, 503])(
-  'retains retry and legacy display during HTTP %s',
+  'retains retry without a substitute image during HTTP %s',
   async (status) => {
     const { services } = renderFailure(
       new ApiError('Media unavailable', {}, status),
@@ -36,7 +32,7 @@ test.each([500, 503])(
     expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible()
 
-    expect(screen.getByAltText('Legacy K.1')).toBeVisible()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(services.repository.findByFragment).toHaveBeenCalledTimes(1)
   },
 )
@@ -61,7 +57,7 @@ test('retries a server error and replaces the diagnostic after recovery', async 
 
   await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
-  expect(await screen.findByAltText('Legacy K.1')).toBeVisible()
+  expect(await screen.findByText('No images available.')).toBeVisible()
   expect(screen.queryByText('Media unavailable')).not.toBeInTheDocument()
   expect(
     screen.queryByRole('button', { name: 'Retry' }),
