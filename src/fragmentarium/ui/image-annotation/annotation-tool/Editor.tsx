@@ -38,7 +38,7 @@ export default function Editor({
       <Card>
         <Card.Body>
           <Row>
-            <Col xs={1}>
+            <Col xs="auto">
               <SubmitAnnotationButton
                 disabled={disabled}
                 isHoveringOverAnnotation={
@@ -52,7 +52,7 @@ export default function Editor({
                 handleSelection={handleSelection}
               />
             </Col>
-            <Col xs={1}>
+            <Col xs="auto">
               <SubmitAnnotationButton
                 disabled={disabled}
                 isHoveringOverAnnotation={
@@ -66,7 +66,7 @@ export default function Editor({
                 handleSelection={handleSelection}
               />
             </Col>
-            <Col xs={1}>
+            <Col xs="auto">
               <SubmitAnnotationButton
                 disabled={disabled}
                 isHoveringOverAnnotation={
@@ -81,7 +81,7 @@ export default function Editor({
               />
             </Col>
 
-            <Col xs={{ span: 4, offset: 4 }}>
+            <Col className="text-end">
               {signOfHoveringButton && <div>{signOfHoveringButton}</div>}
             </Col>
           </Row>

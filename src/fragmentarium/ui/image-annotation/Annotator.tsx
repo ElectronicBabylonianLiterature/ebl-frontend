@@ -79,9 +79,10 @@ function PhotoSelection({
     <>
       {(dirty || busy) && <AnnotationNavigation />}
       {photos.length > 1 || !item ? (
-        <label>
+        <label className="mw-100">
           Photograph{' '}
           <select
+            className="mw-100"
             value={item?.id ?? ''}
             disabled={busy}
             onChange={(event) => {
