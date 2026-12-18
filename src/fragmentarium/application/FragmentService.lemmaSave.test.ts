@@ -28,6 +28,22 @@ it('checks the current fragment even when an older copy is cached', async () => 
   )
 })
 
+it('does not evict an unrelated search while reading the annotation source', async () => {
+  const { apiClient } = createApiClientTestContext()
+  const service = new FragmentService(
+    new ApiFragmentRepository(apiClient),
+    imageRepository,
+    wordRepository,
+    bibliographyService,
+  )
+  fetchMock.mockResponseOnce(JSON.stringify({ items: [], matchCountTotal: 0 }))
+  const results = await service.queryLatest()
+  fetchMock.mockResponseOnce(JSON.stringify(fragmentDto))
+  await service.reloadFragment(fragment.number, new AbortController().signal)
+  await expect(service.queryLatest()).resolves.toEqual(results)
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+})
+
 it('keeps the existing lemma save when no acknowledgment is requested', async () => {
   const { apiClient } = createApiClientTestContext()
   const service = new FragmentService(

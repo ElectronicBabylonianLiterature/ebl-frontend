@@ -31,11 +31,13 @@ export default function MediaViewer({
   media,
   binaryLoader,
   onRefresh,
+  missingTile,
 }: {
   fragment: Fragment
   media: MediaResource
   binaryLoader: MediaBinaryLoader
-  onRefresh?: (mediaId: string) => void
+  missingTile?: boolean
+  onRefresh?: (mediaId: string, missingTile?: boolean) => void
 }): JSX.Element {
   const { download, loadOriginal, downloading, error } = useMediaDownload(
     fragment.number,
@@ -69,6 +71,7 @@ export default function MediaViewer({
         <MediaPreview
           key={revision}
           revision={revision}
+          missingTile={missingTile}
           onRefresh={onRefresh}
           fragmentNumber={fragment.number}
           representations={media.representations}

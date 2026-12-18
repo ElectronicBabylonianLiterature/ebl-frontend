@@ -198,3 +198,31 @@ test('discards all blobs on replacement and aligns the native layer to both prev
     ),
   )
 })
+
+test.each([true, false])(
+  'checks access once for a missing tile (still listed=%s)',
+  async (retained) => {
+    const item = photo('same')
+    const services = galleryServices(retained ? [item] : [])
+    services.binaryLoader.fetch.mockImplementation(
+      async ({ representation }: MediaBinaryRequest) => {
+        if (typeof representation === 'object')
+          throw new ApiError('Missing tile', {}, 404)
+        return imageBlob
+      },
+    )
+    render(
+      <MediaGallery fragment={fragment} services={services} media={[item]} />,
+    )
+    if (retained) {
+      expect(
+        await screen.findByRole('button', { name: 'Retry detail' }),
+      ).toBeVisible()
+      expect(screen.getByAltText('second')).toBeVisible()
+    } else {
+      expect(await screen.findByText('No images available.')).toBeVisible()
+      expect(screen.queryByAltText('second')).not.toBeInTheDocument()
+    }
+    expect(services.repository.findByFragment).toHaveBeenCalledTimes(1)
+  },
+)

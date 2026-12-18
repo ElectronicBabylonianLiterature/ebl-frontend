@@ -21,7 +21,8 @@ interface PreviewProps extends MediaBinaryRequest {
   description: string
   loadOriginal?: () => Promise<Blob>
   onDownload: (original?: Blob) => void
-  onRefresh?: (mediaId: string) => void
+  missingTile?: boolean
+  onRefresh?: (mediaId: string, missingTile?: boolean) => void
   attribution?: string
 }
 
@@ -75,22 +76,25 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
     description,
     onDownload,
     onFailure,
+    onRefresh,
+    mediaId,
     attribution,
     representation,
     representations,
   } = props
   const tiles = representations?.tiles
   const [limited, setLimited] = useState(false)
-  const [tileError, setTileError] = useState(false)
+  const [tileError, setTileError] = useState(props.missingTile ?? false)
   const showTileError = useCallback(
     (error?: Error) => {
       if (requiresMediaRefresh(error)) {
-        onFailure(error)
+        if (error.status === 404 && onRefresh) onRefresh(mediaId, true)
+        else onFailure(error)
       } else {
         setTileError(true)
       }
     },
-    [onFailure],
+    [onFailure, onRefresh, mediaId],
   )
   const [detail, setDetail] = useState<Detail>('idle')
   const original =

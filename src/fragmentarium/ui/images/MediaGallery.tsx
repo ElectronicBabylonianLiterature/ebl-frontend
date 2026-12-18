@@ -24,7 +24,8 @@ interface GalleryProps {
 
 interface GalleryContentsProps extends GalleryProps {
   preferredId?: string
-  onRefresh: (mediaId: string) => void
+  missingTile?: boolean
+  onRefresh: (mediaId: string, missingTile?: boolean) => void
 }
 
 function GalleryContents({
@@ -33,6 +34,7 @@ function GalleryContents({
   services,
   legacyPhoto,
   preferredId,
+  missingTile,
   onRefresh,
 }: GalleryContentsProps): JSX.Element {
   const orderedMedia = sortMedia(media)
@@ -121,6 +123,7 @@ function GalleryContents({
             selected.representations.tiles?.revision,
             selected.representations.original.revision,
           ])}
+          missingTile={missingTile && selected.id === preferredId}
           onRefresh={onRefresh}
           fragment={fragment}
           media={selected}
@@ -132,9 +135,17 @@ function GalleryContents({
 }
 
 export default function MediaGallery(props: GalleryProps): JSX.Element {
-  const [refresh, setRefresh] = useState({ attempt: 0, preferredId: '' })
-  const onRefresh = (preferredId: string): void =>
-    setRefresh(({ attempt }) => ({ attempt: attempt + 1, preferredId }))
+  const [refresh, setRefresh] = useState({
+    attempt: 0,
+    preferredId: '',
+    missingTile: false,
+  })
+  const onRefresh = (preferredId: string, missingTile = false): void =>
+    setRefresh(({ attempt }) => ({
+      attempt: attempt + 1,
+      preferredId,
+      missingTile,
+    }))
   return refresh.attempt ? (
     <MediaGalleryLoader key={refresh.attempt} {...props}>
       {(media) => (
@@ -142,6 +153,7 @@ export default function MediaGallery(props: GalleryProps): JSX.Element {
           {...props}
           media={media}
           preferredId={refresh.preferredId}
+          missingTile={refresh.missingTile}
           onRefresh={onRefresh}
         />
       )}
