@@ -1,3 +1,4 @@
+import type { CropFrame } from 'fragmentarium/ui/image-annotation/annotation-tool/cropBudget'
 import { useCallback, useState } from 'react'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 import Annotation, {
@@ -27,11 +28,13 @@ import {
 
 export default function useFragmentAnnotationState({
   tokens,
+  size,
   initial,
   invalidate,
   fragmentService,
 }: {
   tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>
+  size: CropFrame
   initial: AnnotationSet
   invalidate: (error: Error) => void
   fragmentService: AnnotationFragmentService
@@ -42,9 +45,17 @@ export default function useFragmentAnnotationState({
   const [hovering, setHovering] = useState<Annotation | null>(null)
   const [annotation, setAnnotation] = useState<RawAnnotation>({})
   const authorized = useAnnotationAccess()
-  const { annotations, setAnnotations, appendAnnotations, limitMessage } =
-    useAnnotationBoxes(() => initializeAnnotations(initial.annotations, tokens))
-  const [savedAnnotations, setSavedAnnotations] = useState(annotations)
+  const {
+    annotations,
+    setAnnotations,
+    appendAnnotations,
+    limitMessage,
+    savedAnnotations,
+    setSavedAnnotations,
+  } = useAnnotationBoxes(
+    () => initializeAnnotations(initial.annotations, tokens),
+    size,
+  )
   const toggled = findAnnotationById(selectedId, annotations)
   const isChangeExistingMode = Boolean(toggled)
   const dirty = annotations !== savedAnnotations || Boolean(annotation.geometry)

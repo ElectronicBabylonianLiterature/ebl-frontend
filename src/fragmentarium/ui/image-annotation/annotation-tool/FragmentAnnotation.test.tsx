@@ -68,6 +68,7 @@ const setup = async (): Promise<void> => {
   render(
     <MemoryRouter>
       <FragmentAnnotation
+        size={{ width: 1000, height: 1000 }}
         target={target}
         initial={initial}
         pan={false}

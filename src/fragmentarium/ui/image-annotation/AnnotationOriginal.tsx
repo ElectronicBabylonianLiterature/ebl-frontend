@@ -12,7 +12,7 @@ export default function AnnotationOriginal({
   photo: AnnotationPhoto
   binaryLoader: MediaBinaryLoader
   onError: (error?: Error) => void
-  onReady: () => void
+  onReady: (size: { width: number; height: number }) => void
 }): JSX.Element | null {
   const { binding, original } = photo
   const [blob, setBlob] = useState<Blob>()
@@ -49,13 +49,16 @@ export default function AnnotationOriginal({
         pointerEvents: 'none',
       }}
       onLoad={({ currentTarget }) => {
-        if (
-          currentTarget.naturalWidth !== original.width ||
-          currentTarget.naturalHeight !== original.height
-        )
-          return onError()
+        const { naturalWidth: width, naturalHeight: height } = currentTarget
+        // Rounding a nearly square preview can erase the EXIF axis hint.
+        const matches = width === original.width && height === original.height
+        const rotated =
+          photo.display.width === photo.display.height &&
+          width === original.height &&
+          height === original.width
+        if (!matches && !rotated) return onError()
         setDecoded(true)
-        onReady()
+        onReady({ width, height })
       }}
       onError={() => onError()}
     />

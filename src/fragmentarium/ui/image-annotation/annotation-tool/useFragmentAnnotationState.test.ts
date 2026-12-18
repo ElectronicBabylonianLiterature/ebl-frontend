@@ -162,7 +162,7 @@ it('generating annotations appends them', async () => {
     ...initial,
     annotations: generated,
   })
-  const { result } = setUp([])
+  const { result } = setUp([], { width: 6000, height: 4000 })
 
   await act(async () => result.current.generateAnnotations())
 

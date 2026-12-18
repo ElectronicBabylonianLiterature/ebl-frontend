@@ -1,3 +1,4 @@
+import { cropWarning } from 'fragmentarium/ui/image-annotation/annotation-tool/cropBudget'
 import { act } from '@testing-library/react'
 import Annotation from 'fragmentarium/domain/annotation'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
@@ -88,4 +89,71 @@ it('does not silently save other edits on single deletion', async () => {
   expect(result.current.annotations).toHaveLength(1)
   expect(result.current.dirty).toBe(true)
   expect(fragmentService.updateAnnotations).not.toHaveBeenCalled()
+})
+
+it('rejects a 4 MP manual crop and oversized predictions without losing earlier edits', async () => {
+  const { result } = setUp([], { width: 10000, height: 10000 })
+  const huge = new Annotation(
+    { ...largeGeometry, width: 20, height: 20 },
+    box('big').data,
+  )
+  act(() => result.current.handleSelection(box('ok')))
+  const draft = result.current.annotations
+  act(() => result.current.handleSelection(huge))
+  expect(result.current.annotations).toBe(draft)
+  expect(result.current.limitMessage).toContain('Box 2 exceeds 2.5 MP')
+  fragmentService.generateAnnotations.mockResolvedValueOnce({
+    ...initial,
+    annotations: [box('valid'), huge],
+  })
+  await act(async () => result.current.generateAnnotations())
+  expect(result.current.annotations).toBe(draft)
+  expect(result.current.limitMessage).toContain('Box 3 exceeds 2.5 MP')
+})
+
+it('counts only changed rectangles and resets the 32 MP allowance after save', async () => {
+  const { result } = setUp([], { width: 10000, height: 10000 })
+  const predictions = boxes(33).map(
+    (a) => new Annotation({ ...largeGeometry, width: 10, height: 10 }, a.data),
+  )
+  fragmentService.generateAnnotations.mockResolvedValueOnce({
+    ...initial,
+    annotations: predictions.slice(0, 32),
+  })
+  await act(async () => result.current.generateAnnotations())
+  act(() => result.current.handleSelection(predictions[32]))
+  expect(result.current.annotations).toHaveLength(32)
+  expect(result.current.limitMessage).toContain('32 MP')
+  await act(async () => result.current.saveCurrentAnnotations())
+  act(() => result.current.handleSelection(predictions[32]))
+  expect(result.current.annotations).toHaveLength(33)
+  expect(result.current.limitMessage).toBeUndefined()
+})
+
+it('counts distinct native tiles and half-open edges, including round-to-even ties', () => {
+  const frame = { width: 20480, height: 20480, tileSize: 512 }
+  const spread = boxes(611).map(
+    (a, i) =>
+      new Annotation(
+        {
+          ...largeGeometry,
+          x: (i % 40) * 2.5,
+          y: Math.floor(i / 40) * 2.5,
+          width: 0.5,
+          height: 0.5,
+        },
+        a.data,
+      ),
+  )
+  expect(cropWarning(frame, [], spread)).toContain('tiles')
+  expect(
+    cropWarning(frame, [], [...spread.slice(0, 610), spread[0]]),
+  ).toBeUndefined()
+  const half = new Annotation(
+    { ...largeGeometry, x: 0, width: 0.5 },
+    box('tiny').data,
+  )
+  expect(cropWarning({ width: 100, height: 100 }, [], [half])).toContain(
+    'at least one',
+  )
 })

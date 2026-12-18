@@ -92,6 +92,10 @@ function Session({
   const [pan, setPan] = useState(false)
   const [ready, setReady] = useState(false)
   const [results] = useState<SignResults>(() => new Map())
+  const [nativeSize, setNativeSize] = useState<{
+    width: number
+    height: number
+  }>(photo.tiles ?? photo.original)
   const [detailBlocked, setDetailBlocked] = useState(false)
   const annotations = useAnnotationStage(
     'annotations',
@@ -152,6 +156,7 @@ function Session({
         {text && signs.status}
         {!mismatch && annotations.data && signs.data && ready && target && (
           <FragmentAnnotation
+            size={nativeSize}
             initial={annotations.data}
             tokens={signs.data}
             target={target}
@@ -167,6 +172,7 @@ function Session({
       <Col md={6} className="annotation-tool">
         <AnnotationPreview
           photo={photo}
+          setNativeSize={setNativeSize}
           binaryLoader={media.binaryLoader}
           invalidate={invalidate}
           setTarget={setTarget}

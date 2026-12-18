@@ -119,3 +119,42 @@ it.each(['resolve', 'reject'])(
     expect(URL.createObjectURL).toHaveBeenCalledTimes(1)
   },
 )
+
+it.each([
+  [6001, 6000],
+  [6000, 6001],
+])(
+  'accepts verified %i × %i axes after square preview rounding',
+  async (width, height) => {
+    const media = galleryServices([
+      {
+        ...photo,
+        representations: {
+          ...photo.representations,
+          display: {
+            ...photo.representations.display!,
+            width: 2560,
+            height: 2560,
+          },
+          original: {
+            ...photo.representations.original,
+            width: 6001,
+            height: 6000,
+          },
+        },
+      },
+    ])
+    renderPreview(media)
+    const preview = await screen.findByRole('img', { name: 'K.1' })
+    imageSize(preview, 2560, 2560)
+    fireEvent.load(preview)
+    fireEvent.click(await screen.findByText('Zoom In +'))
+    const detail = await screen.findByAltText('')
+    imageSize(detail, width, height)
+    fireEvent.load(detail)
+    expect(
+      screen.getByText(`Full resolution: ${width} × ${height} pixels.`),
+    ).toBeVisible()
+    expect(screen.getByText('Save')).toBeEnabled()
+  },
+)

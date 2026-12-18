@@ -11,6 +11,7 @@ import {
 } from 'fragmentarium/ui/image-annotation/AnnotationPreview.testSupport'
 import {
   largePhoto,
+  photo,
   imageSize,
   loadEditablePreview,
 } from 'fragmentarium/ui/image-annotation/annotation.testSupport'
@@ -96,7 +97,7 @@ function pointer(
 }
 
 it('draws in the transformed viewport frame and never draws during pan', async () => {
-  renderPreview(media)
+  renderPreview(galleryServices([photo]))
   await loadEditablePreview()
   const target = screen.getByTestId('annotation__target')
   jest.spyOn(target, 'getBoundingClientRect').mockReturnValue({

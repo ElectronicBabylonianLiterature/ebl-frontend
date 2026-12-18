@@ -12,7 +12,8 @@ import {
   mediaFixture,
 } from 'fragmentarium/ui/images/gallery.testSupport'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
-import { annotations } from 'test-support/test-annotation'
+import { annotations as boxes } from 'test-support/test-annotation'
+import Annotation from 'fragmentarium/domain/annotation'
 import { ApiError } from 'http/ApiClient'
 import Annotator from 'fragmentarium/ui/image-annotation/Annotator'
 import {
@@ -28,6 +29,9 @@ const fragmentService = new (FragmentService as jest.Mock<
   jest.Mocked<FragmentService>
 >)()
 const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
+const annotations = boxes.map(
+  (box) => new Annotation({ ...box.geometry, width: 2 }, box.data),
+)
 const binding = { fragmentNumber: 'K.1', mediaId: 'photo', revision: 'one' }
 const initial = {
   ...binding,

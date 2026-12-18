@@ -1,3 +1,4 @@
+import type { CropFrame } from 'fragmentarium/ui/image-annotation/annotation-tool/cropBudget'
 import React, { useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from 'react-bootstrap'
@@ -17,6 +18,7 @@ import { maximumAnnotations } from 'fragmentarium/ui/image-annotation/annotation
 
 interface Props {
   tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>
+  size: CropFrame
   initial: AnnotationSet
   fragmentService: AnnotationFragmentService
   target: HTMLDivElement
@@ -29,6 +31,7 @@ interface Props {
 
 export default function FragmentAnnotation({
   tokens,
+  size,
   initial,
   fragmentService,
   target,
@@ -39,6 +42,7 @@ export default function FragmentAnnotation({
   remember,
 }: Props): JSX.Element {
   const state = useFragmentAnnotationState({
+    size,
     tokens,
     initial,
     fragmentService,

@@ -1,3 +1,7 @@
+import {
+  CropFrame,
+  cropWarning,
+} from 'fragmentarium/ui/image-annotation/annotation-tool/cropBudget'
 import { Dispatch, SetStateAction, useState } from 'react'
 import Annotation from 'fragmentarium/domain/annotation'
 
@@ -8,13 +12,23 @@ type BoxState = { annotations: Boxes; limitMessage?: string }
 
 export default function useAnnotationBoxes(
   initialize: () => Boxes,
+  size: CropFrame,
 ): BoxState & {
+  savedAnnotations: Boxes
+  setSavedAnnotations: Dispatch<SetStateAction<Boxes>>
   setAnnotations: Dispatch<SetStateAction<Boxes>>
   appendAnnotations: (additions: Boxes) => void
 } {
   const [state, setState] = useState<BoxState>(() => ({
     annotations: initialize(),
   }))
+  const [savedAnnotations, setSavedAnnotations] = useState(state.annotations)
+  function checked(annotations: Boxes, next: Boxes): BoxState {
+    const warning = cropWarning(size, savedAnnotations, next)
+    return warning
+      ? { annotations, limitMessage: `Change not applied. ${warning}` }
+      : { annotations: next }
+  }
   const appendAnnotations = (additions: Boxes): void => {
     if (!additions.length) return
     setState(({ annotations }) => {
@@ -24,13 +38,22 @@ export default function useAnnotationBoxes(
             annotations,
             limitMessage: `No boxes added. Remove at least ${excess} before trying again. Each photograph can have up to ${maximumAnnotations} boxes.`,
           }
-        : { annotations: [...annotations, ...additions] }
+        : checked(annotations, [...annotations, ...additions])
     })
   }
   const setAnnotations: Dispatch<SetStateAction<Boxes>> = (update) => {
-    setState(({ annotations }) => ({
-      annotations: typeof update === 'function' ? update(annotations) : update,
-    }))
+    setState(({ annotations }) =>
+      checked(
+        annotations,
+        typeof update === 'function' ? update(annotations) : update,
+      ),
+    )
   }
-  return { ...state, setAnnotations, appendAnnotations }
+  return {
+    ...state,
+    savedAnnotations,
+    setSavedAnnotations,
+    setAnnotations,
+    appendAnnotations,
+  }
 }

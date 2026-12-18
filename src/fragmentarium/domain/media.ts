@@ -157,6 +157,7 @@ export function uprightSize(
 ): { width: number; height: number } {
   return displayWidth &&
     displayHeight &&
+    displayWidth !== displayHeight &&
     displayWidth > displayHeight !== width > height
     ? { width: height, height: width }
     : { width, height }

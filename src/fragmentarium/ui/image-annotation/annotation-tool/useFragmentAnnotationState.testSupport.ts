@@ -42,10 +42,12 @@ export const fragmentService: jest.Mocked<AnnotationFragmentService> = {
 
 export function setUp(
   initialAnnotations: readonly Annotation[] = existingAnnotations,
+  size = { width: 1000, height: 1000 },
 ): RenderHookResult<FragmentAnnotationState, unknown> {
   return renderHook(
     () =>
       useFragmentAnnotationState({
+        size,
         tokens,
         initial: { ...initial, annotations: initialAnnotations },
         invalidate,

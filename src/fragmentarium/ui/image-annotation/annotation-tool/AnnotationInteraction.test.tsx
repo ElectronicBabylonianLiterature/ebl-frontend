@@ -25,6 +25,7 @@ function setup() {
   const view = (session: Session): JSX.Element => (
     <SessionContext.Provider value={session}>
       <FragmentAnnotation
+        size={{ width: 1000, height: 1000 }}
         initial={{ ...initial, annotations: [box] }}
         tokens={[]}
         fragmentService={fragmentService}

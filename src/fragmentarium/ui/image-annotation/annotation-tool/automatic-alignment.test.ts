@@ -1,3 +1,4 @@
+import { replaceAnnotation } from 'fragmentarium/ui/image-annotation/annotation-tool/annotationSelection'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 import Annotation, {
   AnnotationTokenType,
@@ -209,4 +210,21 @@ it('automaticAlignment', () => {
   expect(automaticAlignment(tokens, selection, annotations)).toStrictEqual(
     expected,
   )
+})
+
+it('assigns readings left to right after a manual edit, preserving list order', () => {
+  const [anchor, middle, right] = annotations.slice(3)
+  const shuffled = [right, anchor, middle]
+  const edited = replaceAnnotation(shuffled, anchor, anchor.data)
+  expect(edited.annotations.map((a) => a.data.id)).toEqual(['6', '4', '5'])
+  const aligned = automaticAlignment(
+    tokens,
+    edited.annotation,
+    edited.annotations,
+  )
+  expect(aligned.map((a) => [a.data.id, a.data.value])).toEqual([
+    ['6', 'two-five'],
+    ['4', 'two-three'],
+    ['5', 'two-four'],
+  ])
 })

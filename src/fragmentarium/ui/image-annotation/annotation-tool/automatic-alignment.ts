@@ -56,24 +56,27 @@ export default function automaticAlignment(
     annotations,
   )
 
-  const mergedAnnotations = neighbouringAnnotations
-    .filter((annotation, index) => index < neighbouringTokens.length)
-    .map((annotation, index) => {
-      const token = neighbouringTokens[index]
-      return new Annotation(annotation.geometry, {
-        id: annotation.data.id,
-        value: token.value,
-        type: token.type,
-        path: token.path,
-        signName: token.sign?.name || '',
-      })
-    })
-
-  let filteredAnnotations = annotations
-  for (const mergedAnnotation of mergedAnnotations) {
-    filteredAnnotations = filteredAnnotations.filter(
-      (annotation) => annotation.data.id !== mergedAnnotation.data.id,
-    )
-  }
-  return [...filteredAnnotations, ...mergedAnnotations]
+  neighbouringAnnotations.sort(
+    (a, b) =>
+      a.geometry.x - b.geometry.x ||
+      a.geometry.y - b.geometry.y ||
+      (a.data.id ?? '').localeCompare(b.data.id ?? ''),
+  )
+  const assignments = new Map(
+    neighbouringAnnotations
+      .slice(0, neighbouringTokens.length)
+      .map((box, index) => [box, neighbouringTokens[index]] as const),
+  )
+  return annotations.map((box) => {
+    const token = assignments.get(box)
+    return token
+      ? new Annotation(box.geometry, {
+          id: box.data.id,
+          value: token.value,
+          type: token.type,
+          path: token.path,
+          signName: token.sign?.name || '',
+        })
+      : box
+  })
 }

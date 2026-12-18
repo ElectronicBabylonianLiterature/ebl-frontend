@@ -17,6 +17,7 @@ interface Props {
   pan: boolean
   togglePan: () => void
   setDetailBlocked: (blocked: boolean) => void
+  setNativeSize: (size: { width: number; height: number }) => void
   setReady: (ready: boolean) => void
   invalidate: (error: Error) => void
 }
@@ -34,6 +35,7 @@ function PreviewAttempt({
   setTarget,
   pan,
   togglePan,
+  setNativeSize,
   setReady,
   setDetailBlocked,
   invalidate,
@@ -46,7 +48,12 @@ function PreviewAttempt({
   const [pendingTiles, setPendingTiles] = useState(false)
   const [detailError, setDetailError] = useState(false)
   const [requested, requestOriginal] = useState(false)
-  const [full, setFull] = useState(false)
+  const [decodedSize, setDecodedSize] = useState<{
+    width: number
+    height: number
+  }>()
+  const full = Boolean(decodedSize)
+  const nativeSize = tiles ?? decodedSize ?? original
   const loading =
     (pendingTiles || (requested && !full)) && !detailError && !limited
   useLayoutEffect(
@@ -73,7 +80,7 @@ function PreviewAttempt({
     (error?: Error) => {
       if (error && invalidatesPhoto(error)) invalidate(error)
       else {
-        setFull(false)
+        setDecodedSize(undefined)
         setDetailError(true)
       }
     },
@@ -111,7 +118,7 @@ function PreviewAttempt({
         image={preview.data}
         description={binding.fragmentNumber}
         fileName={binding.fragmentNumber}
-        nativeWidth={tiles?.width ?? original.width}
+        nativeWidth={nativeSize.width}
         onZoomIn={!tiles && decoded ? () => requestOriginal(true) : undefined}
         onImageError={onFailure}
         annotation={{
@@ -140,7 +147,10 @@ function PreviewAttempt({
                 photo={photo}
                 binaryLoader={binaryLoader}
                 onError={onDetailError}
-                onReady={() => setFull(true)}
+                onReady={(size) => {
+                  setDecodedSize(size)
+                  setNativeSize(size)
+                }}
               />
             )}
             <div ref={setTarget} style={{ position: 'absolute', inset: 0 }} />
@@ -151,7 +161,7 @@ function PreviewAttempt({
         {limited && 'Zoom in further for fine detail before editing.'}
         {loading && 'Loading full resolution…'}
         {full &&
-          `Full resolution: ${original.width} × ${original.height} pixels.`}
+          `Full resolution: ${nativeSize.width} × ${nativeSize.height} pixels.`}
         {!tiles &&
           !requested &&
           `Preview resolution: ${display.width} × ${display.height} pixels.`}
