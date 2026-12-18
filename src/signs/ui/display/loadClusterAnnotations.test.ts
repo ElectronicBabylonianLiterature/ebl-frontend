@@ -62,6 +62,7 @@ test('Answers the cluster variants for each cluster', async () => {
     signName,
     'a',
     scriptAbbr,
+    undefined,
   )
 })
 

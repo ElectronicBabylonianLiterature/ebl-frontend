@@ -10,6 +10,7 @@ import {
   canPreviewOriginalInline,
   isRasterMediaMimeType,
   MediaRepresentations,
+  nativePreviewWidth,
 } from 'fragmentarium/domain/media'
 import MediaTileLayer from 'fragmentarium/ui/images/MediaTileLayer'
 import RasterImageViewer from 'fragmentarium/ui/images/RasterImageViewer'
@@ -137,7 +138,7 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
   return (
     <>
       <RasterImageViewer
-        nativeWidth={tiles?.width}
+        nativeWidth={nativePreviewWidth(representations)}
         detailLayer={
           tiles && !tileError && representations?.display?.width ? (
             <MediaTileLayer

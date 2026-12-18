@@ -80,6 +80,7 @@ describe('Sign Images', () => {
       signName,
       'cluster-2',
       'MA',
+      expect.any(AbortSignal),
     )
 
     expect(await screen.findByText('K.6402')).toBeInTheDocument()
@@ -118,7 +119,7 @@ describe('Sign Images', () => {
 
     expect(
       await screen.findByText(
-        /Some variants could not be loaded. Showing available centroid data/,
+        /Some variants could not be loaded. Showing available previews/,
       ),
     ).toBeInTheDocument()
 
@@ -143,7 +144,7 @@ describe('Sign Images', () => {
 
     expect(
       await screen.findByText(
-        /Some variants could not be loaded. Showing available centroid data/,
+        /Some variants could not be loaded. Showing available previews/,
       ),
     ).toBeInTheDocument()
 
@@ -169,7 +170,7 @@ describe('Sign Images', () => {
 
     expect(
       await screen.findByText(
-        /Some variants could not be loaded. Showing available centroid data/,
+        /Some variants could not be loaded. Showing available previews/,
       ),
     ).toBeInTheDocument()
 

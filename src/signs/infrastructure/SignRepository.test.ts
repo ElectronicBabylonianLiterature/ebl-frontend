@@ -71,7 +71,7 @@ const testData: TestData<SignRepository>[] = [
     apiClient.fetchJson,
     [getImagesResult],
     [
-      `/signs/${encodeURIComponent(signName)}/images?centroids_only=true&include_unclustered=true`,
+      `/signs/${encodeURIComponent(signName)}/images?centroids_only=true&include_unclustered=true&offset=0`,
       false,
       undefined,
     ],
@@ -85,8 +85,9 @@ const testData: TestData<SignRepository>[] = [
     [
       `/signs/${encodeURIComponent(
         signName,
-      )}/images/cluster/cluster-id?script=NA`,
+      )}/images/cluster/cluster-id?script=NA&offset=0`,
       false,
+      undefined,
     ],
     Promise.resolve([getImagesResult]),
   ),

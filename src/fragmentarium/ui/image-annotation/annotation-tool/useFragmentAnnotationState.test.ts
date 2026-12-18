@@ -1,3 +1,4 @@
+import { annotationSession } from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import { act } from '@testing-library/react'
 import {
   AnnotationTokenType,
@@ -12,6 +13,13 @@ import {
   tinyGeometry,
 } from 'fragmentarium/ui/image-annotation/annotation-tool/useFragmentAnnotationState.testSupport'
 import { annotations as existingAnnotations } from 'test-support/test-annotation'
+
+const signData = {
+  value: 'kur',
+  type: AnnotationTokenType.HasSign,
+  path: [1],
+  signName: 'KUR',
+}
 
 beforeEach(resetAnnotationState)
 
@@ -41,12 +49,7 @@ it('adds an annotation for an unknown id with a large enough box', () => {
   act(() =>
     result.current.handleSelection({
       geometry: largeGeometry,
-      data: {
-        value: 'kur',
-        type: AnnotationTokenType.HasSign,
-        path: [1],
-        signName: 'KUR',
-      },
+      data: signData,
     } as RawAnnotation),
   )
 
@@ -60,12 +63,7 @@ it('ignores a box that is too small to annotate', () => {
   act(() =>
     result.current.handleSelection({
       geometry: tinyGeometry,
-      data: {
-        value: 'kur',
-        type: AnnotationTokenType.HasSign,
-        path: [1],
-        signName: 'KUR',
-      },
+      data: signData,
     } as RawAnnotation),
   )
 
@@ -204,4 +202,49 @@ describe('deleting everything', () => {
 
     expect(fragmentService.updateAnnotations).not.toHaveBeenCalled()
   })
+})
+
+it('blocks edits, deletion and save when annotation permission is revoked', async () => {
+  const { result, rerender } = setUp()
+  const original = result.current.annotations
+  act(() => result.current.toggleAutomaticSelection())
+  const permission = jest
+    .spyOn(annotationSession, 'isAllowedToAnnotateFragments')
+    .mockReturnValue(false)
+  try {
+    rerender()
+    expect(result.current.authorized).toBe(false)
+    const selection: RawAnnotation = {
+      selection: { mode: 'EDITING', anchorX: 1, anchorY: 1 },
+      geometry: largeGeometry,
+    }
+    act(() => {
+      result.current.selectBox(original[0].data.id)
+      result.current.onChange(selection)
+      result.current.onClick(selection)
+      result.current.applyBox(largeGeometry)
+      result.current.handleSelection(original[0])
+    })
+    await act(() => result.current.onDelete(original[0]))
+    await act(async () => result.current.saveCurrentAnnotations())
+    expect(result.current.toggled).toBeNull()
+    expect(result.current.annotation).toEqual({})
+    expect(result.current.annotations).toBe(original)
+    expect(fragmentService.updateAnnotations).not.toHaveBeenCalled()
+  } finally {
+    permission.mockRestore()
+  }
+})
+
+it('waits for completed geometry before adding an automatic box', () => {
+  const { result } = setUp([])
+  act(() => result.current.onClick())
+  act(() => result.current.toggleAutomaticSelection())
+  act(() => result.current.onClick())
+  act(() =>
+    result.current.onClick({
+      selection: { mode: 'SELECTING', anchorX: 1, anchorY: 1 },
+    }),
+  )
+  expect(result.current.annotations).toEqual([])
 })

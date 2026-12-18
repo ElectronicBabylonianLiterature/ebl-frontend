@@ -209,3 +209,22 @@ it('ignores a rejected generation after cancellation', async () => {
   await act(async () => result.current.cancelGeneration())
   expect(result.current.error).toBeNull()
 })
+
+it('ignores a deletion for a box that is already gone', async () => {
+  const { result } = setUp([])
+  await act(() => result.current.onDelete(existingAnnotations[0]))
+  expect(fragmentService.updateAnnotations).not.toHaveBeenCalled()
+  expect(result.current.dirty).toBe(false)
+})
+
+it('rejects new writes after a stale version invalidates the session', async () => {
+  const conflict = new ApiError('Changed', {}, 409)
+  fragmentService.updateAnnotations.mockRejectedValueOnce(conflict)
+  const { result } = setUp()
+  await act(async () => result.current.saveCurrentAnnotations())
+  await act(async () => result.current.saveCurrentAnnotations())
+  await act(() => result.current.onDelete(existingAnnotations[0]))
+  expect(fragmentService.updateAnnotations).toHaveBeenCalledTimes(1)
+  expect(result.current.error).toBe(conflict)
+  expect(result.current.annotations).toHaveLength(1)
+})

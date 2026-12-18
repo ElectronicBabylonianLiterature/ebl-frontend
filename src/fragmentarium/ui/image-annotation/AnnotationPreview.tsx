@@ -7,6 +7,7 @@ import {
   invalidatesPhoto,
   useAnnotationStage,
 } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
+import AnnotationOriginal from 'fragmentarium/ui/image-annotation/AnnotationOriginal'
 import type { AnnotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
 
 interface Props {
@@ -38,14 +39,17 @@ function PreviewAttempt({
   invalidate,
   retry,
 }: Props & { retry: () => void }): JSX.Element {
-  const { display, binding, tiles } = photo
+  const { display, binding, tiles, original } = photo
   const [decoded, setDecoded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [limited, setLimited] = useState(false)
-  const [tileError, setTileError] = useState(false)
+  const [detailError, setDetailError] = useState(false)
+  const [requested, requestOriginal] = useState(false)
+  const [full, setFull] = useState(false)
+  const loading = requested && !full && !detailError
   useLayoutEffect(
-    () => setDetailBlocked(tileError || limited),
-    [setDetailBlocked, tileError, limited],
+    () => setDetailBlocked(detailError || limited || loading),
+    [setDetailBlocked, detailError, limited, loading],
   )
   const preview = useAnnotationStage(
     'preview',
@@ -63,10 +67,13 @@ function PreviewAttempt({
     ),
     invalidate,
   )
-  const onTileError = useCallback(
+  const onDetailError = useCallback(
     (error?: Error) => {
       if (error && invalidatesPhoto(error)) invalidate(error)
-      else setTileError(true)
+      else {
+        setFull(false)
+        setDetailError(true)
+      }
     },
     [invalidate],
   )
@@ -102,7 +109,8 @@ function PreviewAttempt({
         image={preview.data}
         description={binding.fragmentNumber}
         fileName={binding.fragmentNumber}
-        nativeWidth={tiles?.width}
+        nativeWidth={tiles?.width ?? original.width}
+        onZoomIn={!tiles && decoded ? () => requestOriginal(true) : undefined}
         onImageError={onFailure}
         annotation={{
           width: display.width,
@@ -113,15 +121,23 @@ function PreviewAttempt({
         }}
         detailLayer={
           <>
-            {tiles && !tileError && (
+            {tiles && !detailError && (
               <MediaTileLayer
                 tiles={tiles}
                 binaryLoader={binaryLoader}
                 fragmentNumber={binding.fragmentNumber}
                 mediaId={binding.mediaId}
                 previewWidth={display.width}
-                onError={onTileError}
+                onError={onDetailError}
                 onLimit={setLimited}
+              />
+            )}
+            {requested && !detailError && (
+              <AnnotationOriginal
+                photo={photo}
+                binaryLoader={binaryLoader}
+                onError={onDetailError}
+                onReady={() => setFull(true)}
               />
             )}
             <div ref={setTarget} style={{ position: 'absolute', inset: 0 }} />
@@ -130,12 +146,16 @@ function PreviewAttempt({
       />
       <div role="status">
         {limited && 'Zoom in further for fine detail before editing.'}
+        {loading && 'Loading full resolution…'}
+        {full &&
+          `Full resolution: ${original.width} × ${original.height} pixels.`}
         {!tiles &&
+          !requested &&
           `Preview resolution: ${display.width} × ${display.height} pixels.`}
-        {tileError && (
+        {detailError && (
           <>
             Detail unavailable. Retry to resume editing.{' '}
-            <Button size="sm" onClick={() => setTileError(false)}>
+            <Button size="sm" onClick={() => setDetailError(false)}>
               Retry detail
             </Button>
           </>

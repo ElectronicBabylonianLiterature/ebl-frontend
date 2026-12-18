@@ -146,3 +146,31 @@ export function canPreviewOriginalInline(
   const pixels = originalRasterPixels(original)
   return pixels !== undefined && pixels <= MAX_INLINE_ORIGINAL_PIXELS
 }
+
+export function uprightSize(
+  width: number,
+  height: number,
+  {
+    width: displayWidth,
+    height: displayHeight,
+  }: Pick<RasterMediaRepresentation, 'width' | 'height'> = {},
+): { width: number; height: number } {
+  return displayWidth &&
+    displayHeight &&
+    displayWidth > displayHeight !== width > height
+    ? { width: height, height: width }
+    : { width, height }
+}
+
+export function nativePreviewWidth(
+  representations?: MediaRepresentations,
+): number | undefined {
+  const original = representations?.original
+  return (
+    representations?.tiles?.width ??
+    (original?.width && original.height && canPreviewOriginalInline(original)
+      ? uprightSize(original.width, original.height, representations?.display)
+          .width
+      : undefined)
+  )
+}

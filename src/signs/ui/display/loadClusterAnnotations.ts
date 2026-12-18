@@ -15,11 +15,13 @@ export default async function loadClusterAnnotations({
   signService,
   signName,
   scriptAbbr,
+  signal,
 }: {
   croppedAnnotations: CroppedAnnotation[]
   signService: SignService
   signName: string
   scriptAbbr: string
+  signal?: AbortSignal
 }): Promise<ClusterAnnotationsResult> {
   const clusterIds = _.uniq(
     croppedAnnotations
@@ -37,8 +39,15 @@ export default async function loadClusterAnnotations({
   const limiter = new ConcurrencyLimiter(clusterVariantConcurrencyLimit)
   const results = await Promise.allSettled(
     clusterIds.map((clusterId) =>
-      limiter.run(() =>
-        signService.getClusterVariants(signName, clusterId, scriptAbbr),
+      limiter.run(
+        () =>
+          signService.getClusterVariants(
+            signName,
+            clusterId,
+            scriptAbbr,
+            signal,
+          ),
+        signal,
       ),
     ),
   )

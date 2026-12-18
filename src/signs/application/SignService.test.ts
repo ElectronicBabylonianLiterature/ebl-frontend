@@ -33,7 +33,7 @@ const testData: TestData<SignService>[] = [
   ),
   new TestData(
     'getClusterVariants',
-    ['signName', 'cluster-id', 'NA'],
+    ['signName', 'cluster-id', 'NA', abortSignal],
     signRepository.getClusterVariants,
     [resultStub],
   ),

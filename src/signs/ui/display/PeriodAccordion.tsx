@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Accordion from 'react-bootstrap/Accordion'
 import SignService from 'signs/application/SignService'
 import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
@@ -34,6 +34,9 @@ export default function PeriodAccordion({
   const [isLoading, setIsLoading] = useState(false)
   const [hasLoadFailures, setHasLoadFailures] = useState(false)
 
+  const request = useRef<AbortController>()
+  useEffect(() => () => request.current?.abort(), [])
+
   let script = 'Unclassified'
   if (scriptAbbr !== '') {
     const stage = periodFromAbbreviation(scriptAbbr)
@@ -45,6 +48,8 @@ export default function PeriodAccordion({
       return
     }
 
+    const controller = new AbortController()
+    request.current = controller
     setIsLoading(true)
     setHasLoadFailures(false)
 
@@ -53,7 +58,11 @@ export default function PeriodAccordion({
       signService,
       signName,
       scriptAbbr,
+      signal: controller.signal,
     })
+    if (controller.signal.aborted) {
+      return
+    }
 
     setLoadedAnnotations(annotations)
     setHasLoadFailures(hasFailures)
@@ -85,8 +94,8 @@ export default function PeriodAccordion({
             <>
               {hasLoadFailures && (
                 <div className="text-warning mb-3">
-                  Some variants could not be loaded. Showing available centroid
-                  data for the affected clusters.
+                  Some variants could not be loaded. Showing available previews
+                  for the affected clusters.
                 </div>
               )}
 

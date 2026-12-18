@@ -76,6 +76,7 @@ export default function RasterImageViewer({
             actualSize={
               nativeWidth
                 ? () => {
+                    onZoomIn?.()
                     const width = surface.current?.getBoundingClientRect().width
                     if (width)
                       centerView(
@@ -100,7 +101,12 @@ export default function RasterImageViewer({
               handleOpenInNewTab,
             })}
           />
-          <TransformComponent>
+          <TransformComponent
+            contentProps={{
+              role: 'group',
+              'aria-label': 'Zoomable photograph',
+            }}
+          >
             <div className="image-wrapper">
               <div
                 ref={surface}

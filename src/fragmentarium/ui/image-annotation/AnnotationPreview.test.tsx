@@ -1,68 +1,28 @@
-import React from 'react'
-import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import ResizeObserver from 'resize-observer-polyfill'
-import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
-import FragmentService from 'fragmentarium/application/FragmentService'
-import SignService from 'signs/application/SignService'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import {
   galleryServices,
   imageBlob,
 } from 'fragmentarium/ui/images/gallery.testSupport'
-import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { ApiError } from 'http/ApiClient'
-import Annotator from 'fragmentarium/ui/image-annotation/Annotator'
+import {
+  fragmentService,
+  initial,
+  renderPreview,
+} from 'fragmentarium/ui/image-annotation/AnnotationPreview.testSupport'
 import {
   largePhoto,
   imageSize,
   loadEditablePreview,
 } from 'fragmentarium/ui/image-annotation/annotation.testSupport'
-global.ResizeObserver = ResizeObserver
-jest.mock('fragmentarium/application/FragmentService')
-jest.mock('signs/application/SignService')
-const fragmentService = new (FragmentService as jest.Mock<
-  jest.Mocked<FragmentService>
->)()
-const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
-const initial = {
-  fragmentNumber: 'K.1',
-  mediaId: 'photo',
-  revision: 'one',
-  textRevision: 'a'.repeat(64),
-  annotationRevision: 0,
-  annotations: [],
-}
+
 let media: ReturnType<typeof galleryServices>
 beforeEach(() => {
   media = galleryServices([largePhoto])
-  jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview')
-  fragmentService.reloadFragment.mockResolvedValue(
-    fragmentFactory.build({
-      number: 'K.1',
-      textRevision: initial.textRevision,
-    }),
-  )
-  fragmentService.findAnnotations.mockResolvedValue(initial)
-  signService.associateSigns.mockResolvedValue([])
 })
-afterEach(() => jest.restoreAllMocks())
-
-function setup() {
-  render(
-    <MediaGalleryContext.Provider value={media}>
-      <Annotator
-        number="K.1"
-        fragmentService={fragmentService}
-        signService={signService}
-      />
-    </MediaGalleryContext.Provider>,
-    { wrapper: AnnotationSession },
-  )
-}
 
 it('rejects invalid images and retries only the pinned display', async () => {
   media.binaryLoader.fetch.mockResolvedValueOnce(new Blob())
-  setup()
+  renderPreview(media)
   fireEvent.click(await screen.findByText('Retry preview'))
   const image = await screen.findByRole('img', { name: 'K.1' })
   imageSize(image, 400, 600)
@@ -93,7 +53,7 @@ it('keeps the preview on failed detail and invalidates on a concealed access err
     .mockResolvedValueOnce(imageBlob)
     .mockResolvedValueOnce(new Blob(['tile'], { type: 'image/png' }))
     .mockRejectedValueOnce(new ApiError('Removed', {}, 404))
-  setup()
+  renderPreview(media)
   const image = await loadEditablePreview()
   const tile = await screen.findByAltText('')
   expect(media.binaryLoader.fetch).toHaveBeenLastCalledWith(
@@ -136,7 +96,7 @@ function pointer(
 }
 
 it('draws in the transformed viewport frame and never draws during pan', async () => {
-  setup()
+  renderPreview(media)
   await loadEditablePreview()
   const target = screen.getByTestId('annotation__target')
   jest.spyOn(target, 'getBoundingClientRect').mockReturnValue({
@@ -151,6 +111,15 @@ it('draws in the transformed viewport frame and never draws during pan', async (
     fireEvent.touchStart(target, { touches: [{ clientX: 10, clientY: 20 }] })
   touch()
   expect(pan).not.toHaveBeenCalled()
+  fireEvent.touchStart(target, {
+    touches: [
+      { clientX: 10, clientY: 20 },
+      { clientX: 40, clientY: 80 },
+    ],
+  })
+  fireEvent.touchEnd(target)
+  expect(pan).toHaveBeenCalledTimes(1)
+  pan.mockClear()
   const drag = (x: number, y: number, shift = false) => {
     pointer(target, 'pointerdown', 50, 40, shift)
     pointer(target, 'pointermove', x, y, shift)
@@ -205,7 +174,7 @@ it('draws in the transformed viewport frame and never draws during pan', async (
 })
 
 it('inverts label and card scaling on zoom', async () => {
-  setup()
+  renderPreview(media)
   await loadEditablePreview()
   const surface = screen.getByRole('group', {
     name: 'Photograph and sign boxes',
@@ -222,7 +191,7 @@ it('inverts label and card scaling on zoom', async () => {
 })
 
 it('locks after a previously loaded preview becomes unreadable', async () => {
-  setup()
+  renderPreview(media)
   const image = await loadEditablePreview()
   fireEvent.error(image)
   expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -238,7 +207,7 @@ it('retains the preview but blocks editing above the visible tile limit', async 
     width: 12000,
     height: 8000,
   } as DOMRect)
-  setup()
+  renderPreview(media)
   const image = await loadEditablePreview()
   expect(await screen.findByText(/Zoom in further/)).toBeVisible()
   expect(screen.getByText('Save')).toBeDisabled()

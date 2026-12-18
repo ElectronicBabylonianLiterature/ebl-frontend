@@ -2,6 +2,7 @@ import React from 'react'
 import ResizeObserver from 'resize-observer-polyfill'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { deferred } from 'test-support/concurrencyLimiterHelpers'
 import { saveAs } from 'file-saver'
 import MediaViewer from 'fragmentarium/ui/images/MediaViewer'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
@@ -19,6 +20,10 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:viewer')
 })
+
+function button(name: string): HTMLElement {
+  return screen.getByRole('button', { name })
+}
 
 function renderDisplay(dimensions: { width?: number; height?: number }) {
   const fragment = fragmentFactory.build({ number: 'BM.58386' })
@@ -60,7 +65,7 @@ test('zooms from the display to the original once and reuses it for download and
   expect(screen.getByText('Preview · 1332 × 2560 px')).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(1)
   fetch.mockResolvedValueOnce(full)
-  await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
+  await userEvent.click(button('Zoom In'))
   expect(
     await screen.findByText('Full resolution · 4229 × 8128 px'),
   ).toBeVisible()
@@ -74,13 +79,11 @@ test('zooms from the display to the original once and reuses it for download and
     },
     expect.any(AbortSignal),
   )
-  await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Open full resolution in new tab' }),
-  )
+  await userEvent.click(button('Zoom In'))
+  await userEvent.click(button('Open full resolution in new tab'))
   expect(open).toHaveBeenCalledWith('blob:full', '_blank')
   open.mockRestore()
-  await userEvent.click(screen.getByRole('button', { name: 'Download' }))
+  await userEvent.click(button('Download'))
   expect(saveAs).toHaveBeenCalledWith(full, `eBL-BM.58386-${media.id}.jpeg`)
   expect(fetch).toHaveBeenCalledTimes(2)
 })
@@ -89,16 +92,12 @@ test('keeps the preview on unsafe original responses and allows explicit retry',
   const { fetch } = renderDisplay({ width: 8000, height: 5000 })
   const initial = await screen.findByRole('img')
   fetch.mockResolvedValueOnce(new Blob(['<svg/>'], { type: 'image/svg+xml' }))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'View full resolution' }),
-  )
+  await userEvent.click(button('View full resolution'))
   expect(
     await screen.findByText(/Could not load full resolution/),
   ).toBeVisible()
   expect(screen.getByRole('img')).toBe(initial)
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Retry full resolution' }),
-  )
+  await userEvent.click(button('Retry full resolution'))
   expect(
     await screen.findByText('Full resolution · 8000 × 5000 px'),
   ).toBeVisible()
@@ -108,19 +107,15 @@ test('keeps the preview on unsafe original responses and allows explicit retry',
 test('restores the preview when the browser cannot decode the original', async () => {
   const { fetch } = renderDisplay({ width: 4229, height: 8128 })
   const image = await screen.findByRole('img')
-  await userEvent.click(
-    screen.getByRole('button', { name: 'View full resolution' }),
-  )
+  await userEvent.click(button('View full resolution'))
   await screen.findByText('Full resolution · 4229 × 8128 px')
   fireEvent.error(image)
   expect(
     await screen.findByText(/Preview.*Could not load full resolution/),
   ).toBeVisible()
   expect(screen.getByRole('img')).toBe(image)
-  await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
-  expect(
-    screen.getByRole('button', { name: 'Retry full resolution' }),
-  ).toBeVisible()
+  await userEvent.click(button('Zoom In'))
+  expect(button('Retry full resolution')).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
@@ -163,14 +158,10 @@ test.each([{ width: 6513, height: 17568 }, {}])(
     const { fetch } = renderDisplay(dimensions)
     await screen.findByRole('img')
     expect(screen.queryByText('View full resolution')).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Open preview in new tab' }),
-    ).toBeVisible()
-    await userEvent.click(screen.getByRole('button', { name: 'Zoom In' }))
+    expect(button('Open preview in new tab')).toBeVisible()
+    await userEvent.click(button('Zoom In'))
     expect(fetch).toHaveBeenCalledTimes(1)
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Download original' }),
-    )
+    await userEvent.click(button('Download original'))
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(saveAs).toHaveBeenCalled()
   },
@@ -181,13 +172,9 @@ test.each(['Download', 'View full resolution'])(
   async (first) => {
     const { fetch } = renderDisplay({ width: 4229, height: 8128 })
     await screen.findByRole('img')
-    let resolve!: (value: Blob) => void
-    fetch.mockReturnValueOnce(
-      new Promise<Blob>((done) => {
-        resolve = done
-      }),
-    )
-    await userEvent.click(screen.getByRole('button', { name: first }))
+    const pending = deferred<Blob>()
+    fetch.mockReturnValueOnce(pending.promise)
+    await userEvent.click(button(first))
     await userEvent.click(
       screen.getByRole('button', {
         name: first === 'Download' ? 'View full resolution' : 'Download',
@@ -195,8 +182,60 @@ test.each(['Download', 'View full resolution'])(
     )
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(saveAs).not.toHaveBeenCalled()
-    await act(async () => resolve(imageBlob))
+    await act(async () => pending.resolve(imageBlob))
     expect(await screen.findByText(/Full resolution · 4229/)).toBeVisible()
     expect(saveAs).toHaveBeenCalledTimes(1)
   },
 )
+
+test('1:1 reaches native size beyond the former 8x ceiling on an upright portrait', async () => {
+  const { fetch } = renderDisplay({ width: 8128, height: 4229 })
+  const transform = await screen.findByRole('group', {
+    name: 'Zoomable photograph',
+  })
+  const rect = jest
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockReturnValue({ width: 325 } as DOMRect)
+  try {
+    fireEvent.click(button('Zoom to actual pixels'))
+    expect(await screen.findByText(/Full resolution/)).toBeVisible()
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(transform.style.transform).toContain(`scale(${4229 / 325})`)
+  } finally {
+    rect.mockRestore()
+  }
+})
+
+test('reports when the visible tile budget is exceeded without downloading the oversized original', async () => {
+  const size = { width: 12000, height: 8000 }
+  const rect = jest
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockReturnValue({ ...size, left: 0, top: 0 } as DOMRect)
+  const media = mediaFixture({
+    representations: {
+      original: { ...size, mimeType: 'image/jpeg', url: '/file' },
+      display: {
+        width: 3840,
+        height: 2560,
+        mimeType: 'image/jpeg',
+        url: '/display',
+      },
+      tiles: { ...size, tileSize: 512, maxDivisor: 2 },
+      thumbnails: {},
+    },
+  })
+  const { binaryLoader } = galleryServices([media])
+  try {
+    render(
+      <MediaViewer
+        fragment={fragmentFactory.build({ number: 'K.1' })}
+        media={media}
+        binaryLoader={binaryLoader}
+      />,
+    )
+    expect(await screen.findByText(/Detail limited/)).toBeVisible()
+    expect(binaryLoader.fetch).toHaveBeenCalledTimes(1)
+  } finally {
+    rect.mockRestore()
+  }
+})

@@ -1,3 +1,4 @@
+import { deferred } from 'test-support/concurrencyLimiterHelpers'
 import { screen } from '@testing-library/react'
 import { waitForSpinnerToBeRemoved } from 'test-support/waitForSpinnerToBeRemoved'
 import {
@@ -57,6 +58,40 @@ describe('Sign Images edge cases', () => {
     )
 
     expect(signService.getClusterVariants).not.toHaveBeenCalled()
+  })
+
+  it('opens a cluster from a visible variant when its centroid is unavailable', async () => {
+    const preview = annotationWith({
+      pcaClustering: pcaClusteringFactory.build({
+        ...croppedAnnotations[0].pcaClustering,
+        isCentroid: false,
+      }),
+    })
+    signService.getClusterVariants.mockResolvedValueOnce([
+      preview,
+      { ...preview, fragmentNumber: 'K.123' },
+    ])
+    await renderWith([preview])
+
+    expect(screen.getByTitle('Canonical 1')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Unclassified/ }))
+
+    expect(await screen.findByText('K.123')).toBeInTheDocument()
+    expect(screen.getByText(preview.fragmentNumber)).toBeInTheDocument()
+  })
+
+  it('cancels outstanding cluster pages on unmount', async () => {
+    const pending = deferred<CroppedAnnotation[]>()
+    signService.getClusterVariants.mockReturnValueOnce(pending.promise)
+    signService.getCentroidImages.mockResolvedValueOnce([croppedAnnotations[0]])
+    const { unmount } = renderSignImages()
+    await waitForSpinnerToBeRemoved(screen)
+    await userEvent.click(screen.getByRole('button', { name: /Unclassified/ }))
+    const signal = signService.getClusterVariants.mock.calls[0][3]
+
+    unmount()
+    expect(signal?.aborted).toBe(true)
+    pending.resolve([])
   })
 
   it('does not refetch the variants when a period is reopened', async () => {

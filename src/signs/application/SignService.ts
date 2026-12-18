@@ -28,8 +28,14 @@ export default class SignService {
     signName: string,
     clusterId: string,
     script: string,
+    signal?: AbortSignal,
   ): Promise<CroppedAnnotation[]> {
-    return this.signsRepository.getClusterVariants(signName, clusterId, script)
+    return this.signsRepository.getClusterVariants(
+      signName,
+      clusterId,
+      script,
+      signal,
+    )
   }
 
   associateSigns(

@@ -60,6 +60,8 @@ it('counts manual readings and automatic boxes while allowing geometry updates a
   act(() => result.current.handleSelection(box('extra')))
   expect(result.current.annotations).toHaveLength(4096)
   expect(result.current.limitMessage).toContain('4096')
+  act(() => result.current.applyBox(largeGeometry))
+  expect(result.current.annotation).toEqual({})
   act(() => result.current.selectBox('0'))
   act(() => result.current.applyBox({ ...largeGeometry, x: 25 }))
   expect(result.current.toggled?.geometry.x).toBe(25)

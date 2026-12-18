@@ -4,11 +4,14 @@ import {
   MediaResource,
   MediaTileSet,
   RasterMediaRepresentation,
+  uprightSize,
+  OriginalMediaMimeType,
 } from 'fragmentarium/domain/media'
 
 export interface AnnotationPhoto {
   binding: AnnotationBinding
   display: Required<RasterMediaRepresentation>
+  original: { width: number; height: number; mimeType: OriginalMediaMimeType }
   tiles?: MediaTileSet
 }
 
@@ -43,6 +46,10 @@ export function annotationPhoto(
   return {
     binding: { fragmentNumber, mediaId: media.id, revision },
     display: { ...display, width: w, height: h },
+    original: {
+      ...uprightSize(width, height, display),
+      mimeType: original.mimeType,
+    },
     tiles,
   }
 }
