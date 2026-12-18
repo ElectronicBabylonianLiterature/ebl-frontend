@@ -8,6 +8,23 @@ import {
 } from 'fragmentarium/ui/search/FragmentariumSearchResult.testSupport'
 
 describe('FragmentariumSearchResult pagination', () => {
+  it('retries the same page after a search conflict', async () => {
+    const query = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('Search results changed'))
+      .mockResolvedValueOnce(buildQueryResult())
+    renderSearchResult({
+      fragmentService: { query, find: jest.fn(), findThumbnail: jest.fn() },
+      pagination: { pageIndex: 1, pageSize: 50 },
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: /retry/i }))
+    expect(await screen.findByText('K.1')).toBeInTheDocument()
+    expect(query).toHaveBeenCalledTimes(2)
+    expect(query.mock.calls[1][0]).toEqual(query.mock.calls[0][0])
+    expect(screen.getByText(/Showing documents 51/)).toHaveFocus()
+  })
+
   it('renders the current server page and request range without chunking', async () => {
     const view = renderSearchResult({
       pagination: { pageIndex: 1, pageSize: 50 },

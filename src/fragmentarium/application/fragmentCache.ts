@@ -1,3 +1,4 @@
+import QueryResultCache from 'fragmentarium/application/QueryResultCache'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import { QueryResult } from 'query/QueryResult'
@@ -69,7 +70,9 @@ export class FragmentCache {
     this.provenanceChildrenByIdRequests = this.scoped.register(new Map())
     this.fragments = this.scoped.register(new Map())
     this.fragmentRequests = this.scoped.register(new Map())
-    this.queryResults = this.scoped.register(new Map())
+    this.queryResults = this.scoped.register(
+      new QueryResultCache((number) => this.clearFragments(number)),
+    )
     this.queryResultRequests = this.scoped.register(new Map())
     this.prefetchedFragments = this.scoped.register(new Map())
     this.thumbnails = this.scoped.register(new Map())

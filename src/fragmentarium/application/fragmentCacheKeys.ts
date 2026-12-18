@@ -20,7 +20,8 @@ export function fragmentKey(
 }
 
 export function queryKey(fragmentQuery: FragmentQuery): string {
-  return `query:${stringify(fragmentQuery)}`
+  const prefix = fragmentQuery.limit === undefined ? 'query' : 'page'
+  return prefix + ':' + stringify(fragmentQuery)
 }
 
 export function thumbnailKey(number: string, size: ThumbnailSize): string {

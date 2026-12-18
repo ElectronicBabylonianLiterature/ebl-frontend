@@ -3,6 +3,7 @@ import _ from 'lodash'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import withData from 'http/withData'
 import { QueryItem, QueryResult } from 'query/QueryResult'
+import { useRetryFocus } from 'http/RetriedRequest'
 import getLibraryCountUnit from 'fragmentarium/ui/search/getLibraryCountUnit'
 import { matchingLineTotal } from 'query/matchingLineTotals'
 import { Col, Row } from 'react-bootstrap'
@@ -115,6 +116,7 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     fragmentQuery,
     pagination: { pageIndex, pageSize },
   }): JSX.Element => {
+    const focus = useRetryFocus()
     const visibleItems = data.items.slice(0, pageSize).map((item) => ({
       ...item,
       totalMatchingLines: matchingLineTotal(item, fragmentQuery),
@@ -175,7 +177,10 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     return (
       <>
         <Row>
-          <Col className="justify-content-center fragment-result__match-info">
+          <Col
+            {...focus}
+            className="fragment-result__match-info justify-content-center"
+          >
             {resultInfo}
             {showNumberSuggestion && (
               <>
@@ -222,6 +227,7 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     watch: ({ fragmentQuery, pagination }) => [
       stringify(createPagedFragmentQuery(fragmentQuery, pagination)),
     ],
+    retry: true,
   },
 )
 
