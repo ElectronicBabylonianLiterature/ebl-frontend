@@ -38,7 +38,13 @@ const LegacyThumbnail = withData<Props, object, ThumbnailBlob>(
 )
 
 export function hasFragmentCardThumbnail(fragment: Fragment): boolean {
-  return fragment.hasPhoto || Boolean(fragment.mediaSummary?.primary?.thumbnail)
+  return (
+    fragment.hasPhoto ||
+    Boolean(
+      fragment.mediaSummary?.primary?.thumbnail ??
+      fragment.mediaSummary?.fallbackThumbnail,
+    )
+  )
 }
 
 export default function FragmentCardThumbnail(props: Props): JSX.Element {

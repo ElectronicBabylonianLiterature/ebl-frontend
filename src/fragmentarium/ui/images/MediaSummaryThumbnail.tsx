@@ -70,19 +70,23 @@ export default function MediaSummaryThumbnail({
   linked?: boolean
 }): JSX.Element {
   const services = useContext(MediaGalleryContext)
-  const primary = fragment.mediaSummary?.primary
+  const summary = fragment.mediaSummary
+  const source = summary?.primary?.thumbnail
+    ? summary.primary
+    : summary?.fallbackThumbnail
   const size =
-    primary &&
+    source &&
     ThumbnailSizes.find(
       (candidate) =>
-        fragmentMediaThumbnailUrl(fragment.number, primary.id, candidate) ===
-        primary.thumbnail?.url,
+        (source === summary?.primary || candidate === 'small') &&
+        fragmentMediaThumbnailUrl(fragment.number, source.id, candidate) ===
+          source.thumbnail?.url,
     )
-  return services && primary && size ? (
+  return services && source && size ? (
     <LoadedThumbnail
-      key={`${services.sessionKey}:${fragment.number}:${primary.id}:${size}`}
+      key={`${services.sessionKey}:${fragment.number}:${source.id}:${size}`}
       fragmentNumber={fragment.number}
-      mediaId={primary.id}
+      mediaId={source.id}
       size={size}
       services={services}
       linked={linked}
