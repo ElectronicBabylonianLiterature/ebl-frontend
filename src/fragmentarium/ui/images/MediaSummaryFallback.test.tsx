@@ -7,7 +7,6 @@ import { hasFragmentCardThumbnail } from 'fragmentarium/ui/search/FragmentCardTh
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import {
   galleryServices,
-  mediaFixture,
   mediaId,
 } from 'fragmentarium/ui/images/gallery.testSupport'
 
@@ -18,11 +17,16 @@ function renderSummary(
 ) {
   const services = galleryServices()
   const mediaSummary = normalizeMediaSummary({
-    count: 2,
+    count: primary ? 2 : 1,
     types: ['PHOTO'],
-    primary,
+    ...(primary ? { primary } : {}),
     thumbnailMediaId,
-    thumbnail: mediaFixture().representations.thumbnails.small,
+    thumbnail: {
+      url: `/media/${mediaId}/thumbnail/small?fragment=K.1`,
+      mimeType: 'image/jpeg',
+      width: 240,
+      height: 180,
+    },
   })
   const fragment = fragmentFactory.build({
     number,
@@ -43,6 +47,10 @@ test.each([undefined, { id: 'other', type: 'PHOTO' }])(
     jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:summary')
     const { fragment, services } = renderSummary('K.1', mediaId, primary)
     expect(fragment.mediaSummary?.primary).toEqual(primary)
+    expect(fragment.mediaSummary?.fallbackThumbnail?.thumbnail).toMatchObject({
+      width: 240,
+      height: 180,
+    })
     expect(hasFragmentCardThumbnail(fragment)).toBe(true)
     expect(await screen.findByAltText('Preview of K.1')).toBeVisible()
     expect(services.binaryLoader.fetch).toHaveBeenCalledWith(
