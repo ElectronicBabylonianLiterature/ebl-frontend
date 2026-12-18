@@ -15,7 +15,6 @@ export type Config<PROPS, DATA> = {
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
   retry?: boolean
-  errorFallback?: (props: PROPS, error: Error) => React.ReactNode
 }
 
 export default function withData<PROPS, GETTER_PROPS, DATA>(
@@ -88,7 +87,6 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
               : undefined
           }
         />
-        {error && fullConfig.errorFallback?.(props, error)}
         {data && <WrappedComponent data={data} {...props} />}
       </ErrorBoundary>
     )

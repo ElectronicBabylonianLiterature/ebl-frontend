@@ -1,10 +1,5 @@
-import React from 'react'
-import ResizeObserver from 'resize-observer-polyfill'
-import { MemoryRouter } from 'react-router-dom'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import Images from 'fragmentarium/ui/images/Images'
-import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import {
   galleryServices,
@@ -14,42 +9,12 @@ import {
 import { UnsupportedMediaResponseError } from 'fragmentarium/application/MediaRepository'
 import { ApiError } from 'http/ApiClient'
 
+import {
+  galleryElement,
+  fragmentService,
+} from 'fragmentarium/ui/images/Images.media.testSupport'
+
 jest.mock('exif-js', () => ({ getData: jest.fn(), getTag: jest.fn() }))
-global.ResizeObserver = ResizeObserver
-const fragmentService = {
-  findPhoto: jest.fn().mockResolvedValue(imageBlob),
-  findFolio: jest.fn(),
-  folioPager: jest.fn(),
-}
-
-beforeEach(() => {
-  fragmentService.findPhoto.mockResolvedValue(imageBlob)
-  jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:image')
-  jest.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
-})
-
-function galleryElement(
-  fragment = fragmentFactory.build({
-    number: 'K.1',
-    hasPhoto: true,
-    mediaSummary: { count: 1, types: ['PHOTO'] },
-  }),
-  services: ReturnType<typeof galleryServices> | null = galleryServices(),
-): JSX.Element {
-  return (
-    <MemoryRouter>
-      <MediaGalleryContext.Provider value={services}>
-        <Images
-          fragment={fragment}
-          fragmentService={fragmentService}
-          tab={null}
-          activeFolio={null}
-        />
-      </MediaGalleryContext.Provider>
-    </MemoryRouter>
-  )
-}
-
 test('shows migrated media through the production Images component', async () => {
   const services = galleryServices()
   render(galleryElement(undefined, services))
@@ -62,6 +27,35 @@ test('shows migrated media through the production Images component', async () =>
     screen.queryByRole('button', { name: 'Legacy photo' }),
   ).not.toBeInTheDocument()
   expect(fragmentService.findPhoto).not.toHaveBeenCalled()
+})
+
+test.each([401, 403, 404, 409, 503])(
+  'handles display HTTP %i without bypassing access checks',
+  async (status) => {
+    const services = galleryServices()
+    services.binaryLoader.fetch.mockImplementation(
+      async ({ representation }) => {
+        if (representation === 'display')
+          throw new ApiError('Display unavailable', {}, status)
+        return imageBlob
+      },
+    )
+    render(galleryElement(undefined, services))
+    expect(await screen.findByText('Display unavailable')).toBeVisible()
+    const button = screen.queryByRole('button', { name: 'Legacy photo' })
+    if (status === 503) expect(button).toBeVisible()
+    else expect(button).not.toBeInTheDocument()
+    expect(fragmentService.findPhoto).not.toHaveBeenCalled()
+  },
+)
+
+test('offers a legacy photo when display bytes cannot decode', async () => {
+  render(galleryElement())
+  fireEvent.error(await screen.findByAltText('Fragment K.1'))
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Legacy photo' }),
+  )
+  expect(fragmentService.findPhoto).toHaveBeenCalledTimes(1)
 })
 
 test.each([true, false])(
@@ -203,16 +197,7 @@ test('does not request new-only photos through the legacy endpoint with gallery 
     cdliImages: [],
     mediaSummary: { count: 1, types: ['PHOTO'] },
   })
-  render(
-    <MemoryRouter>
-      <Images
-        fragment={fragment}
-        fragmentService={fragmentService}
-        tab={null}
-        activeFolio={null}
-      />
-    </MemoryRouter>,
-  )
+  render(galleryElement(fragment, null))
   expect(screen.queryByRole('tab', { name: 'Images' })).not.toBeInTheDocument()
   expect(fragmentService.findPhoto).not.toHaveBeenCalled()
 })

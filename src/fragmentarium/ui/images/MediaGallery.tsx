@@ -1,3 +1,4 @@
+import usePhotoFallback from 'fragmentarium/ui/images/usePhotoFallback'
 import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
 import type { Fragment } from 'fragmentarium/domain/fragment'
@@ -28,6 +29,11 @@ export default function MediaGallery({
   const orderedMedia = sortMedia(media)
   const initial = selectInitialMedia(orderedMedia)
   const [selectedId, setSelectedId] = useState(initial?.id ?? '')
+  const { binaryLoader, offerLegacy, onErrorCapture } = usePhotoFallback(
+    services.binaryLoader,
+    media,
+    selectedId,
+  )
   const showingLegacy = selectedId === '' && Boolean(legacyPhoto)
   const selected = showingLegacy
     ? null
@@ -43,13 +49,16 @@ export default function MediaGallery({
   const lastPage = Math.max(0, Math.ceil(orderedMedia.length / pageSize) - 1)
   const activePage = Math.min(page, lastPage)
   return (
-    <section aria-label={`Images of ${fragment.number}`}>
+    <section
+      onErrorCapture={onErrorCapture}
+      aria-label={`Images of ${fragment.number}`}
+    >
       <div
         className="MediaGallery__thumbnails"
         role="group"
         aria-label="Choose an image"
       >
-        {legacyPhoto && (
+        {legacyPhoto && offerLegacy && (
           <Button
             variant={showingLegacy ? 'primary' : 'outline-secondary'}
             aria-pressed={showingLegacy}
@@ -106,7 +115,7 @@ export default function MediaGallery({
           key={selected.id}
           fragment={fragment}
           media={selected}
-          binaryLoader={services.binaryLoader}
+          binaryLoader={binaryLoader}
         />
       )}
     </section>
