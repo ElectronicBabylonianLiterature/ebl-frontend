@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
-import GalleryLoader from 'fragmentarium/ui/images/GalleryLoader'
+import MediaGalleryLoader from 'fragmentarium/ui/images/MediaGalleryLoader'
 import type { Fragment } from 'fragmentarium/domain/fragment'
 import type { MediaResource } from 'fragmentarium/domain/media'
 import type { MediaGalleryServices } from 'fragmentarium/application/MediaGalleryContext'
@@ -136,7 +136,7 @@ export default function MediaGallery(props: GalleryProps): JSX.Element {
   const onRefresh = (preferredId: string): void =>
     setRefresh(({ attempt }) => ({ attempt: attempt + 1, preferredId }))
   return refresh.attempt ? (
-    <GalleryLoader key={refresh.attempt} {...props}>
+    <MediaGalleryLoader key={refresh.attempt} {...props}>
       {(media) => (
         <GalleryContents
           {...props}
@@ -145,7 +145,7 @@ export default function MediaGallery(props: GalleryProps): JSX.Element {
           onRefresh={onRefresh}
         />
       )}
-    </GalleryLoader>
+    </MediaGalleryLoader>
   ) : (
     <GalleryContents {...props} onRefresh={onRefresh} />
   )
