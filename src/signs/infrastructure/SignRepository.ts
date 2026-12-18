@@ -11,13 +11,16 @@ import { Periods } from 'common/utils/periodDefinitions'
 import { stringify } from 'common/utils/queryString'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 import { associateSigns, SignResults } from 'signs/application/associateSigns'
-import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
+import {
+  CroppedAnnotation,
+  SignImagePage,
+} from 'signs/domain/CroppedAnnotation'
 import _ from 'lodash'
 import { MesopotamianDate } from 'chronology/domain/Date'
 
-interface SignImagePage {
+interface SignImagePageDto {
   items: CroppedAnnotation[]
-  nextOffset: number | null
+  nextCursor: string | null
 }
 
 class SignRepository {
@@ -58,8 +61,8 @@ class SignRepository {
   getCentroidImages(
     signName: string,
     signal?: AbortSignal,
-  ): Promise<CroppedAnnotation[]> {
-    return this.fetchImagePages(
+  ): Promise<SignImagePage> {
+    return this.fetchImagePage(
       `/signs/${encodeURIComponent(signName)}/images?centroids_only=true&include_unclustered=true`,
       signal,
     )
@@ -70,49 +73,45 @@ class SignRepository {
     clusterId: string,
     script: string,
     signal?: AbortSignal,
-  ): Promise<CroppedAnnotation[]> {
-    return this.fetchImagePages(
+  ): Promise<SignImagePage> {
+    return this.fetchImagePage(
       `/signs/${encodeURIComponent(signName)}/images/cluster/${encodeURIComponent(clusterId)}?script=${encodeURIComponent(script || Periods.None.name)}`,
       signal,
     )
   }
 
-  private async fetchImagePages(
+  private async fetchImagePage(
     path: string,
     signal?: AbortSignal,
-  ): Promise<CroppedAnnotation[]> {
-    if (signal?.aborted) {
-      throw createAbortError(signal)
+    cursor = 'start',
+  ): Promise<SignImagePage> {
+    if (signal?.aborted) throw createAbortError(signal)
+    const page: SignImagePageDto | CroppedAnnotation[] =
+      await this.apiClient.fetchJson(
+        `${path}&cursor=${encodeURIComponent(cursor)}`,
+        false,
+        signal,
+      )
+    if (signal?.aborted) throw createAbortError(signal)
+    if (Array.isArray(page))
+      return { items: this.processCroppedAnnotations(page) }
+    const { items, nextCursor } = page
+    if (
+      !Array.isArray(items) ||
+      (nextCursor !== null &&
+        (typeof nextCursor !== 'string' ||
+          !nextCursor ||
+          nextCursor.length > 4096 ||
+          nextCursor === cursor ||
+          nextCursor === 'start'))
+    )
+      throw new Error('Invalid sign image page.')
+    return {
+      items: this.processCroppedAnnotations(items),
+      more: nextCursor
+        ? (nextSignal) => this.fetchImagePage(path, nextSignal, nextCursor)
+        : undefined,
     }
-    const annotations: CroppedAnnotation[] = []
-    let offset: number | null = 0
-    while (offset !== null) {
-      const page: SignImagePage | CroppedAnnotation[] =
-        await this.apiClient.fetchJson(
-          `${path}&offset=${offset}`,
-          false,
-          signal,
-        )
-      if (signal?.aborted) {
-        throw createAbortError(signal)
-      }
-      if (Array.isArray(page)) {
-        return this.processCroppedAnnotations(page)
-      }
-      const { items, nextOffset } = page
-      if (
-        !Array.isArray(items) ||
-        (nextOffset !== null &&
-          (!Number.isSafeInteger(nextOffset) ||
-            nextOffset <= offset ||
-            nextOffset > 0x7fffffff))
-      ) {
-        throw new Error('Invalid sign image page.')
-      }
-      annotations.push(...items)
-      offset = nextOffset
-    }
-    return this.processCroppedAnnotations(annotations)
   }
 
   search(signQuery: SignQuery, signal?: AbortSignal): Promise<Sign[]> {

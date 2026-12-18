@@ -214,3 +214,33 @@ it('retains the preview but blocks editing above the visible tile limit', async 
   expect(screen.getByRole('img')).toBe(image)
   expect(media.binaryLoader.fetch).toHaveBeenCalledTimes(1)
 })
+
+it('waits for every visible native tile before letting researchers edit', async () => {
+  jest
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockImplementation(function (this: HTMLElement) {
+      return {
+        left: 0,
+        top: 0,
+        ...(this.classList.contains('MediaTileLayer')
+          ? { width: 12000, height: 8000 }
+          : { width: 1024, height: 512 }),
+      } as DOMRect
+    })
+  media.binaryLoader.fetch
+    .mockResolvedValueOnce(imageBlob)
+    .mockResolvedValue(new Blob(['tile'], { type: 'image/png' }))
+  renderPreview(media)
+  await loadEditablePreview()
+  expect(await screen.findByText(/Loading full resolution/)).toBeVisible()
+  expect(screen.getByText('Save')).toBeDisabled()
+  await waitFor(() => expect(screen.getAllByAltText('')).toHaveLength(2))
+  const [first, second] = screen.getAllByAltText('')
+  imageSize(first, 512, 512)
+  imageSize(second, 512, 512)
+  fireEvent.load(first)
+  expect(screen.getByText('Save')).toBeDisabled()
+  fireEvent.load(second)
+  expect(screen.getByText('Save')).toBeEnabled()
+  expect(screen.queryByText(/Loading full resolution/)).not.toBeInTheDocument()
+})

@@ -43,7 +43,9 @@ it('turns a dated cropped annotation into a MesopotamianDate', async () => {
     { fragmentNumber: 'K.1', image: 'image', script: 'NA', date: dateDto },
   ])
 
-  const [annotation] = await signsRepository.getCentroidImages('BAR')
+  const {
+    items: [annotation],
+  } = await signsRepository.getCentroidImages('BAR')
 
   expect(annotation.date).toEqual(MesopotamianDate.fromJson(dateDto))
 })
@@ -64,52 +66,52 @@ it('passes the abort signal when finding signs by order', async () => {
   )
 })
 
-it('follows offsets across empty pages and converts all dated variants', async () => {
-  const first = { fragmentNumber: 'K.1', date: dateDto }
-  const last = { fragmentNumber: 'K.2', date: dateDto }
+it('loads the next page only when requested and escapes its cursor', async () => {
   apiClient.fetchJson
-    .mockResolvedValueOnce({ items: [first], nextOffset: 3 })
-    .mockResolvedValueOnce({ items: [], nextOffset: 7 })
-    .mockResolvedValueOnce({ items: [last], nextOffset: null })
-
+    .mockResolvedValueOnce({ items: [], nextCursor: 'a+b=' })
+    .mockResolvedValueOnce({
+      items: [{ fragmentNumber: 'K.1', date: dateDto }],
+      nextCursor: null,
+    })
   const variants = await signsRepository.getClusterVariants(
     'A/B',
     'a+b',
     'M A',
     abortSignal,
   )
-
-  expect(variants).toEqual(
-    ['K.1', 'K.2'].map((fragmentNumber) => ({
-      fragmentNumber,
-      date: MesopotamianDate.fromJson(dateDto),
-    })),
-  )
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(1)
+  const next = await variants.more?.(abortSignal)
+  expect(next?.items[0].date).toEqual(MesopotamianDate.fromJson(dateDto))
+  expect(next?.more).toBeUndefined()
   expect(apiClient.fetchJson.mock.calls).toEqual(
-    [0, 3, 7].map((offset) => [
-      `/signs/A%2FB/images/cluster/a%2Bb?script=M%20A&offset=${offset}`,
+    ['start', 'a%2Bb%3D'].map((cursor) => [
+      `/signs/A%2FB/images/cluster/a%2Bb?script=M%20A&cursor=${cursor}`,
       false,
       abortSignal,
     ]),
   )
 })
 
-it.each([3, 2, 4.5, 2 ** 31, undefined])(
-  'rejects invalid continuation offset %s',
-  async (nextOffset) => {
-    apiClient.fetchJson
-      .mockResolvedValueOnce({ items: [], nextOffset: 3 })
-      .mockResolvedValueOnce({ items: [], nextOffset })
-
+it.each(['start', '', 3, 'a'.repeat(4097), undefined])(
+  'rejects invalid continuation cursor %#',
+  async (nextCursor) => {
+    apiClient.fetchJson.mockResolvedValueOnce({ items: [], nextCursor })
     await expect(signsRepository.getCentroidImages('BAR')).rejects.toThrow(
       'Invalid sign image page',
     )
-    expect(apiClient.fetchJson).toHaveBeenCalledTimes(2)
   },
 )
 
+it('rejects repeated cursors', async () => {
+  apiClient.fetchJson.mockResolvedValue({ items: [], nextCursor: 'repeat' })
+  const page = await signsRepository.getCentroidImages('BAR')
+  await expect(page.more?.(abortSignal)).rejects.toThrow(
+    'Invalid sign image page',
+  )
+})
+
 it('rejects a page without items', async () => {
-  apiClient.fetchJson.mockResolvedValueOnce({ nextOffset: null })
+  apiClient.fetchJson.mockResolvedValueOnce({ nextCursor: null })
   await expect(signsRepository.getCentroidImages('BAR')).rejects.toThrow(
     'Invalid sign image page',
   )
@@ -126,7 +128,7 @@ it('does not request a cancelled preview', async () => {
 
 it('does not follow a page that arrived after cancellation', async () => {
   const controller = new AbortController()
-  apiClient.fetchJson.mockResolvedValueOnce({ items: [], nextOffset: 1 })
+  apiClient.fetchJson.mockResolvedValueOnce({ items: [], nextCursor: 1 })
   const pending = signsRepository.getCentroidImages('BAR', controller.signal)
   controller.abort()
   await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
@@ -134,10 +136,10 @@ it('does not follow a page that arrived after cancellation', async () => {
 })
 
 it('uses the long period name for an unclassified cluster', async () => {
-  apiClient.fetchJson.mockResolvedValueOnce({ items: [], nextOffset: null })
+  apiClient.fetchJson.mockResolvedValueOnce({ items: [], nextCursor: null })
   await signsRepository.getClusterVariants('BAR', 'a', '')
   expect(apiClient.fetchJson).toHaveBeenCalledWith(
-    '/signs/BAR/images/cluster/a?script=None&offset=0',
+    '/signs/BAR/images/cluster/a?script=None&cursor=start',
     false,
     undefined,
   )

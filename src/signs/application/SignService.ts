@@ -8,7 +8,7 @@ import Sign, {
 import SignRepository from 'signs/infrastructure/SignRepository'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 
-import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
+import { SignImagePage } from 'signs/domain/CroppedAnnotation'
 
 export default class SignService {
   private readonly signsRepository: SignRepository
@@ -20,7 +20,7 @@ export default class SignService {
   getCentroidImages(
     signName: string,
     signal?: AbortSignal,
-  ): Promise<CroppedAnnotation[]> {
+  ): Promise<SignImagePage> {
     return this.signsRepository.getCentroidImages(signName, signal)
   }
 
@@ -29,7 +29,7 @@ export default class SignService {
     clusterId: string,
     script: string,
     signal?: AbortSignal,
-  ): Promise<CroppedAnnotation[]> {
+  ): Promise<SignImagePage> {
     return this.signsRepository.getClusterVariants(
       signName,
       clusterId,

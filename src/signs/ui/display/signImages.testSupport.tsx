@@ -81,7 +81,7 @@ export async function setUpSignImages(
   centroidImages: CroppedAnnotation[],
 ): Promise<void> {
   mockedSignService.getCentroidImages.mockReturnValue(
-    Promise.resolve(centroidImages),
+    Promise.resolve({ items: centroidImages }),
   )
   render(
     <MemoryRouter>

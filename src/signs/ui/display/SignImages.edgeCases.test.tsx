@@ -25,7 +25,9 @@ describe('Sign Images edge cases', () => {
   }
 
   async function renderWith(annotations: CroppedAnnotation[]): Promise<void> {
-    signService.getCentroidImages.mockReturnValue(Promise.resolve(annotations))
+    signService.getCentroidImages.mockReturnValue(
+      Promise.resolve({ items: annotations }),
+    )
     renderSignImages()
     await waitForSpinnerToBeRemoved(screen)
   }
@@ -67,10 +69,9 @@ describe('Sign Images edge cases', () => {
         isCentroid: false,
       }),
     })
-    signService.getClusterVariants.mockResolvedValueOnce([
-      preview,
-      { ...preview, fragmentNumber: 'K.123' },
-    ])
+    signService.getClusterVariants.mockResolvedValueOnce({
+      items: [preview, { ...preview, fragmentNumber: 'K.123' }],
+    })
     await renderWith([preview])
 
     expect(screen.getByTitle('Canonical 1')).toBeInTheDocument()
@@ -81,9 +82,11 @@ describe('Sign Images edge cases', () => {
   })
 
   it('cancels outstanding cluster pages on unmount', async () => {
-    const pending = deferred<CroppedAnnotation[]>()
+    const pending = deferred<{ items: CroppedAnnotation[] }>()
     signService.getClusterVariants.mockReturnValueOnce(pending.promise)
-    signService.getCentroidImages.mockResolvedValueOnce([croppedAnnotations[0]])
+    signService.getCentroidImages.mockResolvedValueOnce({
+      items: [croppedAnnotations[0]],
+    })
     const { unmount } = renderSignImages()
     await waitForSpinnerToBeRemoved(screen)
     await userEvent.click(screen.getByRole('button', { name: /Unclassified/ }))
@@ -91,12 +94,12 @@ describe('Sign Images edge cases', () => {
 
     unmount()
     expect(signal?.aborted).toBe(true)
-    pending.resolve([])
+    pending.resolve({ items: [] })
   })
 
   it('does not refetch the variants when a period is reopened', async () => {
     signService.getClusterVariants.mockReturnValue(
-      Promise.resolve([annotationWith({ script: 'MA' })]),
+      Promise.resolve({ items: [annotationWith({ script: 'MA' })] }),
     )
     await renderWith([annotationWith({ script: 'MA' })])
     const period = screen.getByRole('button', { name: /Middle Assyrian/ })
@@ -131,7 +134,9 @@ describe('Sign Images optional annotation data', () => {
   async function renderWithAnnotations(
     annotations: CroppedAnnotation[],
   ): Promise<void> {
-    signService.getCentroidImages.mockReturnValue(Promise.resolve(annotations))
+    signService.getCentroidImages.mockReturnValue(
+      Promise.resolve({ items: annotations }),
+    )
     renderSignImages()
     await waitForSpinnerToBeRemoved(screen)
   }
@@ -160,7 +165,9 @@ describe('Sign Images optional annotation data', () => {
   })
 
   it('keeps the annotations of a cluster whose variants fail to load', async () => {
-    signService.getClusterVariants.mockReturnValue(Promise.resolve([]))
+    signService.getClusterVariants.mockReturnValue(
+      Promise.resolve({ items: [] }),
+    )
     await renderWithAnnotations([
       { ...base, script: 'MA' },
       {
@@ -191,7 +198,9 @@ describe('Sign Images optional annotation data', () => {
   })
 
   it('labels a group whose form is blank', async () => {
-    signService.getClusterVariants.mockReturnValue(Promise.resolve([]))
+    signService.getClusterVariants.mockReturnValue(
+      Promise.resolve({ items: [] }),
+    )
     await renderWithAnnotations([
       {
         ...base,

@@ -13,7 +13,7 @@ jest.mock('signs/application/SignService')
 describe('Sign Images', () => {
   async function setup(): Promise<void> {
     signService.getCentroidImages.mockReturnValue(
-      Promise.resolve(croppedAnnotations),
+      Promise.resolve({ items: croppedAnnotations }),
     )
     renderSignImages()
     await waitForSpinnerToBeRemoved(screen)
@@ -51,21 +51,23 @@ describe('Sign Images', () => {
 
   it('Fetches cluster variants when a period accordion is opened', async () => {
     signService.getClusterVariants.mockReturnValue(
-      Promise.resolve([
-        {
-          ...croppedAnnotations[2],
-          annotationId: 'variant-annotation',
-          fragmentNumber: 'K.6402',
-          pcaClustering: {
-            clusterId: 'cluster-2',
-            clusterRank: 1,
-            form: 'variant1',
-            isCentroid: false,
-            clusterSize: 2,
-            isMain: true,
+      Promise.resolve({
+        items: [
+          {
+            ...croppedAnnotations[2],
+            annotationId: 'variant-annotation',
+            fragmentNumber: 'K.6402',
+            pcaClustering: {
+              clusterId: 'cluster-2',
+              clusterRank: 1,
+              form: 'variant1',
+              isCentroid: false,
+              clusterSize: 2,
+              isMain: true,
+            },
           },
-        },
-      ]),
+        ],
+      }),
     )
 
     await setup()
@@ -89,21 +91,23 @@ describe('Sign Images', () => {
   it('Shows a warning and keeps centroid fallback when some cluster variants fail', async () => {
     signService.getClusterVariants
       .mockReturnValueOnce(
-        Promise.resolve([
-          {
-            ...croppedAnnotations[0],
-            annotationId: 'loaded-variant-annotation',
-            fragmentNumber: 'K.6403',
-            pcaClustering: {
-              clusterId: 'cluster-1',
-              clusterRank: 0,
-              form: 'canonical1',
-              isCentroid: false,
-              clusterSize: 2,
-              isMain: true,
+        Promise.resolve({
+          items: [
+            {
+              ...croppedAnnotations[0],
+              annotationId: 'loaded-variant-annotation',
+              fragmentNumber: 'K.6403',
+              pcaClustering: {
+                clusterId: 'cluster-1',
+                clusterRank: 0,
+                form: 'canonical1',
+                isCentroid: false,
+                clusterSize: 2,
+                isMain: true,
+              },
             },
-          },
-        ]),
+          ],
+        }),
       )
       .mockImplementationOnce(() =>
         Promise.reject(new Error('Failed to load cluster')),
@@ -132,7 +136,7 @@ describe('Sign Images', () => {
       .mockImplementationOnce(() =>
         Promise.reject(new Error('Failed to load cluster')),
       )
-      .mockReturnValueOnce(Promise.resolve([]))
+      .mockReturnValueOnce(Promise.resolve({ items: [] }))
 
     await setup()
 
@@ -154,11 +158,16 @@ describe('Sign Images', () => {
       }),
     )
 
+    await userEvent.click(
+      screen.getByRole('button', { name: /Middle Assyrian/ }),
+    )
     expect(signService.getClusterVariants).toHaveBeenCalledTimes(2)
   })
 
   it('Shows warning and keeps centroid fallback when cluster variants response is empty', async () => {
-    signService.getClusterVariants.mockReturnValueOnce(Promise.resolve([]))
+    signService.getClusterVariants.mockReturnValueOnce(
+      Promise.resolve({ items: [] }),
+    )
 
     await setup()
 
@@ -183,7 +192,9 @@ describe('Sign Images', () => {
 
 describe('Sign Images Empty', () => {
   async function setup(): Promise<void> {
-    signService.getCentroidImages.mockReturnValue(Promise.resolve([]))
+    signService.getCentroidImages.mockReturnValue(
+      Promise.resolve({ items: [] }),
+    )
     renderSignImages()
     await waitForSpinnerToBeRemoved(screen)
     expect(signService.getCentroidImages).toBeCalledWith(

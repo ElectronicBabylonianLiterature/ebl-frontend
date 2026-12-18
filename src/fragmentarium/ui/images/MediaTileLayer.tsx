@@ -12,6 +12,7 @@ interface Props {
   binaryLoader: MediaBinaryLoader
   onError: (error?: Error) => void
   onLimit?: (limited: boolean) => void
+  onPending?: (pending: boolean) => void
 }
 
 interface Tile {
@@ -74,12 +75,18 @@ export function visibleTiles(
   return result
 }
 
+function tileKey(tile: Tile): string {
+  return `${tile.divisor}-${tile.x}-${tile.y}`
+}
+
 function DetailTile({
+  onDecoded,
   tile,
   source,
 }: {
   tile: Tile
   source: Props
+  onDecoded: () => void
 }): JSX.Element | null {
   const { binaryLoader, fragmentNumber, mediaId, onError } = source
   const { revision } = source.tiles
@@ -125,9 +132,10 @@ function DetailTile({
         if (
           currentTarget.naturalWidth === width &&
           currentTarget.naturalHeight === height
-        )
+        ) {
           setDecoded(true)
-        else onError(new Error('Unexpected image tile dimensions.'))
+          onDecoded()
+        } else onError(new Error('Unexpected image tile dimensions.'))
       }}
       onError={() => onError()}
     />
@@ -139,11 +147,20 @@ export default function MediaTileLayer(props: Props): JSX.Element {
   const layer = useRef<HTMLDivElement>(null)
   const [ratio, setRatio] = useState({ x: 1, y: 1 })
   const [visible, setVisible] = useState<Tile[]>([])
-  const { tiles, previewWidth, onLimit } = props
+  const { tiles, previewWidth, onLimit, onPending } = props
+  const decoded = useRef(new Set<string>())
+  const required = useRef<Set<string> | null>(null)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const update = (): void => {
       clearTimeout(timer)
+      // Block precision edits during the debounce too. An old tile finishing
+      // while panning cannot mark the new viewport ready.
+      required.current = null
+      if (onPending) {
+        const width = layer.current?.getBoundingClientRect().width ?? 0
+        onPending(width * (window.devicePixelRatio || 1) > previewWidth)
+      }
       timer = setTimeout(() => {
         const image = layer.current?.getBoundingClientRect()
         const viewport = context.wrapperComponent?.getBoundingClientRect()
@@ -153,16 +170,21 @@ export default function MediaTileLayer(props: Props): JSX.Element {
             x: image.width / scale / tiles.width,
             y: image.height / scale / tiles.height,
           })
-          setVisible(
-            visibleTiles(
-              tiles,
-              previewWidth,
-              image,
-              viewport,
-              window.devicePixelRatio || 1,
-              onLimit,
-            ),
+          const next = visibleTiles(
+            tiles,
+            previewWidth,
+            image,
+            viewport,
+            window.devicePixelRatio || 1,
+            onLimit,
           )
+          const keys = new Set(next.map(tileKey))
+          for (const key of decoded.current) {
+            if (!keys.has(key)) decoded.current.delete(key)
+          }
+          required.current = keys
+          onPending?.(keys.size !== decoded.current.size)
+          setVisible(next)
         }
       }, 80)
     }
@@ -177,7 +199,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
       unsubscribe()
       resize.disconnect()
     }
-  }, [context, tiles, previewWidth, onLimit])
+  }, [context, tiles, previewWidth, onLimit, onPending])
   return (
     <div ref={layer} className="MediaTileLayer" aria-hidden="true">
       <div
@@ -194,7 +216,13 @@ export default function MediaTileLayer(props: Props): JSX.Element {
       >
         {visible.map((tile) => (
           <DetailTile
-            key={`${tile.divisor}-${tile.x}-${tile.y}`}
+            key={tileKey(tile)}
+            onDecoded={() => {
+              const key = tileKey(tile)
+              const keys = required.current
+              if (!keys || keys.has(key)) decoded.current.add(key)
+              if (keys && keys.size === decoded.current.size) onPending?.(false)
+            }}
             source={props}
             tile={tile}
           />

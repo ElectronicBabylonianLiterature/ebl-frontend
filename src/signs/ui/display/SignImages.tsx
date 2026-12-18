@@ -4,34 +4,47 @@ import withData, { WithoutData } from 'http/withData'
 import { Col, Row } from 'react-bootstrap'
 
 import _ from 'lodash'
-import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
+import PagedSignImages from 'signs/ui/display/PagedSignImages'
+import {
+  CroppedAnnotation,
+  SignImagePage,
+} from 'signs/domain/CroppedAnnotation'
 import 'signs/ui/display/SignImages.css'
 import PeriodAccordion from 'signs/ui/display/PeriodAccordion'
 import { sortScriptsByPeriod } from 'signs/ui/display/signImageGrouping'
 
 type Props = {
   signName: string
-  data: CroppedAnnotation[]
+  data: SignImagePage
   signService: SignService
 }
 
 export default withData<
   WithoutData<Props>,
   { signName: string; signService: SignService },
-  CroppedAnnotation[]
+  SignImagePage
 >(
-  ({ data, signService, signName }) =>
-    data.length ? (
-      <SignImagePagination
-        croppedAnnotations={data}
-        signService={signService}
-        signName={signName}
-      />
-    ) : (
-      <p className="SignPage__note">No sign images available yet.</p>
-    ),
+  ({ data, signService, signName }) => (
+    <PagedSignImages first={data} key={signName} label="Load more sign images">
+      {(items) =>
+        items.length ? (
+          <SignImagePagination
+            croppedAnnotations={items}
+            signService={signService}
+            signName={signName}
+          />
+        ) : (
+          <p className="SignPage__note">No sign images available yet.</p>
+        )
+      }
+    </PagedSignImages>
+  ),
   (props, signal) =>
     props.signService.getCentroidImages(props.signName, signal),
+  {
+    watch: ({ signName, signService }) => [signName, signService],
+    retry: true,
+  },
 )
 
 function SignImagePagination({

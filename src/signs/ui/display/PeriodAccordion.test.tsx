@@ -50,10 +50,7 @@ function renderAccordion(
 
 beforeEach(() => {
   jest.clearAllMocks()
-  loadClusterAnnotationsMock.mockResolvedValue({
-    annotations: [],
-    hasFailures: false,
-  })
+  loadClusterAnnotationsMock.mockResolvedValue(new Map())
 })
 
 test('An unclustered group is labelled as ungrouped', () => {
@@ -62,7 +59,7 @@ test('An unclustered group is labelled as ungrouped', () => {
   expect(screen.getByText(/Ungrouped instances/)).toBeVisible()
 })
 
-test('A clustered group without a form falls back to an unknown-form label', () => {
+test('A clustered group without a form falls back to an unknown-form label', async () => {
   renderAccordion([
     createAnnotation({
       clusterId: 'cluster-1',
@@ -74,11 +71,26 @@ test('A clustered group without a form falls back to an unknown-form label', () 
     }),
   ])
 
+  expect(
+    await screen.findByText(/Some variants could not be loaded/),
+  ).toBeVisible()
   expect(screen.getByText(/Unknown form/)).toBeVisible()
 })
 
+const preview = createAnnotation({
+  clusterId: 'c',
+  clusterRank: 1,
+  form: 'canonical1',
+  isCentroid: true,
+  clusterSize: 1,
+  isMain: true,
+})
+
 test('Annotations already loaded are not fetched again', async () => {
-  renderAccordion([createAnnotation(undefined)])
+  loadClusterAnnotationsMock.mockResolvedValue(
+    new Map([['c', { items: [preview] }]]),
+  )
+  renderAccordion([preview])
   const header = screen.getByRole('button', { name: /Unclassified/ })
 
   await userEvent.click(header)
@@ -113,11 +125,7 @@ test('Clicking the open period closes it', async () => {
 })
 
 test('A failed variant load shows a warning and keeps the centroid fallback', async () => {
-  loadClusterAnnotationsMock.mockResolvedValue({
-    annotations: [],
-    hasFailures: true,
-  })
-  renderAccordion([createAnnotation(undefined)])
+  renderAccordion([preview])
 
   await userEvent.click(screen.getByRole('button', { name: /Unclassified/ }))
 

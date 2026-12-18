@@ -171,3 +171,65 @@ test('loads detail through the current fragment, retaining preview and retry on 
   fireEvent.error(screen.getByAltText(''))
   expect(screen.getByText(/Detail unavailable/)).toBeVisible()
 })
+
+test('a tile from the previous viewport cannot unlock editing after a pan', async () => {
+  jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:zoom')
+  let left = 0
+  jest
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockImplementation(function (this: HTMLElement) {
+      return (
+        this.classList.contains('MediaTileLayer')
+          ? { ...tiles, left, top: 0 }
+          : viewport
+      ) as DOMRect
+    })
+  const { binaryLoader } = galleryServices()
+  binaryLoader.fetch.mockResolvedValue(
+    new Blob(['tile'], { type: 'image/png' }),
+  )
+  const onPending = jest.fn()
+  type TransformContext = React.ContextType<typeof Context>
+  let update: () => void
+  const context = {
+    wrapperComponent: document.createElement('div'),
+    transformState: { scale: 1 },
+    onChange: (callback: () => void) => {
+      update = callback
+      return () => undefined
+    },
+  } as unknown as TransformContext
+  render(
+    <Context.Provider value={context}>
+      <MediaTileLayer
+        tiles={tiles}
+        previewWidth={display.width}
+        fragmentNumber="K.1"
+        mediaId="photo"
+        binaryLoader={binaryLoader}
+        onPending={onPending}
+        onError={jest.fn()}
+      />
+    </Context.Provider>,
+  )
+  const first = await screen.findByAltText('')
+  const decode = (element: HTMLElement) => {
+    Object.defineProperties(element, {
+      naturalWidth: { value: 512 },
+      naturalHeight: { value: 512 },
+    })
+    fireEvent.load(element)
+  }
+  left = -512
+  update!()
+  decode(first)
+  expect(onPending).toHaveBeenLastCalledWith(true)
+  await waitFor(() => expect(first).not.toBeInTheDocument())
+  decode(await screen.findByAltText(''))
+  expect(onPending).toHaveBeenLastCalledWith(false)
+  left = -1024
+  update!()
+  expect(onPending).toHaveBeenLastCalledWith(true)
+  await waitFor(() => expect(binaryLoader.fetch).toHaveBeenCalledTimes(3))
+  expect(onPending).toHaveBeenLastCalledWith(true)
+})

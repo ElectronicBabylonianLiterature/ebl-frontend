@@ -43,10 +43,12 @@ function PreviewAttempt({
   const [decoded, setDecoded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [limited, setLimited] = useState(false)
+  const [pendingTiles, setPendingTiles] = useState(false)
   const [detailError, setDetailError] = useState(false)
   const [requested, requestOriginal] = useState(false)
   const [full, setFull] = useState(false)
-  const loading = requested && !full && !detailError
+  const loading =
+    (pendingTiles || (requested && !full)) && !detailError && !limited
   useLayoutEffect(
     () => setDetailBlocked(detailError || limited || loading),
     [setDetailBlocked, detailError, limited, loading],
@@ -130,6 +132,7 @@ function PreviewAttempt({
                 previewWidth={display.width}
                 onError={onDetailError}
                 onLimit={setLimited}
+                onPending={setPendingTiles}
               />
             )}
             {requested && !detailError && (
@@ -155,7 +158,13 @@ function PreviewAttempt({
         {detailError && (
           <>
             Detail unavailable. Retry to resume editing.{' '}
-            <Button size="sm" onClick={() => setDetailError(false)}>
+            <Button
+              size="sm"
+              onClick={() => {
+                setPendingTiles(Boolean(tiles))
+                setDetailError(false)
+              }}
+            >
               Retry detail
             </Button>
           </>
