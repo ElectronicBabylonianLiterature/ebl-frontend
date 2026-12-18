@@ -1,0 +1,10 @@
+[
+  {
+    "findspotId": 5,
+    "polygonIds": ["emar-area-1-b5eeed708e7e"],
+    "locationPrecision": "excavation-area",
+    "matchMethod": "curated",
+    "source": "emar-fixture.json",
+    "sourceRevision": "fixture-v1"
+  }
+]

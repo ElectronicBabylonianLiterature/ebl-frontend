@@ -35,7 +35,7 @@ describe('deriveMapSiteCapabilities', () => {
   })
 
   it('reports every configured site', () => {
-    expect(deriveMapSiteCapabilities(new Map())).toHaveLength(4)
+    expect(deriveMapSiteCapabilities(new Map())).toHaveLength(5)
   })
 })
 

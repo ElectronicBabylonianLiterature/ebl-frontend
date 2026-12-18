@@ -14,7 +14,10 @@ interface FindspotMapOptions {
   readonly onMapBackgroundErrorChange?: (hasError: boolean) => void
   readonly camera?: MapCameraOwnership
   readonly onFindspotSelect?: (id: string) => void
-  readonly onExcavationSelect?: (polygonId: string) => void
+  readonly onExcavationSelect?: (
+    polygonId: string,
+    overlappingPolygonIds: readonly string[],
+  ) => void
   readonly isInteractionEnabled?: boolean
 }
 
@@ -59,8 +62,8 @@ export default function useFindspotMap(
       }),
       onFindspotSelect: (id) =>
         latestSelectionRef.current.onFindspotSelect?.(id),
-      onExcavationSelect: (id) =>
-        latestSelectionRef.current.onExcavationSelect?.(id),
+      onExcavationSelect: (id, overlappingIds) =>
+        latestSelectionRef.current.onExcavationSelect?.(id, overlappingIds),
       navigate: (path) => latestServicesRef.current.history.push(path),
       reportError: (error) =>
         latestServicesRef.current.errorReporter.captureException(error),

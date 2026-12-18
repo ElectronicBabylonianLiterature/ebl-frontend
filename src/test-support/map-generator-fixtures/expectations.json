@@ -22,5 +22,11 @@
     "inventory": 2,
     "mappings": 1,
     "mapped": 2
+  },
+  "emar": {
+    "features": 1,
+    "inventory": 1,
+    "mappings": 1,
+    "mapped": 1
   }
 }

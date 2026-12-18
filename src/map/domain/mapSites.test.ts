@@ -5,7 +5,7 @@ import {
 } from 'fragmentarium/domain/mapSites'
 
 describe('mapSites linkage configuration', () => {
-  it('configures the verified backend endpoint for all four sites', () => {
+  it('configures the verified backend endpoint for every site', () => {
     expect(
       mapSites().map(({ siteId, mapDataSiteParam }) => [
         siteId,
@@ -16,6 +16,7 @@ describe('mapSites linkage configuration', () => {
       ['kalhu', 'KALHU'],
       ['nippur', 'NIPPUR'],
       ['uruk', 'URUK'],
+      ['emar', 'EMAR'],
     ])
     expect(MAP_SITE_IDS.every((siteId) => mapDataSiteParam(siteId))).toBe(true)
   })

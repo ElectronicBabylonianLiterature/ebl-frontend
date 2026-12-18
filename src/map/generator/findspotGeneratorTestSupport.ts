@@ -17,7 +17,7 @@ export const generator = path.join(
   'maps',
   'build-findspot-map-assets.py',
 )
-export const sites = ['assur', 'kalhu', 'nippur', 'uruk'] as const
+export const sites = ['assur', 'kalhu', 'nippur', 'uruk', 'emar'] as const
 export const outputNames = [...sites, 'all'] as const
 
 export type InventoryRecord = {
