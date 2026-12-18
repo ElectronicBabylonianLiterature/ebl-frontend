@@ -2,15 +2,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Form, Button } from 'react-bootstrap'
 import SignService from 'signs/application/SignService'
 import AbortableOperation from 'common/utils/AbortableOperation'
+import { ApiError } from 'http/ApiClient'
 import { isCancellation } from 'common/utils/abortError'
 import convertAtfLines from 'signs/ui/CuneiformConverter/convertAtfLines'
 import 'signs/ui/CuneiformConverter/CuneiformConverterForm.sass'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'signs/ui/display/SignDisplay.css'
-
-function reportQueryError(error: unknown): void {
-  console.error('Query Error:', error)
-}
 
 function CuneiformConverterForm({
   signService,
@@ -19,6 +16,7 @@ function CuneiformConverterForm({
 }): JSX.Element {
   const [content, setContent] = useState('')
   const [convertedContent, setConvertedContent] = useState('')
+  const [hasInvalidLines, setHasInvalidLines] = useState(false)
   const [selectedFont, setSelectedFont] = useState('Assurbanipal')
   const conversionOperation = useRef(new AbortableOperation())
   useEffect(() => () => conversionOperation.current.abort(), [])
@@ -29,6 +27,14 @@ function CuneiformConverterForm({
 
   const handleConvert = () => {
     const signal = conversionOperation.current.start()
+    setHasInvalidLines(false)
+    function reportQueryError(error: unknown): void {
+      if (error instanceof ApiError && error.status === 422) {
+        setHasInvalidLines(true)
+      } else {
+        console.error('Query Error:', error)
+      }
+    }
     convertAtfLines(signService, content, signal, reportQueryError)
       .then((convertedText) => {
         if (!signal.aborted) {
@@ -97,6 +103,11 @@ function CuneiformConverterForm({
         </select>
       </Form.Group>
       <Button onClick={handleConvert}>Convert</Button>
+      {hasInvalidLines && (
+        <p role="status" className="mt-2">
+          Lines with invalid transliteration appear blank in the converted text.
+        </p>
+      )}
       <Form.Label htmlFor="outputText" className="mt-3">
         Converted Text
       </Form.Label>

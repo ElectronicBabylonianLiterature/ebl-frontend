@@ -1,12 +1,12 @@
 import * as Sentry from '@sentry/react'
 import { ErrorReporter } from 'ErrorReporterContext'
+import { isAbortError } from 'common/utils/abortError'
 
-function isIgnored(error: string | Error | null | undefined): boolean {
-  if (error) {
-    return ['ApiError', 'AbortError'].includes(error['name'])
-  } else {
-    return false
-  }
+function redactTransliteration(url: string): string {
+  return url.replace(
+    /\/signs\/transliteration\/.*/,
+    '/signs/transliteration/[redacted]',
+  )
 }
 
 class SentryErrorReporter implements ErrorReporter {
@@ -14,9 +14,33 @@ class SentryErrorReporter implements ErrorReporter {
     Sentry.init({
       dsn,
       environment,
+      beforeBreadcrumb(crumb) {
+        if (typeof crumb.data?.url === 'string') {
+          crumb.data.url = redactTransliteration(crumb.data.url)
+        }
+        return crumb
+      },
       beforeSend(event, hint) {
-        const original = hint?.originalException as Error | string | null
-        return original && isIgnored(original) ? null : event
+        const original = hint?.originalException
+        if (isAbortError(original)) return null
+
+        // Keep individual failed reads, but group network outages across call sites.
+        const endpoint = event.extra?.endpoint
+        if (typeof endpoint === 'string' && event.extra) {
+          event.extra.endpoint = redactTransliteration(endpoint)
+          if (
+            event.extra.method === 'GET' &&
+            original instanceof TypeError &&
+            [
+              'Failed to fetch',
+              'Load failed',
+              'NetworkError when attempting to fetch resource.',
+            ].includes(original.message)
+          ) {
+            event.fingerprint = ['api-get-network-error']
+          }
+        }
+        return event
       },
     })
   }

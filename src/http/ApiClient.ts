@@ -46,7 +46,7 @@ export class ApiError extends Error {
 
   constructor(message: string, data: unknown, status?: number) {
     super(message)
-    this.name = this.constructor.name
+    this.name = 'ApiError'
     this.data = data
     this.status = status
     captureStackTrace(this, this.constructor)
@@ -95,8 +95,16 @@ export function isNotFoundError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
 
-function isUnreportedError(error: unknown, reportNotFound: boolean): boolean {
-  return isAbortError(error) || (!reportNotFound && isNotFoundError(error))
+function isUnreportedError(
+  error: unknown,
+  expectedStatus: FetchJsonOptions['expectedStatus'],
+): boolean {
+  return (
+    isAbortError(error) ||
+    (expectedStatus !== undefined &&
+      error instanceof ApiError &&
+      error.status === expectedStatus)
+  )
 }
 
 export default class ApiClient {
@@ -136,6 +144,10 @@ export default class ApiClient {
     try {
       return await this.auth.getAccessToken()
     } catch (error) {
+      if (isAbortError(error)) throw error
+      if (attempt < 1) {
+        return this.tryGetAccessToken(path, attempt + 1)
+      }
       const authError = error as Error & { __captured?: boolean }
       if (!authError.__captured) {
         authError.__captured = true
@@ -146,9 +158,6 @@ export default class ApiClient {
           auth0Error: authError.message,
         })
       }
-      if (attempt < 1) {
-        return this.tryGetAccessToken(path, attempt + 1)
-      }
       throw authError
     }
   }
@@ -158,7 +167,7 @@ export default class ApiClient {
     authenticate: boolean,
     options: Options,
     signal?: AbortSignal,
-    reportNotFound = true,
+    expectedStatus?: FetchJsonOptions['expectedStatus'],
   ): Promise<Response> {
     try {
       const headers = await this.createHeaders(
@@ -176,7 +185,7 @@ export default class ApiClient {
       }
       throw await ApiError.fromResponse(response)
     } catch (error) {
-      if (isUnreportedError(error, reportNotFound)) {
+      if (isUnreportedError(error, expectedStatus)) {
         throw error
       }
       const capturedError = error as Error & { __captured?: boolean }
@@ -201,14 +210,14 @@ export default class ApiClient {
     path: string,
     authenticate: boolean,
     signal?: AbortSignal,
-    { reportNotFound, ...fetchOptions }: FetchJsonOptions = {},
+    { expectedStatus, ...fetchOptions }: FetchJsonOptions = {},
   ): Promise<T> {
     return this.fetch(
       path,
       authenticate,
       fetchOptions,
       signal,
-      reportNotFound,
+      expectedStatus,
     ).then((response) => response.json()) as Promise<T>
   }
 

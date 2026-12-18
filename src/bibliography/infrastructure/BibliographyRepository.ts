@@ -17,7 +17,7 @@ export default class BibliographyRepository {
     return this.apiClient
       .fetchJson<
         Record<string, unknown>
-      >(`/bibliography/${encodeURIComponent(id)}`, false)
+      >(`/bibliography/${encodeURIComponent(id)}`, false, undefined, { expectedStatus: 404 })
       .then(createEntry)
   }
 

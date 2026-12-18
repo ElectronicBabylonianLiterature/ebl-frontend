@@ -40,6 +40,7 @@ test('Initialization', () => {
     dsn: dsn,
     environment: environment,
     beforeSend: expect.any(Function),
+    beforeBreadcrumb: expect.any(Function),
   })
 })
 
@@ -63,9 +64,73 @@ describe('beforeSend', () => {
     beforeSend = configured
   })
 
-  test('Ignores ApiError', () => {
-    const apiError = new ApiError('msg', {})
-    expect(beforeSend(errorEvent, { originalException: apiError })).toBeNull()
+  test.each([401, 403, 404, 409, 422, 500, 503])(
+    'keeps reported HTTP %i errors regardless of the runtime class name',
+    (status) => {
+      const apiError = new ApiError('msg', {}, status)
+      for (const name of ['ApiError', 'u', 'e']) {
+        apiError.name = name
+        expect(beforeSend(errorEvent, { originalException: apiError })).toBe(
+          errorEvent,
+        )
+      }
+    },
+  )
+
+  test.each([
+    'Failed to fetch',
+    'Load failed',
+    'NetworkError when attempting to fetch resource.',
+  ])('groups GET network failures without dropping events: %s', (message) => {
+    for (const endpoint of ['/fragments/1', '/signs/KUR']) {
+      const event = { ...errorEvent, extra: { method: 'GET', endpoint } }
+      expect(
+        beforeSend(event, { originalException: new TypeError(message) }),
+      ).toMatchObject({
+        fingerprint: ['api-get-network-error'],
+        extra: { endpoint },
+      })
+    }
+  })
+
+  test.each([
+    ['POST', 'Failed to fetch'],
+    ['PUT', 'Load failed'],
+    ['GET', 'Failed to fetch dynamically imported module'],
+    ['GET', 'Cannot read properties of undefined'],
+  ])('preserves normal grouping for %s %s', (method, message) => {
+    const event = { ...errorEvent, extra: { method, endpoint: '/test' } }
+    expect(
+      beforeSend(event, { originalException: new TypeError(message) }),
+    ).toEqual({
+      ...errorEvent,
+      extra: { method, endpoint: '/test' },
+    })
+  })
+
+  test('redacts converter input from API context and request breadcrumbs', () => {
+    const endpoint = '/signs/transliteration/unpublished%20line'
+    const redacted = '/signs/transliteration/[redacted]'
+    const event = { ...errorEvent, extra: { endpoint } }
+    expect(
+      beforeSend(event, {
+        originalException: new ApiError('Unavailable', {}, 503),
+      }),
+    ).toMatchObject({
+      extra: { endpoint: redacted },
+    })
+    const beforeBreadcrumb = init.mock.calls[0][0]?.beforeBreadcrumb
+    expect(
+      beforeBreadcrumb?.(
+        { category: 'fetch', data: { url: 'https://example.org' + endpoint } },
+        {},
+      ),
+    ).toMatchObject({
+      data: { url: 'https://example.org' + redacted },
+    })
+    expect(beforeBreadcrumb?.({ category: 'ui.click' }, {})).toEqual({
+      category: 'ui.click',
+    })
   })
 
   test('Ignores AbortError', () => {

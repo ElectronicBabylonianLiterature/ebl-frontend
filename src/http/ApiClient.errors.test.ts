@@ -4,7 +4,7 @@ import {
   createApiClientTestContext,
   path,
 } from 'http/ApiClient.testSupport'
-import { apiUrl } from 'http/ApiClient'
+import { ApiError, apiUrl } from 'http/ApiClient'
 
 let context: ApiClientTestContext
 
@@ -71,7 +71,7 @@ describe('HTTP Status Code Handling', () => {
     await expect(
       apiClient.fetchJson(path, false, undefined, {
         cache: 'no-store',
-        reportNotFound: false,
+        expectedStatus: 404,
       }),
     ).rejects.toMatchObject({ status: 404 })
     expect(fetchMock).toHaveBeenCalledWith(
@@ -239,4 +239,82 @@ describe('Header Construction', () => {
     const headers = calls[calls.length - 1][1].headers
     expect(headers.get('Content-Type')).toBe('application/json; charset=utf-8')
   })
+})
+
+describe('Reporting boundaries', () => {
+  test('a handled conversion error rejects without reporting or forwarding the policy to fetch', async () => {
+    const { apiClient, errorReporter } = context
+    fetchMock.mockResponseOnce(
+      JSON.stringify({ description: 'Invalid transliteration' }),
+      { status: 422 },
+    )
+    await expect(
+      apiClient.fetchJson(path, false, undefined, { expectedStatus: 422 }),
+    ).rejects.toMatchObject({ status: 422, message: 'Invalid transliteration' })
+    expect(errorReporter.captureException).not.toHaveBeenCalled()
+    expect(fetchMock.mock.calls[0][1]).not.toHaveProperty('expectedStatus')
+  })
+
+  test.each([404, 500, 503])(
+    'still reports HTTP %i on a read that expects validation failures',
+    async (status) => {
+      const { apiClient, errorReporter } = context
+      fetchMock.mockResponseOnce('', { status })
+      await expect(
+        apiClient.fetchJson(path, false, undefined, { expectedStatus: 422 }),
+      ).rejects.toMatchObject({ status })
+      expect(errorReporter.captureException).toHaveBeenCalledWith(
+        expect.any(ApiError),
+        { endpoint: path, method: 'GET', status },
+      )
+    },
+  )
+
+  test.each([409, 422, 503])(
+    'reports failed saves (HTTP %i)',
+    async (status) => {
+      const { apiClient, errorReporter } = context
+      fetchMock.mockResponseOnce('', { status })
+      await expect(apiClient.putJson(path, {})).rejects.toMatchObject({
+        status,
+      })
+      expect(errorReporter.captureException).toHaveBeenCalledWith(
+        expect.any(ApiError),
+        { endpoint: path, method: 'PUT', status },
+      )
+    },
+  )
+
+  test('only reports the final token failure when the retry also fails', async () => {
+    const { apiClient, auth, errorReporter } = context
+    const failure = new Error('Second attempt failed')
+    auth.getAccessToken
+      .mockRejectedValueOnce(new Error('Retry'))
+      .mockRejectedValueOnce(failure)
+    await expect(apiClient.fetchJson(path, true)).rejects.toBe(failure)
+    expect(errorReporter.captureException).toHaveBeenCalledTimes(1)
+    expect(errorReporter.captureException).toHaveBeenCalledWith(
+      failure,
+      expect.objectContaining({ event: 'auth_token_error', attempt: 1 }),
+    )
+  })
+
+  test('does not retry or report cancelled token requests', async () => {
+    const { apiClient, auth, errorReporter } = context
+    const cancellation = new DOMException('Cancel', 'AbortError')
+    auth.getAccessToken.mockRejectedValueOnce(cancellation)
+    await expect(apiClient.fetchJson(path, true)).rejects.toBe(cancellation)
+    expect(auth.getAccessToken).toHaveBeenCalledTimes(1)
+    expect(errorReporter.captureException).not.toHaveBeenCalled()
+  })
+})
+
+test('does not duplicate a token failure already captured by the auth provider', async () => {
+  const { apiClient, auth, errorReporter } = context
+  const error = Object.assign(new Error('Authentication failed'), {
+    __captured: true,
+  })
+  auth.getAccessToken.mockRejectedValue(error)
+  await expect(apiClient.fetchJson(path, true)).rejects.toBe(error)
+  expect(errorReporter.captureException).not.toHaveBeenCalled()
 })
