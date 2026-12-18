@@ -1,6 +1,7 @@
 import React from 'react'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Modal } from 'react-bootstrap'
 import Download from 'common/ui/Download'
 import ExportButton from 'common/ui/ExportButton'
 
@@ -84,5 +85,44 @@ test('cleans up a failed conversion and allows dismissing its error', async () =
   expect(await screen.findByRole('alert')).toHaveTextContent('Invalid document')
   expect(generate.mock.calls[0][0][0]).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Close alert' }))
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('defers export errors until the dialog closes and allows keyboard retry', async () => {
+  let fail = (_error: Error): void => undefined
+  const save = jest.fn()
+  const load = jest
+    .fn()
+    .mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        fail = reject
+      }),
+    )
+    .mockResolvedValueOnce(async () => save)
+  const { user } = await openDownload(load)
+  expect(screen.getByRole('status')).toBeVisible()
+  const { unmount } = render(
+    <Modal show animation={false} aria-label="Instructions">
+      <button type="button">Read instructions</button>
+    </Modal>,
+  )
+  await waitFor(() =>
+    expect(screen.queryByRole('status')).not.toBeInTheDocument(),
+  )
+  await act(async () => fail(new Error('Export unavailable')))
+  expect(screen.getByRole('dialog')).toBeVisible()
+  expect(screen.queryByText('Export unavailable')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Retry' }),
+  ).not.toBeInTheDocument()
+
+  unmount()
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Export unavailable',
+  )
+  const retry = screen.getByRole('button', { name: 'Retry' })
+  retry.focus()
+  await user.keyboard('{Enter}')
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })

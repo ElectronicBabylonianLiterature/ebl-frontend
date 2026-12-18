@@ -1,4 +1,9 @@
-import React, { createContext, useContext, useState } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { Alert, Button, Dropdown } from 'react-bootstrap'
 import { LoadingStatus } from 'common/ui/Spinner'
@@ -17,6 +22,21 @@ type Props = {
 }
 
 const FeedbackHost = createContext<HTMLDivElement | null>(null)
+
+function observeModalState(notify: () => void): () => void {
+  const observer = new MutationObserver(notify)
+  observer.observe(document.body, { attributeFilter: ['class'] })
+  return () => observer.disconnect()
+}
+
+function ExportFeedback({
+  children,
+}: React.PropsWithChildren): JSX.Element | null {
+  const modalOpen = useSyncExternalStore(observeModalState, () =>
+    document.body.classList.contains('modal-open'),
+  )
+  return modalOpen ? null : <>{children}</>
+}
 
 export function ExportFeedbackProvider({
   children,
@@ -117,7 +137,11 @@ export default function ExportButton({
       <Dropdown.Item as="button" disabled={loading} onClick={download}>
         {children}
       </Dropdown.Item>
-      {host ? createPortal(feedback, host) : feedback}
+      {feedback && (
+        <ExportFeedback>
+          {host ? createPortal(feedback, host) : feedback}
+        </ExportFeedback>
+      )}
     </>
   )
 }

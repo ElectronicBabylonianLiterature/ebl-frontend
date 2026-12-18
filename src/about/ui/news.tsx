@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import { Container } from 'react-bootstrap'
+import { useMatch } from 'react-router-dom'
 import NewsletterTimeline from 'about/ui/NewsletterTimeline'
 import { useHistory } from 'router/compat'
 import 'about/ui/news.sass'
-import { newsletters, Newsletter } from 'about/ui/newsletters'
+import { newsletters, Newsletter, NewsletterIssue } from 'about/ui/newsletters'
+import withData from 'http/withData'
 
 const markdownComponents: React.ComponentProps<
   typeof ReactMarkdown
@@ -20,60 +22,33 @@ advance per [e-mail](mailto:${process.env.REACT_APP_INFO_EMAIL}).
 
 const newsUrl = '/about/news/'
 
-const onHistoryChange = ({
-  activeNewsletter,
-  setActiveNewsletter,
-  pathname,
-}: {
-  activeNewsletter: Newsletter
-  setActiveNewsletter: React.Dispatch<React.SetStateAction<Newsletter>>
-  pathname: string
-}): void => {
-  const newsletterNumber = parseInt(
-    pathname.substring(pathname.lastIndexOf('/') + 1),
-    10,
-  )
-  if (newsletterNumber !== activeNewsletter.number) {
-    setActiveNewsletter(getActiveNewsletter(newsletterNumber))
-  }
-}
-
-function getActiveNewsletter(activeNewsletterNumber?: number): Newsletter {
-  let newsletter: Newsletter | undefined
-  if (activeNewsletterNumber) {
-    newsletter = newsletters.find(
-      (newsletter) => newsletter.number === activeNewsletterNumber,
-    )
-  }
-  return newsletter ?? newsletters[0]
-}
+const NewsletterBody = withData<{ issue: NewsletterIssue }, object, string>(
+  ({ data }) => (
+    <ReactMarkdown components={markdownComponents}>{data}</ReactMarkdown>
+  ),
+  async ({ issue }) => {
+    try {
+      return (await issue.load()).default
+    } catch {
+      throw new Error(`Could not load Newsletter #${issue.number}.`)
+    }
+  },
+  { retry: true },
+)
 
 export default function AboutNews({
   activeNewsletterNumber,
 }: {
   activeNewsletterNumber?: number
 }): JSX.Element {
-  const [newsletterMarkdown, setNewsletterMarkdown] = useState('')
-  const [activeNewsletter, setActiveNewsletter] = useState(
-    getActiveNewsletter(activeNewsletterNumber),
-  )
   const history = useHistory()
+  const match = useMatch(`${newsUrl}:number`)
+  const issueNumber = Number(match?.params.number ?? activeNewsletterNumber)
+  const activeNewsletter =
+    newsletters.find((issue) => issue.number === issueNumber) ?? newsletters[0]
 
-  useEffect(() => {
-    setNewsletterMarkdown(activeNewsletter.content)
-  }, [activeNewsletter])
-
-  useEffect(() => {
-    onHistoryChange({
-      activeNewsletter,
-      setActiveNewsletter,
-      pathname: history.location.pathname,
-    })
-  }, [activeNewsletter, history.location.pathname, setActiveNewsletter])
-
-  const handleSelectNewsletter = (newsletter: Newsletter) => {
+  const handleSelectNewsletter = (newsletter: Newsletter): void => {
     history.push(`${newsUrl}${newsletter.number}`)
-    setActiveNewsletter(newsletter)
   }
 
   return (
@@ -105,9 +80,10 @@ export default function AboutNews({
                 </time>
               </header>
               <div className="newsletter-article__body">
-                <ReactMarkdown components={markdownComponents}>
-                  {newsletterMarkdown}
-                </ReactMarkdown>
+                <NewsletterBody
+                  key={activeNewsletter.number}
+                  issue={activeNewsletter}
+                />
               </div>
             </article>
           </main>

@@ -13,19 +13,14 @@ jest.mock('fragmentarium/ui/front-page/LatestTransliterations', () => ({
 }))
 
 jest.mock('about/ui/newsletters', () => ({
+  latestNewsletterPreview:
+    '- See the [new search](https://example.com/search) page',
   newsletters: [
     {
       number: 3,
       date: new Date('2026-02-10'),
-      content: [
-        '---',
-        'title: eBL Newsletter',
-        '---',
-        '# eBL Newsletter 3',
-        '- See the [new search](https://example.com/search) page',
-      ].join('\n'),
     },
-    { number: 2, date: new Date('2025-02-10'), content: 'Older' },
+    { number: 2, date: new Date('2025-02-10') },
   ],
 }))
 

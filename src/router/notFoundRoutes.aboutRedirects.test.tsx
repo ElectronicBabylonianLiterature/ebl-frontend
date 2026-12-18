@@ -18,6 +18,8 @@ describe('AboutRoutes redirects', () => {
     ['/about', '/about/library'],
     ['/news', latestNewsletterPath],
     ['/about/news', latestNewsletterPath],
+    ['/news/23', '/about/news/23'],
+    ['/news/1', '/about/news/1'],
     ['/about/dictionary', '/about/akkadian-dictionary'],
   ])('redirects %p to %p', (initialEntry, targetPath) => {
     expectRedirectToTarget({
