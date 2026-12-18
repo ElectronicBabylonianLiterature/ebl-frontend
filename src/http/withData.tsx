@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import RetriedRequest from 'http/RetriedRequest'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
@@ -87,7 +88,11 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
               : undefined
           }
         />
-        {data && <WrappedComponent data={data} {...props} />}
+        {data && (
+          <RetriedRequest.Provider value={retryCount > 0}>
+            <WrappedComponent data={data} {...props} />
+          </RetriedRequest.Provider>
+        )}
       </ErrorBoundary>
     )
   }

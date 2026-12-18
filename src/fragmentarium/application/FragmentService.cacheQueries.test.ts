@@ -36,6 +36,15 @@ describe('query result caching', () => {
     expect(fragmentRepository.query).toHaveBeenCalledTimes(2)
   })
 
+  test('drops stale expanded text when a fresh page includes that fragment', async () => {
+    fragmentRepository.find.mockResolvedValue(cachedFragment)
+    fragmentRepository.query.mockResolvedValue(queryResult)
+    await service.find(number)
+    await service.query({ ...query, limit: 10, offset: 0 })
+    await service.find(number)
+    expect(fragmentRepository.find).toHaveBeenCalledTimes(2)
+  })
+
   test('caches completed query results', async () => {
     fragmentRepository.query.mockReturnValue(Promise.resolve(queryResult))
 

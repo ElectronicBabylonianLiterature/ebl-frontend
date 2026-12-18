@@ -21,7 +21,8 @@ describe('FragmentariumSearchResult pagination', () => {
     await userEvent.click(await screen.findByRole('button', { name: /retry/i }))
     expect(await screen.findByText('K.1')).toBeInTheDocument()
     expect(query).toHaveBeenCalledTimes(2)
-    expect(query.mock.calls[1]).toEqual(query.mock.calls[0])
+    expect(query.mock.calls[1][0]).toEqual(query.mock.calls[0][0])
+    expect(screen.getByText(/Showing documents 51/)).toHaveFocus()
   })
 
   it('renders the current server page and request range without chunking', async () => {
