@@ -77,6 +77,20 @@ describe('route segment encoding', () => {
 })
 
 describe('binary request routing', () => {
+  test.each(['display', 'original', { divisor: 1, x: 2, y: 3 }] as const)(
+    'binds %p to an encoded revision',
+    (representation) => {
+      expect(
+        fragmentMediaBinaryUrl({
+          fragmentNumber,
+          mediaId,
+          representation,
+          revision: 'ver&1#part',
+        }),
+      ).toMatch(/\?fragment=K\.1&revision=ver%261%23part$/)
+    },
+  )
+
   test('routes an original request', () => {
     expect(
       fragmentMediaBinaryUrl({

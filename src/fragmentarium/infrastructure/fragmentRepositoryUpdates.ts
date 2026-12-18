@@ -1,10 +1,13 @@
 import _ from 'lodash'
-import { produce } from 'immer'
+import {
+  AnnotationSetDto,
+  readAnnotationSet,
+} from 'fragmentarium/infrastructure/annotationSet'
 import { Fragment, Script } from 'fragmentarium/domain/fragment'
 import { Genres } from 'fragmentarium/domain/Genres'
 import Reference from 'bibliography/domain/Reference'
 import { LemmatizationDto } from 'transliteration/domain/Lemmatization'
-import Annotation from 'fragmentarium/domain/annotation'
+import { AnnotationSet } from 'fragmentarium/domain/annotation'
 import FragmentDto, {
   MesopotamianDateDto,
 } from 'fragmentarium/domain/FragmentDtos'
@@ -121,22 +124,30 @@ export class ApiFragmentUpdates extends ApiFragmentInfo {
       .then(createFragment)
   }
 
-  updateAnnotations(
-    number: string,
-    annotations: readonly Annotation[],
-  ): Promise<readonly Annotation[]> {
-    return this.apiClient.postJson<readonly Annotation[]>(
-      `${createFragmentPath(number)}/annotations`,
-      {
-        fragmentNumber: number,
-        annotations: annotations.map(
-          produce((annotation) => ({
-            geometry: _.omit(annotation.geometry, 'type'),
-            data: annotation.data,
+  updateAnnotations(set: AnnotationSet): Promise<AnnotationSet> {
+    const {
+      fragmentNumber,
+      mediaId,
+      revision,
+      annotationRevision,
+      annotations,
+    } = set
+    return this.apiClient
+      .postJson<AnnotationSetDto>(
+        `${createFragmentPath(fragmentNumber)}/annotations`,
+        {
+          fragmentNumber,
+          mediaId,
+          revision,
+          annotationRevision,
+          textRevision: set.textRevision,
+          annotations: annotations.map(({ geometry, data }) => ({
+            geometry: _.omit(geometry, 'type'),
+            data,
           })),
-        ),
-      },
-    )
+        },
+      )
+      .then((dto) => readAnnotationSet(dto, set, annotationRevision + 1))
   }
 
   updateNamedEntityAnnotations(

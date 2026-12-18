@@ -25,10 +25,9 @@ export function replaceAnnotation(
   })
   return {
     annotation,
-    annotations: [
-      ...annotations.filter((other) => other.data.id !== annotation.data.id),
-      annotation,
-    ],
+    annotations: annotations.map((other) =>
+      other.data.id === selected.data.id ? annotation : other,
+    ),
   }
 }
 

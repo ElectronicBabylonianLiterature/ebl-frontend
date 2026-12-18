@@ -1,7 +1,11 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Accordion from 'react-bootstrap/Accordion'
 import SignService from 'signs/application/SignService'
-import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
+import PagedSignImages from 'signs/ui/display/PagedSignImages'
+import {
+  CroppedAnnotation,
+  SignImagePage,
+} from 'signs/domain/CroppedAnnotation'
 import { periodFromAbbreviation } from 'common/utils/period'
 import PeriodPreview from 'signs/ui/display/PeriodPreview'
 import VariantGroup from 'signs/ui/display/VariantGroup'
@@ -28,40 +32,43 @@ export default function PeriodAccordion({
   signService: SignService
   signName: string
 }): JSX.Element {
-  const [loadedAnnotations, setLoadedAnnotations] = useState<
-    CroppedAnnotation[] | null
-  >(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [hasLoadFailures, setHasLoadFailures] = useState(false)
+  const [pages, setPages] = useState(new Map<string, SignImagePage | null>())
+  const sortedGroups = sortGroupsByClusterRank(croppedAnnotations)
+  const hasLoadFailures = Array.from(pages.values()).includes(null)
+  const expanded = activePeriod === eventKey
+  useEffect(() => {
+    if (!expanded) return
+    const clusterIds = Array.from(
+      new Set(
+        croppedAnnotations.flatMap(({ pcaClustering }) =>
+          pcaClustering && !pages.has(pcaClustering.clusterId)
+            ? [pcaClustering.clusterId]
+            : [],
+        ),
+      ),
+    )
+    if (!clusterIds.length) return
+    const controller = new AbortController()
+    loadClusterAnnotations({
+      clusterIds,
+      signService,
+      signName,
+      scriptAbbr,
+      signal: controller.signal,
+    }).then((result) => {
+      if (controller.signal.aborted) return
+      const updated = new Map(pages)
+      for (const id of clusterIds) updated.set(id, result.get(id) ?? null)
+      setPages(updated)
+    })
+    return () => controller.abort()
+  }, [expanded, croppedAnnotations, pages, scriptAbbr, signName, signService])
 
   let script = 'Unclassified'
   if (scriptAbbr !== '') {
     const stage = periodFromAbbreviation(scriptAbbr)
     script = `${stage.name} ${stage.description}`
   }
-
-  async function handleEnter() {
-    if ((loadedAnnotations && !hasLoadFailures) || isLoading) {
-      return
-    }
-
-    setIsLoading(true)
-    setHasLoadFailures(false)
-
-    const { annotations, hasFailures } = await loadClusterAnnotations({
-      croppedAnnotations,
-      signService,
-      signName,
-      scriptAbbr,
-    })
-
-    setLoadedAnnotations(annotations)
-    setHasLoadFailures(hasFailures)
-    setIsLoading(false)
-  }
-
-  const annotationsToRender = loadedAnnotations ?? croppedAnnotations
-  const sortedGroups = sortGroupsByClusterRank(annotationsToRender)
 
   return (
     <Accordion activeKey={activePeriod}>
@@ -71,7 +78,8 @@ export default function PeriodAccordion({
             setActivePeriod((current) =>
               current === eventKey ? null : eventKey,
             )
-            handleEnter()
+            if (!expanded && hasLoadFailures)
+              setPages(new Map([...pages].filter(([, page]) => page)))
           }}
         >
           <span className="sign-images__period-title">{script}</span>
@@ -79,42 +87,50 @@ export default function PeriodAccordion({
         </Accordion.Header>
 
         <Accordion.Body>
-          {isLoading ? (
-            <div>Loading...</div>
-          ) : (
-            <>
-              {hasLoadFailures && (
-                <div className="text-warning mb-3">
-                  Some variants could not be loaded. Showing available centroid
-                  data for the affected clusters.
-                </div>
-              )}
-
-              {sortedGroups.map(([clusterId, group]) => {
-                const centroid = group.find(
-                  (annotation) => annotation.pcaClustering?.isCentroid,
-                )
-                const variants = sortVariants(
-                  group.filter(
+          {hasLoadFailures && (
+            <div className="text-warning mb-3">
+              Some variants could not be loaded. Showing available previews for
+              the affected clusters.
+            </div>
+          )}
+          {sortedGroups.map(([clusterId, group]) => {
+            const renderGroup = (items: CroppedAnnotation[]) => (
+              <VariantGroup
+                form={
+                  clusterId === 'no-cluster'
+                    ? 'Ungrouped instances'
+                    : group[0].pcaClustering?.form || 'Unknown form'
+                }
+                centroid={
+                  items.find(
+                    (annotation) => annotation.pcaClustering?.isCentroid,
+                  ) ??
+                  group.find(
+                    (annotation) => annotation.pcaClustering?.isCentroid,
+                  )
+                }
+                variants={sortVariants(
+                  items.filter(
                     (annotation) => !annotation.pcaClustering?.isCentroid,
                   ),
-                )
-
-                return (
-                  <VariantGroup
-                    key={clusterId}
-                    form={
-                      clusterId === 'no-cluster'
-                        ? 'Ungrouped instances'
-                        : group[0].pcaClustering?.form || 'Unknown form'
-                    }
-                    centroid={centroid}
-                    variants={variants}
-                  />
-                )
-              })}
-            </>
-          )}
+                )}
+              />
+            )
+            const page = pages.get(clusterId)
+            return page ? (
+              <PagedSignImages
+                first={page}
+                label="Load more variants"
+                key={clusterId}
+              >
+                {renderGroup}
+              </PagedSignImages>
+            ) : (
+              <React.Fragment key={clusterId}>
+                {renderGroup(group)}
+              </React.Fragment>
+            )
+          })}
         </Accordion.Body>
       </Accordion.Item>
     </Accordion>

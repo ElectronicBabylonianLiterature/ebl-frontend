@@ -1,11 +1,11 @@
 import React, { ReactElement, useEffect } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import Annotation from 'fragmentarium/domain/annotation'
+import useAnnotationAccess from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationAccess'
 
 export type ContentProps = {
   annotation: Annotation
   onDelete: (annotation: Annotation) => Promise<void>
-  contentScale: number
   setHovering: (annotation: Annotation | null) => void
   displayCards: boolean
   disabled: boolean
@@ -13,39 +13,29 @@ export type ContentProps = {
 
 export default function Content({
   setHovering,
-  contentScale,
   annotation,
   onDelete,
   displayCards,
   disabled,
 }: ContentProps): ReactElement {
   const { geometry, data, outdated } = annotation
+  const authorized = useAnnotationAccess()
+  const canDelete = authorized && !disabled && displayCards
 
   const cardStyle = outdated ? 'warning' : 'light'
-  const textStyle = outdated ? 'white' : undefined
   const sign = data.signName ? data.signName : ''
 
   useEffect(() => {
     setHovering(annotation)
-    function debug(event) {
-      if (event.code === 'Delete' && !disabled) {
-        onDelete(annotation).then()
-      }
-    }
-
-    document.addEventListener('keypress', debug, false)
-    return () => {
-      document.removeEventListener('keypress', debug, false)
-      setHovering(null)
-    }
-  }, [annotation, setHovering, onDelete, disabled])
+    return () => setHovering(null)
+  }, [annotation, setHovering])
 
   return (
     <div
       data-testid={'content'}
       key={data.id}
       style={{
-        transform: `scale(${contentScale})`,
+        transform: 'scale(var(--annotation-scale, 1))',
         transformOrigin: 'top left',
         position: 'absolute',
         left: `${geometry.x}%`,
@@ -53,7 +43,7 @@ export default function Content({
       }}
     >
       {displayCards && (
-        <Card bg={cardStyle} text={textStyle}>
+        <Card bg={cardStyle} text="dark">
           <Card.Body className={'p-1'}>
             {data.value}
             {sign && `/ ${sign}`}
@@ -62,7 +52,18 @@ export default function Content({
             <Button
               size={'sm'}
               variant="danger"
-              disabled={disabled}
+              disabled={!canDelete}
+              onKeyDown={(event) => {
+                if (
+                  canDelete &&
+                  event.key === 'Delete' &&
+                  !event.repeat &&
+                  event.currentTarget === document.activeElement
+                ) {
+                  event.preventDefault()
+                  void onDelete(annotation)
+                }
+              }}
               onClick={() => onDelete(annotation)}
             >
               Delete

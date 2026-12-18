@@ -1,5 +1,8 @@
 import Reference from 'bibliography/domain/Reference'
-import Annotation from 'fragmentarium/domain/annotation'
+import {
+  AnnotationBinding,
+  AnnotationSet,
+} from 'fragmentarium/domain/annotation'
 import Folio from 'fragmentarium/domain/Folio'
 import { Fragment, Script } from 'fragmentarium/domain/fragment'
 import { LemmatizationDto } from 'transliteration/domain/Lemmatization'
@@ -144,12 +147,9 @@ export interface FragmentRepository {
 
 export interface AnnotationRepository {
   findAnnotations(
-    number: string,
+    binding: AnnotationBinding,
     generateAnnotations: boolean,
     signal?: AbortSignal,
-  ): Promise<readonly Annotation[]>
-  updateAnnotations(
-    number: string,
-    annotations: readonly Annotation[],
-  ): Promise<readonly Annotation[]>
+  ): Promise<AnnotationSet>
+  updateAnnotations(set: AnnotationSet): Promise<AnnotationSet>
 }

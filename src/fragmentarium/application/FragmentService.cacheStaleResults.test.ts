@@ -59,10 +59,19 @@ describe('stale results after updates', () => {
     fragmentRepository.query
       .mockReturnValueOnce(staleQuery)
       .mockReturnValueOnce(Promise.resolve(updatedQueryResult))
-    fragmentRepository.updateAnnotations.mockReturnValue(Promise.resolve([]))
+    const set = {
+      fragmentNumber: number,
+      mediaId: 'photo',
+      revision: 'one',
+      textRevision: 'a'.repeat(64),
+      annotationRevision: 0,
+      annotations: [],
+    }
+    const saved = { ...set, annotationRevision: 1 }
+    fragmentRepository.updateAnnotations.mockReturnValue(Promise.resolve(saved))
 
     const inFlightQuery = service.query(query)
-    await expect(service.updateAnnotations(number, [])).resolves.toEqual([])
+    await expect(service.updateAnnotations(set)).resolves.toEqual(saved)
     resolveStaleQuery(queryResult)
 
     await expect(inFlightQuery).resolves.toEqual(queryResult)

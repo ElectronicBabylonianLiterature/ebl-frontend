@@ -6,48 +6,28 @@ import Sign, {
   SignQuery,
   UnicodeAtf,
 } from 'signs/domain/Sign'
+import { createAbortError } from 'common/utils/abortError'
+import { Periods } from 'common/utils/periodDefinitions'
 import { stringify } from 'common/utils/queryString'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
-import { AnnotationTokenType } from 'fragmentarium/domain/annotation'
-import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
+import { associateSigns, SignResults } from 'signs/application/associateSigns'
+import {
+  CroppedAnnotation,
+  SignImagePage,
+} from 'signs/domain/CroppedAnnotation'
 import _ from 'lodash'
 import { MesopotamianDate } from 'chronology/domain/Date'
+
+interface SignImagePageDto {
+  items: CroppedAnnotation[]
+  nextCursor: string | null
+}
 
 class SignRepository {
   private readonly apiClient: ApiClient
 
   constructor(apiClient: ApiClient) {
     this.apiClient = apiClient
-  }
-
-  private handleEmptySignSearchResults(
-    token: AnnotationToken,
-    signSearchResults: Sign[],
-  ) {
-    const isValidResult = signSearchResults.length > 0
-    if (token.type === AnnotationTokenType.HasSign && !isValidResult) {
-      throw Error(
-        `Reading '${token.name}' with subIndex '${token.subIndex}' has no corresponding Sign.`,
-      )
-    } else {
-      return isValidResult ? token.attachSign(signSearchResults[0]) : token
-    }
-  }
-
-  private attachSignToToken(
-    token: AnnotationToken,
-    signal?: AbortSignal,
-  ): Promise<AnnotationToken> | AnnotationToken {
-    if (token.couldCorrespondingSignExist() && !token.hasSign) {
-      return this.search(
-        {
-          value: token.name.toLowerCase(),
-          subIndex: token.subIndex as number,
-        },
-        signal,
-      ).then((results) => this.handleEmptySignSearchResults(token, results))
-    }
-    return token
   }
 
   private processCroppedAnnotations = (
@@ -68,34 +48,70 @@ class SignRepository {
   associateSigns(
     tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>,
     signal?: AbortSignal,
+    results?: SignResults,
   ): Promise<ReadonlyArray<ReadonlyArray<AnnotationToken>>> {
-    const tokensWithSigns = tokens.map((tokensRow) =>
-      tokensRow.map((token) => this.attachSignToToken(token, signal)),
+    return associateSigns(
+      tokens,
+      (query, signal) => this.search(query, signal),
+      signal,
+      results,
     )
-    return Promise.all(tokensWithSigns.map((token) => Promise.all(token)))
   }
 
   getCentroidImages(
     signName: string,
     signal?: AbortSignal,
-  ): Promise<CroppedAnnotation[]> {
-    return this.apiClient
-      .fetchJson<
-        CroppedAnnotation[]
-      >(`/signs/${encodeURIComponent(signName)}/images?centroids_only=true&include_unclustered=true`, false, signal)
-      .then(this.processCroppedAnnotations)
+  ): Promise<SignImagePage> {
+    return this.fetchImagePage(
+      `/signs/${encodeURIComponent(signName)}/images?centroids_only=true&include_unclustered=true`,
+      signal,
+    )
   }
 
   getClusterVariants(
     signName: string,
     clusterId: string,
     script: string,
-  ): Promise<CroppedAnnotation[]> {
-    return this.apiClient
-      .fetchJson<
-        CroppedAnnotation[]
-      >(`/signs/${encodeURIComponent(signName)}/images/cluster/${encodeURIComponent(clusterId)}?script=${encodeURIComponent(script)}`, false)
-      .then(this.processCroppedAnnotations)
+    signal?: AbortSignal,
+  ): Promise<SignImagePage> {
+    return this.fetchImagePage(
+      `/signs/${encodeURIComponent(signName)}/images/cluster/${encodeURIComponent(clusterId)}?script=${encodeURIComponent(script || Periods.None.name)}`,
+      signal,
+    )
+  }
+
+  private async fetchImagePage(
+    path: string,
+    signal?: AbortSignal,
+    cursor = 'start',
+  ): Promise<SignImagePage> {
+    if (signal?.aborted) throw createAbortError(signal)
+    const page: SignImagePageDto | CroppedAnnotation[] =
+      await this.apiClient.fetchJson(
+        `${path}&cursor=${encodeURIComponent(cursor)}`,
+        false,
+        signal,
+      )
+    if (signal?.aborted) throw createAbortError(signal)
+    if (Array.isArray(page))
+      return { items: this.processCroppedAnnotations(page) }
+    const { items, nextCursor } = page
+    if (
+      !Array.isArray(items) ||
+      (nextCursor !== null &&
+        (typeof nextCursor !== 'string' ||
+          !nextCursor ||
+          nextCursor.length > 4096 ||
+          nextCursor === cursor ||
+          nextCursor === 'start'))
+    )
+      throw new Error('Invalid sign image page.')
+    return {
+      items: this.processCroppedAnnotations(items),
+      more: nextCursor
+        ? (nextSignal) => this.fetchImagePage(path, nextSignal, nextCursor)
+        : undefined,
+    }
   }
 
   search(signQuery: SignQuery, signal?: AbortSignal): Promise<Sign[]> {

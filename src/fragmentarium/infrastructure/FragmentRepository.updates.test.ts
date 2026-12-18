@@ -18,6 +18,24 @@ import {
   word,
 } from 'fragmentarium/infrastructure/fragmentRepository.testSupport'
 
+const binding = {
+  fragmentNumber: fragmentId,
+  mediaId: 'photo/1',
+  revision: 'rev+',
+}
+const set = {
+  ...binding,
+  textRevision: 'a'.repeat(64),
+  annotationRevision: 2,
+  annotations,
+}
+const dto = {
+  ...binding,
+  textRevision: 'a'.repeat(64),
+  annotationRevision: 2,
+  annotations: annotationsDto,
+}
+
 const testData: TestData<FragmentRepository>[] = [
   new TestData(
     'updateScript',
@@ -59,42 +77,35 @@ const testData: TestData<FragmentRepository>[] = [
   ),
   new TestData(
     'findAnnotations',
-    [fragmentId, true],
+    [binding, true],
     apiClient.fetchJson,
-    annotations,
+    set,
     [
-      `/fragments/${encodeURIComponent(
-        fragmentId,
-      )}/annotations?generateAnnotations=true`,
+      `/fragments/${encodeURIComponent(fragmentId)}/annotations?generateAnnotations=true&mediaId=photo%2F1&revision=rev%2B`,
       false,
       undefined,
     ],
-    Promise.resolve({ annotations: annotationsDto }),
+    Promise.resolve(dto),
   ),
   new TestData(
     'findAnnotations',
-    [fragmentId],
+    [binding],
     apiClient.fetchJson,
-    annotations,
+    set,
     [
-      `/fragments/${encodeURIComponent(
-        fragmentId,
-      )}/annotations?generateAnnotations=false`,
+      `/fragments/${encodeURIComponent(fragmentId)}/annotations?generateAnnotations=false&mediaId=photo%2F1&revision=rev%2B`,
       false,
       undefined,
     ],
-    Promise.resolve({ annotations: annotationsDto }),
+    Promise.resolve(dto),
   ),
   new TestData(
     'updateAnnotations',
-    [fragmentId, annotations],
+    [set],
     apiClient.postJson,
-    annotations,
-    [
-      `/fragments/${encodeURIComponent(fragmentId)}/annotations`,
-      { fragmentNumber: fragmentId, annotations: annotationsDto },
-    ],
-    Promise.resolve(annotations),
+    { ...set, annotationRevision: 3 },
+    [`/fragments/${encodeURIComponent(fragmentId)}/annotations`, dto],
+    Promise.resolve({ ...dto, annotationRevision: 3 }),
   ),
   new TestData(
     'updateGenres',

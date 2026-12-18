@@ -88,11 +88,50 @@ interface ImageActions {
   onOpenInNewTab: () => void
 }
 
-const ImageButtonGroup: React.FC<{ imageActions: ImageActions }> = ({
+const ImageButtonGroup: React.FC<{
+  imageActions: ImageActions
+  openLabel?: string
+  actualSize?: () => void
+  annotation?: { pan: boolean; togglePan: () => void }
+}> = ({
   imageActions,
+  actualSize,
+  annotation,
+  openLabel = 'Open in New Tab',
 }): JSX.Element => {
   const { onZoomIn, onZoomOut, onReset, onDownload, onOpenInNewTab } =
     imageActions
+  if (annotation)
+    return (
+      <ButtonGroup aria-label="Photograph controls" className="mb-2">
+        <Button variant="outline-dark" onClick={onZoomIn}>
+          Zoom In +
+        </Button>
+        <Button variant="outline-dark" onClick={onZoomOut}>
+          Zoom Out −
+        </Button>
+        {actualSize && (
+          <Button
+            variant="outline-dark"
+            onClick={actualSize}
+            aria-label="Zoom to actual pixels"
+          >
+            1:1
+          </Button>
+        )}
+        <Button variant="outline-dark" onClick={onReset}>
+          Reset
+        </Button>
+        <Button
+          variant="outline-dark"
+          active={annotation.pan}
+          aria-pressed={annotation.pan}
+          onClick={annotation.togglePan}
+        >
+          Pan
+        </Button>
+      </ButtonGroup>
+    )
   return (
     <ButtonGroup className="photo-controls">
       <ButtonWithTooltip
@@ -107,6 +146,16 @@ const ImageButtonGroup: React.FC<{ imageActions: ImageActions }> = ({
         label="Zoom Out"
         tooltipId="zoom-out-tooltip"
       />
+      {actualSize && (
+        <Button
+          variant="light"
+          onClick={actualSize}
+          aria-label="Zoom to actual pixels"
+          title="Zoom to actual pixels"
+        >
+          1:1
+        </Button>
+      )}
       <ButtonWithTooltip
         onClick={onReset}
         iconClass="fas fa-rotate"
@@ -122,7 +171,7 @@ const ImageButtonGroup: React.FC<{ imageActions: ImageActions }> = ({
       <ButtonWithTooltip
         onClick={onOpenInNewTab}
         iconClass="fas fa-arrow-up-right-from-square"
-        label="Open in New Tab"
+        label={openLabel}
         tooltipId="open-new-tab-tooltip"
       />
     </ButtonGroup>

@@ -1,3 +1,4 @@
+import { replaceAnnotation } from 'fragmentarium/ui/image-annotation/annotation-tool/annotationSelection'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 import Annotation, {
   AnnotationTokenType,
@@ -209,4 +210,47 @@ it('automaticAlignment', () => {
   expect(automaticAlignment(tokens, selection, annotations)).toStrictEqual(
     expected,
   )
+})
+
+it('assigns readings left to right after a manual edit, preserving list order', () => {
+  const [anchor, middle, right] = annotations.slice(3)
+  const shuffled = [right, anchor, middle]
+  const edited = replaceAnnotation(shuffled, anchor, anchor.data)
+  expect(edited.annotations.map((a) => a.data.id)).toEqual(['6', '4', '5'])
+  const aligned = automaticAlignment(
+    tokens,
+    edited.annotation,
+    edited.annotations,
+  )
+  expect(aligned.map((a) => [a.data.id, a.data.value])).toEqual([
+    ['6', 'two-five'],
+    ['4', 'two-three'],
+    ['5', 'two-four'],
+  ])
+})
+
+it('keeps the explicit edit when another row already uses a proposed reading', () => {
+  const [, , , anchor, middle, right] = annotations
+  const otherRow = new Annotation(annotations[0].geometry, {
+    ...anchor.data,
+    id: 'outside',
+    path: [7],
+    value: 'two-five',
+  })
+  const boxes = [otherRow, anchor, middle, right]
+  expect(automaticAlignment(tokens, anchor, boxes)).toBe(boxes)
+})
+
+it('allows readings to move between boxes being realigned', () => {
+  const [, , , anchor, middle, right] = annotations
+  const shifted = new Annotation(right.geometry, {
+    ...right.data,
+    path: [6],
+    value: 'two-four',
+  })
+  expect(
+    automaticAlignment(tokens, anchor, [anchor, middle, shifted]).map(
+      (box) => box.data.path,
+    ),
+  ).toEqual([[5], [6], [7]])
 })

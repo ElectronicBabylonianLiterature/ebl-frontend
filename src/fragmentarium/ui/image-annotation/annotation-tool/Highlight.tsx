@@ -2,13 +2,11 @@ import React from 'react'
 import { RawAnnotation } from 'fragmentarium/domain/annotation'
 
 interface Props {
-  scale: number
   annotation: RawAnnotation
   active: boolean
   isToggled: boolean
 }
 export default function Highlight({
-  scale,
   annotation,
   active,
   isToggled,
@@ -19,19 +17,16 @@ export default function Highlight({
         data-testid="annotation__box"
         key={annotation.data.id}
         style={{
-          // scale object to make boarder look thinner than 1px
-          transform: `scale(${scale})`,
-          transformOrigin: 'top left',
           position: 'absolute',
           left: `${annotation.geometry.x}%`,
           top: `${annotation.geometry.y}%`,
-          height: `${annotation.geometry.height * (1 / scale)}%`,
-          width: `${annotation.geometry.width * (1 / scale)}%`,
+          height: `${annotation.geometry.height}%`,
+          width: `${annotation.geometry.width}%`,
           boxShadow: active
             ? '0 0 20px 20px rgba(255, 255, 255, 0.3) inset'
             : undefined,
           background: isToggled ? 'rgba(0,0,0,0.3)' : undefined,
-          border: isToggled ? 'dashed 2px white' : 'solid 1px aliceblue',
+          outline: isToggled ? 'dashed 2px white' : 'solid 1px aliceblue',
           padding: 0,
         }}
       >
@@ -44,7 +39,9 @@ export default function Highlight({
             padding: 0,
             background: 'whitesmoke',
             opacity: 0.5,
-            fontSize: `${scale > 0.7 ? '0.5em' : '.8em'}`,
+            fontSize: '.8em',
+            transformOrigin: 'top left',
+            transform: 'scale(var(--annotation-scale, 1))',
           }}
         >
           {annotation.data.value}

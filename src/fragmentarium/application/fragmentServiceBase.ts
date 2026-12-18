@@ -1,5 +1,6 @@
+import { rejectOnAbort } from 'common/utils/abortError'
 import Reference from 'bibliography/domain/Reference'
-import Annotation from 'fragmentarium/domain/annotation'
+import { AnnotationSet } from 'fragmentarium/domain/annotation'
 import { Fragment, Script } from 'fragmentarium/domain/fragment'
 import { LemmatizationDto } from 'transliteration/domain/Lemmatization'
 import { Genres } from 'fragmentarium/domain/Genres'
@@ -57,7 +58,10 @@ export class FragmentServiceBase {
   }
 
   reloadFragment(number: string, signal?: AbortSignal): Promise<Fragment> {
-    return this.refresh(this.fragmentRepository.findFresh(number, signal))
+    return rejectOnAbort(
+      this.fragmentRepository.findFresh(number, signal),
+      signal,
+    ).then((fragment) => rejectOnAbort(this.injectReferences(fragment), signal))
   }
 
   updateScript(number: string, script: Script): Promise<Fragment> {
@@ -146,14 +150,11 @@ export class FragmentServiceBase {
     )
   }
 
-  updateAnnotations(
-    number: string,
-    annotations: readonly Annotation[],
-  ): Promise<readonly Annotation[]> {
+  updateAnnotations(set: AnnotationSet): Promise<AnnotationSet> {
     return this.fragmentRepository
-      .updateAnnotations(number, annotations)
+      .updateAnnotations(set)
       .then((updatedAnnotations) => {
-        this.cache.clearFragments(number)
+        this.cache.clearFragments(set.fragmentNumber)
         this.cache.clearQueryResults()
         return updatedAnnotations
       })

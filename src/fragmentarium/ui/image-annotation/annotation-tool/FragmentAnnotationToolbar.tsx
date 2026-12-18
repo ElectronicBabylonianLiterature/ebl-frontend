@@ -5,6 +5,7 @@ import HelpTrigger from 'common/ui/HelpTrigger'
 import Help from 'fragmentarium/ui/image-annotation/annotation-tool/Help'
 
 export default function FragmentAnnotationToolbar({
+  atLimit = false,
   isGenerateAnnotationsLoading,
   isAutomaticSelected,
   isDeleting,
@@ -18,6 +19,7 @@ export default function FragmentAnnotationToolbar({
   saveCurrentAnnotations,
   toggleDisplayCards,
 }: {
+  atLimit?: boolean
   isGenerateAnnotationsLoading: boolean
   isAutomaticSelected: boolean
   isDeleting: boolean
@@ -33,11 +35,11 @@ export default function FragmentAnnotationToolbar({
 }): JSX.Element {
   return (
     <>
-      <ButtonGroup>
+      <ButtonGroup className="flex-wrap" aria-label="Annotation tools">
         <Button
           variant="outline-dark"
           onClick={generateAnnotations}
-          disabled={isWriting}
+          disabled={isWriting || atLimit}
         >
           {isGenerateAnnotationsLoading ? (
             <Spinner loading={true} />
@@ -47,6 +49,7 @@ export default function FragmentAnnotationToolbar({
         </Button>
         <Button
           variant="outline-dark"
+          aria-pressed={isAutomaticSelected}
           active={isAutomaticSelected}
           onClick={toggleAutomaticSelection}
         >
@@ -67,6 +70,7 @@ export default function FragmentAnnotationToolbar({
           {isSaving ? <Spinner loading={true} /> : 'Save'}
         </Button>
         <Button
+          aria-pressed={displayCards}
           active={displayCards}
           variant="outline-dark"
           onClick={toggleDisplayCards}
@@ -75,11 +79,9 @@ export default function FragmentAnnotationToolbar({
         </Button>
       </ButtonGroup>
 
-      <ButtonGroup className={'ml-3 '} vertical size={'sm'}>
-        <Button variant="outline-dark" disabled>
-          Mode: {isChangeExistingMode ? 'change existing' : 'default'}
-        </Button>
-      </ButtonGroup>
+      <span className="ms-2">
+        Mode: {isChangeExistingMode ? 'change existing' : 'default'}
+      </span>
       <HelpTrigger overlay={Help()} className={'m-2'} />
       <span className="text-danger">&#8592; Please read this!</span>
     </>
