@@ -1,9 +1,8 @@
-import React, { ReactNode } from 'react'
+import React, { useLayoutEffect } from 'react'
 
 import AppContent from 'common/ui/AppContent'
-import SessionContext from 'auth/SessionContext'
+import useAccessDuringRenewal from 'auth/useAccessDuringRenewal'
 import Spinner from 'common/ui/Spinner'
-import { Session } from 'auth/Session'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import FragmentCrumb from 'fragmentarium/ui/FragmentCrumb'
@@ -13,15 +12,38 @@ const Annotator = React.lazy(
   () => import('fragmentarium/ui/image-annotation/Annotator'),
 )
 
-export default function TagSignsView({
-  signService,
-  fragmentService,
-  number,
-}: {
+export default function TagSignsView(props: Props): JSX.Element {
+  return <AnnotationPage key={props.number} {...props} />
+}
+
+type Props = {
   signService: SignService
   fragmentService: FragmentService
   number: string
-}): JSX.Element {
+}
+function AnnotationPage({
+  signService,
+  fragmentService,
+  number,
+}: Props): JSX.Element {
+  const { subject, paused, hasAccess } = useAccessDuringRenewal(
+    (session) =>
+      session.isAllowedToReadFragments() &&
+      session.isAllowedToAnnotateFragments(),
+  )
+  useLayoutEffect(() => {
+    if (!paused) return
+    const pauseShortcut = (event: KeyboardEvent): void => {
+      if (['Escape', 'Delete', 'y', 'Y'].includes(event.key))
+        event.stopPropagation()
+    }
+    document.addEventListener('keydown', pauseShortcut, true)
+    document.addEventListener('keypress', pauseShortcut, true)
+    return () => {
+      document.removeEventListener('keydown', pauseShortcut, true)
+      document.removeEventListener('keypress', pauseShortcut, true)
+    }
+  }, [paused])
   return (
     <AppContent
       crumbs={[
@@ -32,28 +54,35 @@ export default function TagSignsView({
       breadcrumbsFullWidth={false}
       wide
     >
-      <SessionContext.Consumer>
-        {(session: Session): ReactNode =>
-          session.isAllowedToReadFragments() &&
-          session.isAllowedToAnnotateFragments() ? (
-            <React.Suspense
-              fallback={
-                <span role="status">
-                  <Spinner>Loading sign annotation tools…</Spinner>
-                </span>
-              }
-            >
-              <Annotator
-                number={number}
-                fragmentService={fragmentService}
-                signService={signService}
-              />
-            </React.Suspense>
-          ) : (
-            'Please log in with annotation permission to tag signs.'
-          )
-        }
-      </SessionContext.Consumer>
+      {paused && (
+        <p role="status">
+          Sign editing is paused while we restore access. Your draft is kept
+          here.
+        </p>
+      )}
+      {hasAccess ? (
+        <fieldset
+          key={JSON.stringify(subject)}
+          disabled={paused}
+          hidden={paused}
+        >
+          <React.Suspense
+            fallback={
+              <span role="status">
+                <Spinner>Loading sign annotation tools…</Spinner>
+              </span>
+            }
+          >
+            <Annotator
+              number={number}
+              fragmentService={fragmentService}
+              signService={signService}
+            />
+          </React.Suspense>
+        </fieldset>
+      ) : (
+        'Please log in with annotation permission to tag signs.'
+      )}
     </AppContent>
   )
 }

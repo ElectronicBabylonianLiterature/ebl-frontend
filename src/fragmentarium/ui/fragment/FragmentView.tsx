@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { useSearchCacheScope } from 'auth/searchCacheScope'
 import AppContent from 'common/ui/AppContent'
 import CuneiformFragment from 'fragmentarium/ui/fragment/CuneiformFragment'
 import FragmentPager from 'fragmentarium/ui/fragment/FragmentPager'
@@ -144,4 +145,9 @@ const FragmentWithData = withData<
     watch: (props) => [props.number],
   },
 )
-export default FragmentWithData
+export default function ScopedFragment(
+  props: React.ComponentProps<typeof FragmentWithData>,
+): JSX.Element {
+  const scope = useSearchCacheScope()
+  return <FragmentWithData key={scope} {...props} />
+}

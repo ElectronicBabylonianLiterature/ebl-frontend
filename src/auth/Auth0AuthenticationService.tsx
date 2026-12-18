@@ -180,6 +180,8 @@ export default class Auth0AuthenticationService implements AuthenticationService
         )
         throw new Error('Authentication expired. Please log in again.')
       }
+      if (this.session === renewingSession)
+        this.updateSession(renewalFailedSession)
       throw error
     }
   }

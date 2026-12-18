@@ -105,10 +105,11 @@ test('preserves the draft and pauses writing until the same writer renews', asyn
     const [sourceParameters] = createSourceMock.mock.calls[0]
     expect(sourceParameters.mayWriteNow?.()).toBe(false)
     expect(screen.getByLabelText('Number')).toBeVisible()
-    expect(screen.getByLabelText('Number')).toBeDisabled()
+    expect(screen.getByLabelText('Number')).toHaveAttribute('readonly')
     expect(
       screen.queryByRole('dialog', { name: 'Delete line' }),
     ).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Manuscripts' })).toBeEnabled()
     expect(leavePage()).toBe(unsavedChangesMessage)
 
     await act(async () => {
@@ -137,7 +138,7 @@ test.each(['Login required', 'Consent required'])(
       })
       expect(sourceParameters.mayWriteNow?.()).toBe(false)
       expect(screen.getByLabelText('Number')).toBeVisible()
-      expect(screen.getByLabelText('Number')).toBeDisabled()
+      expect(screen.getByLabelText('Number')).toHaveAttribute('readonly')
       expect(
         screen.queryByRole('dialog', { name: 'Delete line' }),
       ).not.toBeInTheDocument()
@@ -202,7 +203,7 @@ test('keeps unsaved text visible and locked when the renewed token has expired',
     })
     expect(screen.getByLabelText('Number')).toBeVisible()
     expect(screen.getByLabelText('Number')).toHaveValue('1a')
-    expect(screen.getByLabelText('Number')).toBeDisabled()
+    expect(screen.getByLabelText('Number')).toHaveAttribute('readonly')
     expect(leavePage()).toBe(unsavedChangesMessage)
     expect(createSourceMock).toHaveBeenCalledTimes(1)
   } finally {
@@ -221,7 +222,7 @@ test('retains the draft for the same authentication service without a subject', 
   await editFirstLine()
   changeSession(expiredSession)
   expect(screen.getByLabelText('Number')).toHaveValue('1a')
-  expect(screen.getByLabelText('Number')).toBeDisabled()
+  expect(screen.getByLabelText('Number')).toHaveAttribute('readonly')
   changeSession(writerSession)
   expect(screen.getByLabelText('Number')).toHaveValue('1a')
   expect(screen.getByLabelText('Number')).toBeEnabled()

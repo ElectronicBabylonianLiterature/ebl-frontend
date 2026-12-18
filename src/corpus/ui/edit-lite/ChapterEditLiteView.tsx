@@ -105,18 +105,16 @@ function EditLiteView({
             {accessPaused ? renewalNotice : readOnlyNotice}
           </Alert>
         )}
-        <fieldset disabled={accessPaused}>
-          <EditLiteTabs
-            id={id}
-            text={text}
-            state={state}
-            context={context}
-            initialLine={initialLine}
-            textService={textService}
-            fragmentService={fragmentService}
-            bibliographyService={bibliographyService}
-          />
-        </fieldset>
+        <EditLiteTabs
+          id={id}
+          text={text}
+          state={state}
+          context={context}
+          initialLine={initialLine}
+          textService={textService}
+          fragmentService={fragmentService}
+          bibliographyService={bibliographyService}
+        />
       </div>
     </AppContent>
   )

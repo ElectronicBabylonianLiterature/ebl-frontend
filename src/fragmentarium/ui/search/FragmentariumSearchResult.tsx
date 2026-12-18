@@ -225,10 +225,10 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     ),
   {
     loadingMessage: 'Loading Library results...',
-    retry: true,
     watch: ({ fragmentQuery, pagination }) => [
       stringify(createPagedFragmentQuery(fragmentQuery, pagination)),
     ],
+    retry: true,
   },
 )
 
