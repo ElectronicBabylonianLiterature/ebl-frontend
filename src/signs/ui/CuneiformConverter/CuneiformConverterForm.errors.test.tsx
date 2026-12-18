@@ -1,6 +1,7 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import CuneiformConverterForm from 'signs/ui/CuneiformConverter/CuneiformConverterForm'
+import { ApiError } from 'http/ApiClient'
 import SignService from 'signs/application/SignService'
 import { expectConsoleErrors, observeConsole } from 'setupTests'
 
@@ -151,4 +152,27 @@ it('reports clipboard failures', async () => {
       clipboardError,
     )
   })
+})
+
+it('shows invalid input locally without logging the submitted line and clears the notice on retry', async () => {
+  const consoleError = observeConsole('error')
+  signServiceMock.getUnicodeFromAtf
+    .mockRejectedValueOnce(
+      new ApiError('Invalid transliteration: private', {}, 422),
+    )
+    .mockResolvedValue([{ unicode: [73979] }])
+  setUpForm()
+  convert('private\nvalid')
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'invalid transliteration',
+  )
+  await waitFor(() =>
+    expect(screen.getByLabelText('Converted Text')).toHaveValue('\n𒃻'),
+  )
+  expect(consoleError).not.toHaveBeenCalled()
+  convert('valid')
+  await waitFor(() =>
+    expect(screen.getByLabelText('Converted Text')).toHaveValue('𒃻'),
+  )
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })

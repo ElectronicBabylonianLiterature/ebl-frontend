@@ -22,7 +22,12 @@ const testData: TestData<BibliographyRepository>[] = [
     [id],
     apiClient.fetchJson,
     entry,
-    [`/bibliography/${encodeURIComponent(id)}`, false],
+    [
+      `/bibliography/${encodeURIComponent(id)}`,
+      false,
+      undefined,
+      { expectedStatus: 404 },
+    ],
     Promise.resolve(resultStub),
   ),
   new TestData(
