@@ -31,7 +31,7 @@ it('requests scoped counts on spatial-search demand while excavation fills stay 
   const button = await screen.findByRole('button', { name: 'Search area' })
   expect(fetchMapData).not.toHaveBeenCalled()
   await userEvent.click(button)
-  await waitFor(() => expect(fetchMapData).toHaveBeenCalledTimes(4))
+  await waitFor(() => expect(fetchMapData).toHaveBeenCalledTimes(5))
   expect(screen.getByTestId('current-location')).not.toHaveTextContent(
     'areas=1',
   )

@@ -45,7 +45,7 @@ describe('useFragmentMapData', () => {
     expect((service.fetchMapData as jest.Mock).mock.calls).toEqual(
       SITE_IDS.map((siteId) => [siteId, expect.any(AbortSignal)]),
     )
-    expect(result.current.findspots).toHaveLength(4)
+    expect(result.current.findspots).toHaveLength(5)
     SITE_IDS.forEach((siteId) => {
       expect(
         result.current.polygonSummaries.get(SITES[siteId].polygonId)
@@ -73,18 +73,21 @@ describe('useFragmentMapData', () => {
     expect(status(result.current, 'assur')).toBe('loading')
     expect(status(result.current, 'nippur')).toBe('loading')
     expect(status(result.current, 'uruk')).toBe('loading')
+    expect(status(result.current, 'emar')).toBe('loading')
     expect(result.current.findspots).toEqual([])
 
     await act(async () => {
       pending.assur.resolve([mappedFindspot('assur', 1)])
       pending.nippur.resolve([mappedFindspot('nippur', 3)])
       pending.uruk.resolve([mappedFindspot('uruk', 4)])
+      pending.emar.resolve([mappedFindspot('emar', 5)])
       await Promise.all(Object.values(pending).map(({ promise }) => promise))
     })
     expect(status(result.current, 'assur')).toBe('loaded-with-mappings')
     expect(status(result.current, 'nippur')).toBe('loaded-with-mappings')
     expect(status(result.current, 'uruk')).toBe('loaded-with-mappings')
-    expect(result.current.findspots).toHaveLength(3)
+    expect(status(result.current, 'emar')).toBe('loaded-with-mappings')
+    expect(result.current.findspots).toHaveLength(4)
   })
 
   it('publishes fast data while slower sites remain loading', async () => {
@@ -117,10 +120,16 @@ describe('useFragmentMapData', () => {
     await act(async () => {
       pending.nippur.resolve([mappedFindspot('nippur', 3)])
       pending.uruk.resolve([mappedFindspot('uruk', 4)])
-      await Promise.all([pending.nippur.promise, pending.uruk.promise])
+      pending.emar.resolve([mappedFindspot('emar', 5)])
+      await Promise.all([
+        pending.nippur.promise,
+        pending.uruk.promise,
+        pending.emar.promise,
+      ])
     })
     expect(status(result.current, 'nippur')).toBe('loaded-with-mappings')
     expect(status(result.current, 'uruk')).toBe('loaded-with-mappings')
+    expect(status(result.current, 'emar')).toBe('loaded-with-mappings')
   })
 
   it.each([
@@ -166,6 +175,7 @@ describe('useFragmentMapData', () => {
     expect(status(result.current, 'assur')).toBe('loaded-empty')
     expect(status(result.current, 'kalhu')).toBe('loaded-empty')
     expect(status(result.current, 'uruk')).toBe('loaded-empty')
+    expect(status(result.current, 'emar')).toBe('loaded-empty')
   })
 
   it('ignores stale responses after the service and index change', async () => {
@@ -193,7 +203,7 @@ describe('useFragmentMapData', () => {
     await waitFor(() =>
       expect(
         result.current.findspots.map(({ findspotId }) => findspotId),
-      ).toEqual([101, 102, 103, 104]),
+      ).toEqual([101, 102, 103, 104, 105]),
     )
 
     await act(async () => {
@@ -205,6 +215,6 @@ describe('useFragmentMapData', () => {
     })
     expect(
       result.current.findspots.map(({ findspotId }) => findspotId),
-    ).toEqual([101, 102, 103, 104])
+    ).toEqual([101, 102, 103, 104, 105])
   })
 })

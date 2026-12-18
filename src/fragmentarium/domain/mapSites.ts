@@ -1,4 +1,10 @@
-export const MAP_SITE_IDS = ['assur', 'kalhu', 'nippur', 'uruk'] as const
+export const MAP_SITE_IDS = [
+  'assur',
+  'kalhu',
+  'nippur',
+  'uruk',
+  'emar',
+] as const
 
 export type MapSiteId = (typeof MAP_SITE_IDS)[number]
 
@@ -7,6 +13,7 @@ export const MAP_SITE_POLYGON_COUNTS: Readonly<Record<MapSiteId, number>> = {
   kalhu: 12,
   nippur: 20,
   uruk: 128,
+  emar: 27,
 }
 
 export interface MapSiteDefinition {
@@ -20,6 +27,7 @@ const MAP_SITES: readonly MapSiteDefinition[] = [
   { siteId: 'kalhu', siteName: 'Kalḫu', mapDataSiteParam: 'KALHU' },
   { siteId: 'nippur', siteName: 'Nippur', mapDataSiteParam: 'NIPPUR' },
   { siteId: 'uruk', siteName: 'Uruk', mapDataSiteParam: 'URUK' },
+  { siteId: 'emar', siteName: 'Emar', mapDataSiteParam: 'EMAR' },
 ]
 
 const MAP_SITES_BY_ID = new Map(MAP_SITES.map((site) => [site.siteId, site]))

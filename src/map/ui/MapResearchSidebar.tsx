@@ -191,6 +191,7 @@ export default function MapResearchSidebar({
         polygonIndex={state.polygonIndex}
         selectedId={state.research.selectedAreaId}
         onSelect={state.inspectArea}
+        overlappingIds={state.overlappingAreaIds}
       />
       <FindspotEmptyState
         provenances={state.filteredProvenances}

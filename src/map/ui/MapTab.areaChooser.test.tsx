@@ -32,7 +32,7 @@ it('retains the native chooser and focus while inspecting, revising and clearing
     name: 'Inspect excavation area',
   })
   await waitFor(() =>
-    expect(within(selector).getAllByRole('option')).toHaveLength(295),
+    expect(within(selector).getAllByRole('option')).toHaveLength(322),
   )
   selector.focus()
 
