@@ -25,3 +25,13 @@ export default function Spinner({
     </>
   ) : null
 }
+
+export function LoadingStatus({
+  children,
+}: React.PropsWithChildren): JSX.Element {
+  return (
+    <span role="status">
+      <Spinner>{children}</Spinner>
+    </span>
+  )
+}

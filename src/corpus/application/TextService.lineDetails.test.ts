@@ -1,3 +1,4 @@
+import { provenances, upsertProvenanceRecord } from 'corpus/domain/provenance'
 import { isNoteLine } from 'transliteration/domain/type-guards'
 import { lines } from 'test-support/test-fragment'
 import {
@@ -96,4 +97,43 @@ test('Leaves a paratext line that is not a note untouched', async () => {
 
   expect(paratext).toHaveLength(1)
   expect(isNoteLine(paratext[0])).toBe(false)
+})
+
+test('waits for provenance before reading manuscript sigla on a direct Dictionary visit', async () => {
+  const lineDetails = lineDetailsDto([])
+  const record = {
+    id: 'lemma-site',
+    longName: 'Lemma site',
+    parent: 'Region',
+    abbreviation: 'Lem',
+    sortKey: 1,
+  }
+  lineDetails.variants[0].manuscripts[0].provenance = record.longName
+  apiClient.fetchJson.mockResolvedValueOnce([{ lineDetails }])
+  let finishLoading = (): void => undefined
+  fragmentServiceMock.fetchProvenances.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finishLoading = () => {
+          upsertProvenanceRecord(record)
+          resolve([record])
+        }
+      }),
+  )
+
+  const result = textService.searchLemma('word')
+  expect(fragmentServiceMock.fetchProvenances).toHaveBeenCalled()
+  expect(apiClient.fetchJson).toHaveBeenCalledWith(
+    '/lemmasearch?genre&lemma=word',
+    false,
+    undefined,
+  )
+  await Promise.resolve()
+  expect(provenances.some(({ name }) => name === record.longName)).toBe(false)
+  finishLoading()
+
+  const [line] = await result
+  const manuscript = line.lineDetails.variants[0].manuscripts[0]
+  expect(manuscript.siglum).toMatch(/^Lem/)
+  expect(manuscript.provenance.parent).toBe('Region')
 })

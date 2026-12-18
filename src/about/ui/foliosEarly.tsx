@@ -23,6 +23,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Left"
           width="400px"
           src={smithdt1}
+          lazySize={{ width: 1092, height: 571 }}
           alt="G. Smith’s draft copy of DT.1"
         >
           G. Smith’s draft copy of DT.1
@@ -52,6 +53,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Right"
           width="250px"
           src={strassmaier}
+          lazySize={{ width: 1396, height: 2090 }}
           alt="Johann Strassmaier, S.J. (courtesy of W. R. Mayer)"
         >
           Johann Strassmaier, S.J. (courtesy of W. R. Mayer)
@@ -64,6 +66,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Left"
           width="300px"
           src={strassmaiercopies}
+          lazySize={{ width: 3846, height: 2342 }}
           alt="Collection of Strassmaier’s copies at the Pontifical Biblical Institute"
         >
           Collection of Strassmaier’s copies at the Pontifical Biblical
@@ -92,6 +95,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Right"
           width="200px"
           src={bezold}
+          lazySize={{ width: 269, height: 435 }}
           alt="Carte de visite of Bezold at the British Museum (courtesy J. Taylor)"
         >
           Carte de visite of Bezold at the British Museum (courtesy J. Taylor)
@@ -113,6 +117,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Left"
           width="400px"
           src={geers}
+          lazySize={{ width: 4105, height: 2955 }}
           alt="Collection of Geers’s copies once at the Oriental Institute"
         >
           Collection of Geers’s copies once at the Oriental Institute

@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
-import { encode } from 'iconv-lite'
 import EXIF from 'exif-js'
+
+function decodeArtist(value: string): string {
+  const bytes = Uint8Array.from(value.split(''), (character) => {
+    const code = character.charCodeAt(0)
+    return code <= 255 ? code : 63
+  })
+  return new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)
+}
 
 export default function useExifArtist(photo?: Blob): string | undefined {
   const [artist, setArtist] = useState<string>()
@@ -11,7 +18,7 @@ export default function useExifArtist(photo?: Blob): string | undefined {
       EXIF.getData(photo as never, function (this: unknown) {
         const value: unknown = EXIF.getTag(this, 'Artist')
         if (current && typeof value === 'string') {
-          setArtist(encode(value, 'iso-8859-1').toString())
+          setArtist(decodeArtist(value))
         }
       })
     }

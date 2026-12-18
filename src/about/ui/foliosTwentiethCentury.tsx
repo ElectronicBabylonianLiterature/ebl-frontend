@@ -34,6 +34,7 @@ export const twentiethCenturyFolios: FolioEntry[] = [
           side="Right"
           width="300px"
           src={reinernotebooks}
+          lazySize={{ width: 1040, height: 642 }}
           alt="Notebooks by E. Reiner"
         >
           Notebooks by E. Reiner
@@ -59,6 +60,7 @@ export const twentiethCenturyFolios: FolioEntry[] = [
           side="Left"
           width="200px"
           src={lambert}
+          lazySize={{ width: 1152, height: 1662 }}
           alt="W. G. Lambert in Wassenaar, 1990 (courtesy U. Kasten)"
         >
           W. G. Lambert in Wassenaar, 1990 (courtesy U. Kasten)
@@ -83,6 +85,7 @@ export const twentiethCenturyFolios: FolioEntry[] = [
           side="Left"
           width="150px"
           src={aro}
+          lazySize={{ width: 586, height: 870 }}
           alt="J. Aro in 1955 (courtesy S. Aro-Valjus)"
         >
           J. Aro in 1955 (courtesy S. Aro-Valjus)
@@ -104,6 +107,7 @@ export const twentiethCenturyFolios: FolioEntry[] = [
           side="Right"
           width="350px"
           src={borgerlambert}
+          lazySize={{ width: 1600, height: 1200 }}
           alt="R. Borger and W. G. Lambert in the British Museum (courtesy J. Taylor)"
         >
           R. Borger and W. G. Lambert in the British Museum (courtesy J. Taylor)
@@ -125,6 +129,7 @@ export const twentiethCenturyFolios: FolioEntry[] = [
           side="Left"
           width="250px"
           src={shaffer}
+          lazySize={{ width: 3249, height: 3249 }}
           alt="Aaron Shaffer in Chicago (courtesy N. Wasserman)"
         >
           Aaron Shaffer working in Chicago (courtesy N. Wasserman)
@@ -158,6 +163,7 @@ export const twentiethCenturyFolios: FolioEntry[] = [
           side="Left"
           width="400px"
           src={leichty}
+          lazySize={{ width: 1113, height: 222 }}
           alt="E. Leichty’s note on notebook NB 911"
         >
           E. Leichty’s note on notebook NB 911
@@ -188,6 +194,7 @@ export const twentiethCenturyFolios: FolioEntry[] = [
           side="Right"
           width="400px"
           src={mayertransliteration}
+          lazySize={{ width: 1044, height: 319 }}
           alt="Transliteration by W. R. Mayer"
         >
           Transliteration by W. R. Mayer
