@@ -1,0 +1,28 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "emar-1",
+      "properties": {
+        "id": "emar-1",
+        "siteId": "emar",
+        "siteName": "Emar",
+        "name": "Area 1",
+        "locationType": "excavation_area"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [38.1, 35.98],
+            [38.101, 35.98],
+            [38.101, 35.981],
+            [38.1, 35.981],
+            [38.1, 35.98]
+          ]
+        ]
+      }
+    }
+  ]
+}

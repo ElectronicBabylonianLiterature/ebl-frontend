@@ -48,6 +48,7 @@ export default interface Word {
   readonly attested: boolean
   readonly lemma: readonly string[]
   readonly legacyLemma: string
+  readonly spellingRevision?: number
   readonly homonym: string
   readonly meaning: string
   readonly pos: readonly string[]

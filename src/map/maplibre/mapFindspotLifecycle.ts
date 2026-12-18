@@ -1,7 +1,7 @@
 import type { MutableRefObject } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import { INITIAL_CENTER, INITIAL_ZOOM } from 'map/maplibre/mapCamera'
 import { MAP_STYLE_LOAD_EVENT } from 'map/maplibre/mapLayers'
@@ -28,7 +28,10 @@ interface FindspotMapOptions {
   getState: () => FindspotMapState
   camera: MapCameraOwnership
   onFindspotSelect?: (id: string) => void
-  onExcavationSelect?: (polygonId: string) => void
+  onExcavationSelect?: (
+    polygonId: string,
+    overlappingPolygonIds: readonly string[],
+  ) => void
   navigate: (path: string) => void
   reportError: (error: Error) => void
   onBackgroundErrorChange?: (hasError: boolean) => void

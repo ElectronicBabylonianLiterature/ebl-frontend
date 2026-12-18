@@ -121,6 +121,7 @@ export type ExternalNumbers = {
 } & {
   oraccNumbers?: readonly string[]
   sealNumbers?: readonly string[]
+  babmedNumbers?: readonly string[]
 }
 
 export default interface FragmentDto {

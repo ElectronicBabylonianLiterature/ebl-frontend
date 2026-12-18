@@ -40,6 +40,7 @@ import {
   anySiteHasExcavationPolygons,
   deriveMapSiteCapabilities,
 } from 'map/domain/mapSiteCapabilities'
+import useExcavationOverlap from 'map/ui/useExcavationOverlap'
 
 export type MapTabState = ReturnType<typeof useMapTabState>
 
@@ -121,11 +122,12 @@ export default function useMapTabState(
     !isExcavationAreasUnavailable &&
     !isBackgroundUnavailable
   const isInteractionEnabled = !(isMeasurementActive || isSpatialSearchActive)
+  const overlap = useExcavationOverlap(research.selectArea)
   const mapRef = useFindspotMap(mapContainer, filteredProvenances, {
     camera,
     onMapBackgroundErrorChange: setIsBackgroundUnavailable,
     onFindspotSelect: research.selectSite,
-    onExcavationSelect: research.selectArea,
+    onExcavationSelect: overlap.selectClickedArea,
     isInteractionEnabled,
   })
   useMapSourceData(mapRef, filteredProvenances, camera)
@@ -242,5 +244,6 @@ export default function useMapTabState(
     retryAreas,
     inspectSite,
     inspectArea,
+    overlappingAreaIds: overlap.overlappingAreaIds,
   }
 }
