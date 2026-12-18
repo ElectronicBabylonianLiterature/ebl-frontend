@@ -18,6 +18,7 @@ function createServices(
   buildQueryResult: QueryResultBuilder,
 ): ReturnType<typeof getServices> {
   const services = getServices()
+  jest.spyOn(services.fragmentService, 'find')
   jest
     .spyOn(services.fragmentService, 'query')
     .mockImplementation((query: FragmentQuery) =>

@@ -1,18 +1,20 @@
 import {
   Dispatch,
+  useContext,
   MutableRefObject,
   SetStateAction,
   useEffect,
   useRef,
   useState,
 } from 'react'
+import { DataLoadingContext } from 'http/withData'
 import TextService from 'corpus/application/TextService'
 import { ChapterDisplay } from 'corpus/domain/chapter'
 import { ChapterId } from 'transliteration/domain/chapter-id'
+import fetchCorpusMatchBatch from 'corpus/ui/search/fetchCorpusMatchBatch'
 import {
   CORPUS_MATCH_BATCH_SIZE,
   CorpusMatchPair,
-  corpusMatchPairKey,
   mergeChapterDisplays,
 } from 'corpus/ui/search/CorpusMatchPairs'
 
@@ -40,23 +42,6 @@ interface MatchBatchContext {
   setLoading: Dispatch<SetStateAction<boolean>>
   setError: Dispatch<SetStateAction<boolean>>
   setUnavailable: Dispatch<SetStateAction<boolean>>
-}
-
-function containsRequestedPairs(
-  additional: ChapterDisplay,
-  requested: readonly CorpusMatchPair[],
-): boolean {
-  const returnedPairs = new Set(
-    additional.lines.flatMap((line) =>
-      line.variants.map((variant) =>
-        corpusMatchPairKey({
-          line: line.originalIndex,
-          variant: variant.originalIndex,
-        }),
-      ),
-    ),
-  )
-  return requested.every((pair) => returnedPairs.has(corpusMatchPairKey(pair)))
 }
 
 function cancelActiveBatch(
@@ -89,14 +74,14 @@ async function loadChapterMatchBatch(
   setLoading(true)
   setError(false)
   try {
-    const additional = await textService.findChapterDisplay(
+    const additional = await fetchCorpusMatchBatch(
+      textService,
       chapterId,
-      batch.map((pair) => pair.line),
-      batch.map((pair) => pair.variant),
+      batch,
       controller.signal,
     )
     if (currentVersion !== requestVersion.current) return
-    if (!containsRequestedPairs(additional, batch)) {
+    if (!additional) {
       setUnavailable(true)
       setLoading(false)
       return
@@ -133,6 +118,13 @@ export default function useCorpusChapterMatches(
   const [error, setError] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
 
+  const active = useContext(DataLoadingContext)
+  useEffect(() => {
+    if (!active && activeBatch.current) {
+      cancelActiveBatch(requestVersion, activeBatch)
+      setLoading(false)
+    }
+  }, [active])
   useEffect(() => () => cancelActiveBatch(requestVersion, activeBatch), [])
 
   const remaining = Math.max(pairs.length - loadedPairs, 0)

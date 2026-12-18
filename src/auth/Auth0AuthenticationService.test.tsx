@@ -1,9 +1,19 @@
 import Auth0AuthenticationService, {
   Auth0ClientApi,
 } from 'auth/Auth0AuthenticationService'
-import { Session, guestSession } from 'auth/Session'
+import MemorySession, { Session, guestSession } from 'auth/Session'
+import getSearchCacheScope from 'auth/searchCacheScope'
+import { createTextServiceTestContext } from 'corpus/application/TextService.testSupport'
 import { User } from 'auth/Auth'
-import { createMockAuth0Client } from 'auth/react-auth0-spa.testSupport'
+import {
+  createMockAuth0Client,
+  unsignedAccessToken,
+} from 'auth/react-auth0-spa.testSupport'
+
+jest.mock('http/ApiClient')
+jest.mock('fragmentarium/application/FragmentService')
+jest.mock('dictionary/application/WordService')
+jest.mock('bibliography/application/BibliographyService')
 
 describe('Auth0AuthenticationService', () => {
   let mockAuth0Client: jest.Mocked<Auth0ClientApi>
@@ -21,13 +31,10 @@ describe('Auth0AuthenticationService', () => {
   })
 
   function authenticatedService(): Auth0AuthenticationService {
-    return new Auth0AuthenticationService(
-      mockAuth0Client,
-      returnTo,
-      true,
-      testUser,
-      testSession,
-    )
+    return new Auth0AuthenticationService(mockAuth0Client, returnTo, {
+      user: testUser,
+      session: testSession,
+    })
   }
 
   function expectTokenRequestedWithCache(): void {
@@ -38,7 +45,9 @@ describe('Auth0AuthenticationService', () => {
 
   describe('getAccessToken', () => {
     test('successfully returns access token with cacheMode on', async () => {
-      const expectedToken = 'valid-access-token'
+      const expectedToken = unsignedAccessToken({
+        permissions: ['read:fragments'],
+      })
       mockAuth0Client.getTokenSilently.mockResolvedValue(expectedToken)
 
       authService = authenticatedService()
@@ -97,13 +106,7 @@ describe('Auth0AuthenticationService', () => {
       const expectedToken = 'valid-access-token'
       mockAuth0Client.getTokenSilently.mockResolvedValue(expectedToken)
 
-      authService = new Auth0AuthenticationService(
-        mockAuth0Client,
-        returnTo,
-        false,
-        {},
-        guestSession,
-      )
+      authService = new Auth0AuthenticationService(mockAuth0Client, returnTo)
 
       const token = await authService.getAccessToken()
 
@@ -111,4 +114,111 @@ describe('Auth0AuthenticationService', () => {
       expectTokenRequestedWithCache()
     })
   })
+})
+
+test.each([
+  [
+    'a permission',
+    { permissions: ['read:fragments', 'read:SIPPARLIBRARY-fragments'] },
+  ],
+  [
+    'an OAuth scope alongside permissions',
+    { permissions: ['read:fragments'], scope: 'read:SIPPARLIBRARY-fragments' },
+  ],
+] as const)(
+  'removing %s notifies mounted panels and invalidates completed Corpus pages',
+  async (_label, originalClaims) => {
+    const subject = 'researcher'
+    const client = createMockAuth0Client()
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: subject },
+    })
+    client.getTokenSilently.mockResolvedValue(
+      unsignedAccessToken({ sub: subject, ...originalClaims }),
+    )
+    await auth.getAccessToken()
+    const { apiClient, createService } = createTextServiceTestContext()
+    const service = createService(() => getSearchCacheScope(auth))
+    const query = { lemmas: 'ina I' }
+    const restricted = { items: [], matchCountTotal: 7 },
+      publicOnly = { items: [], matchCountTotal: 2 }
+    apiClient.fetchJson
+      .mockResolvedValueOnce(restricted)
+      .mockResolvedValueOnce(publicOnly)
+    const listener = jest.fn()
+    const unsubscribe = auth.subscribeSession(listener)
+    await expect(service.query(query)).resolves.toBe(restricted)
+    await expect(service.query(query)).resolves.toBe(restricted)
+    client.getTokenSilently.mockResolvedValue(
+      unsignedAccessToken({ sub: subject, permissions: ['read:fragments'] }),
+    )
+    await auth.getAccessToken()
+    expect(listener).toHaveBeenCalledTimes(1)
+    await expect(service.query(query)).resolves.toBe(publicOnly)
+    expect(apiClient.fetchJson).toHaveBeenCalledTimes(2)
+    unsubscribe()
+  },
+)
+
+test('expires the mounted session and refreshes it without a new API request', async () => {
+  jest.useFakeTimers()
+  try {
+    const client = createMockAuth0Client()
+    client.getTokenSilently.mockResolvedValue(
+      unsignedAccessToken({ sub: 'one', permissions: ['read:words'] }),
+    )
+    const auth = new Auth0AuthenticationService(client, '/', {
+      user: { sub: 'one' },
+      session: new MemorySession(['read:fragments']),
+      expiresAt: Date.now() + 1000,
+    })
+    const listener = jest.fn()
+    const unsubscribe = auth.subscribeSession(listener)
+    jest.advanceTimersByTime(1000)
+    expect(auth.getSession().isAllowedToReadFragments()).toBe(false)
+    await auth.getAccessToken()
+    expect(auth.getSession().isAllowedToReadWords()).toBe(true)
+    expect(client.getTokenSilently).toHaveBeenCalledTimes(1)
+    expect(listener).toHaveBeenCalledTimes(2)
+    unsubscribe()
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+test('a request registered before a broader token cannot reappear after permissions return to their original value', async () => {
+  const subject = 'researcher'
+  const client = createMockAuth0Client()
+  const auth = new Auth0AuthenticationService(client, '/', {
+    user: { sub: subject },
+  })
+  const narrow = unsignedAccessToken({
+    sub: subject,
+    permissions: ['read:fragments'],
+  })
+  const wider = unsignedAccessToken({
+    sub: subject,
+    permissions: ['read:fragments'],
+    scope: 'read:SIPPARLIBRARY-fragments',
+  })
+  client.getTokenSilently
+    .mockResolvedValueOnce(narrow)
+    .mockResolvedValueOnce(wider)
+    .mockResolvedValue(narrow)
+  await auth.getAccessToken()
+  const { apiClient, createService } = createTextServiceTestContext()
+  const service = createService(() => getSearchCacheScope(auth))
+  const query = { lemmas: 'ina I' }
+  const broaderResult = { items: [], matchCountTotal: 7 }
+  const narrowResult = { items: [], matchCountTotal: 2 }
+  apiClient.fetchJson
+    .mockImplementationOnce(async () => {
+      await auth.getAccessToken()
+      return broaderResult
+    })
+    .mockResolvedValueOnce(narrowResult)
+  await expect(service.query(query)).resolves.toBe(broaderResult)
+  await auth.getAccessToken()
+  await expect(service.query(query)).resolves.toBe(narrowResult)
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(2)
 })

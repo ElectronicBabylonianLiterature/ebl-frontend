@@ -24,3 +24,7 @@
 .Library-search__about-link {
   margin-top: 0.35rem;
 }
+
+.Library-search__form:disabled {
+  pointer-events: none;
+}

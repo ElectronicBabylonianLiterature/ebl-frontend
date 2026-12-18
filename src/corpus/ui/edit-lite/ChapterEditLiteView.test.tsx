@@ -61,6 +61,7 @@ test('creates the source for the chapter of the route', async () => {
     textService: expect.any(TextService),
     id: editLiteChapterId,
     canWrite: true,
+    mayWriteNow: expect.any(Function),
     signal: expect.any(AbortSignal),
   })
 })
@@ -91,6 +92,7 @@ test.each(['?source=legacy', '?source=api', '?source=auto'])(
       textService: expect.any(TextService),
       id: editLiteChapterId,
       canWrite: true,
+      mayWriteNow: expect.any(Function),
       signal: expect.any(AbortSignal),
     })
   },

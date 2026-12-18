@@ -11,6 +11,7 @@ export interface ChapterEditSourceParameters {
   readonly textService: ChapterEditTextService
   readonly id: ChapterId
   readonly canWrite: boolean
+  readonly mayWriteNow?: () => boolean
   readonly signal?: AbortSignal
 }
 
@@ -23,9 +24,15 @@ export async function createChapterEditSource({
   textService,
   id,
   canWrite,
+  mayWriteNow,
   signal,
 }: ChapterEditSourceParameters): Promise<LoadedChapterEditSource> {
-  const source = new ApiChapterEditSource(textService, id, canWrite)
+  const source = new ApiChapterEditSource(
+    textService,
+    id,
+    canWrite,
+    mayWriteNow,
+  )
   return { source, outline: await source.loadOutline(signal) }
 }
 

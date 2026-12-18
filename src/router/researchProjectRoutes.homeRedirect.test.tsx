@@ -34,13 +34,16 @@ describe('project home with search criteria', () => {
     const view = renderProjectSearch('/projects/CAIC?number=K.1', buildResult)
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      project: 'CAIC',
-      number: 'K.1',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        project: 'CAIC',
+        number: 'K.1',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('preserves every criterion and the pagination index across the redirect', async () => {
@@ -50,14 +53,17 @@ describe('project home with search criteria', () => {
     )
 
     expect(await screen.findByText('K.51')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      project: 'CAIC',
-      number: 'K.1',
-      transliteration: 'ana',
-      limit: 51,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        project: 'CAIC',
+        number: 'K.1',
+        transliteration: 'ana',
+        limit: 51,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
     expect(screen.getByTestId('location')).toHaveTextContent(
       'paginationIndex=1',
     )
