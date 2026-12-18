@@ -1,5 +1,5 @@
 import React from 'react'
-import GalleryLoader from 'fragmentarium/ui/images/GalleryLoader'
+import MediaGalleryLoader from 'fragmentarium/ui/images/MediaGalleryLoader'
 import type { Fragment } from 'fragmentarium/domain/fragment'
 import type { MediaGalleryServices } from 'fragmentarium/application/MediaGalleryContext'
 import MediaGallery from 'fragmentarium/ui/images/MediaGallery'
@@ -12,8 +12,8 @@ interface Props {
 
 export default function FragmentMediaGallery(props: Props): JSX.Element {
   return (
-    <GalleryLoader {...props}>
+    <MediaGalleryLoader {...props}>
       {(media) => <MediaGallery {...props} media={media} />}
-    </GalleryLoader>
+    </MediaGalleryLoader>
   )
 }

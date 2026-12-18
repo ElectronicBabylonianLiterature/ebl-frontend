@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { MediaResource } from 'fragmentarium/domain/media'
-import { canRecoverMedia } from 'fragmentarium/ui/images/GalleryLoader'
+import { canRecoverMedia } from 'fragmentarium/ui/images/MediaGalleryLoader'
 import { isRasterMediaMimeType } from 'fragmentarium/domain/media'
 
 export default function usePhotoFallback(

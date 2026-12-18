@@ -1,4 +1,4 @@
-import usePhotoFallback from 'fragmentarium/ui/images/usePhotoFallback'
+import usePhotoFallback from 'fragmentarium/ui/images/mediaPhotoFallback'
 import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
 import type { Fragment } from 'fragmentarium/domain/fragment'

@@ -57,7 +57,7 @@ const GalleryRequest = withData<
   },
 )
 
-export default function GalleryLoader(props: Props): JSX.Element {
+export default function MediaGalleryLoader(props: Props): JSX.Element {
   const [attempt, setAttempt] = React.useState(0)
   return (
     <GalleryRequest
