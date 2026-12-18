@@ -2,12 +2,14 @@ import React from 'react'
 import { act, render, screen } from '@testing-library/react'
 import { ApiError } from 'http/ApiClient'
 import ApiMediaBinaryLoader from 'fragmentarium/infrastructure/ApiMediaBinaryLoader'
+import { fragmentMediaThumbnailUrl } from 'fragmentarium/infrastructure/mediaUrls'
 import MediaSummaryThumbnail from 'fragmentarium/ui/images/MediaSummaryThumbnail'
 import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import {
   galleryServices,
   mediaFixture,
+  mediaId,
 } from 'fragmentarium/ui/images/gallery.testSupport'
 
 beforeEach(() =>
@@ -35,10 +37,7 @@ test('loads summary previews with fragment-scoped credentials', async () => {
   const services = galleryServices()
   render(
     <MediaGalleryContext.Provider value={services}>
-      <MediaSummaryThumbnail
-        fragment={fragmentWithPreview()}
-        fallback={<span>Legacy</span>}
-      />
+      <MediaSummaryThumbnail fragment={fragmentWithPreview()} />
     </MediaGalleryContext.Provider>,
   )
   expect(await screen.findByAltText('Preview of K.1')).toHaveAttribute(
@@ -52,17 +51,12 @@ test('loads summary previews with fragment-scoped credentials', async () => {
   )
 })
 
-test('keeps the legacy thumbnail when gallery integration is disabled', () => {
-  render(
-    <MediaSummaryThumbnail
-      fragment={fragmentWithPreview()}
-      fallback={<span>Legacy</span>}
-    />,
-  )
-  expect(screen.getByText('Legacy')).toBeVisible()
+test('omits the thumbnail when gallery integration is disabled', () => {
+  render(<MediaSummaryThumbnail fragment={fragmentWithPreview()} />)
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
 })
 
-test('ignores unscoped response URLs and keeps the legacy fallback', () => {
+test('ignores unscoped response URLs without a fallback', () => {
   const services = galleryServices()
   const fragment = fragmentWithPreview()
   const changed = fragmentFactory.build({
@@ -79,30 +73,53 @@ test('ignores unscoped response URLs and keeps the legacy fallback', () => {
   })
   render(
     <MediaGalleryContext.Provider value={services}>
-      <MediaSummaryThumbnail
-        fragment={changed}
-        fallback={<span>Legacy</span>}
-      />
+      <MediaSummaryThumbnail fragment={changed} />
     </MediaGalleryContext.Provider>,
   )
-  expect(screen.getByText('Legacy')).toBeVisible()
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
   expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
 })
 
-test('uses a legacy fallback when a new-media thumbnail returns 404', async () => {
+test.each(['/unrelated', fragmentMediaThumbnailUrl('K.2', mediaId, 'small')])(
+  'ignores a primary thumbnail outside the fragment scope %s',
+  (url) => {
+    const services = galleryServices()
+    const fragment = fragmentFactory.build({
+      number: 'K.1',
+      mediaSummary: {
+        count: 1,
+        types: ['PHOTO'],
+        primary: {
+          id: mediaId,
+          type: 'PHOTO',
+          thumbnail: { url, mimeType: 'image/jpeg' },
+        },
+      },
+    })
+
+    render(
+      <MediaGalleryContext.Provider value={services}>
+        <MediaSummaryThumbnail fragment={fragment} />
+      </MediaGalleryContext.Provider>,
+    )
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
+  },
+)
+
+test('omits the image when a new-media thumbnail returns 404', async () => {
   const services = galleryServices()
   services.binaryLoader.fetch.mockRejectedValue(
     new ApiError('Preview not found', {}, 404),
   )
   render(
     <MediaGalleryContext.Provider value={services}>
-      <MediaSummaryThumbnail
-        fragment={fragmentWithPreview()}
-        fallback={<span>Legacy thumbnail</span>}
-      />
+      <MediaSummaryThumbnail fragment={fragmentWithPreview()} />
     </MediaGalleryContext.Provider>,
   )
-  expect(await screen.findByText('Legacy thumbnail')).toBeVisible()
+  await act(async () => undefined)
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
 })
 
 test('does not fall back after denied preview access', async () => {
@@ -110,11 +127,7 @@ test('does not fall back after denied preview access', async () => {
   services.binaryLoader.fetch.mockRejectedValue(new Error('Forbidden'))
   render(
     <MediaGalleryContext.Provider value={services}>
-      <MediaSummaryThumbnail
-        fragment={fragmentWithPreview()}
-        fallback={<span>Legacy</span>}
-        linked={false}
-      />
+      <MediaSummaryThumbnail fragment={fragmentWithPreview()} linked={false} />
     </MediaGalleryContext.Provider>,
   )
   await act(async () => undefined)
@@ -131,7 +144,7 @@ test('rejects non-raster thumbnail bytes', async () => {
   })
   render(
     <MediaGalleryContext.Provider value={{ ...services, binaryLoader }}>
-      <MediaSummaryThumbnail fragment={fragmentWithPreview()} fallback={null} />
+      <MediaSummaryThumbnail fragment={fragmentWithPreview()} />
     </MediaGalleryContext.Provider>,
   )
   await act(async () => undefined)
@@ -148,7 +161,7 @@ test('discards a pending thumbnail after leaving the page', async () => {
   )
   const { unmount } = render(
     <MediaGalleryContext.Provider value={services}>
-      <MediaSummaryThumbnail fragment={fragmentWithPreview()} fallback={null} />
+      <MediaSummaryThumbnail fragment={fragmentWithPreview()} />
     </MediaGalleryContext.Provider>,
   )
   const signal = services.binaryLoader.fetch.mock.calls[0][1]

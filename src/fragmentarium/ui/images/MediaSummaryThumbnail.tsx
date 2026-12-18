@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react'
-import { isNotFoundError } from 'http/ApiClient'
 import {
   MediaGalleryContext,
   MediaGalleryServices,
@@ -15,21 +14,17 @@ function LoadedThumbnail({
   size,
   services,
   linked,
-  fallback,
 }: {
   fragmentNumber: string
   mediaId: string
   size: ThumbnailSize
   services: MediaGalleryServices
   linked: boolean
-  fallback: React.ReactNode
 }): JSX.Element {
   const [image, setImage] = useState<Blob | null>(null)
-  const [missing, setMissing] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     setImage(null)
-    setMissing(false)
     services.binaryLoader
       .fetch(
         { fragmentNumber, mediaId, representation: size },
@@ -40,16 +35,11 @@ function LoadedThumbnail({
           setImage(blob)
         }
       })
-      .catch((error: Error) => {
-        if (!controller.signal.aborted && isNotFoundError(error)) {
-          setMissing(true)
-        }
+      .catch(() => {
+        if (!controller.signal.aborted) setImage(null)
       })
     return (): void => controller.abort()
   }, [fragmentNumber, mediaId, size, services])
-  if (missing) {
-    return <>{fallback}</>
-  }
   return (
     <SummaryThumbnail
       fragmentNumber={fragmentNumber}
@@ -62,33 +52,34 @@ function LoadedThumbnail({
 
 export default function MediaSummaryThumbnail({
   fragment,
-  fallback,
   linked = true,
 }: {
   fragment: Fragment
-  fallback: React.ReactNode
   linked?: boolean
 }): JSX.Element {
   const services = useContext(MediaGalleryContext)
-  const primary = fragment.mediaSummary?.primary
+  const summary = fragment.mediaSummary
+  const source = summary?.primary?.thumbnail
+    ? summary.primary
+    : summary?.fallbackThumbnail
   const size =
-    primary &&
+    source &&
     ThumbnailSizes.find(
       (candidate) =>
-        fragmentMediaThumbnailUrl(fragment.number, primary.id, candidate) ===
-        primary.thumbnail?.url,
+        (source === summary?.primary || candidate === 'small') &&
+        fragmentMediaThumbnailUrl(fragment.number, source.id, candidate) ===
+          source.thumbnail?.url,
     )
-  return services && primary && size ? (
+  return services && source && size ? (
     <LoadedThumbnail
-      key={`${services.sessionKey}:${fragment.number}:${primary.id}:${size}`}
+      key={`${services.sessionKey}:${fragment.number}:${source.id}:${size}`}
       fragmentNumber={fragment.number}
-      mediaId={primary.id}
+      mediaId={source.id}
       size={size}
       services={services}
       linked={linked}
-      fallback={fallback}
     />
   ) : (
-    <>{fallback}</>
+    <></>
   )
 }

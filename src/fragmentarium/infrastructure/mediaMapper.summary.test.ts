@@ -13,6 +13,37 @@ describe('media summary normalization', () => {
     })
   })
 
+  test('ignores thumbnails outside the primary media item', () => {
+    const thumbnail = {
+      url: '/media/photo-id/thumbnail/small?fragment=K.1',
+      mimeType: 'image/jpeg',
+      width: 240,
+      height: 180,
+    }
+    const summary = {
+      count: 2,
+      types: ['PHOTO'],
+      primary: { id: 'editorial-photo', type: 'PHOTO' },
+      thumbnail,
+    }
+
+    expect(normalizeMediaSummary(summary)).toEqual({
+      count: 2,
+      types: ['PHOTO'],
+      primary: summary.primary,
+    })
+    expect(
+      normalizeMediaSummary({
+        ...summary,
+        thumbnail: { ...thumbnail, mimeType: 'image/svg+xml' },
+      }),
+    ).toEqual({
+      count: 2,
+      types: ['PHOTO'],
+      primary: summary.primary,
+    })
+  })
+
   test('normalizes an empty summary to a zero count with no types', () => {
     expect(
       normalizeMediaSummary({

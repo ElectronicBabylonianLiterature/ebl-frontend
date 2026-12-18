@@ -58,6 +58,10 @@ export interface MediaSummary {
   readonly count: number
   readonly types: readonly MediaType[]
   readonly primary?: MediaSummaryPrimary
+  readonly fallbackThumbnail?: {
+    readonly id: string
+    readonly thumbnail: RasterMediaRepresentation
+  }
 }
 
 export interface MediaResource {

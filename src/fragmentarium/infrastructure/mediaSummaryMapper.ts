@@ -108,17 +108,17 @@ function normalizeMediaSummaryWithDiagnostics(
     }
   }
 
+  const id = normalizeNonEmptyString(mediaSummary.thumbnailMediaId)
+  const thumbnail = normalizeRasterRepresentation(mediaSummary.thumbnail)
   return {
-    mediaSummary: normalizedPrimary
-      ? {
-          count: normalizedCount,
-          types: normalizedTypes,
-          primary: normalizedPrimary,
-        }
-      : {
-          count: normalizedCount,
-          types: normalizedTypes,
-        },
+    mediaSummary: {
+      count: normalizedCount,
+      types: normalizedTypes,
+      ...(normalizedPrimary ? { primary: normalizedPrimary } : {}),
+      ...(!normalizedPrimary?.thumbnail && id && thumbnail
+        ? { fallbackThumbnail: { id, thumbnail } }
+        : {}),
+    },
     hasCriticalError,
     hasUnrecognizedMedia,
   }
