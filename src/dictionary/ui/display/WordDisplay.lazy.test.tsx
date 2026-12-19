@@ -40,6 +40,7 @@ beforeEach(() => {
   window.IntersectionObserver =
     MockIntersectionObserver as typeof IntersectionObserver
   wordService.find.mockResolvedValue(word)
+  wordService.findAll.mockResolvedValue([])
   signService.search.mockResolvedValue([])
   fragmentService.query.mockResolvedValue({ items: [], matchCountTotal: 3 })
   textService.query.mockResolvedValue({ items: [], matchCountTotal: 5 })

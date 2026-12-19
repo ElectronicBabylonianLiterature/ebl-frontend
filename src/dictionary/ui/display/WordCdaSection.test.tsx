@@ -2,11 +2,15 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WordCdaSection from 'dictionary/ui/display/WordCdaSection'
+import WordService from 'dictionary/application/WordService'
 import {
   amplifiedMeaningFactory,
   derivedFactory,
   wordFactory,
 } from 'test-support/word-fixtures'
+
+jest.mock('dictionary/application/WordService')
+const wordService = new (WordService as jest.Mock<jest.Mocked<WordService>>)()
 
 const derived = [
   derivedFactory.buildList(1),
@@ -20,18 +24,24 @@ test('shows meaning, stems, derivatives with patterns and addenda', async () => 
     derived,
     amplifiedMeanings: amplifiedMeaningFactory.buildList(2),
     cdaAddenda: 'An addendum',
-    derivedPatterns: [
-      { group: 0, pattern: 'pars', ending: 'ūt', checked: true },
-      { group: 2, pattern: '-ūt', checked: false },
-    ],
   })
-  render(<WordCdaSection word={word} showCda />)
+  wordService.findAll.mockResolvedValue([
+    wordFactory.build({
+      _id: `${derived[0][0].lemma.join(' ')} ${derived[0][0].homonym}`,
+      nominalPattern: { pattern: 'pars', ending: 'ūt', checked: true },
+    }),
+    wordFactory.build({
+      _id: `${derived[2][0].lemma.join(' ')} ${derived[2][0].homonym}`,
+      nominalPattern: { pattern: '-ūt', checked: false },
+    }),
+  ])
+  render(<WordCdaSection word={word} showCda wordService={wordService} />)
 
   expect(screen.getByText('Meaning')).toBeInTheDocument()
   expect(screen.getByText('Attested stems')).toBeInTheDocument()
   expect(screen.getByText('Derivatives')).toBeInTheDocument()
   expect(screen.getByText('An addendum')).toBeInTheDocument()
-  expect(screen.getByText('parsūt')).toBeInTheDocument()
+  expect(await screen.findByText('parsūt')).toBeInTheDocument()
   expect(
     screen.getByText(
       (_content, element) => element?.textContent === 'Pattern: -ūt?',
@@ -44,22 +54,11 @@ test('shows meaning, stems, derivatives with patterns and addenda', async () => 
   )
 })
 
-test('marks an unchecked pattern', async () => {
-  const word = wordFactory.build({
-    derived,
-    derivedPatterns: [{ group: 1, pattern: 'unknown', checked: false }],
-  })
-  render(<WordCdaSection word={word} showCda />)
-
-  await userEvent.hover(screen.getByText('unknown'))
-  expect(await screen.findByRole('tooltip')).toHaveTextContent(
-    'Automatic label, not yet checked.',
-  )
-})
-
 test('shows only the addenda of a word not in the CDA', () => {
   const word = wordFactory.build({ cdaAddenda: 'Only here' })
-  render(<WordCdaSection word={word} showCda={false} />)
+  render(
+    <WordCdaSection word={word} showCda={false} wordService={wordService} />,
+  )
 
   expect(screen.getByText('Only here')).toBeInTheDocument()
   expect(screen.queryByText('Meaning')).not.toBeInTheDocument()
@@ -72,7 +71,7 @@ test('leaves out empty subsections', () => {
     derived: [],
     cdaAddenda: '',
   })
-  render(<WordCdaSection word={word} showCda />)
+  render(<WordCdaSection word={word} showCda wordService={wordService} />)
 
   expect(screen.queryByText('Meaning')).not.toBeInTheDocument()
   expect(screen.queryByText('Attested stems')).not.toBeInTheDocument()

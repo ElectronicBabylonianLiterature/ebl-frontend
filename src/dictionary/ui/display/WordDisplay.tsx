@@ -65,7 +65,7 @@ function WordDisplay({
   fragmentService: FragmentService
 }): JSX.Element {
   const targetSection = decodeHash(useLocation().hash)
-  const sections = wordEntrySections(word)
+  const sections = wordEntrySections(word, wordService)
   return (
     <AppContent
       crumbs={[
@@ -79,7 +79,7 @@ function WordDisplay({
         description={`Information about the word ${word._id} in the electronic Babylonian Library (eBL).`}
       />
       <div className="ebl-consistent-links word-entry">
-        <WordEntryOverview word={word} wordService={wordService} />
+        <WordEntryOverview word={word} />
         <WordEntryNavigation
           sections={[...sections, librarySection, corpusSection]}
         />

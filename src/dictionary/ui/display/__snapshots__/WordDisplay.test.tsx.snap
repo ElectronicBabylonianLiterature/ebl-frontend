@@ -72,9 +72,7 @@ exports[`Fetch word correctly displays word parts 1`] = `
               <h5
                 class="text-secondary"
               >
-                (
-                MOD, PRP
-                )
+                (MOD, PRP)
               </h5>
             </div>
             <div
@@ -526,84 +524,100 @@ exports[`Fetch word correctly displays word parts 1`] = `
                 class="word-entry__derived-groups"
               >
                 <li>
-                  <span>
+                  <span
+                    class="word-entry__derived-word"
+                  >
                     <span>
-                      tin
-                    </span>
-                    <a
-                      href="/dictionary/pabemiiwu%20pa%20II"
-                    >
-                      <em>
-                        pabemiiwu pa
-                      </em>
-                    </a>
-                     
-                    II
-                     
-                     
-                    <span>
-                      mi
+                      <span>
+                        tin
+                      </span>
+                      <a
+                        href="/dictionary/pabemiiwu%20pa%20II"
+                      >
+                        <em>
+                          pabemiiwu pa
+                        </em>
+                      </a>
+                       
+                      II
+                       
+                       
+                      <span>
+                        mi
+                      </span>
                     </span>
                   </span>
                   , 
-                  <span>
+                  <span
+                    class="word-entry__derived-word"
+                  >
                     <span>
-                      cujuwibi
-                    </span>
-                    <a
-                      href="/dictionary/tesbu%20pi%20IV"
-                    >
-                      <em>
-                        tesbu pi
-                      </em>
-                    </a>
-                     
-                    IV
-                     
-                     
-                    <span>
-                      vu
+                      <span>
+                        cujuwibi
+                      </span>
+                      <a
+                        href="/dictionary/tesbu%20pi%20IV"
+                      >
+                        <em>
+                          tesbu pi
+                        </em>
+                      </a>
+                       
+                      IV
+                       
+                       
+                      <span>
+                        vu
+                      </span>
                     </span>
                   </span>
                 </li>
                 <li>
-                  <span>
+                  <span
+                    class="word-entry__derived-word"
+                  >
                     <span>
-                      sulhe
-                    </span>
-                    <a
-                      href="/dictionary/utgibhem%20ra%20II"
-                    >
-                      <em>
-                        utgibhem ra
-                      </em>
-                    </a>
-                     
-                    II
-                     
-                     
-                    <span>
-                      ulkil
+                      <span>
+                        sulhe
+                      </span>
+                      <a
+                        href="/dictionary/utgibhem%20ra%20II"
+                      >
+                        <em>
+                          utgibhem ra
+                        </em>
+                      </a>
+                       
+                      II
+                       
+                       
+                      <span>
+                        ulkil
+                      </span>
                     </span>
                   </span>
                   , 
-                  <span>
+                  <span
+                    class="word-entry__derived-word"
+                  >
                     <span>
-                      ziwaini
-                    </span>
-                    <a
-                      href="/dictionary/tuktupu%20nuwu%20I"
-                    >
-                      <em>
-                        tuktupu nuwu
-                      </em>
-                    </a>
-                     
-                    I
-                     
-                     
-                    <span>
-                      reguwza
+                      <span>
+                        ziwaini
+                      </span>
+                      <a
+                        href="/dictionary/tuktupu%20nuwu%20I"
+                      >
+                        <em>
+                          tuktupu nuwu
+                        </em>
+                      </a>
+                       
+                      I
+                       
+                       
+                      <span>
+                        reguwza
+                      </span>
                     </span>
                   </span>
                 </li>

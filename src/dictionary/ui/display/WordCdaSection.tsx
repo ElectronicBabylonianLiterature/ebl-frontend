@@ -1,5 +1,6 @@
 import React from 'react'
 import Word from 'dictionary/domain/Word'
+import WordService from 'dictionary/application/WordService'
 import { Markdown } from 'common/ui/Markdown'
 import { WordEntrySubsection } from 'dictionary/ui/display/WordEntrySection'
 import { AmplifiedMeaningsDetails } from 'dictionary/ui/display/WordDisplayParts'
@@ -12,9 +13,11 @@ import {
 export default function WordCdaSection({
   word,
   showCda,
+  wordService,
 }: {
   word: Word
   showCda: boolean
+  wordService: WordService
 }): JSX.Element {
   return (
     <>
@@ -38,7 +41,7 @@ export default function WordCdaSection({
               <WordDerivedGroups
                 wordId={word._id}
                 derived={word.derived}
-                derivedPatterns={word.derivedPatterns}
+                wordService={wordService}
               />
             </WordEntrySubsection>
           )}

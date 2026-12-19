@@ -62,6 +62,7 @@ describe('Fetch word', () => {
       matchCountTotal: matchingLines.length,
     }
     wordService.find.mockReturnValue(Promise.resolve(word))
+    wordService.findAll.mockResolvedValue([])
     signService.search.mockReturnValue(Promise.resolve([]))
     fragmentService.find.mockReturnValue(Promise.resolve(partialLinesFragment))
     fragmentService.query.mockReturnValue(Promise.resolve(queryResult))

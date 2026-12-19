@@ -37,6 +37,7 @@ const fragmentService = new (FragmentService as jest.Mock<
 
 async function renderWordDisplay(word: Word): Promise<void> {
   wordService.find.mockResolvedValue(word)
+  wordService.findAll.mockResolvedValue([])
   signService.search.mockResolvedValue([])
   fragmentService.query.mockResolvedValue({ items: [], matchCountTotal: 0 })
   textService.query.mockResolvedValue({ items: [], matchCountTotal: 0 })

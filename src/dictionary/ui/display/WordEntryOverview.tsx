@@ -1,6 +1,5 @@
 import React from 'react'
 import Word from 'dictionary/domain/Word'
-import WordService from 'dictionary/application/WordService'
 import { wordOrigins } from 'dictionary/domain/wordSources'
 import WordOriginBadges from 'dictionary/ui/display/WordOriginBadges'
 import WordFormsList from 'dictionary/ui/display/WordFormsList'
@@ -11,17 +10,10 @@ import {
   SingleDerivative,
 } from 'dictionary/ui/display/WordDisplayParts'
 import MetadataItem from 'dictionary/ui/display/WordMetadataItem'
-import WordNominalPattern from 'dictionary/ui/display/WordNominalPattern'
 import WordCreationNotice from 'dictionary/ui/display/WordCreationNotice'
 import 'dictionary/ui/display/wordEntry.sass'
 
-function WordMetadata({
-  word,
-  wordService,
-}: {
-  word: Word
-  wordService: WordService
-}): JSX.Element {
+function WordMetadata({ word }: { word: Word }): JSX.Element {
   return (
     <div className="word-entry__metadata">
       {word.forms.length > 0 && (
@@ -30,16 +22,9 @@ function WordMetadata({
         </MetadataItem>
       )}
       {word.derivedFrom && (
-        <>
-          <MetadataItem label="Derived from">
-            <SingleDerivative {...word.derivedFrom} />
-          </MetadataItem>
-          <WordNominalPattern
-            word={word}
-            derivedFrom={word.derivedFrom}
-            wordService={wordService}
-          />
-        </>
+        <MetadataItem label="Derived from">
+          <SingleDerivative {...word.derivedFrom} />
+        </MetadataItem>
       )}
       {word.logograms.length > 0 && (
         <MetadataItem label="Logograms">
@@ -55,10 +40,8 @@ function WordMetadata({
 
 export default function WordEntryOverview({
   word,
-  wordService,
 }: {
   word: Word
-  wordService: WordService
 }): JSX.Element {
   return (
     <div className="word-entry__overview" id="top">
@@ -71,7 +54,7 @@ export default function WordEntryOverview({
         </div>
       )}
       <WordOriginBadges origins={wordOrigins(word)} />
-      <WordMetadata word={word} wordService={wordService} />
+      <WordMetadata word={word} />
       <WordCorpusLinks wordId={word._id} links={word.corpusLinks} />
     </div>
   )

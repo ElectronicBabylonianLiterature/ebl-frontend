@@ -1,5 +1,6 @@
 import React from 'react'
 import Word from 'dictionary/domain/Word'
+import WordService from 'dictionary/application/WordService'
 import { hasOrigin } from 'dictionary/domain/wordSources'
 import { Markdown } from 'common/ui/Markdown'
 import { AfoRegisterRedirectBox } from 'afo-register/ui/AfoRegisterSearch'
@@ -36,14 +37,23 @@ function SadSection({
   )
 }
 
-function cdaSection(word: Word): WordEntrySectionContent[] {
+function cdaSection(
+  word: Word,
+  wordService: WordService,
+): WordEntrySectionContent[] {
   const showCda = hasOrigin(word, 'CDA')
   return showCda || word.cdaAddenda
     ? [
         {
           id: 'cda',
           title: 'A Concise Dictionary of Akkadian',
-          content: <WordCdaSection word={word} showCda={showCda} />,
+          content: (
+            <WordCdaSection
+              word={word}
+              showCda={showCda}
+              wordService={wordService}
+            />
+          ),
         },
       ]
     : []
@@ -96,6 +106,7 @@ function sourceSections(word: Word): WordEntrySectionContent[] {
 
 export default function wordEntrySections(
   word: Word,
+  wordService: WordService,
 ): WordEntrySectionContent[] {
-  return [...cdaSection(word), ...sourceSections(word)]
+  return [...cdaSection(word, wordService), ...sourceSections(word)]
 }

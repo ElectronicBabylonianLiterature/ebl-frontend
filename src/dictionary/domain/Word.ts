@@ -47,15 +47,6 @@ export interface PatternLabel {
   readonly checked?: boolean
 }
 
-export interface DerivedWordPattern extends PatternLabel {
-  readonly wordId: string
-}
-
-export interface DerivedPattern extends PatternLabel {
-  readonly group: number
-  readonly words?: readonly DerivedWordPattern[]
-}
-
 export interface WordCreation {
   readonly source: string
   readonly note?: string
@@ -97,6 +88,7 @@ export interface Derived {
   readonly lemma: readonly string[]
   readonly homonym: string
   readonly notes: readonly string[]
+  readonly isNew?: boolean
 }
 
 export interface Logogram {
@@ -132,7 +124,7 @@ export default interface Word {
   readonly dal?: readonly DalRecord[]
   readonly sadLabel?: string
   readonly isGhostWord?: boolean
-  readonly derivedPatterns?: readonly DerivedPattern[]
+  readonly nominalPattern?: PatternLabel
   readonly createdFrom?: WordCreation
   readonly corpusLinks?: CorpusLinks
 }

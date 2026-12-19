@@ -5,14 +5,6 @@ import WordCorpusLinks, {
   hasCorpusLinks,
 } from 'dictionary/ui/display/WordCorpusLinks'
 import { formFactory, wordFactory } from 'test-support/word-fixtures'
-import WordService from 'dictionary/application/WordService'
-
-jest.mock('dictionary/application/WordService')
-const wordService = new (WordService as jest.Mock<jest.Mocked<WordService>>)()
-
-beforeEach(() => {
-  wordService.find.mockRejectedValue(new Error('not found'))
-})
 
 const corpusLinks = {
   dapca: true,
@@ -33,7 +25,7 @@ test('shows badges, forms with sources, ghost forms and corpus links', () => {
     corpusLinks,
     derivedFrom: undefined,
   })
-  render(<WordEntryOverview word={word} wordService={wordService} />)
+  render(<WordEntryOverview word={word} />)
 
   expect(
     screen.getAllByText(/CDA|LAD/).map((element) => element.textContent),
@@ -65,7 +57,7 @@ test('leaves out what a word does not have', () => {
     derivedFrom: undefined,
     roots: undefined,
   })
-  render(<WordEntryOverview word={word} wordService={wordService} />)
+  render(<WordEntryOverview word={word} />)
 
   expect(screen.queryByText('Other forms:')).not.toBeInTheDocument()
   expect(screen.queryByText('Logograms:')).not.toBeInTheDocument()
@@ -73,7 +65,6 @@ test('leaves out what a word does not have', () => {
   expect(screen.queryByText('Roots:')).not.toBeInTheDocument()
   expect(screen.queryByText('In the corpora')).not.toBeInTheDocument()
   expect(screen.queryByText(/New in eBL/)).not.toBeInTheDocument()
-  expect(wordService.find).not.toHaveBeenCalled()
 })
 
 test('says which source created a new word', () => {
@@ -81,7 +72,7 @@ test('says which source created a new word', () => {
     derivedFrom: undefined,
     createdFrom: { source: 'SAD', note: 'Linked to *LAD010968*.' },
   })
-  render(<WordEntryOverview word={word} wordService={wordService} />)
+  render(<WordEntryOverview word={word} />)
 
   expect(screen.getByRole('note')).toHaveTextContent(
     'New in eBL. Created from Supplement to the Akkadian Dictionaries.',
@@ -94,7 +85,7 @@ test('a creation notice without a note', () => {
     derivedFrom: undefined,
     createdFrom: { source: 'DAL' },
   })
-  render(<WordEntryOverview word={word} wordService={wordService} />)
+  render(<WordEntryOverview word={word} />)
 
   expect(screen.getByRole('note')).toHaveTextContent(
     'New in eBL. Created from Digital Akkadian Lexicon.',
