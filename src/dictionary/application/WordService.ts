@@ -11,8 +11,6 @@ export interface WordQuery {
   origin?: Array<string>
 }
 
-// The CDA Addenda are part of the CDA: a search of the CDA also finds the words that
-// only the Addenda have (origin CDA_ADDENDA, e.g. qaltu I).
 const ORIGIN_GROUPS: Readonly<Record<string, readonly string[]>> = {
   CDA: ['CDA', 'CDA_ADDENDA'],
 }
@@ -62,6 +60,14 @@ class WordService {
 
   createProperNoun(lemma: string, namedEntityTag: string): Promise<Word> {
     return this.wordRepository.createProperNoun(lemma, namedEntityTag)
+  }
+
+  correctProperNoun(
+    id: string,
+    expectedLemma: string,
+    lemma: string,
+  ): Promise<Word> {
+    return this.wordRepository.correctProperNoun(id, expectedLemma, lemma)
   }
 
   listAllWords(signal?: AbortSignal): Promise<string[]> {

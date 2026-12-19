@@ -1,22 +1,16 @@
-import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { HelmetProvider } from 'react-helmet-async'
-import { helmetContext } from 'router/head'
-import SessionContext from 'auth/SessionContext'
-import MemorySession from 'auth/Session'
-import WordDisplay from 'dictionary/ui/display/WordDisplay'
+import { screen, waitFor } from '@testing-library/react'
 import WordService from 'dictionary/application/WordService'
 import TextService from 'corpus/application/TextService'
 import SignService from 'signs/application/SignService'
 import FragmentService from 'fragmentarium/application/FragmentService'
-import { DictionaryContext } from 'dictionary/ui/dictionary-context'
 import { wordFactory } from 'test-support/word-fixtures'
 import {
   MockIntersectionObserver,
   observedElementContaining,
   reportIntersectionOf,
 } from 'test-support/intersectionObserverMock'
+
+import { renderWordDisplay as renderWordDisplayOf } from 'test-support/renderWordDisplay'
 
 jest.mock('dictionary/application/WordService')
 jest.mock('corpus/application/TextService')
@@ -29,6 +23,7 @@ const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
 const fragmentService = new (FragmentService as jest.Mock<
   jest.Mocked<FragmentService>
 >)()
+const services = { wordService, textService, signService, fragmentService }
 
 const word = wordFactory.build({ origin: 'EBL' })
 
@@ -52,23 +47,7 @@ afterEach(() => {
 })
 
 async function renderWordDisplay(path = `/dictionary/${word._id}`) {
-  render(
-    <HelmetProvider context={helmetContext}>
-      <MemoryRouter initialEntries={[path]}>
-        <SessionContext.Provider value={new MemorySession(['read:words'])}>
-          <DictionaryContext.Provider value={wordService}>
-            <WordDisplay
-              textService={textService}
-              wordService={wordService}
-              fragmentService={fragmentService}
-              signService={signService}
-              wordId={word._id}
-            />
-          </DictionaryContext.Provider>
-        </SessionContext.Provider>
-      </MemoryRouter>
-    </HelmetProvider>,
-  )
+  renderWordDisplayOf(services, word._id, path)
   await screen.findByRole('heading', { name: 'Corpus Examples' })
 }
 

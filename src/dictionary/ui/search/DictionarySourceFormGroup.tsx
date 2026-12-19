@@ -1,19 +1,17 @@
 import React from 'react'
 import { Form, Row, Col } from 'react-bootstrap'
 import { HelpEntry } from 'dictionary/ui/search/WordSearchHelp'
+import { findWordSource } from 'dictionary/domain/wordSources'
 
 type DictionarySourceProps = {
   selected: string[]
   onChange: (origin: string[]) => void
 }
 
-const sources = [
-  { value: 'CDA', label: 'Concise Dictionary of Akkadian' },
-  { value: 'AFO_REGISTER', label: 'AfO Register' },
-  { value: 'SAD', label: 'Supplements to the Akkadian Dictionaries' },
-  { value: 'DAL', label: 'Digital Akkadian Lexicon' },
-  { value: 'LAD', label: 'Leipzig Akkadian Dictionary' },
-]
+const sources = ['CDA', 'AFO_REGISTER', 'SAD', 'DAL', 'LAD'].map((code) => ({
+  value: code,
+  label: findWordSource(code).title,
+}))
 
 function DictionarySourceSelector({
   selected,

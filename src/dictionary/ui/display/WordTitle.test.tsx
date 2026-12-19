@@ -42,3 +42,25 @@ test('shows no pattern when the word has none', () => {
   expect(screen.getByRole('heading')).toHaveTextContent('(V)')
   expect(screen.queryByText(/Pattern:/)).not.toBeInTheDocument()
 })
+
+test('marks a lemma that is not attested with an asterisk', () => {
+  const word = wordFactory.build({
+    lemma: ['parāsu'],
+    homonym: 'I',
+    attested: false,
+  })
+  render(<WordTitle word={word} />)
+
+  expect(screen.getByText(/^\*parāsu I$/)).toBeInTheDocument()
+})
+
+test('shows an attested lemma without an asterisk', () => {
+  const word = wordFactory.build({
+    lemma: ['parāsu'],
+    homonym: 'I',
+    attested: true,
+  })
+  render(<WordTitle word={word} />)
+
+  expect(screen.getByText(/^parāsu I$/)).toBeInTheDocument()
+})

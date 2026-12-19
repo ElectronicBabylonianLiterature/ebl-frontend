@@ -1,7 +1,6 @@
 export interface LadEntry {
   readonly id: string
   readonly lemma: string
-  readonly url: string
   readonly status?: string
   readonly edition?: string | number
   readonly header?: {

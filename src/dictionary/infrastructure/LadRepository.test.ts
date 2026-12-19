@@ -2,7 +2,7 @@ import LadRepository, {
   ladApiUrl,
 } from 'dictionary/infrastructure/LadRepository'
 
-const entry = { id: 'LAD010163', lemma: 'pašāru', url: 'https://example.org' }
+const entry = { id: 'LAD010163', lemma: 'pašāru' }
 const originalFetch = global.fetch
 
 afterEach(() => {

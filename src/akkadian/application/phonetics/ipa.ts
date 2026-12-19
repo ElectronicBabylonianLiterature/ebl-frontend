@@ -41,8 +41,6 @@ export function transcriptionToIpa(
     options.isAffricative ?? false,
     options.isPharyngealized ?? false,
   )
-  // One pass over the text: chaining replacements would convert the output of one rule again by a
-  // later one (affricative ṣ → t͡s… → t͡t͡s…).
   const table = map as Record<string, string>
   const keys = Object.keys(table)
     .sort((a, b) => b.length - a.length)

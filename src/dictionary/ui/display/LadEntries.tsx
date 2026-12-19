@@ -73,7 +73,7 @@ function LadCard({
         )}
         <ExternalLink
           className="word-entry__card-link"
-          href={entry?.url ?? ladEntryUrl(ladId)}
+          href={ladEntryUrl(ladId)}
         >
           Open in LAD
         </ExternalLink>

@@ -33,12 +33,12 @@ export interface DalRecord {
   readonly id: string
   readonly lemma: string
   readonly translation: string
-  readonly pos?: string
-  readonly references?: DalConcordance
-  readonly bibliography?: string
-  readonly discussion?: string
-  readonly lastEdited?: string | readonly string[]
-  readonly version?: string | number
+  readonly pos?: string | null
+  readonly references?: DalConcordance | null
+  readonly bibliography?: string | null
+  readonly discussion?: string | null
+  readonly lastEdited?: string | readonly string[] | null
+  readonly version?: string | number | null
 }
 
 export interface PatternLabel {
@@ -101,6 +101,7 @@ export default interface Word {
   readonly attested: boolean
   readonly lemma: readonly string[]
   readonly legacyLemma: string
+  readonly spellingRevision?: number
   readonly homonym: string
   readonly meaning: string
   readonly pos: readonly string[]

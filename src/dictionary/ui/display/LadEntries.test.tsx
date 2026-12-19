@@ -8,7 +8,6 @@ import LadRepository, {
 const entry: LadEntry = {
   id: 'LAD010163',
   lemma: 'pašāru',
-  url: 'https://lad.saw-leipzig.de/entry/LAD010163',
   status: 'imported',
   edition: '0.1',
   header: { pos: { term: 'Verb' }, meaning: { en: 'to release' } },
@@ -30,7 +29,7 @@ test('shows the LAD entry fetched live', async () => {
   expect(screen.getByText('to release')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Open in LAD' })).toHaveAttribute(
     'href',
-    entry.url,
+    'https://lad.saw-leipzig.de/entry/LAD010163',
   )
   expect(ladRepository.find).toHaveBeenCalledWith(
     'LAD010163',
@@ -39,9 +38,7 @@ test('shows the LAD entry fetched live', async () => {
 })
 
 test('shows an entry without optional header data', async () => {
-  showEntries(() =>
-    Promise.resolve({ id: 'LAD1', lemma: 'abu', url: 'https://example.org' }),
-  )
+  showEntries(() => Promise.resolve({ id: 'LAD1', lemma: 'abu' }))
 
   expect(await screen.findByText('abu')).toBeInTheDocument()
   expect(screen.queryByText(/^ed\./)).not.toBeInTheDocument()
@@ -57,4 +54,19 @@ test('keeps the link to LAD when the entry cannot be fetched', async () => {
     ladEntryUrl('LAD010163'),
   )
   expect(screen.queryByText('Meaning')).not.toBeInTheDocument()
+})
+
+test('links to LAD itself, whatever URL the LAD API returns', async () => {
+  showEntries(() =>
+    Promise.resolve({
+      ...entry,
+      url: 'https://elsewhere.example/entry',
+    } as LadEntry),
+  )
+
+  await screen.findByText('pašāru')
+  expect(screen.getByRole('link', { name: 'Open in LAD' })).toHaveAttribute(
+    'href',
+    ladEntryUrl('LAD010163'),
+  )
 })

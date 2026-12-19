@@ -7,10 +7,23 @@ import WordPronunciation, {
 } from 'dictionary/ui/display/WordPronunciation'
 
 const word = { _id: 'ṣabātu I', lemma: ['ṣabātu'] }
+const otherWord = { _id: 'parāsu I', lemma: ['parāsu'] }
 const label = 'Play pronunciation'
+const unavailable = 'No pronunciation available for this word'
 
 let playSpy: jest.SpyInstance
 let pauseSpy: jest.SpyInstance
+
+function expectUnavailable(button: HTMLElement): void {
+  expect(button).toHaveAttribute('aria-disabled', 'true')
+  expect(button).toHaveClass('word-pronunciation--unavailable')
+  expect(button).toHaveAttribute('title', unavailable)
+}
+
+function expectAvailable(button: HTMLElement): void {
+  expect(button).toHaveAttribute('aria-disabled', 'false')
+  expect(button).not.toHaveClass('word-pronunciation--unavailable')
+}
 
 function lastAudio(): HTMLMediaElement {
   return playSpy.mock.instances[
@@ -39,6 +52,10 @@ describe('pronunciationIpa', () => {
 
   it('returns null when the IPA cannot be computed', () => {
     expect(pronunciationIpa({ _id: 'x', lemma: ['@@@'] })).toBeNull()
+  })
+
+  it('returns null when the lemma gives no IPA', () => {
+    expect(pronunciationIpa({ _id: 'x', lemma: [] })).toBeNull()
   })
 })
 
@@ -74,20 +91,12 @@ describe('WordPronunciation', () => {
 
     expect(playSpy).toHaveBeenCalledTimes(1)
     const audio = lastAudio()
-    const ipa = pronunciationIpa(word) as string
-    expect(ipa).toContain('sˤa')
-    expect(audio.src).toContain(
-      `/words/${encodeURIComponent(
-        word._id,
-      )}/pronunciation?ipa=${encodeURIComponent(ipa)}`,
-    )
-    expect(audio.src).toEqual(pronunciationUrl(word, ipa))
-    expect(pronunciationUrl(word, ipa)).toEqual(
+    expect(audio.src).toEqual(pronunciationUrl(word))
+    expect(pronunciationUrl(word)).toEqual(
       `${process.env.REACT_APP_DICTIONARY_API_URL}/words/${encodeURIComponent(
         word._id,
-      )}/pronunciation?ipa=${encodeURIComponent(ipa)}`,
+      )}/pronunciation`,
     )
-    expect(audio.src).toContain(encodeURIComponent('sˤa'))
     expect(button).toHaveClass('active')
 
     act(() => {
@@ -111,32 +120,76 @@ describe('WordPronunciation', () => {
     expect(lastAudio()).toBe(first)
   })
 
-  it('hides the button when the audio fails to load', async () => {
+  it('marks the button unavailable and says why when the audio fails to load', async () => {
     render(<WordPronunciation word={word} />)
+    const button = screen.getByRole('button', { name: label })
+    expectAvailable(button)
 
-    await userEvent.click(screen.getByRole('button', { name: label }))
+    await userEvent.click(button)
     act(() => {
       lastAudio().dispatchEvent(new Event('error'))
     })
 
-    expect(
-      screen.queryByRole('button', { name: label }),
-    ).not.toBeInTheDocument()
+    expectUnavailable(button)
+    expect(button).toBeEnabled()
   })
 
-  it('hides the button when play() is rejected', async () => {
+  it('ignores clicks while the pronunciation is unavailable', async () => {
+    render(<WordPronunciation word={word} />)
+    const button = screen.getByRole('button', { name: label })
+    await userEvent.click(button)
+    act(() => {
+      lastAudio().dispatchEvent(new Event('error'))
+    })
+
+    await userEvent.click(button)
+
+    expect(playSpy).toHaveBeenCalledTimes(1)
+    expectUnavailable(button)
+  })
+
+  it('marks the button unavailable when play() is rejected', async () => {
     playSpy.mockImplementation(() =>
       Promise.reject(new Error('NotSupportedError')),
     )
     render(<WordPronunciation word={word} />)
+    const button = screen.getByRole('button', { name: label })
 
+    await userEvent.click(button)
+
+    await waitFor(() => expectUnavailable(button))
+  })
+
+  it('ignores the events of the audio of a previous word', async () => {
+    const { rerender } = render(<WordPronunciation word={word} />)
+    await userEvent.click(screen.getByRole('button', { name: label }))
+    const previousAudio = lastAudio()
+
+    rerender(<WordPronunciation word={otherWord} />)
+    act(() => {
+      previousAudio.dispatchEvent(new Event('error'))
+    })
+
+    expectAvailable(screen.getByRole('button', { name: label }))
+  })
+
+  it('ignores a rejected play() of the audio of a previous word', async () => {
+    let rejectPlay: (error: Error) => void = () => undefined
+    playSpy.mockImplementation(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          rejectPlay = reject
+        }),
+    )
+    const { rerender } = render(<WordPronunciation word={word} />)
     await userEvent.click(screen.getByRole('button', { name: label }))
 
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('button', { name: label }),
-      ).not.toBeInTheDocument(),
-    )
+    rerender(<WordPronunciation word={otherWord} />)
+    await act(async () => {
+      rejectPlay(new Error('AbortError'))
+    })
+
+    expectAvailable(screen.getByRole('button', { name: label }))
   })
 
   it('stops playback on unmount', async () => {

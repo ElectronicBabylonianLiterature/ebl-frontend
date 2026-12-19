@@ -24,7 +24,7 @@ interface Props<Selected extends Lemma> {
     options: OnChangeValue<Selected, true>,
     meta: ActionMeta<Selected>,
   ) => void
-  readonly onTab: () => void
+  readonly onTab?: () => void
   readonly onShiftTab: () => void
 }
 
@@ -46,13 +46,10 @@ export default function LemmaSelect<Selected extends Lemma>({
   onShiftTab,
 }: Props<Selected>): JSX.Element {
   const handleKeyDown = (event: React.KeyboardEvent): void => {
-    if (event.code === 'Tab') {
+    const navigate = event.shiftKey ? onShiftTab : onTab
+    if (event.key === 'Tab' && navigate) {
       event.preventDefault()
-      if (event.shiftKey) {
-        onShiftTab()
-      } else {
-        onTab()
-      }
+      navigate()
     }
   }
 
@@ -72,6 +69,7 @@ export default function LemmaSelect<Selected extends Lemma>({
       defaultOptions={defaultOptions}
       onChange={onChange}
       onKeyDown={handleKeyDown}
+      tabSelectsValue={onTab !== undefined}
       value={value}
       placeholder={'---'}
       components={{ Option, MultiValueLabel }}

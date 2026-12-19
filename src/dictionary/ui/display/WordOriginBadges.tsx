@@ -19,7 +19,11 @@ export default function WordOriginBadges({
   origins: readonly string[]
 }): JSX.Element {
   return (
-    <div className="word-entry__badges" aria-label="Sources of this entry">
+    <div
+      className="word-entry__badges"
+      role="group"
+      aria-label="Sources of this entry"
+    >
       {sortSourceCodes(origins).map((code) => (
         <SourceBadge key={code} code={code} />
       ))}

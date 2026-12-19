@@ -20,12 +20,8 @@ export function pronunciationIpa(word: PronunciationWord): string | null {
   }
 }
 
-export function pronunciationUrl(word: PronunciationWord, ipa: string): string {
-  return apiUrl(
-    `/words/${encodeURIComponent(word._id)}/pronunciation?ipa=${encodeURIComponent(
-      ipa,
-    )}`,
-  )
+export function pronunciationUrl(word: PronunciationWord): string {
+  return apiUrl(`/words/${encodeURIComponent(word._id)}/pronunciation`)
 }
 
 export default function WordPronunciation({
@@ -34,7 +30,7 @@ export default function WordPronunciation({
   word: PronunciationWord
 }): JSX.Element | null {
   const ipa = useMemo(() => pronunciationIpa(word), [word])
-  const url = ipa === null ? null : pronunciationUrl(word, ipa)
+  const url = ipa === null ? null : pronunciationUrl(word)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [state, setState] = useState<PlaybackState>('idle')
 
@@ -46,7 +42,7 @@ export default function WordPronunciation({
     }
   }, [url])
 
-  if (url === null || state === 'failed') {
+  if (url === null) {
     return null
   }
 
@@ -65,7 +61,12 @@ export default function WordPronunciation({
     return audioRef.current
   }
 
+  const isUnavailable = state === 'failed'
+
   const play = (): void => {
+    if (isUnavailable) {
+      return
+    }
     const audio = getAudio()
     audio.currentTime = 0
     setState('playing')
@@ -79,10 +80,17 @@ export default function WordPronunciation({
   return (
     <Button
       variant="link"
-      className="word-pronunciation"
+      className={`word-pronunciation${
+        isUnavailable ? ' word-pronunciation--unavailable' : ''
+      }`}
       active={state === 'playing'}
+      aria-disabled={isUnavailable}
       aria-label="Play pronunciation"
-      title="Synthetic pronunciation (Microsoft Azure neural voice)"
+      title={
+        isUnavailable
+          ? 'No pronunciation available for this word'
+          : 'Synthetic pronunciation (Microsoft Azure neural voice)'
+      }
       onClick={play}
     >
       <i className="fas fa-volume-high" aria-hidden="true" />

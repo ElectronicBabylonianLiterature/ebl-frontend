@@ -1,20 +1,18 @@
-import React from 'react'
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { HelmetProvider } from 'react-helmet-async'
-import { helmetContext } from 'router/head'
-import SessionContext from 'auth/SessionContext'
-import MemorySession from 'auth/Session'
-import WordDisplay from 'dictionary/ui/display/WordDisplay'
+import { screen, within } from '@testing-library/react'
 import WordService from 'dictionary/application/WordService'
 import TextService from 'corpus/application/TextService'
 import SignService from 'signs/application/SignService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import Word from 'dictionary/domain/Word'
-import { DictionaryContext } from 'dictionary/ui/dictionary-context'
 import { wordFactory } from 'test-support/word-fixtures'
+import { signFactory } from 'test-support/sign-fixtures'
 import { referenceDtoFactory } from 'test-support/bibliography-fixtures'
 import { waitForSpinnerToBeRemoved } from 'test-support/waitForSpinnerToBeRemoved'
+
+import {
+  renderWordDisplay as renderWordDisplayOf,
+  stubWordDisplayServices,
+} from 'test-support/renderWordDisplay'
 
 jest.mock('dictionary/application/WordService')
 jest.mock('corpus/application/TextService')
@@ -34,31 +32,11 @@ const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
 const fragmentService = new (FragmentService as jest.Mock<
   jest.Mocked<FragmentService>
 >)()
+const services = { wordService, textService, signService, fragmentService }
 
 async function renderWordDisplay(word: Word): Promise<void> {
-  wordService.find.mockResolvedValue(word)
-  wordService.findAll.mockResolvedValue([])
-  signService.search.mockResolvedValue([])
-  fragmentService.query.mockResolvedValue({ items: [], matchCountTotal: 0 })
-  textService.query.mockResolvedValue({ items: [], matchCountTotal: 0 })
-  textService.searchLemma.mockResolvedValue([])
-  render(
-    <HelmetProvider context={helmetContext}>
-      <MemoryRouter>
-        <SessionContext.Provider value={new MemorySession(['read:words'])}>
-          <DictionaryContext.Provider value={wordService}>
-            <WordDisplay
-              textService={textService}
-              wordService={wordService}
-              fragmentService={fragmentService}
-              signService={signService}
-              wordId={word._id}
-            />
-          </DictionaryContext.Provider>
-        </SessionContext.Provider>
-      </MemoryRouter>
-    </HelmetProvider>,
-  )
+  stubWordDisplayServices(services, word)
+  renderWordDisplayOf(services, word._id)
   await screen.findByRole('heading', { name: 'Corpus Examples' })
   await waitForSpinnerToBeRemoved(screen)
 }
@@ -69,7 +47,7 @@ const sectionTitles = [
   'Leipzig Akkadian Dictionary',
   'Supplement to the Akkadian Dictionaries',
   'Digital Akkadian Lexicon',
-  'AfO Register',
+  'AfO Register (Akkadische Glossare und Indizes)',
   'Library Examples',
   'Corpus Examples',
 ]
@@ -122,4 +100,19 @@ test('shows a SAD section without a label', async () => {
   )
 
   expect(screen.getByText('SAD text')).toBeInTheDocument()
+})
+
+test('links the Logograms section once the word has logograms', async () => {
+  const word = wordFactory.build({ _id: 'sehpu I' })
+  stubWordDisplayServices(services, word)
+  signService.search.mockResolvedValue([signFactory.build()])
+  renderWordDisplayOf(services, word._id)
+
+  const navigation = await screen.findByRole('navigation', {
+    name: 'On this page',
+  })
+  expect(
+    await within(navigation).findByRole('link', { name: 'Logograms' }),
+  ).toHaveAttribute('href', '#logograms')
+  expect(screen.getByRole('heading', { name: 'Logograms' })).toBeInTheDocument()
 })
