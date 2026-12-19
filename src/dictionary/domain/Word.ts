@@ -45,6 +45,7 @@ export interface PatternLabel {
   readonly pattern: string
   readonly ending?: string
   readonly checked?: boolean
+  readonly uncertain?: boolean
 }
 
 export interface WordCreation {

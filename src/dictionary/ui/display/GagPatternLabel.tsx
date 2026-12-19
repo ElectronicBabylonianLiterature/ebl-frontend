@@ -52,6 +52,7 @@ export default function GagPatternLabel({
   const pattern = findGagPattern(derivedPattern.pattern)
   const ending = findEndingPattern(derivedPattern.ending)
   const unchecked = derivedPattern.checked === false
+  const uncertain = !unchecked && derivedPattern.uncertain === true
   const tooltip = (
     <Tooltip id={id}>
       {pattern && <PatternDescription label="" pattern={pattern} />}
@@ -62,6 +63,7 @@ export default function GagPatternLabel({
         />
       )}
       {unchecked && <em>Automatic label, not yet checked.</em>}
+      {uncertain && <em>Uncertain label.</em>}
     </Tooltip>
   )
   const className = `word-entry__gag${unchecked ? ' word-entry__gag--unchecked' : ''}`
@@ -69,10 +71,10 @@ export default function GagPatternLabel({
     <>
       <span className="visually-hidden">Pattern: </span>
       <PatternName derivedPattern={derivedPattern} />
-      {unchecked && '?'}
+      {(unchecked || uncertain) && '?'}
     </>
   )
-  return pattern || ending || unchecked ? (
+  return pattern || ending || unchecked || uncertain ? (
     <OverlayTrigger placement="top" overlay={tooltip}>
       <span className={className} tabIndex={0} aria-describedby={id}>
         {name}

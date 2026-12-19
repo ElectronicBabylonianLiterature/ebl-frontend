@@ -34,3 +34,19 @@ test('a pattern outside the GAG table has no empty tooltip', async () => {
 
   expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
 })
+
+test('an uncertain label has a question mark and says so', async () => {
+  render(
+    <GagPatternLabel
+      derivedPattern={{ pattern: 'pars', checked: true, uncertain: true }}
+      id="label"
+    />,
+  )
+
+  expect(patternLabel()).toHaveTextContent('Pattern: pars?')
+  await userEvent.hover(patternLabel())
+
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    'Uncertain label.',
+  )
+})
