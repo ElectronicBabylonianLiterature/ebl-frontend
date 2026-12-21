@@ -43,10 +43,11 @@ export default function LineEditToolbar({
   activity,
   onDeleted,
 }: Props): JSX.Element {
-  const { actions, manuscripts } = useEditLiteContext()
+  const { actions, manuscripts, canWrite } = useEditLiteContext()
   const [isConfirmingDelete, setIsConfirmingDelete] = useState<boolean>(false)
   const problem = findLineProblem(draft, manuscripts)
   const progressLabel = findProgressLabel(lineState.status)
+  const valid = problem === null && !isLayoutChanging(activity)
   const isUnsaved = isNew || isLineDirty(lineState)
   const deleteLine = (): void => {
     setIsConfirmingDelete(false)
@@ -63,8 +64,8 @@ export default function LineEditToolbar({
       <SaveControls
         saveLabel="Save line"
         resetLabel={isNew ? 'Discard new line' : 'Reset'}
-        canSubmit={isUnsaved && problem === null && !isLayoutChanging(activity)}
-        canReset={isUnsaved || lineState.status === 'failed'}
+        canSubmit={canWrite && isUnsaved && valid}
+        canReset={canWrite && (isUnsaved || lineState.status === 'failed')}
         progressLabel={progressLabel}
         onSave={(): void => actions.saveLine(index)}
         onReset={(): void => actions.resetLine(index)}
@@ -73,7 +74,9 @@ export default function LineEditToolbar({
           <Button
             size="sm"
             variant="outline-danger"
-            disabled={progressLabel !== null || activity !== 'idle'}
+            disabled={
+              !canWrite || progressLabel !== null || activity !== 'idle'
+            }
             onClick={(): void => setIsConfirmingDelete(true)}
           >
             Delete line

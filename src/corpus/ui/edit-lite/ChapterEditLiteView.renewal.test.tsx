@@ -110,6 +110,9 @@ test('preserves the draft and pauses writing until the same writer renews', asyn
       screen.queryByRole('dialog', { name: 'Delete line' }),
     ).not.toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Manuscripts' })).toBeEnabled()
+    for (const name of ['Reset', 'Delete line', 'Save line']) {
+      expect(screen.getByRole('button', { name })).toBeDisabled()
+    }
     expect(leavePage()).toBe(unsavedChangesMessage)
 
     await act(async () => {
