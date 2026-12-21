@@ -3,6 +3,22 @@ import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import reportingUrl from 'common/errors/reportingUrl'
 
+type ReportEvent = Parameters<
+  NonNullable<Sentry.BrowserOptions['beforeSend']>
+>[0]
+
+function redactRequest(request: ReportEvent['request']): void {
+  if (!request) return
+  if (request.url) request.url = reportingUrl(request.url)
+  delete request.query_string
+  const headers = request.headers
+  if (!headers) return
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === 'referer')
+      headers[key] = reportingUrl(headers[key])
+  }
+}
+
 class SentryErrorReporter implements ErrorReporter {
   static init(dsn: string, environment: string): void {
     Sentry.init({
@@ -23,18 +39,7 @@ class SentryErrorReporter implements ErrorReporter {
         const original = hint?.originalException
         if (isAbortError(original)) return null
 
-        if (event.request) {
-          if (event.request.url)
-            event.request.url = reportingUrl(event.request.url)
-          delete event.request.query_string
-          const headers = event.request.headers
-          if (headers) {
-            for (const key of Object.keys(headers)) {
-              if (key.toLowerCase() === 'referer')
-                headers[key] = reportingUrl(headers[key])
-            }
-          }
-        }
+        redactRequest(event.request)
         const endpoint = event.extra?.endpoint
         if (typeof endpoint === 'string' && event.extra) {
           event.extra.endpoint = reportingUrl(endpoint)
