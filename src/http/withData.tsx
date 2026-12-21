@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
@@ -25,15 +25,17 @@ function useData<PROPS, DATA>(
   props: PROPS,
   getter: (props: PROPS, signal: AbortSignal) => Promise<DATA>,
   fullConfig: Config<PROPS, DATA>,
+  retryCount: number,
 ) {
   const [data, setData] = useState<DATA | null>(null)
   const [error, setError] = useState<Error | null>(null)
-  const [retryCount, setRetryCount] = useState(0)
+  const requestSequence = useRef(0)
   const active = React.useContext(DataLoadingContext)
   const load = active || data !== null
 
   useEffect(
     () => {
+      const requestId = ++requestSequence.current
       setError(null)
       if (!load) return
       if (!fullConfig.filter(props)) {
@@ -45,7 +47,8 @@ function useData<PROPS, DATA>(
       const { signal } = controller
       getter(props, signal)
         .then((resolvedData) => {
-          if (!signal.aborted) setData(resolvedData)
+          if (!signal.aborted && requestSequence.current === requestId)
+            setData(resolvedData)
         })
         .catch((resolvedError: Error) => {
           if (!isCancellation(resolvedError, signal)) setError(resolvedError)
@@ -56,8 +59,7 @@ function useData<PROPS, DATA>(
     [...fullConfig.watch(props), load, retryCount],
   )
 
-  const retry = () => setRetryCount((count) => count + 1)
-  return { data, error, load, retry }
+  return { data, error, load }
 }
 
 export default function withData<PROPS, GETTER_PROPS, DATA>(
@@ -73,7 +75,8 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
     ...config,
   }
   return function ComponentWithData(props: PROPS & GETTER_PROPS): JSX.Element {
-    const { data, error, load, retry } = useData(props, getter, fullConfig)
+    const [retryCount, setRetryCount] = useState(0)
+    const { data, error, load } = useData(props, getter, fullConfig, retryCount)
     return (
       <ErrorBoundary>
         {load && !data && !error && (
@@ -86,7 +89,12 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
         )}
         <ErrorAlert
           error={error}
-          onRetry={fullConfig.retry === true ? retry : undefined}
+          onRetry={
+            fullConfig.retry === true
+              ? () =>
+                  setRetryCount((currentRetryCount) => currentRetryCount + 1)
+              : undefined
+          }
         />
         {data && <WrappedComponent data={data} {...props} />}
       </ErrorBoundary>
