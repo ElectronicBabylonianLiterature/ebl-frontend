@@ -133,6 +133,67 @@ describe('beforeSend', () => {
     })
   })
 
+  test('removes Library query values from requests, navigation and API metadata', () => {
+    const endpoint = '/fragments/query?transliteration=private&lemmas=draft'
+    const queryStringField = 'query_string'
+    const page = 'https://example.org/library?query=private#draft'
+    const event = {
+      ...errorEvent,
+      extra: { endpoint, method: 'GET', status: 503 },
+      request: {
+        url: page,
+        [queryStringField]: 'query=private',
+        headers: { Referer: page, Host: 'example.org' },
+      },
+    }
+    expect(
+      beforeSend(event, {
+        originalException: new ApiError('Unavailable', {}, 503),
+      }),
+    ).toEqual({
+      ...errorEvent,
+      extra: { endpoint: '/fragments/query', method: 'GET', status: 503 },
+      request: {
+        url: 'https://example.org/library',
+        headers: {
+          Referer: 'https://example.org/library',
+          Host: 'example.org',
+        },
+      },
+    })
+    const beforeBreadcrumb = init.mock.calls[0][0]?.beforeBreadcrumb
+    expect(
+      beforeBreadcrumb?.(
+        {
+          category: 'fetch',
+          data: {
+            url: endpoint,
+            'http.query': 'private',
+            'http.fragment': 'draft',
+            status: 503,
+            method: 'GET',
+          },
+        },
+        {},
+      ),
+    ).toEqual({
+      category: 'fetch',
+      data: { url: '/fragments/query', status: 503, method: 'GET' },
+    })
+    expect(
+      beforeBreadcrumb?.(
+        {
+          category: 'navigation',
+          data: { from: page, to: '/library#private' },
+        },
+        {},
+      ),
+    ).toEqual({
+      category: 'navigation',
+      data: { from: 'https://example.org/library', to: '/library' },
+    })
+  })
+
   test('Ignores AbortError', () => {
     const abortError = new Error('msg')
     abortError.name = 'AbortError'

@@ -1,13 +1,7 @@
 import * as Sentry from '@sentry/react'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
-
-function redactTransliteration(url: string): string {
-  return url.replace(
-    /\/signs\/transliteration\/.*/,
-    '/signs/transliteration/[redacted]',
-  )
-}
+import reportingUrl from 'common/errors/reportingUrl'
 
 class SentryErrorReporter implements ErrorReporter {
   static init(dsn: string, environment: string): void {
@@ -15,8 +9,13 @@ class SentryErrorReporter implements ErrorReporter {
       dsn,
       environment,
       beforeBreadcrumb(crumb) {
-        if (typeof crumb.data?.url === 'string') {
-          crumb.data.url = redactTransliteration(crumb.data.url)
+        if (crumb.data) {
+          for (const key of ['url', 'from', 'to']) {
+            const value = crumb.data[key]
+            if (typeof value === 'string') crumb.data[key] = reportingUrl(value)
+          }
+          delete crumb.data['http.query']
+          delete crumb.data['http.fragment']
         }
         return crumb
       },
@@ -24,10 +23,21 @@ class SentryErrorReporter implements ErrorReporter {
         const original = hint?.originalException
         if (isAbortError(original)) return null
 
-        // Keep individual failed reads, but group network outages across call sites.
+        if (event.request) {
+          if (event.request.url)
+            event.request.url = reportingUrl(event.request.url)
+          delete event.request.query_string
+          const headers = event.request.headers
+          if (headers) {
+            for (const key of Object.keys(headers)) {
+              if (key.toLowerCase() === 'referer')
+                headers[key] = reportingUrl(headers[key])
+            }
+          }
+        }
         const endpoint = event.extra?.endpoint
         if (typeof endpoint === 'string' && event.extra) {
-          event.extra.endpoint = redactTransliteration(endpoint)
+          event.extra.endpoint = reportingUrl(endpoint)
           if (
             event.extra.method === 'GET' &&
             original instanceof TypeError &&

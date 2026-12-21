@@ -3,6 +3,8 @@ import { AuthenticationService } from 'auth/Auth'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import captureStackTrace from 'common/utils/captureStackTrace'
+import reportingUrl from 'common/errors/reportingUrl'
+import getAccessTokenWithRetry from 'http/getAccessTokenWithRetry'
 import type { FetchJsonOptions } from 'http/JsonApiClient'
 
 export type AccessTokenProvider = Pick<
@@ -124,42 +126,13 @@ export default class ApiClient {
     const defaultHeaders: Record<string, string> =
       authenticate || this.auth.isAuthenticated()
         ? {
-            Authorization: `Bearer ${await this.getAccessTokenWithRetry(path)}`,
+            Authorization: `Bearer ${await getAccessTokenWithRetry(this.auth, this.errorReporter, path)}`,
           }
         : {}
     return new Headers({
       ...defaultHeaders,
       ...headers,
     })
-  }
-
-  private async getAccessTokenWithRetry(path: string): Promise<string> {
-    return this.tryGetAccessToken(path, 0)
-  }
-
-  private async tryGetAccessToken(
-    path: string,
-    attempt: number,
-  ): Promise<string> {
-    try {
-      return await this.auth.getAccessToken()
-    } catch (error) {
-      if (isAbortError(error)) throw error
-      if (attempt < 1) {
-        return this.tryGetAccessToken(path, attempt + 1)
-      }
-      const authError = error as Error & { __captured?: boolean }
-      if (!authError.__captured) {
-        authError.__captured = true
-        this.errorReporter.captureException(authError, {
-          event: 'auth_token_error',
-          endpoint: path,
-          attempt,
-          auth0Error: authError.message,
-        })
-      }
-      throw authError
-    }
   }
 
   private async fetch(
@@ -191,7 +164,7 @@ export default class ApiClient {
       const capturedError = error as Error & { __captured?: boolean }
       if (!capturedError.__captured) {
         const errorInfo: Record<string, unknown> = {
-          endpoint: path,
+          endpoint: reportingUrl(path),
           method: options.method ?? 'GET',
         }
         if (error instanceof ApiError && error.status) {
