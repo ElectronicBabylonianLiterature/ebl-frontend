@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import unavailableRoute from 'router/unavailableRoute'
 import { Redirect, Route } from 'router/compat'
 import { tabIds } from 'about/ui/tabIds'
 import { CachedMarkupService } from 'markup/application/MarkupService'
@@ -8,20 +8,8 @@ import { HeadTagsService } from 'router/head'
 import NotFoundPage from 'NotFoundPage'
 import { newsletters } from 'about/ui/newsletters'
 
-function AboutUnavailable(): JSX.Element {
-  const { pathname, search } = useLocation()
-  return (
-    <main className="container my-5">
-      <p role="alert">Could not load the About section.</p>
-      <Link to={{ pathname, search }} reloadDocument>
-        Reload this page
-      </Link>
-    </main>
-  )
-}
-
 const About = React.lazy(() =>
-  import('about/ui/about').catch(() => ({ default: AboutUnavailable })),
+  import('about/ui/about').catch(() => unavailableRoute('About section')),
 )
 
 export default function AboutRoutes({

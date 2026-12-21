@@ -2,12 +2,16 @@ import React, { ReactNode } from 'react'
 import SessionContext from 'auth/SessionContext'
 import { LoadingStatus } from 'common/ui/Spinner'
 import { Route } from 'router/compat'
+import unavailableRoute from 'router/unavailableRoute'
+import type SimpleFragmentComponent from 'fragmentarium/ui/fragment/SimpleFragmentView'
 import Services from 'router/Services'
 import { HeadTagsService, helmetContext } from 'router/head'
 import { HelmetProvider } from 'react-helmet-async'
 
-const SimpleFragmentView = React.lazy(
-  () => import('fragmentarium/ui/fragment/SimpleFragmentView'),
+const SimpleFragmentView = React.lazy<typeof SimpleFragmentComponent>(() =>
+  import('fragmentarium/ui/fragment/SimpleFragmentView').catch(() =>
+    unavailableRoute('fragment'),
+  ),
 )
 
 export default function FullPageRoutes(services: Services): JSX.Element[] {

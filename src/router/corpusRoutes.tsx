@@ -17,9 +17,12 @@ import MarkupService from 'markup/application/MarkupService'
 import { HeadTagsService } from 'router/head'
 import NotFoundPage from 'NotFoundPage'
 import withSearchAndHash from 'router/withSearchAndHash'
+import unavailableRoute from 'router/unavailableRoute'
 
-const ChapterEditLiteView = React.lazy(
-  () => import('corpus/ui/edit-lite/ChapterEditLiteView'),
+const ChapterEditLiteView = React.lazy(() =>
+  import('corpus/ui/edit-lite/ChapterEditLiteView').catch(() =>
+    unavailableRoute('chapter editor'),
+  ),
 )
 
 function parseChapterId(params): ChapterId {
