@@ -45,6 +45,26 @@ describe('query result caching', () => {
     expect(fragmentRepository.find).toHaveBeenCalledTimes(2)
   })
 
+  test('rechecks removed fragments without evicting unrelated details', async () => {
+    const page = { ...query, limit: 10, offset: 0 }
+    fragmentRepository.query
+      .mockResolvedValueOnce(queryResult)
+      .mockResolvedValueOnce(updatedQueryResult)
+    fragmentRepository.find
+      .mockResolvedValueOnce(cachedFragment)
+      .mockResolvedValueOnce(cachedFragment)
+      .mockRejectedValueOnce(new Error('access denied'))
+
+    await service.query(page)
+    await service.find(number)
+    await service.find('K.2')
+    await service.query({ ...reorderedQuery, limit: 10, offset: 0 })
+
+    await service.find('K.2')
+    await expect(service.find(number)).rejects.toThrow('access denied')
+    expect(fragmentRepository.find).toHaveBeenCalledTimes(3)
+  })
+
   test('caches completed query results', async () => {
     fragmentRepository.query.mockReturnValue(Promise.resolve(queryResult))
 

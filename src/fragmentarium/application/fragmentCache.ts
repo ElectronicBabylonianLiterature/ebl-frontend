@@ -71,7 +71,10 @@ export class FragmentCache {
     this.fragments = this.scoped.register(new Map())
     this.fragmentRequests = this.scoped.register(new Map())
     this.queryResults = this.scoped.register(
-      new QueryResultCache((number) => this.clearFragments(number)),
+      new QueryResultCache(
+        (number) => this.clearFragments(number),
+        maximumCachedQueryResults,
+      ),
     )
     this.queryResultRequests = this.scoped.register(new Map())
     this.prefetchedFragments = this.scoped.register(new Map())
