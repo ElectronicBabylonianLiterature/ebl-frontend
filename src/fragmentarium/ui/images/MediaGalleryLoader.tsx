@@ -14,13 +14,9 @@ interface Props {
 }
 
 function canRecoverMedia(error: unknown): boolean {
-  return (
-    error instanceof UnsupportedMediaResponseError ||
-    (error instanceof ApiError &&
-      error.status !== undefined &&
-      error.status >= 500 &&
-      error.status < 600)
-  )
+  if (error instanceof UnsupportedMediaResponseError) return true
+  if (!(error instanceof ApiError) || error.status === undefined) return false
+  return error.status >= 500 && error.status < 600
 }
 
 const GalleryRequest = withData<
