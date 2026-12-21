@@ -26,7 +26,7 @@ describe('HTTP Status Code Handling', () => {
     expect(errorReporter.captureException).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'ApiError',
-        message: 'Invalid token',
+        message: 'API request failed (HTTP 401)',
       }),
       expect.any(Object),
     )

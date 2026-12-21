@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import reportingUrl from 'common/errors/reportingUrl'
+import { ApiError, apiFailureMessage } from 'http/ApiClient'
 
 type ReportEvent = Parameters<
   NonNullable<Sentry.BrowserOptions['beforeSend']>
@@ -11,12 +12,22 @@ function redactRequest(request: ReportEvent['request']): void {
   if (!request) return
   if (request.url) request.url = reportingUrl(request.url)
   delete request.query_string
+  delete request.data
   const headers = request.headers
   if (!headers) return
   for (const key of Object.keys(headers)) {
     if (key.toLowerCase() === 'referer')
       headers[key] = reportingUrl(headers[key])
   }
+}
+
+function redactApiFailure(event: ReportEvent, original: unknown): void {
+  const exceptions = event.exception?.values ?? []
+  const apiError = original instanceof ApiError
+  if (!apiError && !exceptions.some((item) => item.type === 'ApiError')) return
+  const message = apiFailureMessage(apiError ? original.status : undefined)
+  if (event.message) event.message = message
+  for (const item of exceptions) item.value = message
 }
 
 class SentryErrorReporter implements ErrorReporter {
@@ -40,6 +51,7 @@ class SentryErrorReporter implements ErrorReporter {
         if (isAbortError(original)) return null
 
         redactRequest(event.request)
+        redactApiFailure(event, original)
         const endpoint = event.extra?.endpoint
         if (typeof endpoint === 'string' && event.extra) {
           event.extra.endpoint = reportingUrl(endpoint)

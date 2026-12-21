@@ -194,6 +194,37 @@ describe('beforeSend', () => {
     })
   })
 
+  test.each([new ApiError('unpublished', {}, 409), undefined])(
+    'redacts API errors reaching Sentry through global handlers (%p)',
+    (originalException) => {
+      const event = {
+        ...errorEvent,
+        message: 'unpublished',
+        request: { data: 'unpublished' },
+        exception: {
+          values: [
+            { type: 'Error', value: 'unpublished cause' },
+            {
+              type: 'ApiError',
+              value: 'unpublished',
+              stacktrace: { frames: [{ lineno: 12 }] },
+            },
+          ],
+        },
+      }
+      const result = beforeSend(event, { originalException })
+      expect(JSON.stringify(result)).not.toContain('unpublished')
+      expect(event.message).toBe(
+        originalException
+          ? 'API request failed (HTTP 409)'
+          : 'API request failed',
+      )
+      expect(event.exception.values[1].stacktrace?.frames).toEqual([
+        { lineno: 12 },
+      ])
+    },
+  )
+
   test('Ignores AbortError', () => {
     const abortError = new Error('msg')
     abortError.name = 'AbortError'

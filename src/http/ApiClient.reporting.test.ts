@@ -130,6 +130,27 @@ test('reports the Library route without search terms on a failed read', async ()
   )
 })
 
+test.each([
+  ['/fragments/K.1/lemmatization', 'unpublished reading'],
+  ['/corpus/1/alignment', { line: 'unpublished alignment' }],
+])(
+  'keeps response text for the editor only on %s',
+  async (endpoint, description) => {
+    const { apiClient, errorReporter } = createApiClientTestContext()
+    const data = { title: 'Invalid input', description }
+    fetchMock.mockResponseOnce(JSON.stringify(data), { status: 422 })
+    await expect(apiClient.putJson(endpoint, {})).rejects.toMatchObject({
+      message: expect.stringContaining('unpublished'),
+      data,
+    })
+    const [[reported, info]] = errorReporter.captureException.mock.calls
+    expect(reported.message).toBe('API request failed (HTTP 422)')
+    expect(reported.stack).not.toContain('unpublished')
+    expect(reported.data).toEqual({})
+    expect(info).toEqual({ method: 'PUT', endpoint, status: 422 })
+  },
+)
+
 test('drops search terms before reporting a token failure', async () => {
   const { apiClient, auth, errorReporter } = createApiClientTestContext()
   const error = new Error('Authentication failed')

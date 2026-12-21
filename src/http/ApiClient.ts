@@ -93,6 +93,16 @@ export class ApiError extends Error {
   }
 }
 
+export function apiFailureMessage(status?: number): string {
+  return status ? `API request failed (HTTP ${status})` : 'API request failed'
+}
+
+function reportableError(error: Error): Error {
+  return error instanceof ApiError
+    ? new ApiError(apiFailureMessage(error.status), {}, error.status)
+    : error
+}
+
 export function isNotFoundError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
@@ -173,7 +183,10 @@ export default class ApiClient {
             errorInfo.authError = true
           }
         }
-        this.errorReporter.captureException(capturedError, errorInfo)
+        this.errorReporter.captureException(
+          reportableError(capturedError),
+          errorInfo,
+        )
       }
       throw error
     }
