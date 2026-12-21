@@ -77,6 +77,7 @@ export class FragmentCache {
   }
 
   get currentGeneration(): number {
+    this.scoped.clearWhenScopeChanges()
     return this.scoped.currentGeneration
   }
 

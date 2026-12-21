@@ -34,6 +34,38 @@ describe('key presses', () => {
     expect(reset).toHaveBeenCalled()
   })
 
+  it.each([
+    { repeat: true },
+    { isComposing: true },
+    { ctrlKey: true },
+    { metaKey: true },
+    { altKey: true },
+  ])('ignores a modified or repeated Escape (%p)', (options) => {
+    setUp()
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { keyCode: buttonEscape, ...options }),
+    )
+    expect(reset).not.toHaveBeenCalled()
+  })
+
+  it('leaves Escape in input fields to the editor', () => {
+    setUp()
+    const field = document.body.appendChild(document.createElement('input'))
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, keyCode: buttonEscape }),
+    )
+    field.remove()
+    expect(reset).not.toHaveBeenCalled()
+  })
+
+  it('does not activate shortcuts without annotation access', () => {
+    const { result } = renderHook(() =>
+      useAnnotationKeyboardShortcuts({ reset }),
+    )
+    press(buttonY, 'keydown')
+    expect(result.current.isChangeExistingModeButtonPressed).toBe(false)
+  })
+
   it('enters change-existing mode while Y is held', () => {
     const { result } = setUp()
 

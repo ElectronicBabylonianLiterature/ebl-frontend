@@ -8,10 +8,10 @@ import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { MediaBinaryRequest } from 'fragmentarium/application/MediaBinaryLoader'
 import {
   canPreviewOriginalInline,
+  isRasterMediaMimeType,
   MediaRepresentations,
   nativePreviewWidth,
 } from 'fragmentarium/domain/media'
-import checkedRaster from 'fragmentarium/ui/images/checkedRaster'
 import MediaTileLayer from 'fragmentarium/ui/images/MediaTileLayer'
 import RasterImageViewer from 'fragmentarium/ui/images/RasterImageViewer'
 import useTileStatus from 'fragmentarium/ui/images/useTileStatus'
@@ -30,6 +30,13 @@ interface PreviewProps extends MediaBinaryRequest {
 
 interface AttemptProps extends PreviewProps {
   onFailure: (error: Error) => void
+}
+
+function checkedRaster(blob: Blob): Blob {
+  if (!isRasterMediaMimeType(blob.type) || !blob.size) {
+    throw new Error('This image cannot be displayed safely.')
+  }
+  return blob
 }
 
 async function fetchRaster(

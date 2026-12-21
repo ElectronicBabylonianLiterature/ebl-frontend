@@ -1,8 +1,6 @@
 import React, { useMemo } from 'react'
-import {
-  MediaGalleryContext,
-  MediaScopeContext,
-} from 'fragmentarium/application/MediaGalleryContext'
+import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
+import { MediaScopeContext } from 'auth/MediaScopeContext'
 import ApiMediaRepository from 'fragmentarium/infrastructure/ApiMediaRepository'
 import ApiMediaBinaryLoader from 'fragmentarium/infrastructure/ApiMediaBinaryLoader'
 import type { JsonApiClient } from 'http/JsonApiClient'

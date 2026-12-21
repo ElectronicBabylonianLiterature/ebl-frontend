@@ -57,9 +57,7 @@ function useClusterPages({
         for (const id of clusterIds) updated.set(id, result.get(id) ?? null)
         setPages(updated)
       },
-      () => {
-        if (!controller.signal.aborted) deny?.()
-      },
+      () => deny?.(),
     )
     return () => controller.abort()
   }, [

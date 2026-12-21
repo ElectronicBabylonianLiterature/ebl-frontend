@@ -30,7 +30,10 @@ function Editor({ subject }: { subject: string }) {
       value={{
         ...auth,
         isAuthenticated: () => true,
-        getUser: () => ({ sub: subject }),
+        getUser: () => {
+          if (!subject) throw new Error('Identity unavailable')
+          return { sub: subject }
+        },
       }}
     >
       <MediaGalleryContext.Provider value={media}>
@@ -70,13 +73,16 @@ it('restores dirty boxes only after the same subject revalidates the photo and r
   })
 })
 
-it('does not show the previous draft of a different subject', async () => {
-  const renew = await start()
-  renew('different')
-  await loadPreview()
-  expect(await screen.findByText('Save')).toBeEnabled()
-  expect(screen.queryByTestId('annotation__box')).not.toBeInTheDocument()
-})
+it.each(['different', ''])(
+  'withholds the previous draft for an unverified or different user (%s)',
+  async (subject) => {
+    const renew = await start()
+    renew(subject)
+    await loadPreview()
+    expect(await screen.findByText('Save')).toBeEnabled()
+    expect(screen.queryByTestId('annotation__box')).not.toBeInTheDocument()
+  },
+)
 
 it('keeps stale drafts separate on annotation changes', async () => {
   const renew = await start()
@@ -97,7 +103,7 @@ it('withholds the previous draft if the new session cannot read the fragment', a
     annotationRevision: 3,
   })
   let reject!: (error: Error) => void
-  fragmentService.reloadFragment.mockReturnValueOnce(
+  fragmentService.fetchFreshFragment.mockReturnValueOnce(
     new Promise((_, fail) => {
       reject = fail
     }),

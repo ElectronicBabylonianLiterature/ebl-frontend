@@ -57,7 +57,19 @@ export class FragmentServiceBase {
     return this.refresh(this.fragmentRepository.updateGenres(number, genres))
   }
 
-  reloadFragment(number: string, signal?: AbortSignal): Promise<Fragment> {
+  async reloadFragment(
+    number: string,
+    signal?: AbortSignal,
+  ): Promise<Fragment> {
+    const generation = this.cache.currentGeneration
+    const fragment = await this.fetchFreshFragment(number, signal)
+    if (generation === this.cache.currentGeneration && !signal?.aborted) {
+      this.cache.storeUpdatedFragment(fragment)
+    }
+    return fragment
+  }
+
+  fetchFreshFragment(number: string, signal?: AbortSignal): Promise<Fragment> {
     return rejectOnAbort(
       this.fragmentRepository.findFresh(number, signal),
       signal,

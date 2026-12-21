@@ -50,6 +50,8 @@ it('deletes with the Delete key only on the focused card action', () => {
   pressDelete()
   expect(onDelete).not.toHaveBeenCalled()
   const button = screen.getByRole('button', { name: 'Delete' })
+  fireEvent.keyDown(button, { key: 'Delete' })
+  expect(onDelete).not.toHaveBeenCalled()
   button.focus()
   fireEvent.keyDown(button, { key: 'Delete', repeat: true })
   expect(onDelete).not.toHaveBeenCalled()

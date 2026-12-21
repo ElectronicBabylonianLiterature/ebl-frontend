@@ -26,9 +26,8 @@ function useSignImagePage(first: SignImagePage) {
         setPage({ items: [...items, ...next.items], more: next.more })
       }
     } catch (error) {
-      if (controller.signal.aborted) return
       if (accessDenied(error)) deny?.()
-      else setFailed(true)
+      else if (!controller.signal.aborted) setFailed(true)
     } finally {
       request.current = undefined
       if (!controller.signal.aborted) setLoading(false)

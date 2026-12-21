@@ -25,7 +25,7 @@ export const initial = {
 }
 beforeEach(() => {
   jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview')
-  fragmentService.reloadFragment.mockResolvedValue(
+  fragmentService.fetchFreshFragment.mockResolvedValue(
     fragmentFactory.build({
       number: 'K.1',
       textRevision: initial.textRevision,

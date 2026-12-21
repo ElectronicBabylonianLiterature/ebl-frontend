@@ -17,25 +17,24 @@ export default async function loadClusterAnnotations({
   signal?: AbortSignal
 }): Promise<Map<string, SignImagePage>> {
   const limiter = new ConcurrencyLimiter(4)
-  const results = await Promise.allSettled(
+  const results = await Promise.all(
     clusterIds.map((id) =>
-      limiter.run(
-        () => signService.getClusterVariants(signName, id, scriptAbbr, signal),
-        signal,
-      ),
+      limiter
+        .run(
+          () =>
+            signService.getClusterVariants(signName, id, scriptAbbr, signal),
+          signal,
+        )
+        .catch((error: unknown) => {
+          if (accessDenied(error)) throw error
+          return undefined
+        }),
     ),
   )
-  for (const result of results) {
-    if (result.status === 'rejected' && accessDenied(result.reason))
-      throw result.reason
-  }
   const pages = new Map<string, SignImagePage>()
   results.forEach((result, index) => {
-    if (
-      result.status === 'fulfilled' &&
-      (result.value.items.length || result.value.more)
-    ) {
-      pages.set(clusterIds[index], result.value)
+    if (result && (result.items.length || result.more)) {
+      pages.set(clusterIds[index], result)
     }
   })
   return pages

@@ -1,5 +1,5 @@
 import { ApiError } from 'http/ApiClient'
-import { MediaScopeContext } from 'fragmentarium/application/MediaGalleryContext'
+import { MediaScopeContext } from 'auth/MediaScopeContext'
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -120,17 +120,20 @@ it.each([401, 403])(
   },
 )
 
-it('removes overview crops if cluster access is denied', async () => {
+it('removes overview crops on denial without waiting for a stalled cluster', async () => {
+  const pending = deferred<{ items: CroppedAnnotation[] }>()
   signService.getCentroidImages.mockResolvedValueOnce({
-    items: [croppedAnnotations[0]],
+    items: croppedAnnotations.slice(0, 2),
   })
-  signService.getClusterVariants.mockRejectedValueOnce(
-    new ApiError('Denied', {}, 403),
-  )
+  signService.getClusterVariants
+    .mockReturnValueOnce(pending.promise)
+    .mockRejectedValueOnce(new ApiError('Denied', {}, 403))
   renderSignImages()
   await userEvent.click(
     await screen.findByRole('button', { name: /Unclassified/ }),
   )
   expect(await screen.findByText('Retry sign images')).toBeVisible()
   expect(screen.queryByTitle('Canonical 1')).not.toBeInTheDocument()
+  expect(signService.getClusterVariants.mock.calls[0][3]?.aborted).toBe(true)
+  pending.resolve({ items: [] })
 })

@@ -20,12 +20,32 @@ it('checks the current fragment even when an older copy is cached', async () => 
   await service.find(fragment.number)
   fetchMock.mockResponseOnce(JSON.stringify(fragmentDto))
 
-  await service.reloadFragment(fragment.number)
+  const reloaded = await service.reloadFragment(fragment.number)
+  await expect(service.find(fragment.number)).resolves.toBe(reloaded)
 
   expect(fetchMock).toHaveBeenCalledTimes(2)
   expect(fetchMock.mock.calls[1][1]).toEqual(
     expect.objectContaining({ cache: 'no-store' }),
   )
+})
+
+it('does not cache a recovery response across a change of identity', async () => {
+  const { apiClient } = createApiClientTestContext()
+  let identity = 'first'
+  const service = new FragmentService(
+    new ApiFragmentRepository(apiClient),
+    imageRepository,
+    wordRepository,
+    bibliographyService,
+    () => identity,
+  )
+  fetchMock.mockResponseOnce(JSON.stringify(fragmentDto))
+  const pending = service.reloadFragment(fragment.number)
+  identity = 'second'
+  const previous = await pending
+  fetchMock.mockResponseOnce(JSON.stringify(fragmentDto))
+  await expect(service.find(fragment.number)).resolves.not.toBe(previous)
+  expect(fetchMock).toHaveBeenCalledTimes(2)
 })
 
 it('does not evict an unrelated search while reading the annotation source', async () => {
@@ -39,7 +59,10 @@ it('does not evict an unrelated search while reading the annotation source', asy
   fetchMock.mockResponseOnce(JSON.stringify({ items: [], matchCountTotal: 0 }))
   const results = await service.queryLatest()
   fetchMock.mockResponseOnce(JSON.stringify(fragmentDto))
-  await service.reloadFragment(fragment.number, new AbortController().signal)
+  await service.fetchFreshFragment(
+    fragment.number,
+    new AbortController().signal,
+  )
   await expect(service.queryLatest()).resolves.toEqual(results)
   expect(fetchMock).toHaveBeenCalledTimes(2)
 })

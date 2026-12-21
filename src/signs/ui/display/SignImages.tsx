@@ -1,6 +1,6 @@
 import SignService from 'signs/application/SignService'
 import React, { useState } from 'react'
-import { MediaScopeContext } from 'fragmentarium/application/MediaGalleryContext'
+import { MediaScopeContext } from 'auth/MediaScopeContext'
 import { SignImageAccess } from 'signs/ui/display/signImageAccess'
 import withData, { WithoutData } from 'http/withData'
 import { Col, Row } from 'react-bootstrap'

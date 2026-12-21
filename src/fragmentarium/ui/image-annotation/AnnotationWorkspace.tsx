@@ -122,7 +122,7 @@ function Session({
     'fragment',
     useCallback(
       (signal: AbortSignal) =>
-        fragmentService.reloadFragment(binding.fragmentNumber, signal),
+        fragmentService.fetchFreshFragment(binding.fragmentNumber, signal),
       [fragmentService, binding],
     ),
     invalidate,

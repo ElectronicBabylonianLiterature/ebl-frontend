@@ -70,7 +70,7 @@ it('keeps the preview and annotation data when signs fail', async () => {
   expect(await screen.findByText('Save')).toBeEnabled()
   expect(screen.getByRole('img')).toBe(image)
   expect(fragmentService.findAnnotations).toHaveBeenCalledTimes(1)
-  expect(fragmentService.reloadFragment).toHaveBeenCalledTimes(1)
+  expect(fragmentService.fetchFreshFragment).toHaveBeenCalledTimes(1)
   expect(media.binaryLoader.fetch).toHaveBeenCalledTimes(1)
 })
 
