@@ -29,6 +29,18 @@ interface Props {
 
 export type Draft = AnnotationSet & { selection: RawAnnotation }
 
+function sameVersion(draft: Draft, current: AnnotationSet): boolean {
+  const samePhoto =
+    draft.fragmentNumber === current.fragmentNumber &&
+    draft.mediaId === current.mediaId &&
+    draft.revision === current.revision
+  return (
+    samePhoto &&
+    draft.annotationRevision === current.annotationRevision &&
+    draft.textRevision === current.textRevision
+  )
+}
+
 export default function AnnotationWorkspace(props: Props): JSX.Element {
   const [blocked, invalidate] = useState<Error>()
   const { remember: retain } = props
@@ -123,18 +135,11 @@ function Session({
       !fragment.data.textRevision ||
       fragment.data.textRevision !== annotations.data.textRevision),
   )
-  const current = annotations.data
+  const current = fragment.data && !mismatch ? annotations.data : undefined
   const conflict = Boolean(
-    restored &&
-    current &&
-    fragment.data &&
-    !mismatch &&
-    (restored.fragmentNumber !== current.fragmentNumber ||
-      restored.mediaId !== current.mediaId ||
-      restored.revision !== current.revision ||
-      restored.annotationRevision !== current.annotationRevision ||
-      restored.textRevision !== current.textRevision),
+    restored && current && !sameVersion(restored, current),
   )
+  const editable = conflict ? undefined : current
   useEffect(() => {
     if (conflict) {
       remember(restored)
@@ -172,26 +177,21 @@ function Session({
         {fragment.status}
         {annotations.status}
         {text && signs.status}
-        {!conflict &&
-          !mismatch &&
-          annotations.data &&
-          signs.data &&
-          ready &&
-          target && (
-            <FragmentAnnotation
-              size={nativeSize}
-              initial={annotations.data}
-              restored={restored}
-              tokens={signs.data}
-              target={target}
-              fragmentService={fragmentService}
-              detailBlocked={detailBlocked}
-              pan={pan}
-              remember={remember}
-              setBusy={setBusy}
-              invalidate={invalidate}
-            />
-          )}
+        {editable && signs.data && ready && target && (
+          <FragmentAnnotation
+            size={nativeSize}
+            initial={editable}
+            restored={restored}
+            tokens={signs.data}
+            target={target}
+            fragmentService={fragmentService}
+            detailBlocked={detailBlocked}
+            pan={pan}
+            remember={remember}
+            setBusy={setBusy}
+            invalidate={invalidate}
+          />
+        )}
       </Col>
       <Col md={6} className="annotation-tool">
         <AnnotationPreview

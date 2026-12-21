@@ -6,15 +6,7 @@ import {
   SignImagePage,
 } from 'signs/domain/CroppedAnnotation'
 
-export default function PagedSignImages({
-  first,
-  label,
-  children,
-}: {
-  first: SignImagePage
-  label: string
-  children: (items: CroppedAnnotation[]) => JSX.Element
-}): JSX.Element {
+function useSignImagePage(first: SignImagePage) {
   const deny = React.useContext(SignImageAccess)
   const [{ items, more }, setPage] = useState(first)
   const [loading, setLoading] = useState(false)
@@ -43,6 +35,19 @@ export default function PagedSignImages({
     }
   }
 
+  return { items, more, loading, failed, loadMore }
+}
+
+export default function PagedSignImages({
+  first,
+  label,
+  children,
+}: {
+  first: SignImagePage
+  label: string
+  children: (items: CroppedAnnotation[]) => JSX.Element
+}): JSX.Element {
+  const { items, more, loading, failed, loadMore } = useSignImagePage(first)
   return (
     <>
       {children(items)}
