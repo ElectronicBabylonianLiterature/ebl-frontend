@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import withData from 'http/withData'
 import PreviewFailure, {
@@ -8,12 +8,13 @@ import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { MediaBinaryRequest } from 'fragmentarium/application/MediaBinaryLoader'
 import {
   canPreviewOriginalInline,
-  isRasterMediaMimeType,
   MediaRepresentations,
   nativePreviewWidth,
 } from 'fragmentarium/domain/media'
+import checkedRaster from 'fragmentarium/ui/images/checkedRaster'
 import MediaTileLayer from 'fragmentarium/ui/images/MediaTileLayer'
 import RasterImageViewer from 'fragmentarium/ui/images/RasterImageViewer'
+import useTileStatus from 'fragmentarium/ui/images/useTileStatus'
 import useExifArtist from 'fragmentarium/ui/images/useExifArtist'
 
 interface PreviewProps extends MediaBinaryRequest {
@@ -60,43 +61,14 @@ async function fetchRaster(
   }
 }
 
-function checkedRaster(blob: Blob): Blob {
-  if (!isRasterMediaMimeType(blob.type) || !blob.size) {
-    throw new Error('This image cannot be displayed safely.')
-  }
-  return blob
-}
-
 type Detail = 'idle' | 'loading' | 'failed' | Blob
-
-function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
-  const {
-    data,
-    fragmentNumber,
-    loadOriginal,
-    description,
-    onDownload,
-    onFailure,
-    onRefresh,
-    mediaId,
-    attribution,
-    representation,
-    representations,
-  } = props
-  const tiles = representations?.tiles
-  const [limited, setLimited] = useState(false)
-  const [tileError, setTileError] = useState(props.missingTile ?? false)
-  const showTileError = useCallback(
-    (error?: Error) => {
-      if (requiresMediaRefresh(error)) {
-        if (error.status === 404 && onRefresh) onRefresh(mediaId, true)
-        else onFailure(error)
-      } else {
-        setTileError(true)
-      }
-    },
-    [onFailure, onRefresh, mediaId],
-  )
+function useOriginalPreview({
+  representation,
+  representations,
+  loadOriginal,
+  onFailure,
+  data,
+}: LoadedProps) {
   const [detail, setDetail] = useState<Detail>('idle')
   const original =
     representation === 'original'
@@ -109,10 +81,6 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
     loadOriginal &&
     representations &&
     canPreviewOriginalInline(representations.original)
-  const artist = useExifArtist(!attribution ? original : undefined)
-  const dimensions = original
-    ? representations?.original
-    : representations?.display
 
   useEffect(() => {
     if (!canLoad || !loadOriginal || detail !== 'loading') return
@@ -133,6 +101,28 @@ function LoadedPreview(props: AttemptProps & { data: Blob }): JSX.Element {
       current = false
     }
   }, [loadOriginal, canLoad, detail, onFailure])
+
+  return { detail, setDetail, original, canLoad }
+}
+
+type LoadedProps = AttemptProps & { data: Blob }
+function LoadedPreview(props: LoadedProps): JSX.Element {
+  const {
+    data,
+    fragmentNumber,
+    description,
+    onDownload,
+    attribution,
+    representations,
+  } = props
+  const tiles = representations?.tiles
+  const { limited, setLimited, tileError, setTileError, showTileError } =
+    useTileStatus(props)
+  const { detail, setDetail, original, canLoad } = useOriginalPreview(props)
+  const artist = useExifArtist(!attribution ? original : undefined)
+  const dimensions = original
+    ? representations?.original
+    : representations?.display
 
   const loadOnZoom = (): void => setDetail('loading')
   return (

@@ -6,6 +6,37 @@ import ImageButtonGroup, {
 } from 'fragmentarium/ui/images/ImageButtonGroup'
 import 'fragmentarium/ui/images/Photo.css'
 
+function usePhotoSurface(pan: boolean | undefined, onZoomIn?: () => void) {
+  const drawing = pan === false
+  const surface = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = surface.current
+    if (!drawing || !element) return
+    const preventPan = (event: TouchEvent): void => {
+      if (event.touches.length === 1) event.stopPropagation()
+    }
+    element.addEventListener('touchstart', preventPan)
+    return () => element.removeEventListener('touchstart', preventPan)
+  }, [drawing])
+  function updateZoom(scale: number) {
+    if (pan !== undefined)
+      surface.current?.style.setProperty(
+        '--annotation-scale',
+        String(1 / scale),
+      )
+    if (scale > 1) onZoomIn?.()
+  }
+  return { surface, drawing, updateZoom }
+}
+
+function nativeScale(
+  nativeWidth: number,
+  scale: number,
+  width: number,
+): number {
+  return Math.min(512, Math.max(1, (nativeWidth * scale) / width))
+}
+
 export default function RasterImageViewer({
   image,
   fileName,
@@ -39,17 +70,10 @@ export default function RasterImageViewer({
     image,
     fileName,
   )
-  const surface = useRef<HTMLDivElement>(null)
-  const drawing = annotation && !annotation.pan
-  useLayoutEffect(() => {
-    const element = surface.current
-    if (!drawing || !element) return
-    const preventPan = (event: TouchEvent): void => {
-      if (event.touches.length === 1) event.stopPropagation()
-    }
-    element.addEventListener('touchstart', preventPan)
-    return () => element.removeEventListener('touchstart', preventPan)
-  }, [drawing])
+  const { surface, drawing, updateZoom } = usePhotoSurface(
+    annotation?.pan,
+    onZoomIn,
+  )
   return (
     <TransformWrapper
       panning={{
@@ -59,14 +83,7 @@ export default function RasterImageViewer({
       initialScale={1}
       minScale={0.5}
       maxScale={nativeWidth ? 512 : 8}
-      onTransformed={(_, { scale }) => {
-        if (annotation)
-          surface.current?.style.setProperty(
-            '--annotation-scale',
-            String(1 / scale),
-          )
-        if (scale > 1) onZoomIn?.()
-      }}
+      onTransformed={(_, { scale }) => updateZoom(scale)}
     >
       {({ zoomIn, zoomOut, resetTransform, centerView, instance }) => (
         <div className="photo-container">
@@ -80,13 +97,10 @@ export default function RasterImageViewer({
                     const width = surface.current?.getBoundingClientRect().width
                     if (width)
                       centerView(
-                        Math.min(
-                          512,
-                          Math.max(
-                            1,
-                            (nativeWidth * instance.transformState.scale) /
-                              width,
-                          ),
+                        nativeScale(
+                          nativeWidth,
+                          instance.transformState.scale,
+                          width,
                         ),
                         0,
                       )

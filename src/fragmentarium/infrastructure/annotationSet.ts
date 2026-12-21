@@ -16,31 +16,64 @@ export interface AnnotationSetDto extends AnnotationBinding {
   }[]
 }
 
+function inBounds(start: number, length: number): boolean {
+  if (!Number.isFinite(start) || !Number.isFinite(length)) return false
+  return start >= 0 && length > 0 && start + length <= 100 + 1e-9
+}
+
+function validPath({ path, type }: AnnotationData): boolean {
+  if (!Array.isArray(path) || path.length > 16) return false
+  if (type === AnnotationTokenType.HasSign && path.length === 0) return false
+  return path.every((index) => Number.isSafeInteger(index) && index >= 0)
+}
+
 function validRows(rows: AnnotationSetDto['annotations']): boolean {
+  if (!Array.isArray(rows)) return false
   const ids = new Set<string>()
   return rows.every((row) => {
     if (!row?.geometry || !row.data) return false
     const { x, y, width, height } = row.geometry
-    const { id, path, signName, value, type } = row.data
+    if (!inBounds(x, width) || !inBounds(y, height)) return false
+    const { id, signName, value, type } = row.data
     if (typeof id !== 'string' || !id.trim() || ids.has(id)) return false
     ids.add(id)
     return (
-      [x, y, width, height].every(Number.isFinite) &&
-      x >= 0 &&
-      y >= 0 &&
-      width > 0 &&
-      height > 0 &&
-      x + width <= 100 + 1e-9 &&
-      y + height <= 100 + 1e-9 &&
       typeof signName === 'string' &&
       typeof value === 'string' &&
       Object.values(AnnotationTokenType).includes(type) &&
-      Array.isArray(path) &&
-      path.length <= 16 &&
-      path.every((index) => Number.isSafeInteger(index) && index >= 0) &&
-      (type !== AnnotationTokenType.HasSign || path.length > 0)
+      validPath(row.data)
     )
   })
+}
+
+function matchesBinding(
+  dto: AnnotationSetDto,
+  expected: AnnotationBinding,
+): boolean {
+  return (
+    dto.fragmentNumber === expected.fragmentNumber &&
+    dto.mediaId === expected.mediaId &&
+    dto.revision === expected.revision
+  )
+}
+
+function validRevisions(
+  dto: AnnotationSetDto,
+  expected: AnnotationBinding,
+  nextRevision?: number,
+): boolean {
+  if (
+    typeof dto.textRevision !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(dto.textRevision)
+  )
+    return false
+  if ('textRevision' in expected && dto.textRevision !== expected.textRevision)
+    return false
+  return (
+    Number.isSafeInteger(dto.annotationRevision) &&
+    dto.annotationRevision >= 0 &&
+    (nextRevision === undefined || nextRevision === dto.annotationRevision)
+  )
 }
 
 export function readAnnotationSet(
@@ -50,17 +83,8 @@ export function readAnnotationSet(
 ): AnnotationSet {
   if (
     !dto ||
-    dto.fragmentNumber !== expected.fragmentNumber ||
-    dto.mediaId !== expected.mediaId ||
-    dto.revision !== expected.revision ||
-    typeof dto.textRevision !== 'string' ||
-    !/^[a-f0-9]{64}$/.test(dto.textRevision) ||
-    ('textRevision' in expected &&
-      dto.textRevision !== expected.textRevision) ||
-    !Number.isSafeInteger(dto.annotationRevision) ||
-    dto.annotationRevision < 0 ||
-    (nextRevision !== undefined && nextRevision !== dto.annotationRevision) ||
-    !Array.isArray(dto.annotations) ||
+    !matchesBinding(dto, expected) ||
+    !validRevisions(dto, expected, nextRevision) ||
     !validRows(dto.annotations)
   ) {
     throw new ApiError(

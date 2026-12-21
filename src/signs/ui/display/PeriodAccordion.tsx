@@ -16,28 +16,21 @@ import {
   sortVariants,
 } from 'signs/ui/display/signImageGrouping'
 
-export default function PeriodAccordion({
-  eventKey,
-  activePeriod,
-  setActivePeriod,
-  scriptAbbr,
+function useClusterPages({
+  expanded,
   croppedAnnotations,
   signService,
   signName,
+  scriptAbbr,
 }: {
-  eventKey: string
-  activePeriod: string | null
-  setActivePeriod: React.Dispatch<React.SetStateAction<string | null>>
-  scriptAbbr: string
+  expanded: boolean
   croppedAnnotations: CroppedAnnotation[]
   signService: SignService
   signName: string
-}): JSX.Element {
+  scriptAbbr: string
+}) {
   const deny = React.useContext(SignImageAccess)
   const [pages, setPages] = useState(new Map<string, SignImagePage | null>())
-  const sortedGroups = sortGroupsByClusterRank(croppedAnnotations)
-  const hasLoadFailures = Array.from(pages.values()).includes(null)
-  const expanded = activePeriod === eventKey
   useEffect(() => {
     if (!expanded) return
     const clusterIds = Array.from(
@@ -79,6 +72,36 @@ export default function PeriodAccordion({
     signService,
   ])
 
+  return { pages, setPages }
+}
+
+export default function PeriodAccordion({
+  eventKey,
+  activePeriod,
+  setActivePeriod,
+  scriptAbbr,
+  croppedAnnotations,
+  signService,
+  signName,
+}: {
+  eventKey: string
+  activePeriod: string | null
+  setActivePeriod: React.Dispatch<React.SetStateAction<string | null>>
+  scriptAbbr: string
+  croppedAnnotations: CroppedAnnotation[]
+  signService: SignService
+  signName: string
+}): JSX.Element {
+  const sortedGroups = sortGroupsByClusterRank(croppedAnnotations)
+  const expanded = activePeriod === eventKey
+  const { pages, setPages } = useClusterPages({
+    expanded,
+    croppedAnnotations,
+    signService,
+    signName,
+    scriptAbbr,
+  })
+  const hasLoadFailures = Array.from(pages.values()).includes(null)
   let script = 'Unclassified'
   if (scriptAbbr !== '') {
     const stage = periodFromAbbreviation(scriptAbbr)

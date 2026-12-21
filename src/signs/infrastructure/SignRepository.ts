@@ -23,6 +23,12 @@ interface SignImagePageDto {
   nextCursor: string | null
 }
 
+function validCursor(next: string | null, current: string): boolean {
+  if (next === null) return true
+  if (typeof next !== 'string' || !next || next.length > 4096) return false
+  return next !== current && next !== 'start'
+}
+
 class SignRepository {
   private readonly apiClient: ApiClient
 
@@ -96,15 +102,7 @@ class SignRepository {
     if (Array.isArray(page))
       return { items: this.processCroppedAnnotations(page) }
     const { items, nextCursor } = page
-    if (
-      !Array.isArray(items) ||
-      (nextCursor !== null &&
-        (typeof nextCursor !== 'string' ||
-          !nextCursor ||
-          nextCursor.length > 4096 ||
-          nextCursor === cursor ||
-          nextCursor === 'start'))
-    )
+    if (!Array.isArray(items) || !validCursor(nextCursor, cursor))
       throw new Error('Invalid sign image page.')
     return {
       items: this.processCroppedAnnotations(items),

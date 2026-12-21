@@ -54,12 +54,8 @@ export default function Content({
               variant="danger"
               disabled={!canDelete}
               onKeyDown={(event) => {
-                if (
-                  canDelete &&
-                  event.key === 'Delete' &&
-                  !event.repeat &&
-                  event.currentTarget === document.activeElement
-                ) {
+                if (!canDelete || event.repeat || event.key !== 'Delete') return
+                if (event.currentTarget === document.activeElement) {
                   event.preventDefault()
                   void onDelete(annotation)
                 }

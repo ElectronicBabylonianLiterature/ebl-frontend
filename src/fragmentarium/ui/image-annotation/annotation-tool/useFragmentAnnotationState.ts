@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 import Annotation, {
   RawAnnotation,
-  Geometry,
   AnnotationSet,
 } from 'fragmentarium/domain/annotation'
 import automaticAlignment from 'fragmentarium/ui/image-annotation/annotation-tool/automatic-alignment'
@@ -26,6 +25,89 @@ import {
   AnnotationFragmentService,
   FragmentAnnotationState,
 } from 'fragmentarium/ui/image-annotation/annotation-tool/fragmentAnnotationStateTypes'
+
+type Boxes = ReturnType<typeof useAnnotationBoxes>
+
+function selectionHandler({
+  authorized,
+  boxes: { annotations, setAnnotations, appendAnnotations },
+  tokens,
+  align,
+  clearSelection,
+}: {
+  boxes: Boxes
+  authorized: boolean
+  tokens: FragmentAnnotationState['tokens']
+  align: boolean
+  clearSelection: () => void
+}): FragmentAnnotationState['handleSelection'] {
+  const selectExisting = (
+    selected: Annotation,
+    data: NonNullable<RawAnnotation['data']>,
+  ): void => {
+    const replaced = replaceAnnotation(annotations, selected, data)
+    clearSelection()
+    setAnnotations(
+      align
+        ? automaticAlignment(tokens, replaced.annotation, replaced.annotations)
+        : replaced.annotations,
+    )
+  }
+
+  return (selection): void => {
+    const { geometry, data } = selection
+    if (!authorized || !data) return
+    const selected = findAnnotationById(data.id, annotations)
+    if (selected) {
+      return selectExisting(selected, data)
+    }
+    const created = geometry ? createAnnotation(geometry, data) : null
+    if (created) {
+      clearSelection()
+      appendAnnotations([created])
+    }
+  }
+}
+
+function boxHandler({
+  authorized,
+  toggled,
+  boxes: { annotations, setAnnotations },
+  isAutomaticSelected,
+  onChange,
+  onClick,
+}: Pick<
+  FragmentAnnotationState,
+  'authorized' | 'toggled' | 'isAutomaticSelected' | 'onChange' | 'onClick'
+> & {
+  boxes: Boxes
+}): FragmentAnnotationState['applyBox'] {
+  return (geometry): void => {
+    if (!authorized) return
+    if (toggled) {
+      setAnnotations(
+        annotations.map((box) =>
+          box === toggled
+            ? produce(box, (draft) => {
+                draft.geometry = geometry
+              })
+            : box,
+        ),
+      )
+    } else if (annotations.length < maximumAnnotations) {
+      const selection: RawAnnotation = {
+        geometry,
+        selection: {
+          mode: 'EDITING',
+          anchorX: geometry.x,
+          anchorY: geometry.y,
+        },
+      }
+      onChange(selection)
+      if (isAutomaticSelected) onClick(selection)
+    }
+  }
+}
 
 export default function useFragmentAnnotationState({
   tokens,
@@ -50,18 +132,12 @@ export default function useFragmentAnnotationState({
     restored?.selection ?? {},
   )
   const authorized = useAnnotationAccess()
-  const {
-    annotations,
-    setAnnotations,
-    appendAnnotations,
-    limitMessage,
-    savedAnnotations,
-    setSavedAnnotations,
-  } = useAnnotationBoxes(
+  const boxes = useAnnotationBoxes(
     () => initializeAnnotations(initial.annotations, tokens),
     size,
     restored?.annotations,
   )
+  const { annotations, limitMessage, savedAnnotations } = boxes
   const toggled = findAnnotationById(selectedId, annotations)
   const isChangeExistingMode = Boolean(toggled)
   const dirty = annotations !== savedAnnotations || Boolean(annotation.geometry)
@@ -86,54 +162,24 @@ export default function useFragmentAnnotationState({
     fragmentService,
     initial,
     invalidate,
-    annotations,
-    appendAnnotations,
+    ...boxes,
     dirty,
-    setAnnotations,
-    setSavedAnnotations,
     reset,
   })
 
   const onChange = (updated: RawAnnotation): void => {
-    if (!authorized) return
-    if (updated.selection) {
-      if (atLimit) return
-      setSelectedId(undefined)
-    }
+    if (!authorized || (updated.selection && atLimit)) return
+    if (updated.selection) setSelectedId(undefined)
     setAnnotation(updated)
   }
 
-  const selectExisting = (
-    selected: Annotation,
-    data: NonNullable<RawAnnotation['data']>,
-  ): void => {
-    const replaced = replaceAnnotation(annotations, selected, data)
-    setAnnotation({})
-    setAnnotations(
-      isAutomaticSelected && isChangeExistingMode
-        ? automaticAlignment(tokens, replaced.annotation, replaced.annotations)
-        : replaced.annotations,
-    )
-    setSelectedId(undefined)
-  }
-
-  const handleSelection = (selection: RawAnnotation | Annotation): void => {
-    if (!authorized) return
-    const { geometry, data } = selection
-    if (!data) {
-      return
-    }
-    const selected = findAnnotationById(data.id, annotations)
-    if (selected) {
-      return selectExisting(selected, data)
-    }
-    const created = geometry ? createAnnotation(geometry, data) : null
-    if (created) {
-      setAnnotation({})
-      setSelectedId(undefined)
-      appendAnnotations([created])
-    }
-  }
+  const handleSelection = selectionHandler({
+    authorized,
+    boxes,
+    tokens,
+    align: isAutomaticSelected && isChangeExistingMode,
+    clearSelection: selectBox,
+  })
 
   const onClick = (selection = annotation): void => {
     if (!authorized) return
@@ -145,31 +191,14 @@ export default function useFragmentAnnotationState({
     }
   }
 
-  const applyBox = (geometry: Geometry): void => {
-    if (!authorized) return
-    if (toggled) {
-      setAnnotations(
-        annotations.map((box) =>
-          box === toggled
-            ? produce(box, (draft) => {
-                draft.geometry = geometry
-              })
-            : box,
-        ),
-      )
-    } else if (!atLimit) {
-      const selection: RawAnnotation = {
-        geometry,
-        selection: {
-          mode: 'EDITING',
-          anchorX: geometry.x,
-          anchorY: geometry.y,
-        },
-      }
-      onChange(selection)
-      if (isAutomaticSelected) onClick(selection)
-    }
-  }
+  const applyBox = boxHandler({
+    authorized,
+    toggled,
+    boxes,
+    isAutomaticSelected,
+    onChange,
+    onClick,
+  })
 
   return {
     ...persistence,

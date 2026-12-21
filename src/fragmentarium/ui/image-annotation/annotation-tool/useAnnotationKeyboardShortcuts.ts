@@ -4,6 +4,17 @@ const buttonY = 89
 const buttonEscape = 27
 const buttonShift = 16
 
+function isShortcut(event: KeyboardEvent): boolean {
+  if (event.defaultPrevented || event.repeat || event.isComposing) return false
+  if (event.altKey || event.ctrlKey || event.metaKey) return false
+  return !(
+    event.target instanceof HTMLElement &&
+    event.target.closest(
+      'input,textarea,select,[contenteditable],[role="dialog"]',
+    )
+  )
+}
+
 export default function useAnnotationKeyboardShortcuts({
   reset,
 }: {
@@ -21,19 +32,7 @@ export default function useAnnotationKeyboardShortcuts({
 
   const onPressingDown = useCallback(
     (event: KeyboardEvent): void => {
-      if (
-        event.defaultPrevented ||
-        event.repeat ||
-        event.isComposing ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        (event.target instanceof HTMLElement &&
-          event.target.closest(
-            'input,textarea,select,[contenteditable],[role="dialog"]',
-          ))
-      )
-        return
+      if (!isShortcut(event)) return
       switch (event.keyCode) {
         case buttonEscape:
           reset()

@@ -139,7 +139,7 @@ function Session({
   const conflict = Boolean(
     restored && current && !sameVersion(restored, current),
   )
-  const editable = conflict ? undefined : current
+  const editable = ready && !conflict ? current : undefined
   useEffect(() => {
     if (conflict) {
       remember(restored)
@@ -177,7 +177,7 @@ function Session({
         {fragment.status}
         {annotations.status}
         {text && signs.status}
-        {editable && signs.data && ready && target && (
+        {editable && signs.data && target && (
           <FragmentAnnotation
             size={nativeSize}
             initial={editable}

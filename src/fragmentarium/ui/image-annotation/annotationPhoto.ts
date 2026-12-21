@@ -15,6 +15,13 @@ export interface AnnotationPhoto {
   tiles?: MediaTileSet
 }
 
+function validDisplay(
+  display: RasterMediaRepresentation | undefined,
+): display is Required<RasterMediaRepresentation> {
+  if (!display?.width || !display.height) return false
+  return Math.max(display.width, display.height) <= 5120
+}
+
 export function annotationPhoto(
   fragmentNumber: string,
   media: MediaResource,
@@ -24,15 +31,11 @@ export function annotationPhoto(
   if (
     media.type !== 'PHOTO' ||
     !original.annotationReady ||
-    !revision ||
-    !width ||
-    !height ||
-    !display?.width ||
-    !display.height ||
-    Math.max(display.width, display.height) > 5120 ||
-    (!tiles && !canPreviewOriginalInline(original)) ||
-    (tiles && tiles.revision !== revision)
+    !validDisplay(display)
   )
+    return
+  if (!revision || !width || !height) return
+  if (tiles ? tiles.revision !== revision : !canPreviewOriginalInline(original))
     return
   const { width: w, height: h } = display
   const matches = (x: number, y: number) =>

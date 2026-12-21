@@ -4,6 +4,53 @@ import { isCancellation } from 'common/utils/abortError'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { MediaResource } from 'fragmentarium/domain/media'
 
+function useOriginal(
+  fragmentNumber: string,
+  mediaId: string,
+  revision: string | undefined,
+  binaryLoader: MediaBinaryLoader,
+) {
+  const pending = useRef<{ request: Promise<Blob>; abort: AbortController }>()
+  useEffect(
+    () => () => {
+      pending.current?.abort.abort()
+      pending.current = undefined
+    },
+    [binaryLoader, fragmentNumber, mediaId, revision],
+  )
+
+  return useCallback((): Promise<Blob> => {
+    if (pending.current) return pending.current.request
+    const abort = new AbortController()
+    const request = binaryLoader
+      .fetch(
+        {
+          fragmentNumber,
+          mediaId,
+          representation: 'original',
+          revision,
+        },
+        abort.signal,
+      )
+      .finally(() => {
+        if (pending.current?.abort === abort) pending.current = undefined
+      })
+    pending.current = { request, abort }
+    return request
+  }, [binaryLoader, fragmentNumber, mediaId, revision])
+}
+
+function downloadName(
+  fragmentNumber: string,
+  mediaId: string,
+  mimeType: string,
+): string {
+  const extension =
+    mimeType === 'image/svg+xml' ? 'svg' : mimeType.split('/')[1]
+  const name = fragmentNumber.replace(/[^a-zA-Z0-9._-]/g, '_')
+  return `eBL-${name}-${mediaId}.${extension}`
+}
+
 export default function useMediaDownload(
   fragmentNumber: string,
   media: MediaResource,
@@ -20,35 +67,13 @@ export default function useMediaDownload(
   const controller = useRef<AbortController | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
-  const pending = useRef<{ request: Promise<Blob>; abort: AbortController }>()
-  useEffect(
-    () => () => {
-      pending.current?.abort.abort()
-      pending.current = undefined
-      controller.current?.abort()
-    },
-    [binaryLoader, fragmentNumber, media.id, revision],
+  const loadOriginal = useOriginal(
+    fragmentNumber,
+    media.id,
+    revision,
+    binaryLoader,
   )
-
-  const loadOriginal = useCallback((): Promise<Blob> => {
-    if (pending.current) return pending.current.request
-    const abort = new AbortController()
-    const request = binaryLoader
-      .fetch(
-        {
-          fragmentNumber,
-          mediaId: media.id,
-          representation: 'original',
-          revision,
-        },
-        abort.signal,
-      )
-      .finally(() => {
-        if (pending.current?.abort === abort) pending.current = undefined
-      })
-    pending.current = { request, abort }
-    return request
-  }, [binaryLoader, fragmentNumber, media.id, revision])
+  useEffect(() => () => controller.current?.abort(), [loadOriginal])
 
   const download = useCallback(
     (original?: Blob): void => {
@@ -63,10 +88,7 @@ export default function useMediaDownload(
       content
         .then((blob) => {
           if (!requestController.signal.aborted) {
-            const extension =
-              blob.type === 'image/svg+xml' ? 'svg' : blob.type.split('/')[1]
-            const name = fragmentNumber.replace(/[^a-zA-Z0-9._-]/g, '_')
-            saveAs(blob, `eBL-${name}-${media.id}.${extension}`)
+            saveAs(blob, downloadName(fragmentNumber, media.id, blob.type))
           }
         })
         .catch((downloadError: Error) => {

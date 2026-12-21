@@ -27,30 +27,25 @@ function getNeighbouringAnnotations(
   })
 }
 
+function tokensAfter(
+  rows: readonly (readonly AnnotationToken[])[],
+  annotation: Annotation,
+): AnnotationToken[] {
+  for (const row of rows) {
+    const index = row.findIndex(
+      (token) => token.enabled && _.isEqual(annotation.data.path, token.path),
+    )
+    if (index >= 0) return row.slice(index + 1).filter((token) => token.enabled)
+  }
+  return []
+}
+
 export default function automaticAlignment(
   tokens: readonly (readonly AnnotationToken[])[],
   annotation: Annotation,
   annotations: readonly Annotation[],
 ): readonly Annotation[] {
-  const enabledTokens = tokens.map((tokensRow) =>
-    tokensRow.filter((tokenSecond) => tokenSecond.enabled),
-  )
-
-  const neighbouringTokens: AnnotationToken[] = []
-
-  for (const row of enabledTokens) {
-    let isAnnotationFound = false
-    for (const columnElement of row) {
-      if (isAnnotationFound) {
-        neighbouringTokens.push(columnElement)
-      } else if (_.isEqual(annotation.data.path, columnElement.path)) {
-        isAnnotationFound = true
-      }
-    }
-    if (isAnnotationFound) {
-      break
-    }
-  }
+  const neighbouringTokens = tokensAfter(tokens, annotation)
   const neighbouringAnnotations = getNeighbouringAnnotations(
     getCenterPoint(annotation.geometry),
     annotations,

@@ -3,9 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import ResizeObserver from 'resize-observer-polyfill'
 import userEvent from '@testing-library/user-event'
 import { Context } from 'react-zoom-pan-pinch'
-import MediaTileLayer, {
-  visibleTiles,
-} from 'fragmentarium/ui/images/MediaTileLayer'
+import MediaTileLayer from 'fragmentarium/ui/images/MediaTileLayer'
+import { visibleTiles } from 'fragmentarium/ui/images/visibleTiles'
 import MediaViewer from 'fragmentarium/ui/images/MediaViewer'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import { normalizeMediaRepresentations } from 'fragmentarium/infrastructure/mediaRepresentationMapper'
@@ -70,18 +69,20 @@ test('selects only visible tiles at the right level, clipping partial edge tiles
       1898,
       { ...viewport, width: 2000 },
       { ...viewport, width: 20000, height: 20000 },
-      1,
+      { density: 1 },
     ),
   ).toEqual([])
   expect(
-    visibleTiles(tiles, 1898, { ...viewport, width: 900 }, viewport, 2),
+    visibleTiles(tiles, 1898, { ...viewport, width: 900 }, viewport, {
+      density: 2,
+    }),
   ).toEqual([])
   const near = visibleTiles(
     tiles,
     1898,
     { ...viewport, width: 3200, height: 8700 },
     viewport,
-    1,
+    { density: 1 },
   )
   expect(near[0].divisor).toBe(2)
   const edge = visibleTiles(
@@ -89,7 +90,7 @@ test('selects only visible tiles at the right level, clipping partial edge tiles
     1898,
     { ...tiles, top: -17408, left: -6144 },
     viewport,
-    1,
+    { density: 1 },
   )
   expect(edge).toHaveLength(1)
   expect(edge[0]).toMatchObject({ divisor: 1, x: 12, y: 34 })

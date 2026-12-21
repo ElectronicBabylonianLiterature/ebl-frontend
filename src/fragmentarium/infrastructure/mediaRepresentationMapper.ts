@@ -118,24 +118,22 @@ function normalizeThumbnailMap(
   return normalizedThumbnails
 }
 
+function tileDimension(value: unknown): number | undefined {
+  const size = normalizePositiveInteger(value)
+  return size && size <= 65535 ? size : undefined
+}
+
 function normalizeTiles(
   value: unknown,
   original: OriginalMediaRepresentation,
 ): MediaTileSet | undefined {
   if (!isRecord(value) || original.mimeType !== 'image/jpeg') return
-  const width = normalizePositiveInteger(value.width)
-  const height = normalizePositiveInteger(value.height)
+  const width = tileDimension(value.width)
+  const height = tileDimension(value.height)
   const maxDivisor = normalizePositiveInteger(value.maxDivisor)
-  if (
-    !width ||
-    !height ||
-    width > 65535 ||
-    height > 65535 ||
-    !maxDivisor ||
-    ![1, 2, 4, 8].includes(maxDivisor) ||
-    value.tileSize !== 512
-  )
-    return
+  const validLevel =
+    maxDivisor !== undefined && [1, 2, 4, 8].includes(maxDivisor)
+  if (!width || !height || !validLevel || value.tileSize !== 512) return
   if (
     !(
       (width === original.width && height === original.height) ||

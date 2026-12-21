@@ -1,35 +1,14 @@
-import {
-  Dispatch,
-  SetStateAction,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
-import Annotation, {
-  AnnotationBinding,
-  AnnotationSet,
-} from 'fragmentarium/domain/annotation'
+import { Dispatch, SetStateAction, useRef, useState } from 'react'
+import Annotation, { AnnotationSet } from 'fragmentarium/domain/annotation'
 import SerialQueue from 'common/utils/SerialQueue'
-import { ApiError } from 'http/ApiClient'
-import { invalidatesPhoto } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
 import { maximumAnnotations } from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationBoxes'
-import useAnnotationAccess from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationAccess'
+import useAnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationSession'
 import {
   AnnotationFragmentService,
   AnnotationPersistence,
 } from 'fragmentarium/ui/image-annotation/annotation-tool/fragmentAnnotationStateTypes'
 
-export default function useAnnotationPersistence({
-  fragmentService,
-  initial,
-  annotations,
-  appendAnnotations,
-  dirty,
-  setAnnotations,
-  setSavedAnnotations,
-  reset,
-  invalidate,
-}: {
+interface PersistenceOptions {
   fragmentService: AnnotationFragmentService
   initial: AnnotationSet
   annotations: readonly Annotation[]
@@ -39,54 +18,52 @@ export default function useAnnotationPersistence({
   setSavedAnnotations: (annotations: readonly Annotation[]) => void
   reset: () => void
   invalidate: (error: Error) => void
-}): AnnotationPersistence {
-  const { fragmentNumber, mediaId, revision } = initial
-  const binding: AnnotationBinding = { fragmentNumber, mediaId, revision }
-  const [isSaving, setIsSaving] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [pending, setPending] = useState(0)
-  const [generating, setGenerating] = useState(false)
-  const [error, setError] = useState<Error | null>(null)
+}
+
+type Session = ReturnType<typeof useAnnotationSession>
+
+async function writeAnnotations(
+  {
+    fragmentService,
+    initial,
+    setSavedAnnotations,
+    setAnnotations,
+    annotations,
+  }: PersistenceOptions,
+  { active, accessVersion, binding, version, setError, fail }: Session,
+  updated: readonly Annotation[],
+  access: number,
+): Promise<boolean> {
+  if (!active.current || access !== accessVersion.current) return false
+  try {
+    const saved = await fragmentService.updateAnnotations({
+      ...binding,
+      textRevision: initial.textRevision,
+      annotationRevision: version.current,
+      annotations: updated,
+    })
+    if (!active.current) return false
+    version.current = saved.annotationRevision
+    setSavedAnnotations(updated)
+    if (updated !== annotations)
+      setAnnotations((current) => (current === annotations ? updated : current))
+    setError(null)
+    return true
+  } catch (reason) {
+    fail(reason as Error)
+    return false
+  }
+}
+
+function useAnnotationWriter(
+  options: PersistenceOptions,
+  session: Session,
+  setPending: Dispatch<SetStateAction<number>>,
+) {
   const queue = useRef(new SerialQueue())
-  const version = useRef(initial.annotationRevision)
-  const active = useRef(true)
-  const generation = useRef<AbortController>()
-  const authorized = useAnnotationAccess()
-  const accessVersion = useRef(0)
-
-  useLayoutEffect(() => {
-    if (!authorized) {
-      accessVersion.current++
-      generation.current?.abort()
-      setGenerating(false)
-    }
-  }, [authorized])
-
-  useLayoutEffect(() => {
-    active.current = true
-    return () => {
-      active.current = false
-      generation.current?.abort()
-    }
-  }, [])
-  const cancelGeneration = (): void => {
-    generation.current?.abort()
-    setGenerating(false)
-  }
-  const fail = (reason: Error): void => {
-    if (!active.current) return
-    if (invalidatesPhoto(reason)) {
-      active.current = false
-      generation.current?.abort()
-      invalidate(reason)
-    }
-    setError(reason)
-  }
-
-  const saveAnnotations = (
-    updated: readonly Annotation[],
-  ): Promise<boolean> => {
-    if (!authorized || !active.current) return Promise.resolve(false)
+  const { accessVersion, cancelGeneration, canWrite, setError } = session
+  return (updated: readonly Annotation[]): Promise<boolean> => {
+    if (!canWrite()) return Promise.resolve(false)
     if (updated.length > maximumAnnotations) {
       setError(
         new Error(
@@ -100,62 +77,31 @@ export default function useAnnotationPersistence({
     setError(null)
     setPending((count) => count + 1)
     return queue.current
-      .enqueue(async () => {
-        if (!active.current || access !== accessVersion.current) return false
-        try {
-          const saved = await fragmentService.updateAnnotations({
-            ...binding,
-            textRevision: initial.textRevision,
-            annotationRevision: version.current,
-            annotations: updated,
-          })
-          if (!active.current) return false
-          version.current = saved.annotationRevision
-          setSavedAnnotations(updated)
-          if (updated !== annotations)
-            setAnnotations((current) =>
-              current === annotations ? updated : current,
-            )
-          setError(null)
-          return true
-        } catch (reason) {
-          fail(reason as Error)
-          return false
-        }
-      })
+      .enqueue(() => writeAnnotations(options, session, updated, access))
       .finally(() => setPending((count) => count - 1))
   }
-  const generateAnnotations = async (): Promise<void> => {
-    if (
-      !authorized ||
-      !active.current ||
-      pending ||
-      annotations.length >= maximumAnnotations
-    )
-      return
-    generation.current?.abort()
-    const controller = new AbortController()
-    generation.current = controller
-    setGenerating(true)
-    setError(null)
-    try {
-      const generated = await fragmentService.generateAnnotations(
-        binding,
-        controller.signal,
-      )
-      if (controller.signal.aborted) return
-      if (
-        generated.annotationRevision !== version.current ||
-        generated.textRevision !== initial.textRevision
-      )
-        throw new ApiError('Annotations changed during generation.', {}, 409)
-      appendAnnotations(generated.annotations)
-    } catch (reason) {
-      if (!controller.signal.aborted) fail(reason as Error)
-    } finally {
-      if (!controller.signal.aborted) setGenerating(false)
-    }
-  }
+}
+
+export default function useAnnotationPersistence(
+  options: PersistenceOptions,
+): AnnotationPersistence {
+  const { annotations, dirty, setAnnotations, reset } = options
+  const [isSaving, setIsSaving] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [pending, setPending] = useState(0)
+
+  const session = useAnnotationSession(options, pending)
+  const {
+    error,
+    version,
+    generating,
+    cancelGeneration,
+    generateAnnotations,
+    canWrite,
+    setError,
+    authorized,
+  } = session
+  const saveAnnotations = useAnnotationWriter(options, session, setPending)
   return {
     error,
     isDeleting,
@@ -166,7 +112,7 @@ export default function useAnnotationPersistence({
     cancelGeneration,
     generateAnnotations,
     onDelete: async (annotation: Annotation): Promise<void> => {
-      if (!authorized || !active.current) return
+      if (!canWrite()) return
       const remaining = annotations.filter(
         (other) => annotation.data.id !== other.data.id,
       )

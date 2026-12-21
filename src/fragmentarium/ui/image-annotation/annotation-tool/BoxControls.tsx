@@ -38,13 +38,13 @@ function Coordinates({
     width: Number(values.width),
     height: Number(values.height),
   }
-  const valid =
-    fields.every(([key]) => values[key] !== '' && Number.isFinite(next[key])) &&
-    next.x >= 0 &&
-    next.y >= 0 &&
-    next.x + next.width <= 100 &&
-    next.y + next.height <= 100 &&
-    isBoundingBoxLargeEnough(next)
+  const complete = fields.every(
+    ([key]) => values[key] !== '' && Number.isFinite(next[key]),
+  )
+  const inside =
+    Math.min(next.x, next.y) >= 0 &&
+    Math.max(next.x + next.width, next.y + next.height) <= 100
+  const valid = complete && inside && isBoundingBoxLargeEnough(next)
 
   return (
     <fieldset disabled={disabled}>

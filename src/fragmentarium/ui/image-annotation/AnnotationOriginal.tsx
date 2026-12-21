@@ -3,6 +3,19 @@ import useObjectUrl from 'common/hooks/useObjectUrl'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { AnnotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
 
+function matchesOriginal(
+  { original, display }: AnnotationPhoto,
+  width: number,
+  height: number,
+): boolean {
+  if (width === original.width && height === original.height) return true
+  return (
+    display.width === display.height &&
+    width === original.height &&
+    height === original.width
+  )
+}
+
 export default function AnnotationOriginal({
   photo,
   binaryLoader,
@@ -50,13 +63,7 @@ export default function AnnotationOriginal({
       }}
       onLoad={({ currentTarget }) => {
         const { naturalWidth: width, naturalHeight: height } = currentTarget
-        // Rounding a nearly square preview can erase the EXIF axis hint.
-        const matches = width === original.width && height === original.height
-        const rotated =
-          photo.display.width === photo.display.height &&
-          width === original.height &&
-          height === original.width
-        if (!matches && !rotated) return onError()
+        if (!matchesOriginal(photo, width, height)) return onError()
         setDecoded(true)
         onReady({ width, height })
       }}

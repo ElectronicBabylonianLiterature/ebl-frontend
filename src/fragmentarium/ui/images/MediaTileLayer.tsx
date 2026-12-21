@@ -4,6 +4,8 @@ import useObjectUrl from 'common/hooks/useObjectUrl'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { MediaTileSet } from 'fragmentarium/domain/media'
 
+import { Tile, visibleTiles } from 'fragmentarium/ui/images/visibleTiles'
+
 interface Props {
   tiles: MediaTileSet
   previewWidth: number
@@ -13,66 +15,6 @@ interface Props {
   onError: (error?: Error) => void
   onLimit?: (limited: boolean) => void
   onPending?: (pending: boolean) => void
-}
-
-interface Tile {
-  x: number
-  y: number
-  divisor: number
-  style: React.CSSProperties
-}
-
-type Bounds = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
-
-export function visibleTiles(
-  tiles: MediaTileSet,
-  previewWidth: number,
-  image: Bounds,
-  viewport: Bounds,
-  density: number,
-  onLimit?: (limited: boolean) => void,
-): Tile[] {
-  const { width, height, tileSize, maxDivisor } = tiles
-  if (!image.width || !image.height || image.width * density <= previewWidth) {
-    onLimit?.(false)
-    return []
-  }
-  let divisor = 1
-  while (divisor < maxDivisor && image.width * density * divisor * 2 <= width)
-    divisor *= 2
-  const columns =
-    Math.ceil((viewport.width * width) / (image.width * tileSize * divisor)) + 1
-  const rows =
-    Math.ceil(
-      (viewport.height * height) / (image.height * tileSize * divisor),
-    ) + 1
-  onLimit?.(columns * rows > 96)
-  if (columns * rows > 96) return []
-  const step = tileSize * divisor
-  const left = ((viewport.left - image.left) / image.width) * width
-  const top = ((viewport.top - image.top) / image.height) * height
-  const right = Math.min(width, left + (viewport.width / image.width) * width)
-  const bottom = Math.min(
-    height,
-    top + (viewport.height / image.height) * height,
-  )
-  const result: Tile[] = []
-  for (let y = Math.max(0, Math.floor(top / step)); y * step < bottom; y++) {
-    for (let x = Math.max(0, Math.floor(left / step)); x * step < right; x++) {
-      result.push({
-        x,
-        y,
-        divisor,
-        style: {
-          left: x * step,
-          top: y * step,
-          width: Math.min(step, width - x * step),
-          height: Math.min(step, height - y * step),
-        },
-      })
-    }
-  }
-  return result
 }
 
 function tileKey(tile: Tile): string {
@@ -142,14 +84,54 @@ function DetailTile({
   ) : null
 }
 
+function observeViewport(
+  context: ReturnType<typeof useTransformContext>,
+  element: HTMLDivElement | null,
+  update: () => void,
+) {
+  const unsubscribe = context.onChange(update)
+  const resize = new ResizeObserver(update)
+  for (const target of [element, context.wrapperComponent]) {
+    if (target) resize.observe(target)
+  }
+  update()
+  return () => {
+    unsubscribe()
+    resize.disconnect()
+  }
+}
+
+function useTileReadiness(onPending: Props['onPending']) {
+  const decoded = useRef(new Set<string>())
+  const required = useRef<Set<string> | null>(null)
+
+  const trackTiles = React.useCallback(
+    (next: Tile[]) => {
+      const keys = new Set(next.map(tileKey))
+      for (const key of decoded.current) {
+        if (!keys.has(key)) decoded.current.delete(key)
+      }
+      required.current = keys
+      onPending?.(keys.size !== decoded.current.size)
+    },
+    [onPending],
+  )
+  function markDecoded(tile: Tile) {
+    const key = tileKey(tile)
+    const keys = required.current
+    if (!keys || keys.has(key)) decoded.current.add(key)
+    if (keys && keys.size === decoded.current.size) onPending?.(false)
+  }
+  return { required, trackTiles, markDecoded }
+}
+
 export default function MediaTileLayer(props: Props): JSX.Element {
   const context = useTransformContext()
   const layer = useRef<HTMLDivElement>(null)
   const [ratio, setRatio] = useState({ x: 1, y: 1 })
   const [visible, setVisible] = useState<Tile[]>([])
   const { tiles, previewWidth, onLimit, onPending } = props
-  const decoded = useRef(new Set<string>())
-  const required = useRef<Set<string> | null>(null)
+  const { required, markDecoded, trackTiles } = useTileReadiness(onPending)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const update = (): void => {
@@ -170,36 +152,21 @@ export default function MediaTileLayer(props: Props): JSX.Element {
             x: image.width / scale / tiles.width,
             y: image.height / scale / tiles.height,
           })
-          const next = visibleTiles(
-            tiles,
-            previewWidth,
-            image,
-            viewport,
-            window.devicePixelRatio || 1,
+          const next = visibleTiles(tiles, previewWidth, image, viewport, {
+            density: window.devicePixelRatio || 1,
             onLimit,
-          )
-          const keys = new Set(next.map(tileKey))
-          for (const key of decoded.current) {
-            if (!keys.has(key)) decoded.current.delete(key)
-          }
-          required.current = keys
-          onPending?.(keys.size !== decoded.current.size)
+          })
+          trackTiles(next)
           setVisible(next)
         }
       }, 80)
     }
-    const unsubscribe = context.onChange(update)
-    const resize = new ResizeObserver(update)
-    for (const element of [layer.current, context.wrapperComponent]) {
-      if (element) resize.observe(element)
-    }
-    update()
+    const detach = observeViewport(context, layer.current, update)
     return () => {
       clearTimeout(timer)
-      unsubscribe()
-      resize.disconnect()
+      detach()
     }
-  }, [context, tiles, previewWidth, onLimit, onPending])
+  }, [context, tiles, previewWidth, onLimit, onPending, required, trackTiles])
   return (
     <div ref={layer} className="MediaTileLayer" aria-hidden="true">
       <div
@@ -218,10 +185,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
           <DetailTile
             key={tileKey(tile)}
             onDecoded={() => {
-              const key = tileKey(tile)
-              const keys = required.current
-              if (!keys || keys.has(key)) decoded.current.add(key)
-              if (keys && keys.size === decoded.current.size) onPending?.(false)
+              markDecoded(tile)
             }}
             source={props}
             tile={tile}

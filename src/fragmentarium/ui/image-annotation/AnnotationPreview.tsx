@@ -29,6 +29,29 @@ export default function AnnotationPreview(props: Props): JSX.Element {
   )
 }
 
+function usePreview(
+  { binding, display }: AnnotationPhoto,
+  binaryLoader: MediaBinaryLoader,
+  invalidate: Props['invalidate'],
+) {
+  return useAnnotationStage(
+    'preview',
+    useCallback(
+      async (signal: AbortSignal) => {
+        const data = await binaryLoader.fetch(
+          { ...binding, representation: 'display' },
+          signal,
+        )
+        if (data.type !== display.mimeType || !data.size)
+          throw new Error('Invalid photograph response.')
+        return data
+      },
+      [binaryLoader, binding, display],
+    ),
+    invalidate,
+  )
+}
+
 function PreviewAttempt({
   photo,
   binaryLoader,
@@ -54,28 +77,13 @@ function PreviewAttempt({
   }>()
   const full = Boolean(decodedSize)
   const nativeSize = tiles ?? decodedSize ?? original
-  const loading =
-    (pendingTiles || (requested && !full)) && !detailError && !limited
+  const pending = pendingTiles || (requested && !full)
+  const loading = pending && !detailError && !limited
   useLayoutEffect(
     () => setDetailBlocked(detailError || limited || loading),
     [setDetailBlocked, detailError, limited, loading],
   )
-  const preview = useAnnotationStage(
-    'preview',
-    useCallback(
-      async (signal: AbortSignal) => {
-        const data = await binaryLoader.fetch(
-          { ...binding, representation: 'display' },
-          signal,
-        )
-        if (data.type !== display.mimeType || !data.size)
-          throw new Error('Invalid photograph response.')
-        return data
-      },
-      [binaryLoader, binding, display],
-    ),
-    invalidate,
-  )
+  const preview = usePreview(photo, binaryLoader, invalidate)
   const onDetailError = useCallback(
     (error?: Error) => {
       if (error && invalidatesPhoto(error)) invalidate(error)
