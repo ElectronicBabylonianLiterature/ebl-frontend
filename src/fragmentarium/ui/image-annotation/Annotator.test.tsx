@@ -2,51 +2,28 @@ import React from 'react'
 import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { saveAs } from 'file-saver'
-import ResizeObserver from 'resize-observer-polyfill'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import FragmentService from 'fragmentarium/application/FragmentService'
-import SignService from 'signs/application/SignService'
 import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
 import {
   galleryServices,
   mediaFixture,
 } from 'fragmentarium/ui/images/gallery.testSupport'
-import { fragmentFactory } from 'test-support/fragment-fixtures'
-import { annotations as boxes } from 'test-support/test-annotation'
-import Annotation from 'fragmentarium/domain/annotation'
 import { ApiError } from 'http/ApiClient'
-import Annotator from 'fragmentarium/ui/image-annotation/Annotator'
 import {
   photo,
   loadPreview,
 } from 'fragmentarium/ui/image-annotation/annotation.testSupport'
+import {
+  editor,
+  initial,
+  fragmentService,
+  annotations,
+  binding,
+  signService,
+} from 'fragmentarium/ui/image-annotation/annotator.testSupport'
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }))
-jest.mock('fragmentarium/application/FragmentService')
-jest.mock('signs/application/SignService')
-global.ResizeObserver = ResizeObserver
-const fragmentService = new (FragmentService as jest.Mock<
-  jest.Mocked<FragmentService>
->)()
-const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
-const annotations = boxes.map(
-  (box) => new Annotation({ ...box.geometry, width: 2 }, box.data),
-)
-const binding = { fragmentNumber: 'K.1', mediaId: 'photo', revision: 'one' }
-const initial = {
-  ...binding,
-  textRevision: 'a'.repeat(64),
-  annotationRevision: 2,
-  annotations: [],
-}
 const second = { ...photo, id: 'second', caption: 'Back', isPrimary: true }
-const editor = (
-  <Annotator
-    number="K.1"
-    fragmentService={fragmentService}
-    signService={signService}
-  />
-)
 let media: ReturnType<typeof galleryServices>
 function view() {
   return (
@@ -57,24 +34,7 @@ function view() {
 }
 beforeEach(() => {
   media = galleryServices([photo])
-  jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview')
-  fragmentService.reloadFragment.mockResolvedValue(
-    fragmentFactory.build({
-      number: 'K.1',
-      textRevision: initial.textRevision,
-    }),
-  )
-  fragmentService.findAnnotations.mockImplementation(async (requested) => ({
-    ...initial,
-    ...requested,
-  }))
-  signService.associateSigns.mockResolvedValue([])
-  fragmentService.generateAnnotations.mockResolvedValue({
-    ...initial,
-    annotations,
-  })
 })
-afterEach(() => jest.restoreAllMocks())
 
 it('does not request a legacy photo when media is unavailable', () => {
   render(editor)

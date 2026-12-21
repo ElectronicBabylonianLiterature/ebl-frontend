@@ -21,7 +21,8 @@ interface Props {
   media: MediaGalleryServices
   fragmentService: FragmentService
   signService: SignService
-  setDirty: (dirty: boolean) => void
+  restored?: Draft
+  remember: (draft?: Draft) => void
   setBusy: (busy: boolean) => void
   reload: () => void
 }
@@ -30,14 +31,14 @@ export type Draft = AnnotationSet & { selection: RawAnnotation }
 
 export default function AnnotationWorkspace(props: Props): JSX.Element {
   const [blocked, invalidate] = useState<Error>()
-  const { setDirty } = props
+  const { remember: retain } = props
   const draft = useRef<Draft>()
   const remember = useCallback(
     (value?: Draft) => {
       draft.current = value
-      setDirty(Boolean(value))
+      retain(value)
     },
-    [setDirty],
+    [retain],
   )
   if (!blocked)
     return <Session {...props} remember={remember} invalidate={invalidate} />
@@ -81,10 +82,10 @@ function Session({
   fragmentService,
   signService,
   remember,
+  restored,
   setBusy,
   invalidate,
 }: Props & {
-  remember: (draft?: Draft) => void
   invalidate: (error: Error) => void
 }): JSX.Element {
   const { binding } = photo
@@ -122,8 +123,25 @@ function Session({
       !fragment.data.textRevision ||
       fragment.data.textRevision !== annotations.data.textRevision),
   )
+  const current = annotations.data
+  const conflict = Boolean(
+    restored &&
+    current &&
+    fragment.data &&
+    !mismatch &&
+    (restored.fragmentNumber !== current.fragmentNumber ||
+      restored.mediaId !== current.mediaId ||
+      restored.revision !== current.revision ||
+      restored.annotationRevision !== current.annotationRevision ||
+      restored.textRevision !== current.textRevision),
+  )
   useEffect(() => {
-    if (mismatch)
+    if (conflict) {
+      remember(restored)
+      invalidate(
+        new ApiError('Cannot restore edits onto a different version.', {}, 409),
+      )
+    } else if (mismatch)
       invalidate(
         new ApiError(
           'The fragment text changed. Check readings before saving.',
@@ -131,7 +149,7 @@ function Session({
           409,
         ),
       )
-  }, [mismatch, invalidate])
+  }, [conflict, restored, remember, mismatch, invalidate])
   const signs = useAnnotationStage(
     'signs',
     useCallback(
@@ -154,20 +172,26 @@ function Session({
         {fragment.status}
         {annotations.status}
         {text && signs.status}
-        {!mismatch && annotations.data && signs.data && ready && target && (
-          <FragmentAnnotation
-            size={nativeSize}
-            initial={annotations.data}
-            tokens={signs.data}
-            target={target}
-            fragmentService={fragmentService}
-            detailBlocked={detailBlocked}
-            pan={pan}
-            remember={remember}
-            setBusy={setBusy}
-            invalidate={invalidate}
-          />
-        )}
+        {!conflict &&
+          !mismatch &&
+          annotations.data &&
+          signs.data &&
+          ready &&
+          target && (
+            <FragmentAnnotation
+              size={nativeSize}
+              initial={annotations.data}
+              restored={restored}
+              tokens={signs.data}
+              target={target}
+              fragmentService={fragmentService}
+              detailBlocked={detailBlocked}
+              pan={pan}
+              remember={remember}
+              setBusy={setBusy}
+              invalidate={invalidate}
+            />
+          )}
       </Col>
       <Col md={6} className="annotation-tool">
         <AnnotationPreview

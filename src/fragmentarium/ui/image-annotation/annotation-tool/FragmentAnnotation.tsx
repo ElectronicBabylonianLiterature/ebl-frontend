@@ -20,6 +20,7 @@ interface Props {
   tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>
   size: CropFrame
   initial: AnnotationSet
+  restored?: Draft
   fragmentService: AnnotationFragmentService
   target: HTMLDivElement
   pan: boolean
@@ -33,6 +34,7 @@ export default function FragmentAnnotation({
   tokens,
   size,
   initial,
+  restored,
   fragmentService,
   target,
   pan,
@@ -45,6 +47,7 @@ export default function FragmentAnnotation({
     size,
     tokens,
     initial,
+    restored,
     fragmentService,
     invalidate,
   })

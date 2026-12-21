@@ -1,5 +1,8 @@
 import React, { useMemo } from 'react'
-import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
+import {
+  MediaGalleryContext,
+  MediaScopeContext,
+} from 'fragmentarium/application/MediaGalleryContext'
 import ApiMediaRepository from 'fragmentarium/infrastructure/ApiMediaRepository'
 import ApiMediaBinaryLoader from 'fragmentarium/infrastructure/ApiMediaBinaryLoader'
 import type { JsonApiClient } from 'http/JsonApiClient'
@@ -28,7 +31,9 @@ export function MediaGalleryProvider({
   )
   return (
     <MediaGalleryContext.Provider value={services}>
-      {children}
+      <MediaScopeContext.Provider value={scope}>
+        {children}
+      </MediaScopeContext.Provider>
     </MediaGalleryContext.Provider>
   )
 }

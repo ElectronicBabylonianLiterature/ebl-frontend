@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { SignImageAccess } from 'signs/ui/display/signImageAccess'
 import Accordion from 'react-bootstrap/Accordion'
 import SignService from 'signs/application/SignService'
 import PagedSignImages from 'signs/ui/display/PagedSignImages'
@@ -32,6 +33,7 @@ export default function PeriodAccordion({
   signService: SignService
   signName: string
 }): JSX.Element {
+  const deny = React.useContext(SignImageAccess)
   const [pages, setPages] = useState(new Map<string, SignImagePage | null>())
   const sortedGroups = sortGroupsByClusterRank(croppedAnnotations)
   const hasLoadFailures = Array.from(pages.values()).includes(null)
@@ -55,14 +57,27 @@ export default function PeriodAccordion({
       signName,
       scriptAbbr,
       signal: controller.signal,
-    }).then((result) => {
-      if (controller.signal.aborted) return
-      const updated = new Map(pages)
-      for (const id of clusterIds) updated.set(id, result.get(id) ?? null)
-      setPages(updated)
-    })
+    }).then(
+      (result) => {
+        if (controller.signal.aborted) return
+        const updated = new Map(pages)
+        for (const id of clusterIds) updated.set(id, result.get(id) ?? null)
+        setPages(updated)
+      },
+      () => {
+        if (!controller.signal.aborted) deny?.()
+      },
+    )
     return () => controller.abort()
-  }, [expanded, croppedAnnotations, pages, scriptAbbr, signName, signService])
+  }, [
+    deny,
+    expanded,
+    croppedAnnotations,
+    pages,
+    scriptAbbr,
+    signName,
+    signService,
+  ])
 
   let script = 'Unclassified'
   if (scriptAbbr !== '') {

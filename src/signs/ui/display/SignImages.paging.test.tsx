@@ -1,3 +1,5 @@
+import { ApiError } from 'http/ApiClient'
+import { MediaScopeContext } from 'fragmentarium/application/MediaGalleryContext'
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -74,4 +76,61 @@ it('stops paging the previous sign when navigating in place', async () => {
   await delayed.promise
   expect(screen.queryByTitle('Canonical 1')).not.toBeInTheDocument()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('clears private crops and cancels outstanding continuations when permissions change', async () => {
+  const pending = deferred<{ items: CroppedAnnotation[] }>()
+  const more = jest.fn().mockReturnValueOnce(pending.promise)
+  signService.getCentroidImages
+    .mockResolvedValueOnce({ items: [croppedAnnotations[0]], more })
+    .mockResolvedValueOnce({ items: [] })
+  const view = (scope: string) => (
+    <MemoryRouter>
+      <MediaScopeContext.Provider value={scope}>
+        <SignImages signName="KU" signService={signService} />
+      </MediaScopeContext.Provider>
+    </MemoryRouter>
+  )
+  const { rerender } = render(view('privileged'))
+  await userEvent.click(await screen.findByText('Load more sign images'))
+  rerender(view('reduced'))
+  expect(screen.queryByTitle('Canonical 1')).not.toBeInTheDocument()
+  expect(more.mock.calls[0][0].aborted).toBe(true)
+  pending.resolve({ items: croppedAnnotations })
+  expect(await screen.findByText(/No sign images/)).toBeVisible()
+  expect(screen.queryByTitle('Canonical 1')).not.toBeInTheDocument()
+})
+
+it.each([401, 403])(
+  'clears previous pages on %i and retries from the start',
+  async (status) => {
+    signService.getCentroidImages
+      .mockResolvedValueOnce({
+        items: [croppedAnnotations[0]],
+        more: jest
+          .fn()
+          .mockRejectedValue(new ApiError('Access changed', {}, status)),
+      })
+      .mockResolvedValueOnce({ items: [] })
+    renderSignImages()
+    await userEvent.click(await screen.findByText('Load more sign images'))
+    expect(screen.queryByTitle('Canonical 1')).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByText('Retry sign images'))
+    expect(await screen.findByText(/No sign images/)).toBeVisible()
+  },
+)
+
+it('removes overview crops if cluster access is denied', async () => {
+  signService.getCentroidImages.mockResolvedValueOnce({
+    items: [croppedAnnotations[0]],
+  })
+  signService.getClusterVariants.mockRejectedValueOnce(
+    new ApiError('Denied', {}, 403),
+  )
+  renderSignImages()
+  await userEvent.click(
+    await screen.findByRole('button', { name: /Unclassified/ }),
+  )
+  expect(await screen.findByText('Retry sign images')).toBeVisible()
+  expect(screen.queryByTitle('Canonical 1')).not.toBeInTheDocument()
 })

@@ -1,3 +1,4 @@
+import { accessDenied } from 'signs/ui/display/signImageAccess'
 import SignService from 'signs/application/SignService'
 import { SignImagePage } from 'signs/domain/CroppedAnnotation'
 import ConcurrencyLimiter from 'common/utils/ConcurrencyLimiter'
@@ -24,6 +25,10 @@ export default async function loadClusterAnnotations({
       ),
     ),
   )
+  for (const result of results) {
+    if (result.status === 'rejected' && accessDenied(result.reason))
+      throw result.reason
+  }
   const pages = new Map<string, SignImagePage>()
   results.forEach((result, index) => {
     if (

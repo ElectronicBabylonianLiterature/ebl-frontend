@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { SignImageAccess, accessDenied } from 'signs/ui/display/signImageAccess'
 import { Button } from 'react-bootstrap'
 import {
   CroppedAnnotation,
@@ -14,6 +15,7 @@ export default function PagedSignImages({
   label: string
   children: (items: CroppedAnnotation[]) => JSX.Element
 }): JSX.Element {
+  const deny = React.useContext(SignImageAccess)
   const [{ items, more }, setPage] = useState(first)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -31,8 +33,10 @@ export default function PagedSignImages({
       if (!controller.signal.aborted) {
         setPage({ items: [...items, ...next.items], more: next.more })
       }
-    } catch {
-      if (!controller.signal.aborted) setFailed(true)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      if (accessDenied(error)) deny?.()
+      else setFailed(true)
     } finally {
       request.current = undefined
       if (!controller.signal.aborted) setLoading(false)

@@ -9,7 +9,10 @@ import SignService from 'signs/application/SignService'
 import { annotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
 import { useAnnotationStage } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
 import AnnotationNavigation from 'fragmentarium/ui/image-annotation/AnnotationNavigation'
-import AnnotationWorkspace from 'fragmentarium/ui/image-annotation/AnnotationWorkspace'
+import { AuthenticationService, useAuthentication } from 'auth/Auth'
+import AnnotationWorkspace, {
+  Draft,
+} from 'fragmentarium/ui/image-annotation/AnnotationWorkspace'
 
 interface Props {
   number: string
@@ -17,27 +20,77 @@ interface Props {
   signService: SignService
 }
 
+function getSubject(auth: AuthenticationService): string | undefined {
+  if (!auth.isAuthenticated()) return undefined
+  try {
+    return auth.getUser().sub?.trim()
+  } catch {
+    return undefined
+  }
+}
+
 export default function Annotator(props: Props): JSX.Element {
   const media = useContext(MediaGalleryContext)
+  const subject = getSubject(useAuthentication())
   if (!media) return <p role="alert">Media access is required to tag signs.</p>
   return (
-    <PhotoSelection
-      key={JSON.stringify([props.number, media.sessionKey])}
+    <DraftOwner
+      key={JSON.stringify([
+        props.number,
+        subject || null,
+        subject ? null : media.sessionKey,
+      ])}
       {...props}
       media={media}
     />
   )
 }
 
+type OwnerProps = Props & { media: MediaGalleryServices }
+
+function DraftOwner(props: OwnerProps): JSX.Element {
+  const draft = React.useRef<Draft>()
+  const [dirty, setDirty] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const remember = useCallback((value?: Draft) => {
+    draft.current = value
+    setDirty(Boolean(value))
+  }, [])
+  return (
+    <>
+      {(dirty || busy) && <AnnotationNavigation />}
+      <PhotoSelection
+        key={props.media.sessionKey}
+        {...props}
+        restored={draft.current}
+        busy={busy}
+        setBusy={setBusy}
+        remember={remember}
+        dirty={dirty}
+      />
+    </>
+  )
+}
+
 function PhotoSelection({
+  restored,
+  busy,
+  setBusy,
+  remember,
+  dirty,
   media,
   number,
   fragmentService,
   signService,
-}: Props & { media: MediaGalleryServices }): JSX.Element {
-  const [selected, select] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [dirty, setDirty] = useState(false)
+}: OwnerProps & {
+  restored?: Draft
+  busy: boolean
+  dirty: boolean
+  setBusy: (busy: boolean) => void
+  remember: (draft?: Draft) => void
+}): JSX.Element {
+  const [draft, reset] = useState(restored)
+  const [selected, select] = useState(draft?.mediaId ?? '')
   const list = useAnnotationStage(
     'photographs',
     useCallback(
@@ -62,7 +115,8 @@ function PhotoSelection({
     (!dirty || window.confirm('Discard unsaved work on this photograph?'))
   const reload = (): void => {
     if (!discard()) return
-    setDirty(false)
+    remember()
+    reset(undefined)
     select(item?.id ?? selected)
     list.refresh()
   }
@@ -77,7 +131,6 @@ function PhotoSelection({
     )
   return (
     <>
-      {(dirty || busy) && <AnnotationNavigation />}
       {photos.length > 1 || !item ? (
         <label className="mw-100">
           Photograph{' '}
@@ -87,7 +140,8 @@ function PhotoSelection({
             disabled={busy}
             onChange={(event) => {
               if (discard()) {
-                setDirty(false)
+                remember()
+                reset(undefined)
                 select(event.target.value)
               }
             }}
@@ -122,7 +176,8 @@ function PhotoSelection({
           media={media}
           fragmentService={fragmentService}
           signService={signService}
-          setDirty={setDirty}
+          restored={draft}
+          remember={remember}
           setBusy={setBusy}
           reload={reload}
         />

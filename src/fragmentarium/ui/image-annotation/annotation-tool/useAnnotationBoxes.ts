@@ -13,16 +13,17 @@ type BoxState = { annotations: Boxes; limitMessage?: string }
 export default function useAnnotationBoxes(
   initialize: () => Boxes,
   size: CropFrame,
+  restored?: Boxes,
 ): BoxState & {
   savedAnnotations: Boxes
   setSavedAnnotations: Dispatch<SetStateAction<Boxes>>
   setAnnotations: Dispatch<SetStateAction<Boxes>>
   appendAnnotations: (additions: Boxes) => void
 } {
+  const [savedAnnotations, setSavedAnnotations] = useState(initialize)
   const [state, setState] = useState<BoxState>(() => ({
-    annotations: initialize(),
+    annotations: restored ?? savedAnnotations,
   }))
-  const [savedAnnotations, setSavedAnnotations] = useState(state.annotations)
   function checked(annotations: Boxes, next: Boxes): BoxState {
     const warning = cropWarning(size, savedAnnotations, next)
     return warning

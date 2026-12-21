@@ -1,5 +1,7 @@
 import SignService from 'signs/application/SignService'
 import React, { useState } from 'react'
+import { MediaScopeContext } from 'fragmentarium/application/MediaGalleryContext'
+import { SignImageAccess } from 'signs/ui/display/signImageAccess'
 import withData, { WithoutData } from 'http/withData'
 import { Col, Row } from 'react-bootstrap'
 
@@ -19,7 +21,29 @@ type Props = {
   signService: SignService
 }
 
-export default withData<
+export default function SignImages(props: WithoutData<Props>): JSX.Element {
+  const scope = React.useContext(MediaScopeContext)
+  return (
+    <ScopedImages key={JSON.stringify([props.signName, scope])} {...props} />
+  )
+}
+
+function ScopedImages(props: WithoutData<Props>): JSX.Element {
+  const [denied, setDenied] = useState(false)
+  const deny = React.useCallback(() => setDenied(true), [])
+  return denied ? (
+    <div role="alert">
+      Sign image access changed.{' '}
+      <button onClick={() => setDenied(false)}>Retry sign images</button>
+    </div>
+  ) : (
+    <SignImageAccess.Provider value={deny}>
+      <LoadedImages {...props} />
+    </SignImageAccess.Provider>
+  )
+}
+
+const LoadedImages = withData<
   WithoutData<Props>,
   { signName: string; signService: SignService },
   SignImagePage
