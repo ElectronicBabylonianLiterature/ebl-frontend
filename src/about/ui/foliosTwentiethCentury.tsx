@@ -1,4 +1,5 @@
 import React from 'react'
+import illustratedFolio from 'about/ui/illustratedFolio'
 import AboutFigure from 'about/ui/AboutFigure'
 import { MarkdownParagraph } from 'common/ui/Markdown'
 import MarkupParagraph from 'about/ui/MarkupParagraph'
@@ -25,28 +26,27 @@ export const twentiethCenturyFolios: FolioEntry[] = [
       </>
     ),
   },
-  {
+  illustratedFolio({
     initials: 'ER',
     title: 'Erica Reiner (4 August 1924 – 31 December 2005)',
-    content: (markupService) => (
-      <>
-        <AboutFigure
-          side="Right"
-          width="300px"
-          src={reinernotebooks}
-          lazySize={{ width: 1040, height: 642 }}
-          alt="Notebooks by E. Reiner"
-        >
-          Notebooks by E. Reiner
-        </AboutFigure>
-        <MarkdownParagraph text="Erica Reiner was a Hungarian-American Assyriologist, one of the main forces behind the epoch-making *The Assyrian Dictionary of the Oriental Institute of the University of Chicago*. During her long and productive career, Reiner was the world’s foremost expert in Mesopotamian celestial divination, a field in which she produced several fundamental studies, such as the series of monographs *Babylonian Planetary Omens* (with D. Pingree)." />
-        <MarkupParagraph
-          markupService={markupService}
-          text="In her mid-70s, Reiner produced a catalogue of all celestial omen tablets in the British Museum known to her (@bib{RN2030}). The basis for that catalogue was her extensive collection of transliterations and notes, made in the course of many years of study, correspondence with colleagues, and visits to the Students’ Room. Reiner’s collection, bequeathed to Hermann Hunger, was donated by the latter to the Institut für Assyriologie und Hethitologie of Munich University, and is made available here with Hunger’s kind permission."
-        />
-      </>
-    ),
-  },
+    figure: {
+      side: 'Right',
+      width: '300px',
+      src: reinernotebooks,
+      lazySize: { width: 1040, height: 642 },
+      alt: 'Notebooks by E. Reiner',
+    },
+    paragraphs: [
+      {
+        markdown:
+          'Erica Reiner was a Hungarian-American Assyriologist, one of the main forces behind the epoch-making *The Assyrian Dictionary of the Oriental Institute of the University of Chicago*. During her long and productive career, Reiner was the world’s foremost expert in Mesopotamian celestial divination, a field in which she produced several fundamental studies, such as the series of monographs *Babylonian Planetary Omens* (with D. Pingree).',
+      },
+      {
+        markup:
+          'In her mid-70s, Reiner produced a catalogue of all celestial omen tablets in the British Museum known to her (@bib{RN2030}). The basis for that catalogue was her extensive collection of transliterations and notes, made in the course of many years of study, correspondence with colleagues, and visits to the Students’ Room. Reiner’s collection, bequeathed to Hermann Hunger, was donated by the latter to the Institut für Assyriologie und Hethitologie of Munich University, and is made available here with Hunger’s kind permission.',
+      },
+    ],
+  }),
   {
     initials: 'WGL',
     title: 'W. G. Lambert (26 February 1926 – 9 November 2011)',
@@ -76,50 +76,48 @@ export const twentiethCenturyFolios: FolioEntry[] = [
       </>
     ),
   },
-  {
+  illustratedFolio({
     initials: 'JA',
     title: 'Jussi Aro (5 June 1928 – 11 March 1983)',
-    content: (markupService) => (
-      <>
-        <AboutFigure
-          side="Left"
-          width="150px"
-          src={aro}
-          lazySize={{ width: 586, height: 870 }}
-          alt="J. Aro in 1955 (courtesy S. Aro-Valjus)"
-        >
-          J. Aro in 1955 (courtesy S. Aro-Valjus)
-        </AboutFigure>
-        <MarkupParagraph
-          markupService={markupService}
-          text="The Finnish Assyriologist and Semitist Jussi Aro was a prolific author, translator, and commentator, renowned for his extensive knowledge of the ancient and modern Near East. He held the chair of Oriental Literature (later Semitic Languages) at the University of Helsinki from 1965 until his untimely death in 1983. Aro was a polyglot whose passion for languages began in early childhood, leading him to study theology, Greek literature, Semitic languages, and Assyriology at the University of Helsinki, with additional studies in Chicago (where he also worked for the @i{Chicago Assyrian Dictionary}) and Göttingen. His dissertation on Middle Babylonian grammar (@bib{aro1955studien}) was the fourth Assyriological dissertation written in Finland (after Knut Tallqvist, Harri Holma, and Armas Salonen, Aro’s teacher in Assyriology, see @bib{arovaljus2012assyriologiksi}). After his appointment as professor of Oriental Literature in 1965, Aro concentrated on Arabic and other Semitic languages. However, the numerous reviews of Assyriological publications he wrote afterward demonstrate his continued keen interest in the Akkadian language and cuneiform sources."
-        />
-        <MarkdownParagraph text="Assyriological legacy materials of Jussi Aro, including copies of cuneiform fragments from the British Museum, were generously shared with the eBL project by his daughter, Dr. Sanna Aro-Valjus." />
-      </>
-    ),
-  },
-  {
+    figure: {
+      side: 'Left',
+      width: '150px',
+      src: aro,
+      lazySize: { width: 586, height: 870 },
+      alt: 'J. Aro in 1955 (courtesy S. Aro-Valjus)',
+    },
+    paragraphs: [
+      {
+        markup:
+          'The Finnish Assyriologist and Semitist Jussi Aro was a prolific author, translator, and commentator, renowned for his extensive knowledge of the ancient and modern Near East. He held the chair of Oriental Literature (later Semitic Languages) at the University of Helsinki from 1965 until his untimely death in 1983. Aro was a polyglot whose passion for languages began in early childhood, leading him to study theology, Greek literature, Semitic languages, and Assyriology at the University of Helsinki, with additional studies in Chicago (where he also worked for the @i{Chicago Assyrian Dictionary}) and Göttingen. His dissertation on Middle Babylonian grammar (@bib{aro1955studien}) was the fourth Assyriological dissertation written in Finland (after Knut Tallqvist, Harri Holma, and Armas Salonen, Aro’s teacher in Assyriology, see @bib{arovaljus2012assyriologiksi}). After his appointment as professor of Oriental Literature in 1965, Aro concentrated on Arabic and other Semitic languages. However, the numerous reviews of Assyriological publications he wrote afterward demonstrate his continued keen interest in the Akkadian language and cuneiform sources.',
+      },
+      {
+        markdown:
+          'Assyriological legacy materials of Jussi Aro, including copies of cuneiform fragments from the British Museum, were generously shared with the eBL project by his daughter, Dr. Sanna Aro-Valjus.',
+      },
+    ],
+  }),
+  illustratedFolio({
     initials: 'RB',
     title: 'Riekele Borger (24 May 1929 – 27 December 2010)',
-    content: (markupService) => (
-      <>
-        <AboutFigure
-          side="Right"
-          width="350px"
-          src={borgerlambert}
-          lazySize={{ width: 1600, height: 1200 }}
-          alt="R. Borger and W. G. Lambert in the British Museum (courtesy J. Taylor)"
-        >
-          R. Borger and W. G. Lambert in the British Museum (courtesy J. Taylor)
-        </AboutFigure>
-        <MarkupParagraph
-          markupService={markupService}
-          text="Riekele Borger, professor of Assyriology in Göttingen, was one of the most prominent Assyriologists in the 20th century. His monumental reference works (@i{Handbuch der Keilschriftliteratur} and @i{Mesopotamisches Zeichenlexikon}, among others) are a testimony to Borger’s life-long interest in providing Assyriology with the bibliographical, lexicographical, and epigraphical foundations he so sorely missed during his studies, a time he referred to as the “düstere handbuchlose Zeitalter der Assyriologie” (@bib{RN680@v}). Two additional unfinished monumental works by Borger, the @i{Sumerisches Handwörterbuch hauptsächlich aufgrund der Bilinguen} and his @i{Katalog der Kuyunjik-Sammlung}, are published posthumously on the website of the electronic Babylonian Literature project."
-        />
-        <MarkdownParagraph text="Borger’s transliterations of Kuyunjik tablets were made in the course of three visits to the British Museum between 2006 and 2010, in the framework of The British Museum’s Ashurbanipal Library Project. The goal was to complete his catalogue of the Kuyunjik collection, a project sadly thwarted by his death in 2010. The transliterations were digitized by the eBL project in 2020, with the kind permission of Angelika Borger, and thanks to the support of Prof. A. Zgoll (Göttingen)." />
-      </>
-    ),
-  },
+    figure: {
+      side: 'Right',
+      width: '350px',
+      src: borgerlambert,
+      lazySize: { width: 1600, height: 1200 },
+      alt: 'R. Borger and W. G. Lambert in the British Museum (courtesy J. Taylor)',
+    },
+    paragraphs: [
+      {
+        markup:
+          'Riekele Borger, professor of Assyriology in Göttingen, was one of the most prominent Assyriologists in the 20th century. His monumental reference works (@i{Handbuch der Keilschriftliteratur} and @i{Mesopotamisches Zeichenlexikon}, among others) are a testimony to Borger’s life-long interest in providing Assyriology with the bibliographical, lexicographical, and epigraphical foundations he so sorely missed during his studies, a time he referred to as the “düstere handbuchlose Zeitalter der Assyriologie” (@bib{RN680@v}). Two additional unfinished monumental works by Borger, the @i{Sumerisches Handwörterbuch hauptsächlich aufgrund der Bilinguen} and his @i{Katalog der Kuyunjik-Sammlung}, are published posthumously on the website of the electronic Babylonian Literature project.',
+      },
+      {
+        markdown:
+          'Borger’s transliterations of Kuyunjik tablets were made in the course of three visits to the British Museum between 2006 and 2010, in the framework of The British Museum’s Ashurbanipal Library Project. The goal was to complete his catalogue of the Kuyunjik collection, a project sadly thwarted by his death in 2010. The transliterations were digitized by the eBL project in 2020, with the kind permission of Angelika Borger, and thanks to the support of Prof. A. Zgoll (Göttingen).',
+      },
+    ],
+  }),
   {
     initials: 'AS',
     title: 'Aaron Shaffer (2 January 1933 – 5 April 2004)',
