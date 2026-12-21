@@ -148,23 +148,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
       const authenticated = this._isAuthenticated
       const token = await this.auth0Client.getTokenSilently({ cacheMode: 'on' })
       if (authenticated && !this._isAuthenticated) throw new Error('Logged out')
-      if (this._isAuthenticated) {
-        try {
-          const { session, expiresAt } = readTokenSession(
-            token,
-            this.user.sub,
-            sessionAvailability(this.getSession()) !== undefined,
-          )
-          this.updateSession(session, expiresAt)
-        } catch (error) {
-          this.updateSession(
-            error instanceof ExpiredTokenError
-              ? expiredSession
-              : invalidSession,
-          )
-          throw error
-        }
-      }
+      if (this._isAuthenticated) this.applyTokenSession(token)
       return token
     } catch (error) {
       const err = error as Error
@@ -185,6 +169,22 @@ export default class Auth0AuthenticationService implements AuthenticationService
       throw error
     }
   }
+  private applyTokenSession(token: string): void {
+    try {
+      const { session, expiresAt } = readTokenSession(
+        token,
+        this.user.sub,
+        sessionAvailability(this.getSession()) !== undefined,
+      )
+      this.updateSession(session, expiresAt)
+    } catch (error) {
+      this.updateSession(
+        error instanceof ExpiredTokenError ? expiredSession : invalidSession,
+      )
+      throw error
+    }
+  }
+
   getUser(): User {
     return this.user
   }

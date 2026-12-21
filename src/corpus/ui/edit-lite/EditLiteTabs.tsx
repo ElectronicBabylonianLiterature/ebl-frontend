@@ -48,6 +48,9 @@ export default function EditLiteTabs({
     }
     setActiveTab(linesTab)
   }, [])
+  const showImport =
+    context.canWrite ||
+    (context.writePaused && (activeTab === 'import' || importVisited))
   const lineImport = useLineImport(context.actions, showImportedLines)
 
   return (
@@ -84,9 +87,7 @@ export default function EditLiteTabs({
             bibliographyService={bibliographyService}
           />
         </Tab>
-        {(context.canWrite ||
-          (context.writePaused &&
-            (activeTab === 'import' || importVisited))) && (
+        {showImport && (
           <Tab
             eventKey="import"
             title="Import"
