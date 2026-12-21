@@ -1,5 +1,7 @@
 import React, {
   useState,
+  useContext,
+  useLayoutEffect,
   useEffect,
   useRef,
   FormEvent,
@@ -10,6 +12,7 @@ import { Container, Row, Col } from 'react-bootstrap'
 import _ from 'lodash'
 
 import TemplateForm from 'fragmentarium/ui/edition/TemplateForm'
+import { EditionDraftContext } from 'fragmentarium/ui/edition/EditionDraft'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { ErrorBoundary } from '@sentry/react'
 import {
@@ -49,10 +52,11 @@ const TransliterationForm: React.FC<Props> = ({
   disabled: propsDisabled,
 }): JSX.Element => {
   const formId = useMemo(() => _.uniqueId('TransliterationForm-'), [])
+  const { draft, remember } = useContext(EditionDraftContext)
   const [formData, setFormData] = useState<FormData>({
-    transliteration,
-    notes,
-    introduction,
+    transliteration: draft.transliteration ?? transliteration,
+    notes: draft.notes ?? notes,
+    introduction: draft.introduction ?? introduction,
     error: null,
     disabled: false,
   })
@@ -64,6 +68,10 @@ const TransliterationForm: React.FC<Props> = ({
     () => ({ transliteration, notes, introduction }),
     [transliteration, notes, introduction],
   )
+
+  useLayoutEffect(() => {
+    remember?.(createUpdatedFields(formData, initialValues))
+  }, [remember, formData, initialValues])
 
   const update = (property: EditionField) => (value: string) => {
     setFormData((prev) => ({

@@ -56,8 +56,8 @@ function AnnotationPage({
     >
       {paused && (
         <p role="status">
-          Sign editing is paused while we restore access. Your draft is kept
-          here.
+          Sign editing is paused. Retry access to keep your draft on this page.
+          Signing in again will discard unsaved annotations.
         </p>
       )}
       {hasAccess ? (
