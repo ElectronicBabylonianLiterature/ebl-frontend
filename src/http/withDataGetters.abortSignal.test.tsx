@@ -31,7 +31,7 @@ it.each(['display', 'signs'])(
   async (stage) => {
     const pending = pendingRead()
     const media = galleryServices([photo])
-    fragmentService.reloadFragment.mockResolvedValue(fragment)
+    fragmentService.fetchFreshFragment.mockResolvedValue(fragment)
     fragmentService.findAnnotations.mockResolvedValue({
       fragmentNumber: fragment.number,
       mediaId: photo.id,
