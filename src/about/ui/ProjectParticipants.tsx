@@ -180,8 +180,7 @@ function ParticipantList({
   return (
     <>
       <h4 id={headingId}>{heading}</h4>
-      {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari omits list semantics when list markers are hidden. */}
-      <ul role="list" aria-labelledby={headingId}>
+      <ul aria-labelledby={headingId}>
         {participants.map(({ name, href, destination, role, detail }) => (
           <li key={name}>
             {href ? (

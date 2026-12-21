@@ -137,13 +137,15 @@
       font-size: 1.2rem
 
     ul
-      list-style: none
       padding-left: 0
 
       li
         padding: 0.5rem 0
         border-bottom: 1px solid $ebl-color-border-soft
         color: $ebl-color-text-muted-body
+
+        &::marker
+          color: transparent
 
         &:last-child
           border-bottom: none
