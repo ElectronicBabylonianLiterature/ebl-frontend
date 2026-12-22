@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import withData, { WithData } from 'http/withData'
 import ErrorReporterContext, { ErrorReporter } from 'ErrorReporterContext'
+import { deferred } from 'test-support/concurrencyLimiterHelpers'
 
 interface Props {
   prop: string
@@ -33,6 +34,7 @@ function renderWithConfig(retry: boolean, getter: jest.Mock): void {
   render(
     <ErrorReporterContext.Provider value={errorReportingService}>
       <ComponentWithData prop={propValue} />
+      <input type="search" aria-label="Search" />
     </ErrorReporterContext.Provider>,
   )
 }
@@ -65,6 +67,7 @@ test('re-queries the API when the retry button is clicked', async () => {
 })
 
 test('keeps re-querying the API on every repeated retry', async () => {
+  const user = userEvent.setup()
   const getter = jest
     .fn()
     .mockImplementationOnce(() => Promise.reject(new Error(errorMessage)))
@@ -72,14 +75,37 @@ test('keeps re-querying the API on every repeated retry', async () => {
     .mockImplementationOnce(() => Promise.resolve(data))
   renderWithConfig(true, getter)
 
-  await screen.findByText(errorMessage)
-  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
-
-  await screen.findByText(errorMessage)
-  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  const retry = await screen.findByRole('button', { name: 'Retry' })
+  expect(retry).not.toHaveFocus()
+  await user.tab()
+  expect(retry).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(await screen.findByRole('button', { name: 'Retry' })).toHaveFocus()
+  await user.keyboard('{Enter}')
 
   expect(await screen.findByText(`${propValue} ${data}`)).toBeInTheDocument()
   expect(getter).toHaveBeenCalledTimes(3)
+})
+
+test('keeps focus in the search field if the user leaves a pending retry', async () => {
+  const user = userEvent.setup()
+  const pending = deferred<void>()
+  const getter = jest
+    .fn()
+    .mockRejectedValueOnce(new Error(errorMessage))
+    .mockImplementationOnce(async () => {
+      await pending.promise
+      throw new Error('Request timed out')
+    })
+  renderWithConfig(true, getter)
+
+  await user.click(await screen.findByRole('button', { name: 'Retry' }))
+  await user.tab()
+  const search = screen.getByRole('searchbox', { name: 'Search' })
+  expect(search).toHaveFocus()
+  pending.resolve()
+  expect(await screen.findByText('Request timed out')).toBeInTheDocument()
+  expect(search).toHaveFocus()
 })
 
 test('clears the error and shows the spinner while a retry is pending', async () => {

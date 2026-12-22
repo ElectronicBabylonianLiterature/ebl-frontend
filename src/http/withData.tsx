@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import { isCancellation } from 'common/utils/abortError'
+import useWatchedRequest from 'http/useWatchedRequest'
 
 export const DataLoadingContext = React.createContext(true)
 
@@ -28,38 +29,37 @@ function useData<PROPS, DATA>(
   retryCount: number,
 ) {
   const [data, setData] = useState<DATA | null>(null)
-  const [error, setError] = useState<Error | null>(null)
-  const requestSequence = useRef(0)
+  const [failure, setFailure] = useState<{
+    error: Error
+    retried: boolean
+  } | null>(null)
+  const previousRetry = useRef(retryCount)
   const active = React.useContext(DataLoadingContext)
   const load = active || data !== null
 
-  useEffect(
-    () => {
-      const requestId = ++requestSequence.current
-      setError(null)
+  useWatchedRequest(
+    [...fullConfig.watch(props), load, retryCount],
+    (signal) => {
+      const retried = retryCount !== previousRetry.current
+      previousRetry.current = retryCount
+      setFailure(null)
       if (!load) return
       if (!fullConfig.filter(props)) {
         setData(fullConfig.defaultData(props))
         return
       }
       if (!fullConfig.retainDataOnRefresh) setData(null)
-      const controller = new AbortController()
-      const { signal } = controller
       getter(props, signal)
         .then((resolvedData) => {
-          if (!signal.aborted && requestSequence.current === requestId)
-            setData(resolvedData)
+          if (!signal.aborted) setData(resolvedData)
         })
-        .catch((resolvedError: Error) => {
-          if (!isCancellation(resolvedError, signal)) setError(resolvedError)
+        .catch((error: Error) => {
+          if (!isCancellation(error, signal)) setFailure({ error, retried })
         })
-      return () => controller.abort()
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [...fullConfig.watch(props), load, retryCount],
   )
 
-  return { data, error, load }
+  return { data, failure, load }
 }
 
 export default function withData<PROPS, GETTER_PROPS, DATA>(
@@ -76,10 +76,15 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
   }
   return function ComponentWithData(props: PROPS & GETTER_PROPS): JSX.Element {
     const [retryCount, setRetryCount] = useState(0)
-    const { data, error, load } = useData(props, getter, fullConfig, retryCount)
+    const { data, failure, load } = useData(
+      props,
+      getter,
+      fullConfig,
+      retryCount,
+    )
     return (
       <ErrorBoundary>
-        {load && !data && !error && (
+        {load && !data && !failure && (
           <div
             className="text-center my-5 withData-spinner"
             role={fullConfig.loadingMessage ? 'status' : undefined}
@@ -88,7 +93,8 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
           </div>
         )}
         <ErrorAlert
-          error={error}
+          error={failure?.error ?? null}
+          restoreFocus={failure?.retried}
           onRetry={
             fullConfig.retry === true
               ? () =>
