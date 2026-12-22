@@ -25,33 +25,43 @@ export default function getOrFetchCachedValue<CacheKey, CacheValue>({
     return Promise.resolve(cachedValue)
   }
 
+  return shareInFlight(requests, key, fetchValue, (value) =>
+    setCachedValue({
+      cache,
+      key,
+      value,
+      maximumCacheSize,
+      cacheEntryLifetimeInMilliseconds,
+      getCurrentTime,
+    }),
+  )
+}
+
+export function shareInFlight<Key, Value>(
+  requests: Map<Key, Promise<Value>>,
+  key: Key,
+  fetchValue: () => Promise<Value>,
+  onCurrentResult: (value: Value) => void,
+): Promise<Value> {
   const inFlightRequest = requests.get(key)
 
   if (inFlightRequest) {
     return inFlightRequest
   }
 
-  const requestReference: { current?: Promise<CacheValue> } = {}
-  const request = fetchValue()
-    .then((value) =>
-      requests.get(key) === requestReference.current
-        ? setCachedValue({
-            cache,
-            key,
-            value,
-            maximumCacheSize,
-            cacheEntryLifetimeInMilliseconds,
-            getCurrentTime,
-          })
-        : value,
-    )
+  const request: Promise<Value> = fetchValue()
+    .then((value) => {
+      if (requests.get(key) === request) {
+        onCurrentResult(value)
+      }
+      return value
+    })
     .finally(() => {
-      if (requests.get(key) === requestReference.current) {
+      if (requests.get(key) === request) {
         requests.delete(key)
       }
     })
 
-  requestReference.current = request
   requests.set(key, request)
 
   return request

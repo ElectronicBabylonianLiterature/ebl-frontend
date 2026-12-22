@@ -3,37 +3,36 @@ import { FragmentQuery } from 'query/FragmentQuery'
 import { ThumbnailSize } from 'fragmentarium/application/fragmentServicePorts'
 
 export const latestQueryCacheKey = 'latest:'
+export const pageQueryPrefix = 'page:'
 export const provenanceCacheKey = 'provenance:'
-
-export function fragmentKeyPrefix(number: string): string {
-  return `${number.length}:${number}:`
-}
 
 export function fragmentKey(
   number: string,
   lines?: readonly number[],
   excludeLines?: boolean,
 ): string {
-  return `${fragmentKeyPrefix(number)}${(lines ?? []).join(',')}:${
+  return `${number.length}:${number}:${(lines ?? []).join(',')}:${
     excludeLines === true
   }`
 }
 
 export function queryKey(fragmentQuery: FragmentQuery): string {
-  const prefix = fragmentQuery.limit === undefined ? 'query' : 'page'
-  return prefix + ':' + stringify(fragmentQuery)
+  const prefix = fragmentQuery.limit === undefined ? 'query:' : pageQueryPrefix
+  return prefix + stringify(fragmentQuery)
 }
 
 export function thumbnailKey(number: string, size: ThumbnailSize): string {
   return `${number.length}:${number}:${size}`
 }
 
-export function deleteByPrefix<CacheValue>(
+export function deleteFragmentKeys<CacheValue>(
   cache: Map<string, CacheValue>,
-  prefix: string,
+  numbers: ReadonlySet<string>,
 ): void {
   for (const key of cache.keys()) {
-    if (key.startsWith(prefix)) {
+    const separator = key.indexOf(':')
+    const length = Number(key.slice(0, separator))
+    if (numbers.has(key.slice(separator + 1, separator + 1 + length))) {
       cache.delete(key)
     }
   }

@@ -12,9 +12,8 @@ import {
   ScopedCache,
 } from 'fragmentarium/application/scopedCache'
 import {
-  deleteByPrefix,
+  deleteFragmentKeys,
   fragmentKey,
-  fragmentKeyPrefix,
   provenanceCacheKey,
 } from 'fragmentarium/application/fragmentCacheKeys'
 
@@ -54,8 +53,7 @@ export class FragmentCache {
   >
   private readonly fragments: Map<string, CacheEntry<Fragment>>
   private readonly fragmentRequests: Map<string, Promise<Fragment>>
-  private readonly queryResults: Map<string, CacheEntry<QueryResult>>
-  private readonly queryResultRequests: Map<string, Promise<QueryResult>>
+  private readonly queryResults: QueryResultCache
   private readonly prefetchedFragments: Map<string, Fragment>
   private readonly thumbnails: Map<string, CacheEntry<ThumbnailBlob>>
   private readonly thumbnailRequests: Map<string, Promise<ThumbnailBlob>>
@@ -70,13 +68,11 @@ export class FragmentCache {
     this.provenanceChildrenByIdRequests = this.scoped.register(new Map())
     this.fragments = this.scoped.register(new Map())
     this.fragmentRequests = this.scoped.register(new Map())
-    this.queryResults = this.scoped.register(
-      new QueryResultCache(
-        (number) => this.clearFragments(number),
-        maximumCachedQueryResults,
-      ),
+    this.queryResults = new QueryResultCache(
+      this.scoped,
+      (numbers) => this.invalidateFragments(numbers),
+      maximumCachedQueryResults,
     )
-    this.queryResultRequests = this.scoped.register(new Map())
     this.prefetchedFragments = this.scoped.register(new Map())
     this.thumbnails = this.scoped.register(new Map())
     this.thumbnailRequests = this.scoped.register(new Map())
@@ -103,13 +99,7 @@ export class FragmentCache {
     key: string,
     fetchValue: () => Promise<QueryResult>,
   ): Promise<QueryResult> {
-    return this.scoped.getOrFetch(
-      this.queryResults,
-      this.queryResultRequests,
-      key,
-      maximumCachedQueryResults,
-      fetchValue,
-    )
+    return this.queryResults.getOrFetch(key, fetchValue)
   }
 
   thumbnail(
@@ -188,14 +178,17 @@ export class FragmentCache {
   }
 
   clearFragments(number: string): void {
-    const prefix = fragmentKeyPrefix(number)
-    deleteByPrefix(this.fragments, prefix)
-    deleteByPrefix(this.fragmentRequests, prefix)
+    this.invalidateFragments(new Set([number]))
+  }
+
+  private invalidateFragments(numbers: ReadonlySet<string>): void {
+    if (!numbers.size) return
+    deleteFragmentKeys(this.fragments, numbers)
+    deleteFragmentKeys(this.fragmentRequests, numbers)
   }
 
   clearQueryResults(): void {
-    this.queryResults.clear()
-    this.queryResultRequests.clear()
+    this.queryResults.clearResults()
     this.prefetchedFragments.clear()
     this.scoped.bumpGeneration()
   }

@@ -1,32 +1,55 @@
 import { CacheEntry, trimCache } from 'common/utils/cache'
+import { shareInFlight } from 'common/utils/getOrFetchCachedValue'
+import { pageQueryPrefix } from 'fragmentarium/application/fragmentCacheKeys'
+import { ScopedCache } from 'fragmentarium/application/scopedCache'
 import { QueryResult } from 'query/QueryResult'
 
-export default class QueryResultCache extends Map<
-  string,
-  CacheEntry<QueryResult>
-> {
+export default class QueryResultCache {
+  private readonly results = new Map<string, CacheEntry<QueryResult>>()
+  private readonly requests = new Map<string, Promise<QueryResult>>()
   private readonly pageNumbers = new Map<string, readonly string[]>()
 
   constructor(
-    private readonly invalidate: (number: string) => void,
+    private readonly scoped: ScopedCache,
+    private readonly invalidate: (numbers: ReadonlySet<string>) => void,
     private readonly maximumPages: number,
   ) {
-    super()
+    scoped.register(this.results)
+    scoped.register(this.requests)
+    scoped.register(this.pageNumbers)
   }
 
-  override clear(): void {
-    super.clear()
-    this.pageNumbers.clear()
+  clearResults(): void {
+    this.results.clear()
+    this.requests.clear()
   }
 
-  override set(key: string, entry: CacheEntry<QueryResult>): this {
-    if (!key.startsWith('page:')) return super.set(key, entry)
+  getOrFetch(
+    key: string,
+    fetchValue: () => Promise<QueryResult>,
+  ): Promise<QueryResult> {
+    if (!key.startsWith(pageQueryPrefix)) {
+      return this.scoped.getOrFetch(
+        this.results,
+        this.requests,
+        key,
+        this.maximumPages,
+        fetchValue,
+      )
+    }
+
+    this.scoped.clearWhenScopeChanges()
+    return shareInFlight(this.requests, key, fetchValue, (result) =>
+      this.refreshPage(key, result),
+    )
+  }
+
+  private refreshPage(key: string, result: QueryResult): void {
     const previous = this.pageNumbers.get(key) ?? []
-    const current = entry.value.items.map(({ museumNumber }) => museumNumber)
-    new Set([...previous, ...current]).forEach(this.invalidate)
+    const current = result.items.map(({ museumNumber }) => museumNumber)
+    this.invalidate(new Set([...previous, ...current]))
     this.pageNumbers.delete(key)
     if (current.length) this.pageNumbers.set(key, current)
     trimCache(this.pageNumbers, this.maximumPages)
-    return this
   }
 }
