@@ -58,7 +58,6 @@ export const imageRepository = {
   find: jest.fn(),
   findFolio: jest.fn(),
   findPhoto: jest.fn(),
-  findThumbnail: jest.fn(),
 }
 
 export const bibliographyService = new (BibliographyService as jest.Mock)()

@@ -130,7 +130,7 @@ describe('FragmentLines', () => {
     expect(screen.getByText(fragment.number)).toBeInTheDocument()
   })
 
-  it('ignores legacy summary thumbnail paths without fetching thumbnail blobs', () => {
+  it('ignores legacy summary thumbnail paths without hydrating details', () => {
     const fragment = fragmentFactory.build({ hasPhoto: true, dossiers: [] })
     const thumbnailPath = `/fragments/${fragment.number}/thumbnail/small`
 
@@ -147,7 +147,6 @@ describe('FragmentLines', () => {
       screen.queryByAltText(`Preview of ${fragment.number}`),
     ).not.toBeInTheDocument()
     expect(fragmentService.find).not.toHaveBeenCalled()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
   })
 
   it('shows the hydration spinner when the query item is not render-ready', async () => {
@@ -182,7 +181,7 @@ describe('FragmentLines', () => {
     expect(
       screen.queryByAltText(`Preview of ${fragment.number}`),
     ).not.toBeInTheDocument()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    expect(fragmentService.find).toHaveBeenCalledTimes(1)
   })
 
   it('counts remaining compact summary lines from rows actually rendered', () => {

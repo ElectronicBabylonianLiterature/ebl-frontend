@@ -90,6 +90,5 @@ describe('FragmentLines', () => {
       screen.queryByAltText('Preview of Test.Fragment'),
     ).not.toBeInTheDocument()
     expect(fragmentService.find).not.toHaveBeenCalled()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
   })
 })

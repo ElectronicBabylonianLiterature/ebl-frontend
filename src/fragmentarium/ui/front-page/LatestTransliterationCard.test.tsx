@@ -91,7 +91,7 @@ test('ignores a legacy-only thumbnail', async () => {
   expect(
     screen.queryByAltText(`Preview of ${fragment.number}`),
   ).not.toBeInTheDocument()
-  expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+  expect(fragmentService.find).toHaveBeenCalledTimes(1)
 })
 
 test('omits the record date and description when absent', async () => {
@@ -147,7 +147,7 @@ test('renders a render-ready query item without hydrating details', async () => 
   expect(fragmentService.find).not.toHaveBeenCalled()
 })
 
-test('ignores a legacy thumbnail path without fetching a thumbnail blob', async () => {
+test('ignores a legacy thumbnail path without hydrating details', async () => {
   const latestQueryItem = makeReadyItem({
     thumbnailPath: '/fragments/K.1/thumbnail/small',
     fragment: fragmentFactory.build(
@@ -173,7 +173,6 @@ test('ignores a legacy thumbnail path without fetching a thumbnail blob', async 
     screen.queryByAltText(`Preview of ${latestQueryItem.museumNumber}`),
   ).not.toBeInTheDocument()
   expect(fragmentService.find).not.toHaveBeenCalled()
-  expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
 })
 
 test('omits a missing summary thumbnail without detail hydration', async () => {
@@ -204,5 +203,4 @@ test('omits a missing summary thumbnail without detail hydration', async () => {
     screen.queryByAltText(`Preview of ${latestQueryItem.fragment?.number}`),
   ).not.toBeInTheDocument()
   expect(fragmentService.find).not.toHaveBeenCalled()
-  expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
 })

@@ -1,9 +1,4 @@
-export type { NormalizedMediaSummaryCompatibility } from 'fragmentarium/infrastructure/mediaSummaryMapper'
-export {
-  normalizeCompatibleMediaSummary,
-  normalizeLegacyMediaSummary,
-  normalizeMediaSummary,
-} from 'fragmentarium/infrastructure/mediaSummaryMapper'
+export { normalizeMediaSummary } from 'fragmentarium/infrastructure/mediaSummaryMapper'
 export {
   normalizeMediaRepresentations,
   normalizeOriginalRepresentation,

@@ -62,7 +62,7 @@ describe('thumbnail variants', () => {
     )
   }
 
-  it('ignores a legacy thumbnail path without fetching a blob', () => {
+  it('ignores a legacy thumbnail path without hydrating details', () => {
     const summaryFragment = photoFragment()
 
     renderFragmentLines({
@@ -77,7 +77,7 @@ describe('thumbnail variants', () => {
     expect(
       screen.queryByAltText(`Preview of ${summaryFragment.number}`),
     ).not.toBeInTheDocument()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    expect(fragmentService.find).not.toHaveBeenCalled()
   })
 
   it('ignores the legacy thumbnail for a prefetched fragment without a summary path', async () => {
@@ -94,7 +94,7 @@ describe('thumbnail variants', () => {
     expect(
       screen.queryByAltText(`Preview of ${legacyFragment.number}`),
     ).not.toBeInTheDocument()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    expect(fragmentService.find).not.toHaveBeenCalled()
   })
 })
 
@@ -175,6 +175,6 @@ describe('summary card details', () => {
     expect(
       screen.queryByAltText(`Preview of ${noScriptFragment.number}`),
     ).not.toBeInTheDocument()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    expect(fragmentService.find).not.toHaveBeenCalled()
   })
 })

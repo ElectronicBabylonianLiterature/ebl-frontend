@@ -132,7 +132,26 @@ test.each(['search', 'latest'] as const)(
       expect.any(AbortSignal),
     )
     expect(services.repository.findByFragment).not.toHaveBeenCalled()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    expect(fragmentService.find).not.toHaveBeenCalled()
+  },
+)
+
+test.each(['search', 'latest'] as const)(
+  'ignores a legacy path on a visible %s card without a published thumbnail',
+  (card) => {
+    viewport.mockReturnValue({ containerRef: jest.fn(), isNearViewport: true })
+    const services = galleryServices()
+    const { fragmentService } = renderCard(card, services, {
+      count: 1,
+      types: ['PHOTO'],
+      primary: { id: thumbnailMedia.id, type: 'PHOTO' },
+    })
+
+    expect(screen.getByText(fragmentNumber)).toBeInTheDocument()
+    expect(screen.queryByAltText('Preview of K.1')).not.toBeInTheDocument()
+    expect(services.binaryLoader.fetch).not.toHaveBeenCalled()
+    expect(services.repository.findByFragment).not.toHaveBeenCalled()
+    expect(fragmentService.find).not.toHaveBeenCalled()
   },
 )
 
@@ -147,5 +166,6 @@ test('leaves a card empty when the selected thumbnail is denied', async () => {
   await act(async () => undefined)
   expect(services.binaryLoader.fetch).toHaveBeenCalledTimes(1)
   expect(screen.queryByAltText('Preview of K.1')).not.toBeInTheDocument()
-  expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+  expect(fragmentService.find).not.toHaveBeenCalled()
+  expect(services.repository.findByFragment).not.toHaveBeenCalled()
 })

@@ -63,7 +63,6 @@ function buildSummaryFragment(hasPhoto: boolean): Fragment {
 
 function expectNoPrefetches(): void {
   expect(context.fragmentService.find).not.toHaveBeenCalled()
-  expect(context.fragmentService.findThumbnail).not.toHaveBeenCalled()
 }
 
 describe('summary-backed thumbnails', () => {

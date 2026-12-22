@@ -43,7 +43,6 @@ function LoadedThumbnail({
   return (
     <SummaryThumbnail
       fragmentNumber={fragmentNumber}
-      thumbnailPath={null}
       image={image}
       linked={linked}
     />
@@ -72,7 +71,12 @@ export default function MediaSummaryThumbnail({
     )
   return services && source && size ? (
     <LoadedThumbnail
-      key={`${services.sessionKey}:${fragment.number}:${source.id}:${size}`}
+      key={JSON.stringify([
+        services.sessionKey,
+        fragment.number,
+        source.id,
+        size,
+      ])}
       fragmentNumber={fragment.number}
       mediaId={source.id}
       size={size}

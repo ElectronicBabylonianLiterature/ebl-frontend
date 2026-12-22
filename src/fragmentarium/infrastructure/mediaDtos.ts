@@ -48,12 +48,6 @@ export interface FragmentMediaResponseDto {
   readonly media?: unknown
 }
 
-export interface MediaSummaryCompatibilityDto {
-  readonly mediaSummary?: unknown
-  readonly hasPhoto?: unknown
-  readonly thumbnailPath?: unknown
-}
-
 export type ThumbnailDtoMap = Readonly<
   Partial<Record<ThumbnailSize, MediaRepresentationDto>>
 >

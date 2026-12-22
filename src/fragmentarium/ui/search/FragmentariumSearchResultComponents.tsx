@@ -29,10 +29,7 @@ import loadFragmentMatchPreview, {
   FragmentMatchPreview,
 } from 'fragmentarium/ui/search/loadFragmentMatchPreview'
 
-export type FragmentLinesService = Pick<
-  FragmentService,
-  'find' | 'findThumbnail'
->
+export type FragmentLinesService = Pick<FragmentService, 'find'>
 
 function TransliterationRecord({
   fragment,

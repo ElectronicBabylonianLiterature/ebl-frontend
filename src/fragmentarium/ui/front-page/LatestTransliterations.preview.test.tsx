@@ -41,7 +41,6 @@ async function setupPreview(): Promise<void> {
     .forEach((fragment) =>
       fragmentService.find.mockReturnValueOnce(Promise.resolve(fragment)),
     )
-  fragmentService.findThumbnail.mockResolvedValue({ blob: null })
   dossiersService.queryByIds.mockResolvedValue([])
 
   renderLatest(true)
@@ -92,7 +91,6 @@ describe('preview mode', () => {
     fragmentService.find.mockReturnValueOnce(
       Promise.resolve(fragmentWithProject),
     )
-    fragmentService.findThumbnail.mockResolvedValue({ blob: null })
     dossiersService.queryByIds.mockResolvedValue([])
 
     renderLatest(true)
@@ -131,6 +129,6 @@ describe('preview mode', () => {
       [1, 2, 3],
       false,
     )
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    expect(fragmentService.find).toHaveBeenCalledTimes(1)
   })
 })

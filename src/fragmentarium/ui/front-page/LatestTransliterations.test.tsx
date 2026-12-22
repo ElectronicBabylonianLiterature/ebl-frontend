@@ -70,7 +70,6 @@ beforeEach(() => {
     jest.Mocked<DossiersService>
   >)()
   fragmentService.find.mockResolvedValue(fragmentFactory.build())
-  fragmentService.findThumbnail.mockResolvedValue({ blob: null })
 })
 
 test('preview hydrates minimal latest items before rendering cards', async () => {

@@ -74,7 +74,6 @@ export function renderSearchResult({
   const fragmentService = providedFragmentService ?? {
     query: jest.fn().mockResolvedValue(queryResult),
     find: jest.fn(),
-    findThumbnail: jest.fn(),
   }
   let renderResult: ReturnType<typeof render> | undefined
 
