@@ -5,7 +5,7 @@ import { Route } from 'router/compat'
 import Services from 'router/Services'
 import { HeadTagsService, helmetContext } from 'router/head'
 import { HelmetProvider } from 'react-helmet-async'
-import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
+import { decodeRouteParameter } from 'common/utils/decodeUriComponentSafely'
 
 export default function FullPageRoutes(services: Services): JSX.Element[] {
   return [
@@ -24,7 +24,7 @@ export default function FullPageRoutes(services: Services): JSX.Element[] {
                 <SimpleFragmentView
                   fragmentService={services.fragmentService}
                   session={session}
-                  number={decodeUriComponentSafely(match.params.id ?? '')}
+                  number={decodeRouteParameter(match.params.id)}
                 />
               )}
             </SessionContext.Consumer>

@@ -26,7 +26,7 @@ import SignDisplay from 'signs/ui/display/SignDisplay'
 import WordEditor from 'dictionary/ui/editor/WordEditor'
 import WordDisplay from 'dictionary/ui/display/WordDisplay'
 import type { TabId } from 'router/Tools'
-import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
+import { decodeRouteParameter } from 'common/utils/decodeUriComponentSafely'
 
 export const tabDescriptions: Record<TabId, string> = {
   signs:
@@ -88,7 +88,7 @@ export function getEntityRoutes({
       path="/tools/realia/:id"
       exact
       render={({ match }): ReactNode => {
-        const entryId = decodeUriComponentSafely(match.params.id ?? '')
+        const entryId = decodeRouteParameter(match.params.id)
         return (
           <HeadTagsService
             title={`Realia: ${entryId} - eBL`}
@@ -132,7 +132,7 @@ export function getEntityRoutes({
           <SignDisplay
             signService={signService}
             wordService={wordService}
-            id={decodeUriComponentSafely(match.params.id ?? '')}
+            id={decodeRouteParameter(match.params.id)}
           />
         </HeadTagsService>
       )}
@@ -148,7 +148,7 @@ export function getEntityRoutes({
       render={({ match }): ReactNode => (
         <WordEditor
           wordService={wordService}
-          id={decodeUriComponentSafely(match.params.id ?? '')}
+          id={decodeRouteParameter(match.params.id)}
         />
       )}
     />,
@@ -166,7 +166,7 @@ export function getEntityRoutes({
             wordService={wordService}
             fragmentService={fragmentService}
             signService={signService}
-            wordId={decodeUriComponentSafely(match.params.id ?? '')}
+            wordId={decodeRouteParameter(match.params.id)}
           />
         </HeadTagsService>
       )}

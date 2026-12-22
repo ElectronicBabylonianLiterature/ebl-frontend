@@ -42,7 +42,7 @@ export function Route({
   if (!match) return null
 
   const matchResult: MatchResult = {
-    params: match.params ?? {},
+    params: match.params,
     path: path ?? '*',
     url: location.pathname,
     isExact: true,

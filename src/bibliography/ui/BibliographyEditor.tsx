@@ -9,7 +9,7 @@ import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import { Button } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
 import { referencesEntryRoute } from 'bibliography/ui/referencesRouteContext'
-import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
+import { decodeRouteParameter } from 'common/utils/decodeUriComponentSafely'
 
 type Props = {
   data: BibliographyEntry
@@ -84,13 +84,13 @@ export default withData<
 >(
   BibliographyEditor,
   (props) => {
-    const decodedId = decodeUriComponentSafely(props.match.params['id'] ?? '')
+    const decodedId = decodeRouteParameter(props.match.params['id'])
     return props.bibliographyService.find(decodedId)
   },
   {
     watch: (props) => [
       props.create,
-      decodeUriComponentSafely(props.match.params['id'] ?? ''),
+      decodeRouteParameter(props.match.params['id']),
     ],
     filter: (props) => !props.create,
     defaultData: () => template,

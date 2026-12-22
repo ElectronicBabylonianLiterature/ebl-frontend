@@ -15,7 +15,7 @@ import Reference from 'bibliography/domain/Reference'
 import SessionContext from 'auth/SessionContext'
 import withData from 'http/withData'
 import { referencesEditRoute } from 'bibliography/ui/referencesRouteContext'
-import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
+import { decodeRouteParameter } from 'common/utils/decodeUriComponentSafely'
 
 type Props = {
   data: BibliographyEntry
@@ -136,6 +136,6 @@ export default withData<
   { match: { params: Record<string, string | undefined> } },
   BibliographyEntry
 >(BibliographyViewer, (props) => {
-  const decodedId = decodeUriComponentSafely(props.match.params.id ?? '')
+  const decodedId = decodeRouteParameter(props.match.params.id)
   return Promise.resolve(props.bibliographyService.find(decodedId))
 })
