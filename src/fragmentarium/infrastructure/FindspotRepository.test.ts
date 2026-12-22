@@ -64,10 +64,15 @@ it('omits the signal on a subsequent fetchFindspots() call', async () => {
   await expect(findspotRepository.fetchFindspots()).resolves.toEqual(
     expectedFindspots,
   )
-  expect(apiClient.fetchJson.mock.calls).toStrictEqual([
-    ['/findspots', false, signal],
-    ['/findspots', false],
-  ])
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(2)
+  expect(apiClient.fetchJson).toHaveBeenNthCalledWith(
+    1,
+    '/findspots',
+    false,
+    signal,
+  )
+  expect(apiClient.fetchJson.mock.calls[0][2]).toBe(signal)
+  expect(apiClient.fetchJson).toHaveBeenNthCalledWith(2, '/findspots', false)
 })
 
 describe('fetchMapData compatibility', () => {

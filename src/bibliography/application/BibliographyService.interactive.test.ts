@@ -24,7 +24,8 @@ test('coalesces interactive lookups and shares completed entries with stored ref
   await expect(editor).resolves.toBe(entry)
   await expect(service.find(id)).resolves.toBe(entry)
   expect((await service.findManyById([id])).get(id)).toBe(entry)
-  expect(repository.find.mock.calls).toStrictEqual([[id, 'interactive']])
+  expect(repository.find).toHaveBeenCalledTimes(1)
+  expect(repository.find).toHaveBeenNthCalledWith(1, id, 'interactive')
   expect(repository.findMany).not.toHaveBeenCalled()
 })
 
@@ -46,11 +47,10 @@ test('a pending interactive miss cannot silence an ordinary lookup', async () =>
   ])
   await expect(service.find(id)).resolves.toBe(entry)
   await expect(service.find(id, 'interactive')).resolves.toBe(entry)
-  expect(repository.find.mock.calls).toStrictEqual([
-    [id, 'interactive'],
-    [id],
-    [id],
-  ])
+  expect(repository.find).toHaveBeenCalledTimes(3)
+  expect(repository.find).toHaveBeenNthCalledWith(1, id, 'interactive')
+  expect(repository.find).toHaveBeenNthCalledWith(2, id)
+  expect(repository.find).toHaveBeenNthCalledWith(3, id)
 })
 
 test('a stored reference gets one ordinary fallback while an interactive lookup is pending', async () => {
@@ -83,7 +83,9 @@ test('a stored reference gets one ordinary fallback while an interactive lookup 
   ])
   pending.resolve()
   await expect(viewer).rejects.toBe(interactiveMiss)
-  expect(repository.find.mock.calls).toStrictEqual([[id, 'interactive'], [id]])
+  expect(repository.find).toHaveBeenCalledTimes(2)
+  expect(repository.find).toHaveBeenNthCalledWith(1, id, 'interactive')
+  expect(repository.find).toHaveBeenNthCalledWith(2, id)
   expect(reportError).not.toHaveBeenCalled()
 })
 
