@@ -45,7 +45,7 @@ test('each derived word shows its guide word and its own pattern', async () => {
     expect.any(AbortSignal),
   )
   expect(screen.getByRole('listitem')).toHaveTextContent(
-    'tarāmu I “love”Pattern: taprās, tartāmū I “mutual love”Pattern: taptars, rīmu Inew',
+    'tarāmu I “love”Pattern: taprās, tartāmū I “mutual love”Pattern: taptars, rīmu Inew: not listed in the printed CDA',
   )
   expect(screen.getByText('new')).toHaveAttribute(
     'title',
@@ -53,8 +53,9 @@ test('each derived word shows its guide word and its own pattern', async () => {
   )
 })
 
-test('shows the list when the words cannot be fetched', () => {
-  wordService.findAll.mockRejectedValue(new Error('not found'))
+test('shows the list when the words cannot be fetched', async () => {
+  const failure = Promise.reject(new Error('not found'))
+  wordService.findAll.mockReturnValue(failure)
   render(
     <WordDerivedGroups
       wordId="râmu II"
@@ -62,9 +63,10 @@ test('shows the list when the words cannot be fetched', () => {
       wordService={wordService}
     />,
   )
+  await expect(failure).rejects.toThrow('not found')
 
   expect(screen.queryByText(/Pattern:/)).not.toBeInTheDocument()
   expect(screen.getByRole('listitem')).toHaveTextContent(
-    'tarāmu I, tartāmū I, rīmu Inew',
+    'tarāmu I, tartāmū I, rīmu Inew: not listed in the printed CDA',
   )
 })

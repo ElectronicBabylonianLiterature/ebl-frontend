@@ -45,8 +45,8 @@ export const SadCredit = (
     book="Supplement to the Akkadian Dictionaries"
     notelink="https://creativecommons.org/licenses/by-sa/3.0/"
     subtitle="2013–"
-    note="CC BY-ND 3.0"
-    link="https://altorient.gko.uni-leipzig.de/etymd.html"
+    note="CC BY-SA 3.0"
+    link="https://www.gkr.uni-leipzig.de/altorientalisches-institut/forschung/supplement-to-the-akkadian-dictionaries"
     icon={externalIcon}
   />
 )

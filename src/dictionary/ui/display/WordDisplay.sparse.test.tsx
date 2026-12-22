@@ -51,7 +51,7 @@ test('leaves out the dictionary sections of a word without dictionary entries', 
   expect(
     screen.queryByText(/By permission from the authors/),
   ).not.toBeInTheDocument()
-  expect(screen.queryByText(/CC BY-ND 3.0/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/CC BY-SA 3.0/)).not.toBeInTheDocument()
 })
 
 test('leaves out the AfO Register section for a word without AGI entries', async () => {

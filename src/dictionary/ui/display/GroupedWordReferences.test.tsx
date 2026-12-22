@@ -1,6 +1,6 @@
 import React from 'react'
 import _ from 'lodash'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WordReferences from 'dictionary/ui/display/WordReferences'
 import { createReferenceGroups } from 'dictionary/ui/display/GroupedWordReferences'
@@ -26,6 +26,10 @@ function referenceDto(
 
 beforeEach(() => {
   window.HTMLElement.prototype.scrollIntoView = jest.fn()
+})
+
+afterEach(() => {
+  window.history.replaceState(null, '', '/')
 })
 
 const meaning = '“Mouth” of canals'
@@ -108,6 +112,17 @@ test('shows a hidden group chosen in the index', async () => {
   await userEvent.click(screen.getByRole('link', { name: /Etymology/ }))
 
   expect(screen.getByText(/Cognate in Eblaite/)).toBeVisible()
+})
+
+test('opens all references at a group linked from the address', async () => {
+  window.history.replaceState(null, '', '/#reference-group-2')
+  render(<WordReferences references={manyReferences} />)
+
+  expect(entries()).toHaveLength(17)
+  expect(screen.getByText(/Cognate in Eblaite/)).toBeVisible()
+  await waitFor(() =>
+    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled(),
+  )
 })
 
 test('filters all references by author and by words without diacritics', async () => {

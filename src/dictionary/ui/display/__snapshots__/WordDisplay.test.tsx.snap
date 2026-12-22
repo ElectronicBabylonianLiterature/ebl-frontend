@@ -723,14 +723,14 @@ exports[`Fetch word correctly displays word parts 1`] = `
               target="_blank"
             >
               <strong>
-                CC BY-ND 3.0
+                CC BY-SA 3.0
               </strong>
             </a>
             <br />
             <a
               aria-label="Open external source for Supplement to the Akkadian Dictionaries"
               class="text-dark "
-              href="https://altorient.gko.uni-leipzig.de/etymd.html"
+              href="https://www.gkr.uni-leipzig.de/altorientalisches-institut/forschung/supplement-to-the-akkadian-dictionaries"
               rel="noopener noreferrer"
               target="_blank"
             >

@@ -19,12 +19,10 @@ function useDerivedWords(
   const key = ids.join('\n')
   useEffect(() => {
     const controller = new AbortController()
-    if (ids.length > 0) {
-      wordService
-        .findAll(ids, controller.signal)
-        .then((found) => setWords(_.keyBy(found, '_id')))
-        .catch(_.noop)
-    }
+    wordService
+      .findAll(ids, controller.signal)
+      .then((found) => setWords(_.keyBy(found, '_id')))
+      .catch(_.noop)
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, wordService])
@@ -49,6 +47,9 @@ function DerivedWord({
           title="Not listed in the printed CDA"
         >
           new
+          <span className="visually-hidden">
+            : not listed in the printed CDA
+          </span>
         </span>
       )}
       {word && word.guideWord && (

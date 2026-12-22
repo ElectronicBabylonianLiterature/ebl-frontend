@@ -9,9 +9,11 @@ import WordReferenceList, {
   groupWordReferences,
 } from 'dictionary/ui/display/WordReferenceList'
 import foldForSearch from 'map/domain/foldForSearch'
+import useScrollToHash from 'common/hooks/useScrollToHash'
 
 const ungroupedLabel = 'Not yet grouped'
 const initialEntries = 15
+const groupIdPrefix = 'reference-group-'
 
 export interface ReferenceGroup {
   readonly label: string
@@ -31,7 +33,7 @@ export function createReferenceGroups(
         ? [{ label: ungroupedLabel, references: ungrouped }]
         : [],
     )
-    .map((group, index) => ({ ...group, id: `reference-group-${index + 1}` }))
+    .map((group, index) => ({ ...group, id: `${groupIdPrefix}${index + 1}` }))
     .value()
 }
 
@@ -139,7 +141,13 @@ export default function GroupedWordReferences({
   const groups = createReferenceGroups(references)
   const top = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
-  const [isExpanded, setIsExpanded] = useState(false)
+  const [linkedGroup] = useState(() =>
+    window.location.hash.startsWith(`#${groupIdPrefix}`)
+      ? window.location.hash
+      : '',
+  )
+  const [isExpanded, setIsExpanded] = useState(linkedGroup !== '')
+  useScrollToHash(linkedGroup)
   const isFiltered = query.trim() !== ''
   const visible = filterReferenceGroups(groups, query)
   const hasMore = _.sumBy(groups, countEntries) > initialEntries
