@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import RetriedRequest from 'http/RetriedRequest'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import { isCancellation } from 'common/utils/abortError'
+import type { RetryFocus } from 'http/useRetryFocus'
 
 export type WithoutData<T> = Omit<T, 'data'>
 
@@ -15,7 +15,8 @@ export type Config<PROPS, DATA> = {
   watch: (props: PROPS) => unknown[]
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
-  retry?: boolean
+  retry?: boolean | ((error: Error) => boolean)
+  retryFocus?: (props: PROPS) => RetryFocus
 }
 
 export default function withData<PROPS, GETTER_PROPS, DATA>(
@@ -32,9 +33,22 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
   }
   return function ComponentWithData(props: PROPS & GETTER_PROPS): JSX.Element {
     const [data, setData] = useState<DATA | null>(null)
-    const [error, setError] = useState<Error | null>(null)
-    const [retryCount, setRetryCount] = useState(0)
+    const [failure, setFailure] = useState<{
+      error: Error
+      retried: boolean
+    } | null>(null)
+    const [retryRequestId, setRetryRequestId] = useState(0)
     const requestSequence = useRef(0)
+    const error = failure?.error ?? null
+    const { retry } = fullConfig
+    const focus = fullConfig.retryFocus?.(props)
+    const canRetry =
+      error && (typeof retry === 'function' ? retry(error) : retry)
+
+    function retryRequest(): void {
+      if (focus) focus.target.current = focus.requestKey
+      setRetryRequestId(requestSequence.current + 1)
+    }
 
     useEffect(
       () => {
@@ -44,7 +58,7 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
         const isCurrent = (): boolean =>
           requestSequence.current === requestId &&
           !abortController.signal.aborted
-        setError(null)
+        setFailure(null)
         if (fullConfig.filter(props)) {
           setData(null)
           getter(props, abortController.signal)
@@ -58,7 +72,13 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
                 isCurrent() &&
                 !isCancellation(resolvedError, abortController.signal)
               ) {
-                setError(resolvedError as Error)
+                setFailure({
+                  error: resolvedError as Error,
+                  retried:
+                    requestId === retryRequestId ||
+                    (focus !== undefined &&
+                      focus.target.current === focus.requestKey),
+                })
               }
             })
         } else {
@@ -69,7 +89,7 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
         }
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [...fullConfig.watch(props), retryCount],
+      [...fullConfig.watch(props), retryRequestId],
     )
 
     return (
@@ -81,18 +101,10 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
         )}
         <ErrorAlert
           error={error}
-          onRetry={
-            fullConfig.retry === true
-              ? () =>
-                  setRetryCount((currentRetryCount) => currentRetryCount + 1)
-              : undefined
-          }
+          onRetry={canRetry ? retryRequest : undefined}
+          restoreFocus={failure?.retried}
         />
-        {data && (
-          <RetriedRequest.Provider value={retryCount > 0}>
-            <WrappedComponent data={data} {...props} />
-          </RetriedRequest.Provider>
-        )}
+        {data && <WrappedComponent data={data} {...props} />}
       </ErrorBoundary>
     )
   }

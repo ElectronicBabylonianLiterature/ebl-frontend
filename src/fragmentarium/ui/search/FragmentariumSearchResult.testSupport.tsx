@@ -65,14 +65,14 @@ export function buildQueryResult({
 
 export function renderSearchResult({
   search = '',
-  queryResult = buildQueryResult(),
+  queryResult,
   fragmentQuery = defaultFragmentQuery,
   pagination = defaultPagination,
   leadingContent,
   fragmentService: providedFragmentService,
 }: RenderSearchResultOptions) {
   const fragmentService = providedFragmentService ?? {
-    query: jest.fn().mockResolvedValue(queryResult),
+    query: jest.fn().mockResolvedValue(queryResult ?? buildQueryResult()),
     find: jest.fn(),
     findThumbnail: jest.fn(),
   }

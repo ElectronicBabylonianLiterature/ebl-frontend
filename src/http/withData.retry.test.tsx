@@ -75,8 +75,9 @@ test('keeps re-querying the API on every repeated retry', async () => {
   await screen.findByText(errorMessage)
   await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
-  await screen.findByText(errorMessage)
-  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  const retry = await screen.findByRole('button', { name: 'Retry' })
+  expect(retry).toHaveFocus()
+  await userEvent.click(retry)
 
   expect(await screen.findByText(`${propValue} ${data}`)).toBeInTheDocument()
   expect(getter).toHaveBeenCalledTimes(3)
