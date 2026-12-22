@@ -5,7 +5,7 @@ import BibliographyBatchLoader, {
 } from 'bibliography/application/BibliographyBatchLoader'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import BibliographyRepository from 'bibliography/infrastructure/BibliographyRepository'
-import { CacheEntry, getCachedValue, setCachedValue } from 'common/utils/cache'
+import { CacheEntry, getCachedValue } from 'common/utils/cache'
 
 export const cacheEntryLifetimeInMilliseconds = 5 * 60 * 1000
 export const maximumCachedEntries = 500
@@ -17,25 +17,24 @@ interface EntryRequest {
   readonly interactive: boolean
 }
 
+type CachedEntry = CacheEntry<BibliographyEntry> & { readonly sequence: number }
+
 export default class BibliographyEntryLoader {
-  private generation = 0
-  private readonly entries = new Map<string, CacheEntry<BibliographyEntry>>()
+  private sequence = 0
+  private minimumSequence = 0
+  private readonly entries = new Map<string, CachedEntry>()
   private readonly findRequests = new Map<string, EntryRequest>()
   private readonly batchLoader: BibliographyBatchLoader
 
   constructor(private readonly bibliographyRepository: BibliographyRepository) {
     this.batchLoader = new BibliographyBatchLoader(
       bibliographyRepository,
-      (id, entry, generation) => {
-        if (generation === this.generation) {
-          this.cacheEntry(id, entry)
-        }
-      },
+      (id, entry, sequence) => this.cacheEntry(id, entry, sequence),
     )
   }
 
   find(id: string, lookup?: 'interactive'): Promise<BibliographyEntry> {
-    const cachedEntry = getCachedValue(this.entries, id)
+    const cachedEntry = this.getCachedEntry(id)
     if (cachedEntry) {
       return Promise.resolve(cachedEntry)
     }
@@ -63,6 +62,7 @@ export default class BibliographyEntryLoader {
     id: string,
     lookup?: 'interactive',
   ): Promise<BibliographyEntry> {
+    const sequence = ++this.sequence
     const interactive = lookup === 'interactive'
     const response = interactive
       ? this.bibliographyRepository.find(id, lookup)
@@ -70,7 +70,10 @@ export default class BibliographyEntryLoader {
     const isCurrent = (): boolean =>
       this.findRequests.get(id)?.promise === promise
     const promise: Promise<BibliographyEntry> = response
-      .then((entry) => (isCurrent() ? this.cacheEntry(id, entry) : entry))
+      .then((entry) => {
+        if (isCurrent()) this.cacheEntry(id, entry, sequence)
+        return entry
+      })
       .finally(() => {
         if (isCurrent()) this.findRequests.delete(id)
       })
@@ -89,19 +92,54 @@ export default class BibliographyEntryLoader {
       : this.loadEntriesByIds(uniqueIds, reportError)
   }
 
-  private cacheEntry(id: string, entry: BibliographyEntry): BibliographyEntry {
-    return setCachedValue({
-      cache: this.entries,
-      key: id,
-      value: entry,
-      maximumCacheSize: maximumCachedEntries,
-      cacheEntryLifetimeInMilliseconds,
-    })
+  private getCachedEntry(id: string): BibliographyEntry | null {
+    const previous = this.entries.get(id)
+    const entry = getCachedValue<string, BibliographyEntry>(this.entries, id)
+    if (previous && !entry) {
+      this.minimumSequence = Math.max(this.minimumSequence, previous.sequence)
+    }
+    return entry && entry.id !== id
+      ? getCachedValue<string, BibliographyEntry>(this.entries, entry.id)
+      : entry
+  }
+
+  private cacheEntry(
+    id: string,
+    entry: BibliographyEntry,
+    sequence: number,
+  ): void {
+    if (sequence < this.minimumSequence) return
+    const current = this.entries.get(entry.id)
+    const winner =
+      current && current.sequence > sequence
+        ? current
+        : {
+            value: entry,
+            sequence,
+            expiresAt: Date.now() + cacheEntryLifetimeInMilliseconds,
+          }
+    if (id !== entry.id) this.storeEntry(id, winner)
+    this.storeEntry(entry.id, winner)
+    this.trimEntries()
+  }
+
+  private storeEntry(key: string, entry: CachedEntry): void {
+    this.entries.delete(key)
+    this.entries.set(key, entry)
+  }
+
+  private trimEntries(): void {
+    for (const [key, oldest] of this.entries) {
+      if (this.entries.size <= maximumCachedEntries) break
+      this.minimumSequence = Math.max(this.minimumSequence, oldest.sequence)
+      this.entries.delete(key)
+    }
   }
 
   cacheUpdatedEntry(entry: BibliographyEntry): BibliographyEntry {
     this.invalidateEntryCaches(entry.id)
-    return this.cacheEntry(entry.id, entry)
+    this.cacheEntry(entry.id, entry, ++this.sequence)
+    return entry
   }
 
   private invalidateEntryCaches(id: string): void {
@@ -143,7 +181,7 @@ export default class BibliographyEntryLoader {
 
     const fetchMissingEntries = _.isEmpty(missingIds)
       ? Promise.resolve(new Map<string, BibliographyEntry>())
-      : this.batchLoader.load(missingIds, this.generation, reportError)
+      : this.batchLoader.load(missingIds, ++this.sequence, reportError)
 
     return Promise.all([
       Promise.all(inFlightRequests),
@@ -160,7 +198,7 @@ export default class BibliographyEntryLoader {
     id: string,
     reportError?: (error: Error) => void,
   ): Promise<BibliographyEntry | undefined> | undefined {
-    const cachedEntry = getCachedValue(this.entries, id)
+    const cachedEntry = this.getCachedEntry(id)
     if (cachedEntry) {
       return Promise.resolve(cachedEntry)
     }
@@ -174,7 +212,7 @@ export default class BibliographyEntryLoader {
   }
 
   private invalidateInFlightRequests(): void {
-    this.generation += 1
+    this.minimumSequence = this.sequence + 1
     this.findRequests.clear()
     this.batchLoader.clear()
   }

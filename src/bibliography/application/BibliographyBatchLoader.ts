@@ -18,7 +18,7 @@ type EntryRequest = Promise<EntryResult>
 type CacheEntry = (
   id: string,
   entry: BibliographyEntry,
-  generation: number,
+  sequence: number,
 ) => void
 
 export function handleLookupError(
@@ -46,7 +46,7 @@ export default class BibliographyBatchLoader {
 
   load(
     ids: readonly string[],
-    generation: number,
+    sequence: number,
     reportError?: (error: Error) => void,
   ): Promise<ReadonlyMap<string, BibliographyEntry>> {
     const sortedUniqueIds = _.uniq(ids).sort()
@@ -58,13 +58,13 @@ export default class BibliographyBatchLoader {
 
     const batchRequest = this.bibliographyRepository.findMany(sortedUniqueIds)
     const entriesByIdRequest = batchRequest.then((entries) => {
-      entries.forEach((entry) => this.cacheEntry(entry.id, entry, generation))
+      entries.forEach((entry) => this.cacheEntry(entry.id, entry, sequence))
       return new Map(entries.map((entry) => [entry.id, entry]))
     })
     const entryRequests = new Map(
       sortedUniqueIds.map(
         (id) =>
-          [id, this.resolveEntry(id, entriesByIdRequest, generation)] as const,
+          [id, this.resolveEntry(id, entriesByIdRequest, sequence)] as const,
       ),
     )
     const requestReference: { current?: BatchRequest } = {}
@@ -130,20 +130,19 @@ export default class BibliographyBatchLoader {
   private resolveEntry(
     id: string,
     entriesByIdRequest: Promise<ReadonlyMap<string, BibliographyEntry>>,
-    generation: number,
+    sequence: number,
   ): EntryRequest {
     return entriesByIdRequest.then((entriesById) => {
       const entry = entriesById.get(id)
-      return entry ? { entry } : this.findMissingEntry(id, generation)
+      return entry ? { entry } : this.findMissingEntry(id, sequence)
     })
   }
 
-  private findMissingEntry(id: string, generation: number): EntryRequest {
+  private findMissingEntry(id: string, sequence: number): EntryRequest {
     const request = this.bibliographyRepository.find(id)
     return request
       .then((entry) => {
-        this.cacheEntry(id, entry, generation)
-        this.cacheEntry(entry.id, entry, generation)
+        this.cacheEntry(id, entry, sequence)
         return { entry }
       })
       .catch((error: Error) => ({ error }))

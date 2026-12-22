@@ -54,6 +54,26 @@ it('reports a failed line and leaves it empty', async () => {
   expect(reportError).toHaveBeenCalledWith(failure)
 })
 
+it('preserves the other lines when conversion throws synchronously', async () => {
+  const failure = new Error('conversion failed')
+  signServiceMock.getUnicodeFromAtf
+    .mockResolvedValueOnce([{ unicode: [73979] }])
+    .mockImplementationOnce(() => {
+      throw failure
+    })
+    .mockResolvedValueOnce([{ unicode: [74848] }])
+  await expect(
+    convertAtfLines(
+      signServiceMock,
+      'first\nsecond\nthird',
+      new AbortController().signal,
+      reportError,
+    ),
+  ).resolves.toBe('𒃻\n\n𒑠')
+  expect(reportError).toHaveBeenCalledTimes(1)
+  expect(reportError).toHaveBeenCalledWith(failure)
+})
+
 it('rejects with the abort instead of reporting it', async () => {
   const controller = new AbortController()
   signServiceMock.getUnicodeFromAtf.mockImplementation(

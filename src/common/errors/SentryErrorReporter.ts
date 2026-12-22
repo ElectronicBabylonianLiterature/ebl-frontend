@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/react'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
-import reportingUrl from 'common/errors/reportingUrl'
+import reportingUrl, { redactTransliteration } from 'common/errors/reportingUrl'
 import { ApiError, apiFailureMessage } from 'http/ApiClient'
 
 type ReportEvent = Parameters<
@@ -24,10 +24,29 @@ function redactRequest(request: ReportEvent['request']): void {
 function redactApiFailure(event: ReportEvent, original: unknown): void {
   const exceptions = event.exception?.values ?? []
   const apiError = original instanceof ApiError
-  if (!apiError && !exceptions.some((item) => item.type === 'ApiError')) return
-  const message = apiFailureMessage(apiError ? original.status : undefined)
-  if (event.message) event.message = message
-  for (const item of exceptions) item.value = message
+  const message =
+    apiError || exceptions.some((item) => item.type === 'ApiError')
+      ? apiFailureMessage(apiError ? original.status : undefined)
+      : undefined
+  if (event.message)
+    event.message = message ?? redactTransliteration(event.message)
+  for (const item of exceptions) {
+    if (item.value) item.value = message ?? redactTransliteration(item.value)
+  }
+}
+
+const beforeBreadcrumb: NonNullable<
+  Sentry.BrowserOptions['beforeBreadcrumb']
+> = (crumb) => {
+  if (crumb.message) crumb.message = redactTransliteration(crumb.message)
+  if (!crumb.data) return crumb
+  for (const key of ['url', 'from', 'to']) {
+    const value = crumb.data[key]
+    if (typeof value === 'string') crumb.data[key] = reportingUrl(value)
+  }
+  delete crumb.data['http.query']
+  delete crumb.data['http.fragment']
+  return crumb
 }
 
 class SentryErrorReporter implements ErrorReporter {
@@ -35,17 +54,7 @@ class SentryErrorReporter implements ErrorReporter {
     Sentry.init({
       dsn,
       environment,
-      beforeBreadcrumb(crumb) {
-        if (crumb.data) {
-          for (const key of ['url', 'from', 'to']) {
-            const value = crumb.data[key]
-            if (typeof value === 'string') crumb.data[key] = reportingUrl(value)
-          }
-          delete crumb.data['http.query']
-          delete crumb.data['http.fragment']
-        }
-        return crumb
-      },
+      beforeBreadcrumb,
       beforeSend(event, hint) {
         const original = hint?.originalException
         if (isAbortError(original)) return null

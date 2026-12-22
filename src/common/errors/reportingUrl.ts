@@ -1,8 +1,10 @@
+export function redactTransliteration(text: string): string {
+  return text.replace(
+    /\/signs\/transliteration\/.*/g,
+    '/signs/transliteration/[redacted]',
+  )
+}
+
 export default function reportingUrl(url: string): string {
-  return url
-    .split(/[?#]/, 1)[0]
-    .replace(
-      /\/signs\/transliteration\/.*/,
-      '/signs/transliteration/[redacted]',
-    )
+  return redactTransliteration(url.split(/[?#]/, 1)[0])
 }

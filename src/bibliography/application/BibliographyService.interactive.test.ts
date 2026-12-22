@@ -134,6 +134,45 @@ test.each(['direct', 'batch'])(
   },
 )
 
+test.each(['interactive', 'ordinary'])(
+  'a late %s canonical lookup cannot overwrite a newer alias fallback',
+  async (mode: string): Promise<void> => {
+    const repository = createBibliographyRepositoryMock()
+    const service = new BibliographyService(repository)
+    const alias = 'RN1971axx'
+    const canonical = 'Q123'
+    const older = new BibliographyEntry({ id: canonical, title: 'Old title' })
+    const newer = new BibliographyEntry({ id: canonical, title: 'Fresh title' })
+    const pending = createDeferred<BibliographyEntry>()
+    repository.find
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(newer)
+    repository.findMany.mockResolvedValueOnce([])
+
+    const interactive = mode === 'interactive'
+    const original = interactive
+      ? service.find(canonical, 'interactive')
+      : service.find(canonical)
+    const entries = await service.findManyById([alias])
+    expect(entries.get(alias)).toBe(newer)
+    await expect(service.find(canonical)).resolves.toBe(newer)
+
+    pending.resolve(older)
+    await expect(original).resolves.toBe(older)
+    await expect(service.find(alias)).resolves.toBe(newer)
+    await expect(service.find(canonical)).resolves.toBe(newer)
+    expect(repository.findMany).toHaveBeenCalledTimes(1)
+    expect(repository.findMany).toHaveBeenCalledWith([alias])
+    expect(repository.find).toHaveBeenCalledTimes(2)
+    expect(repository.find).toHaveBeenNthCalledWith(
+      1,
+      canonical,
+      ...(interactive ? ['interactive'] : []),
+    )
+    expect(repository.find).toHaveBeenNthCalledWith(2, alias)
+  },
+)
+
 test('a late interactive lookup cannot replace a saved entry', async () => {
   const repository = createBibliographyRepositoryMock()
   const service = new BibliographyService(repository)

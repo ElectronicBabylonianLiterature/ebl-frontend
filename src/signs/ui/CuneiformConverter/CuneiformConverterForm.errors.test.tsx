@@ -8,11 +8,15 @@ import { expectConsoleErrors, observeConsole } from 'setupTests'
 
 jest.mock('signs/application/SignService')
 
-const signServiceMock = new (SignService as jest.Mock<
-  jest.Mocked<SignService>
->)()
+const MockSignService = SignService as jest.Mock<jest.Mocked<SignService>>
+const signServiceMock = new MockSignService()
 
-function setUpForm(writeText: jest.Mock = jest.fn().mockResolvedValue(true)) {
+const failureMessage = 'Some lines could not be converted. Please try again.'
+const redactedError = /^Query Error: Conversion failed$/
+
+function setUpForm(
+  writeText: jest.Mock = jest.fn().mockResolvedValue(true),
+): void {
   Object.defineProperty(window.navigator, 'clipboard', {
     value: { writeText },
     writable: true,
@@ -30,11 +34,10 @@ beforeEach(() => {
 })
 
 it('reports a failed line conversion and leaves that line empty', async () => {
-  const queryError = new Error('query failed')
   signServiceMock.getUnicodeFromAtf
-    .mockRejectedValueOnce(queryError)
+    .mockRejectedValueOnce(new Error('query failed for private input'))
     .mockResolvedValueOnce([{ unicode: [73979] }])
-  const consoleError = expectConsoleErrors(/^Query Error: Error: query failed$/)
+  const consoleError = expectConsoleErrors(redactedError)
   setUpForm()
 
   convert('first\nsecond')
@@ -42,7 +45,9 @@ it('reports a failed line conversion and leaves that line empty', async () => {
   await waitFor(() => {
     expect(screen.getByLabelText('Converted Text')).toHaveValue('\n𒃻')
   })
-  expect(consoleError).toHaveBeenCalledWith('Query Error:', queryError)
+  expect(consoleError).toHaveBeenCalledWith('Query Error:', 'Conversion failed')
+  expect(screen.getByRole('status')).toHaveTextContent(failureMessage)
+  expect(screen.getByRole('status')).not.toHaveTextContent('private')
 })
 
 it('keeps API response content out of the console on a failed line', async () => {
@@ -54,30 +59,28 @@ it('keeps API response content out of the console on a failed line', async () =>
   )
   setUpForm()
   convert('private line')
-  await waitFor(() => {
-    expect(consoleError).toHaveBeenCalledWith(
-      'Query Error:',
-      'API request failed (HTTP 503)',
-    )
-  })
-  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  expect(await screen.findByText(failureMessage)).toBeVisible()
+  expect(consoleError).toHaveBeenCalledWith(
+    'Query Error:',
+    'API request failed (HTTP 503)',
+  )
+  expect(screen.getByLabelText('Converted Text')).toHaveAccessibleDescription(
+    failureMessage,
+  )
 })
 
 it('reports conversion failures that are not cancellations', async () => {
-  const conversionError = new Error('conversion failed')
   signServiceMock.getUnicodeFromAtf.mockImplementation(() => {
-    throw conversionError
+    throw new Error('private conversion details')
   })
-  const consoleError = expectConsoleErrors(
-    /^Query Error: Error: conversion failed$/,
-  )
+  const consoleError = expectConsoleErrors(redactedError)
   setUpForm()
 
   convert('first')
 
-  await waitFor(() => {
-    expect(consoleError).toHaveBeenCalledWith('Query Error:', conversionError)
-  })
+  const notice = await screen.findByText(failureMessage)
+  expect(notice).toBe(screen.getByRole('status'))
+  expect(consoleError).toHaveBeenCalledWith('Query Error:', 'Conversion failed')
   expect(screen.getByLabelText('Converted Text')).toHaveValue('')
 })
 
@@ -150,9 +153,10 @@ it('does not report a conversion aborted at the network', async () => {
   await waitFor(() => expect(signals).toHaveLength(1))
   convert('second')
   await waitFor(() => expect(signals).toHaveLength(2))
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await settle()
 
   expect(signals[0].aborted).toBe(true)
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
   expect(consoleError).not.toHaveBeenCalled()
 })
 

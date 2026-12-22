@@ -111,6 +111,30 @@ describe('beforeSend', () => {
     })
   })
 
+  test('redacts converter URLs embedded in network errors and messages', () => {
+    const url = 'https://example.org/signs/transliteration/private%20draft'
+    const message = `Network error for ${url}`
+    const expected =
+      'Network error for https://example.org/signs/transliteration/[redacted]'
+    const event = {
+      ...errorEvent,
+      message,
+      exception: {
+        values: [{ type: 'TypeError', value: message }, { type: 'Error' }],
+      },
+      extra: { endpoint: url, method: 'GET' },
+    }
+    const result = beforeSend(event, {
+      originalException: new TypeError(message),
+    })
+    expect(result).toBe(event)
+    expect(event.message).toBe(expected)
+    expect(event.exception.values[0].value).toBe(expected)
+    expect(JSON.stringify(result)).not.toContain('private')
+    const beforeBreadcrumb = init.mock.calls[0][0]?.beforeBreadcrumb
+    expect(beforeBreadcrumb?.({ message }, {})).toEqual({ message: expected })
+  })
+
   test('removes Library query values from requests, navigation and API metadata', () => {
     const endpoint = '/fragments/query?transliteration=private&lemmas=draft'
     const queryStringField = 'query_string'
