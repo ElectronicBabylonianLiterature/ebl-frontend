@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Form, Button } from 'react-bootstrap'
 import SignService from 'signs/application/SignService'
 import AbortableOperation from 'common/utils/AbortableOperation'
-import { ApiError } from 'http/ApiClient'
+import { ApiError, apiFailureMessage } from 'http/ApiClient'
 import { isCancellation } from 'common/utils/abortError'
 import convertAtfLines from 'signs/ui/CuneiformConverter/convertAtfLines'
 import 'signs/ui/CuneiformConverter/CuneiformConverterForm.sass'
@@ -32,7 +32,10 @@ function CuneiformConverterForm({
       if (error instanceof ApiError && error.status === 422) {
         setHasInvalidLines(true)
       } else {
-        console.error('Query Error:', error)
+        console.error(
+          'Query Error:',
+          error instanceof ApiError ? apiFailureMessage(error.status) : error,
+        )
       }
     }
     convertAtfLines(signService, content, signal, reportQueryError)
@@ -103,11 +106,14 @@ function CuneiformConverterForm({
         </select>
       </Form.Group>
       <Button onClick={handleConvert}>Convert</Button>
-      {hasInvalidLines && (
-        <p role="status" className="mt-2">
-          Lines with invalid transliteration appear blank in the converted text.
-        </p>
-      )}
+      <p
+        id="outputHelpBlock"
+        role="status"
+        className={hasInvalidLines ? 'mt-2' : 'd-inline m-0'}
+      >
+        {hasInvalidLines &&
+          'Lines with invalid transliteration appear blank in the converted text.'}
+      </p>
       <Form.Label htmlFor="outputText" className="mt-3">
         Converted Text
       </Form.Label>

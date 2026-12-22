@@ -11,6 +11,7 @@ const apiClient = new (ApiClient as jest.Mock<jest.Mocked<ApiClient>>)()
 const bibliographyRepository = new BibliographyRepository(apiClient)
 const query = 'Bor Ger 1998 The Qualifications'
 const id = 'RN 2020'
+const entryPath = '/bibliography/RN%202020'
 const resultStub = {
   id: id,
 }
@@ -22,12 +23,15 @@ const testData: TestData<BibliographyRepository>[] = [
     [id],
     apiClient.fetchJson,
     entry,
-    [
-      `/bibliography/${encodeURIComponent(id)}`,
-      false,
-      undefined,
-      { expectedStatus: 404 },
-    ],
+    [entryPath, false],
+    Promise.resolve(resultStub),
+  ),
+  new TestData(
+    'find',
+    [id, 'interactive'],
+    apiClient.fetchJson,
+    entry,
+    [entryPath, false, undefined, { expectedStatus: 404 }],
     Promise.resolve(resultStub),
   ),
   new TestData(
@@ -57,7 +61,7 @@ const testData: TestData<BibliographyRepository>[] = [
     [entry],
     apiClient.postJson,
     entry,
-    [`/bibliography/${encodeURIComponent(id)}`, resultStub],
+    [entryPath, resultStub],
     Promise.resolve(resultStub),
   ),
   new TestData(

@@ -53,6 +53,23 @@ const testData: TestData<ApiFindspotRepository>[] = [
 
 testDelegation(findspotRepository, testData)
 
+it('omits the signal on a subsequent fetchFindspots() call', async () => {
+  const { signal } = new AbortController()
+  apiClient.fetchJson
+    .mockReset()
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce(expectedFindspots.map(toFindspotDto))
+
+  await expect(findspotRepository.fetchFindspots(signal)).resolves.toEqual([])
+  await expect(findspotRepository.fetchFindspots()).resolves.toEqual(
+    expectedFindspots,
+  )
+  expect(apiClient.fetchJson.mock.calls).toStrictEqual([
+    ['/findspots', false, signal],
+    ['/findspots', false],
+  ])
+})
+
 describe('fetchMapData compatibility', () => {
   beforeEach(() => jest.clearAllMocks())
 

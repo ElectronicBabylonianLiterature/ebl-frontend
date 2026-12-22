@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { act } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import CuneiformConverterForm from 'signs/ui/CuneiformConverter/CuneiformConverterForm'
 import { ApiError } from 'http/ApiClient'
 import SignService from 'signs/application/SignService'
+import { settle } from 'test-support/concurrencyLimiterHelpers'
 import { expectConsoleErrors, observeConsole } from 'setupTests'
 
 jest.mock('signs/application/SignService')
@@ -42,6 +43,24 @@ it('reports a failed line conversion and leaves that line empty', async () => {
     expect(screen.getByLabelText('Converted Text')).toHaveValue('\n𒃻')
   })
   expect(consoleError).toHaveBeenCalledWith('Query Error:', queryError)
+})
+
+it('keeps API response content out of the console on a failed line', async () => {
+  const consoleError = expectConsoleErrors(
+    /^Query Error: API request failed \(HTTP 503\)$/,
+  )
+  signServiceMock.getUnicodeFromAtf.mockRejectedValueOnce(
+    new ApiError('private line', { description: 'private line' }, 503),
+  )
+  setUpForm()
+  convert('private line')
+  await waitFor(() => {
+    expect(consoleError).toHaveBeenCalledWith(
+      'Query Error:',
+      'API request failed (HTTP 503)',
+    )
+  })
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
 })
 
 it('reports conversion failures that are not cancellations', async () => {
@@ -154,25 +173,69 @@ it('reports clipboard failures', async () => {
   })
 })
 
-it('shows invalid input locally without logging the submitted line and clears the notice on retry', async () => {
-  const consoleError = observeConsole('error')
-  signServiceMock.getUnicodeFromAtf
-    .mockRejectedValueOnce(
-      new ApiError('Invalid transliteration: private', {}, 422),
+it.each([
+  ['valid', '𒃻'],
+  ['', ''],
+])(
+  'keeps one live region for a 422 and clears it on retry with %p',
+  async (retry: string, expected: string): Promise<void> => {
+    const consoleError = observeConsole('error')
+    signServiceMock.getUnicodeFromAtf
+      .mockRejectedValueOnce(
+        new ApiError('Invalid transliteration: private', {}, 422),
+      )
+      .mockResolvedValue([{ unicode: [73979] }])
+    setUpForm()
+    const status = screen.getByRole('status')
+    const output = screen.getByLabelText('Converted Text')
+    expect(status).toBeEmptyDOMElement()
+
+    convert('private\nvalid')
+    await waitFor(() => expect(output).toHaveValue('\n𒃻'))
+    expect(screen.getByRole('status')).toBe(status)
+    expect(status).toBeVisible()
+    expect(status).toHaveTextContent(
+      'Lines with invalid transliteration appear blank in the converted text.',
     )
-    .mockResolvedValue([{ unicode: [73979] }])
+    expect(status).not.toHaveTextContent('private')
+    expect(output).toHaveAccessibleDescription(/invalid transliteration/)
+
+    fireEvent.change(screen.getByLabelText('Select Font'), {
+      target: { value: 'Esagil' },
+    })
+    expect(screen.getByRole('status')).toBe(status)
+    expect(status).toHaveTextContent('invalid transliteration')
+
+    convert(retry)
+    await waitFor(() => expect(output).toHaveValue(expected))
+    expect(screen.getByRole('status')).toBe(status)
+    expect(status).toBeEmptyDOMElement()
+    expect(output).not.toHaveAccessibleDescription()
+    expect(consoleError).not.toHaveBeenCalled()
+  },
+)
+
+it('ignores a late 422 after a valid conversion', async (): Promise<void> => {
+  const pending = Promise.withResolvers<never>()
+  signServiceMock.getUnicodeFromAtf
+    .mockReturnValueOnce(pending.promise)
+    .mockResolvedValueOnce([{ unicode: [73979] }])
   setUpForm()
-  convert('private\nvalid')
-  expect(await screen.findByRole('status')).toHaveTextContent(
-    'invalid transliteration',
-  )
+  const status = screen.getByRole('status')
+  convert('obsolete')
   await waitFor(() =>
-    expect(screen.getByLabelText('Converted Text')).toHaveValue('\n𒃻'),
+    expect(signServiceMock.getUnicodeFromAtf).toHaveBeenCalledTimes(1),
   )
-  expect(consoleError).not.toHaveBeenCalled()
+
   convert('valid')
-  await waitFor(() =>
-    expect(screen.getByLabelText('Converted Text')).toHaveValue('𒃻'),
-  )
-  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  const output = screen.getByLabelText('Converted Text')
+  await waitFor(() => expect(output).toHaveValue('𒃻'))
+  await act(async (): Promise<void> => {
+    pending.reject(new ApiError('Invalid transliteration', {}, 422))
+    await settle()
+  })
+
+  expect(screen.getByRole('status')).toBe(status)
+  expect(status).toBeEmptyDOMElement()
+  expect(output).toHaveValue('𒃻')
 })

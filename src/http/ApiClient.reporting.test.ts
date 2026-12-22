@@ -1,25 +1,92 @@
 import BibliographyService from 'bibliography/application/BibliographyService'
 import BibliographyRepository from 'bibliography/infrastructure/BibliographyRepository'
-import { createApiClientTestContext, path } from 'http/ApiClient.testSupport'
+import {
+  ApiClientTestContext,
+  createApiClientTestContext,
+  path,
+} from 'http/ApiClient.testSupport'
 import { ApiError } from 'http/ApiClient'
 import SignRepository from 'signs/infrastructure/SignRepository'
 
-test('an unresolved citation is quiet but a missing batch endpoint is reported', async () => {
-  const { apiClient, errorReporter } = createApiClientTestContext()
-  const bibliography = new BibliographyService(
-    new BibliographyRepository(apiClient),
+function createBibliographyContext(): ApiClientTestContext & {
+  bibliography: BibliographyService
+} {
+  const context = createApiClientTestContext()
+  const repository = new BibliographyRepository(context.apiClient)
+  return { ...context, bibliography: new BibliographyService(repository) }
+}
+
+test('only interactive 404s are quiet for one ID', async (): Promise<void> => {
+  const { bibliography, errorReporter } = createBibliographyContext()
+  fetchMock
+    .mockResponseOnce('', { status: 404 })
+    .mockResponseOnce('', { status: 404 })
+  await expect(bibliography.find('RN1', 'interactive')).rejects.toMatchObject({
+    status: 404,
+  })
+  expect(errorReporter.captureException).not.toHaveBeenCalled()
+  expect(fetchMock.mock.calls[0][1]).not.toHaveProperty('expectedStatus')
+
+  await expect(bibliography.find('RN1')).rejects.toMatchObject({ status: 404 })
+  expect(errorReporter.captureException).toHaveBeenCalledTimes(1)
+  expect(errorReporter.captureException).toHaveBeenCalledWith(
+    expect.any(ApiError),
+    { endpoint: '/bibliography/RN1', method: 'GET', status: 404 },
   )
+})
+
+test.each([401, 500])(
+  'reports interactive bibliography failures with HTTP %i',
+  async (status: number): Promise<void> => {
+    const { bibliography, errorReporter } = createBibliographyContext()
+    fetchMock.mockResponseOnce('', { status })
+    const request = bibliography.find('RN1', 'interactive')
+    await expect(request).rejects.toMatchObject({ status })
+    expect(errorReporter.captureException).toHaveBeenCalledTimes(1)
+    expect(errorReporter.captureException).toHaveBeenCalledWith(
+      expect.any(ApiError),
+      {
+        endpoint: '/bibliography/RN1',
+        method: 'GET',
+        status,
+        ...(status === 401 ? { authError: true } : {}),
+      },
+    )
+  },
+)
+
+test('reports a missing ID but resolves the batch', async (): Promise<void> => {
+  const { apiClient, bibliography, errorReporter } = createBibliographyContext()
+  const fetchJson = jest.spyOn(apiClient, 'fetchJson')
   fetchMock.mockResponseOnce('[]').mockResponseOnce('', { status: 404 })
   await expect(bibliography.findManyById(['missing'])).resolves.toEqual(
     new Map(),
   )
-  expect(errorReporter.captureException).not.toHaveBeenCalled()
-
-  fetchMock.mockResponseOnce('', { status: 404 })
-  await expect(bibliography.findManyById(['other'])).rejects.toMatchObject({
-    status: 404,
-  })
+  expect(fetchJson).toHaveBeenNthCalledWith(2, '/bibliography/missing', false)
   expect(errorReporter.captureException).toHaveBeenCalledTimes(1)
+  expect(errorReporter.captureException).toHaveBeenCalledWith(
+    expect.any(ApiError),
+    { endpoint: '/bibliography/missing', method: 'GET', status: 404 },
+  )
+})
+
+test('reports a shared batch endpoint 404 once', async (): Promise<void> => {
+  const { bibliography, errorReporter } = createBibliographyContext()
+  fetchMock.mockResponseOnce('', { status: 404 })
+  const firstBatch = bibliography.findManyById(['other'])
+  const search = bibliography.find('other')
+  const nextBatch = bibliography.findManyById(['other'])
+  await Promise.all([
+    expect(firstBatch).rejects.toMatchObject({ status: 404 }),
+    expect(search).rejects.toMatchObject({ status: 404 }),
+    expect(nextBatch).rejects.toMatchObject({ status: 404 }),
+  ])
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(errorReporter.captureException).toHaveBeenCalledTimes(1)
+  expect(errorReporter.captureException).toHaveBeenCalledWith(
+    expect.any(ApiError),
+    { endpoint: '/bibliography/list', method: 'GET', status: 404 },
+  )
 })
 
 test('the converter only opts out of 422 responses', async () => {
@@ -36,6 +103,17 @@ test('the converter only opts out of 422 responses', async () => {
     status: 503,
   })
   expect(errorReporter.captureException).toHaveBeenCalledTimes(1)
+  expect(errorReporter.captureException).toHaveBeenCalledWith(
+    expect.objectContaining({
+      message: 'API request failed (HTTP 503)',
+      data: {},
+    }),
+    {
+      endpoint: '/signs/transliteration/[redacted]',
+      method: 'GET',
+      status: 503,
+    },
+  )
 })
 
 describe('Reporting boundaries', () => {

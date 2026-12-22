@@ -1,6 +1,7 @@
 import React from 'react'
 import AppContent from 'common/ui/AppContent'
 import withData, { WithoutData } from 'http/withData'
+import type BibliographyService from 'bibliography/application/BibliographyService'
 import BibliographyEntryFormController from 'bibliography/ui/BibliographyEntryFormController'
 import BibliographyEntry, {
   template,
@@ -8,15 +9,14 @@ import BibliographyEntry, {
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import { Button } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
-import { referencesEntryRoute } from 'bibliography/ui/referencesRouteContext'
+import {
+  loadReferenceEntry,
+  referencesEntryRoute,
+} from 'bibliography/ui/referencesRouteContext'
 
 type Props = {
   data: BibliographyEntry
-  bibliographyService: {
-    create(entry: BibliographyEntry): Promise<BibliographyEntry>
-    find(id: string): Promise<BibliographyEntry>
-    update(entry: BibliographyEntry): Promise<BibliographyEntry>
-  }
+  bibliographyService: Pick<BibliographyService, 'create' | 'find' | 'update'>
   create?: boolean
   history?: { push: (path: string) => void }
   match: { params: Record<string, string | undefined> }
@@ -80,18 +80,8 @@ export default withData<
   WithoutData<Props>,
   { match: { params: Record<string, string | undefined> } },
   BibliographyEntry
->(
-  BibliographyEditor,
-  (props) => {
-    const decodedId = decodeURIComponent(props.match.params['id'] ?? '')
-    return props.bibliographyService.find(decodedId)
-  },
-  {
-    watch: (props) => [
-      props.create,
-      decodeURIComponent(props.match.params['id'] ?? ''),
-    ],
-    filter: (props) => !props.create,
-    defaultData: () => template,
-  },
-)
+>(BibliographyEditor, loadReferenceEntry, {
+  watch: (props) => [props.create, props.match.params.id],
+  filter: (props) => !props.create,
+  defaultData: () => template,
+})

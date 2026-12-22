@@ -2,7 +2,9 @@ import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import ApiClient from 'http/ApiClient'
 import { stringify } from 'common/utils/queryString'
 
-function createEntry(cslData: Record<string, unknown>): BibliographyEntry {
+type EntryData = Record<string, unknown>
+
+function createEntry(cslData: EntryData): BibliographyEntry {
   return new BibliographyEntry(cslData)
 }
 
@@ -13,12 +15,15 @@ export default class BibliographyRepository {
     this.apiClient = apiClient
   }
 
-  find(id: string): Promise<BibliographyEntry> {
-    return this.apiClient
-      .fetchJson<
-        Record<string, unknown>
-      >(`/bibliography/${encodeURIComponent(id)}`, false, undefined, { expectedStatus: 404 })
-      .then(createEntry)
+  find(id: string, lookup?: 'interactive'): Promise<BibliographyEntry> {
+    const path = `/bibliography/${encodeURIComponent(id)}`
+    const request =
+      lookup === 'interactive'
+        ? this.apiClient.fetchJson<EntryData>(path, false, undefined, {
+            expectedStatus: 404,
+          })
+        : this.apiClient.fetchJson<EntryData>(path, false)
+    return request.then(createEntry)
   }
 
   findMany(ids: readonly string[]): Promise<readonly BibliographyEntry[]> {

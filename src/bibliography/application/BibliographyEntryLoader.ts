@@ -12,10 +12,15 @@ export const maximumCachedEntries = 500
 
 export { defaultCacheScope } from 'common/utils/cache'
 
+interface EntryRequest {
+  readonly promise: Promise<BibliographyEntry>
+  readonly interactive: boolean
+}
+
 export default class BibliographyEntryLoader {
   private generation = 0
   private readonly entries = new Map<string, CacheEntry<BibliographyEntry>>()
-  private readonly findRequests = new Map<string, Promise<BibliographyEntry>>()
+  private readonly findRequests = new Map<string, EntryRequest>()
   private readonly batchLoader: BibliographyBatchLoader
 
   constructor(private readonly bibliographyRepository: BibliographyRepository) {
@@ -29,37 +34,49 @@ export default class BibliographyEntryLoader {
     )
   }
 
-  find(id: string): Promise<BibliographyEntry> {
+  find(id: string, lookup?: 'interactive'): Promise<BibliographyEntry> {
     const cachedEntry = getCachedValue(this.entries, id)
     if (cachedEntry) {
       return Promise.resolve(cachedEntry)
     }
 
-    const inFlightRequest =
-      this.findRequests.get(id) ?? this.batchLoader.findInFlight(id)
-    return inFlightRequest ?? this.fetchEntry(id)
+    return (
+      this.reusableRequest(id, lookup) ??
+      this.batchLoader.findInFlight(id) ??
+      this.fetchEntry(id, lookup)
+    )
   }
 
-  private fetchEntry(id: string): Promise<BibliographyEntry> {
-    const requestReference: { current?: Promise<BibliographyEntry> } = {}
-    const generation = this.generation
-    const request = this.bibliographyRepository
-      .find(id)
-      .then((entry) =>
-        generation === this.generation &&
-        this.findRequests.get(id) === requestReference.current
-          ? this.cacheEntry(id, entry)
-          : entry,
-      )
+  private reusableRequest(
+    id: string,
+    lookup?: 'interactive',
+  ): Promise<BibliographyEntry> | undefined {
+    const pending = this.findRequests.get(id)
+    if (pending?.interactive && !lookup) {
+      this.findRequests.delete(id)
+      return undefined
+    }
+    return pending?.promise
+  }
+
+  private fetchEntry(
+    id: string,
+    lookup?: 'interactive',
+  ): Promise<BibliographyEntry> {
+    const interactive = lookup === 'interactive'
+    const response = interactive
+      ? this.bibliographyRepository.find(id, lookup)
+      : this.bibliographyRepository.find(id)
+    const isCurrent = (): boolean =>
+      this.findRequests.get(id)?.promise === promise
+    const promise: Promise<BibliographyEntry> = response
+      .then((entry) => (isCurrent() ? this.cacheEntry(id, entry) : entry))
       .finally(() => {
-        if (this.findRequests.get(id) === requestReference.current) {
-          this.findRequests.delete(id)
-        }
+        if (isCurrent()) this.findRequests.delete(id)
       })
 
-    requestReference.current = request
-    this.findRequests.set(id, request)
-    return request
+    this.findRequests.set(id, { promise, interactive })
+    return promise
   }
 
   findManyById(
@@ -148,7 +165,7 @@ export default class BibliographyEntryLoader {
       return Promise.resolve(cachedEntry)
     }
 
-    const directFindRequest = this.findRequests.get(id)
+    const directFindRequest = this.reusableRequest(id)
     return directFindRequest
       ? directFindRequest.catch((error: Error) =>
           handleLookupError(error, reportError),

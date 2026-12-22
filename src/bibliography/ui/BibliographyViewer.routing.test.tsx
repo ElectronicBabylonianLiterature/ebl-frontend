@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import SessionContext from 'auth/SessionContext'
 import MemorySession from 'auth/Session'
 import BibliographyViewer from 'bibliography/ui/BibliographyViewer'
+import type BibliographyService from 'bibliography/application/BibliographyService'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 
 const entry = new BibliographyEntry({
@@ -15,10 +16,12 @@ const entry = new BibliographyEntry({
   URL: 'https://example.com/linked-article',
 })
 
-function setupViewer(params: Record<string, string | undefined>) {
-  const bibliographyService = {
-    find: jest.fn<Promise<BibliographyEntry>, [string]>(),
-  }
+type ViewerService = jest.Mocked<Pick<BibliographyService, 'find'>>
+
+function setupViewer(
+  params: Record<string, string | undefined>,
+): ViewerService {
+  const bibliographyService: ViewerService = { find: jest.fn() }
   bibliographyService.find.mockResolvedValue(entry)
   render(
     <MemoryRouter initialEntries={['/tools/references/RN1000']}>
@@ -48,7 +51,16 @@ test('queries an empty id when the route has none', async () => {
 
   await screen.findByText('Linked Article')
 
-  expect(bibliographyService.find).toHaveBeenCalledWith('')
+  expect(bibliographyService.find).toHaveBeenCalledWith('', 'interactive')
+})
+
+test('rejects malformed reference URLs before lookup', async () => {
+  const bibliographyService = setupViewer({ id: '%E0%A4' })
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Invalid bibliography reference URL.',
+  )
+  expect(bibliographyService.find).not.toHaveBeenCalled()
 })
 
 test('links to the entry URL', async () => {
