@@ -77,3 +77,26 @@ test('leaves out empty subsections', () => {
   expect(screen.queryByText('Attested stems')).not.toBeInTheDocument()
   expect(screen.queryByText('Derivatives')).not.toBeInTheDocument()
 })
+
+test('shows the numbered meanings of a noun under Meaning', () => {
+  const word = wordFactory.build({
+    meaning: '',
+    amplifiedMeanings: [
+      amplifiedMeaningFactory.build({
+        key: '',
+        meaning: '',
+        entries: [
+          { meaning: 'underground water', vowels: [] },
+          { meaning: 'entirety', vowels: [] },
+        ],
+      }),
+    ],
+    derived: [],
+  })
+  render(<WordCdaSection word={word} showCda wordService={wordService} />)
+
+  expect(screen.getByText('Meaning')).toBeInTheDocument()
+  expect(screen.getByText('underground water')).toBeInTheDocument()
+  expect(screen.getByText('entirety')).toBeInTheDocument()
+  expect(screen.queryByText('Attested stems')).not.toBeInTheDocument()
+})

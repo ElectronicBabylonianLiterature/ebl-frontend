@@ -19,17 +19,24 @@ export default function WordCdaSection({
   showCda: boolean
   wordService: WordService
 }): JSX.Element {
+  const hasStems = word.amplifiedMeanings.some(({ key }) => key.trim() !== '')
+  const hasNumberedMeanings = word.amplifiedMeanings.length > 0 && !hasStems
   return (
     <>
       {showCda && (
         <>
           {CdaCredit}
-          {word.meaning && (
+          {(word.meaning || hasNumberedMeanings) && (
             <WordEntrySubsection id="cda-meaning" title="Meaning">
-              <Markdown text={word.meaning} />
+              {word.meaning && <Markdown text={word.meaning} />}
+              {hasNumberedMeanings && (
+                <AmplifiedMeaningsDetails
+                  amplifiedMeanings={word.amplifiedMeanings}
+                />
+              )}
             </WordEntrySubsection>
           )}
-          {word.amplifiedMeanings.length > 0 && (
+          {hasStems && (
             <WordEntrySubsection id="cda-stems" title="Attested stems">
               <AmplifiedMeaningsDetails
                 amplifiedMeanings={word.amplifiedMeanings}
