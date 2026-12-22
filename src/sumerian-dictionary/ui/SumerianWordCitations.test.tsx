@@ -40,6 +40,10 @@ it('opens each cited work for its ETCSL edition, or says there is none', async (
     name: 'ELA, show citation',
   })
   expect(button).toHaveTextContent(/^ELA ▾$/)
+  expect(button).toHaveAccessibleDescription('12')
+  expect(
+    within(items[1]).getByRole('button', { name: 'InBil., show citation' }),
+  ).not.toHaveAttribute('aria-describedby')
   expect(button).toHaveAttribute('aria-expanded', 'false')
   expect(button).not.toHaveAttribute('aria-controls')
   fireEvent.click(button)

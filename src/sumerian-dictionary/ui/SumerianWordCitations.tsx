@@ -58,6 +58,7 @@ function CitedWork({ citation }: { citation: Citation }): JSX.Element {
         type="button"
         className="SumerianDictionary__work"
         aria-label={`${citation.work}, show citation`}
+        aria-describedby={citation.passage ? `${passageId}-passage` : undefined}
         aria-expanded={open}
         aria-controls={open ? passageId : undefined}
         onClick={(): void => setOpen(!open)}
@@ -65,7 +66,12 @@ function CitedWork({ citation }: { citation: Citation }): JSX.Element {
         <span className="SumerianDictionary__work-title">{citation.work}</span>
         <span aria-hidden="true"> ▾</span>
       </button>
-      {citation.passage && ` ${citation.passage}`}
+      {citation.passage && (
+        <>
+          {' '}
+          <span id={`${passageId}-passage`}>{citation.passage}</span>
+        </>
+      )}
       {open && <CitedPassage citation={citation} id={passageId} />}
     </div>
   )
