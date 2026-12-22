@@ -4,11 +4,17 @@ import Spinner, { LoadingStatus } from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import SessionContext from 'auth/SessionContext'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
+import type EntryForm from 'bibliography/ui/BibliographyEntryForm'
 import SupersedableOperation from 'common/utils/SupersedableOperation'
 import applyWhenCurrent from 'common/utils/applyWhenCurrent'
+import unavailableRoute from 'router/unavailableRoute'
 
-const BibliographyEntryForm = React.lazy(
-  () => import('bibliography/ui/BibliographyEntryForm'),
+type FormComponent = React.ComponentType<React.ComponentProps<typeof EntryForm>>
+
+const BibliographyEntryForm = React.lazy<FormComponent>(() =>
+  import('bibliography/ui/BibliographyEntryForm').catch(() =>
+    unavailableRoute('bibliography form', 'div'),
+  ),
 )
 
 interface Props {

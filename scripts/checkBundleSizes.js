@@ -1,4 +1,4 @@
-﻿const { readFileSync } = require('node:fs')
+const { readFileSync } = require('node:fs')
 const { basename, join } = require('node:path')
 const { gzipSync } = require('node:zlib')
 

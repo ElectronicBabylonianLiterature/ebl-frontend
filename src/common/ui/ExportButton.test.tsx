@@ -4,15 +4,24 @@ import userEvent from '@testing-library/user-event'
 import { Modal } from 'react-bootstrap'
 import Download from 'common/ui/Download'
 import ExportButton from 'common/ui/ExportButton'
+import { deferred } from 'test-support/concurrencyLimiterHelpers'
 
 async function openDownload(
   load: React.ComponentProps<typeof ExportButton>['load'],
-) {
+): Promise<{
+  user: ReturnType<typeof userEvent.setup>
+  progress: HTMLElement
+  container: HTMLElement
+}> {
   const user = userEvent.setup()
   const view = render(
     <Download
       baseFileName="Test.1"
-      wordDownloadButton={<span key="word" />}
+      wordDownloadButton={
+        <ExportButton key="word" format="Word" load={load}>
+          Download as Word
+        </ExportButton>
+      }
       pdfDownloadButton={
         <ExportButton key="pdf" format="PDF" load={load}>
           Download as PDF
@@ -21,10 +30,12 @@ async function openDownload(
     />,
   )
   const toggle = screen.getByRole('button', { name: 'Download' })
+  const progress = screen.getByRole('status')
+  expect(progress).toBeEmptyDOMElement()
   await user.click(toggle)
   await user.click(screen.getByText('Download as PDF'))
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
-  return { user, ...view }
+  return { user, progress, container: view.container }
 }
 
 test('loads outside the closed dropdown, shows a failed import and retries it', async () => {
@@ -39,9 +50,9 @@ test('loads outside the closed dropdown, shows a failed import and retries it', 
       }),
     )
     .mockResolvedValueOnce(generate)
-  const { user, container: menu } = await openDownload(load)
-  const progress = screen.getByRole('status')
-  expect(progress).toHaveTextContent('Preparing PDF')
+  const { user, progress, container: menu } = await openDownload(load)
+  expect(screen.getByRole('status', { hidden: true })).toBe(progress)
+  expect(progress).toHaveTextContent('Preparing PDF download…')
   expect(menu).not.toContainElement(progress)
   expect(progress).toBeVisible()
 
@@ -50,11 +61,41 @@ test('loads outside the closed dropdown, shows a failed import and retries it', 
   expect(menu).not.toContainElement(alert)
   expect(alert).toBeVisible()
   expect(alert).toHaveTextContent('Module unavailable')
-  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  expect(screen.getByRole('status')).toBe(progress)
+  expect(progress).toBeEmptyDOMElement()
+  expect(progress).not.toContainElement(alert)
   await user.click(screen.getByRole('button', { name: 'Retry' }))
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(load).toHaveBeenCalledTimes(2)
+  expect(screen.getByRole('status')).toBe(progress)
+  expect(progress).toBeEmptyDOMElement()
+})
+
+test('shares one status while PDF and Word exports finish independently', async () => {
+  const pdf = deferred<() => void>()
+  const word = deferred<() => void>()
+  const load = jest
+    .fn()
+    .mockResolvedValueOnce(() => pdf.promise)
+    .mockResolvedValueOnce(() => word.promise)
+  const { user, progress } = await openDownload(load)
+  await user.click(screen.getByRole('button', { name: 'Download' }))
+  const pdfButton = screen.getByRole('button', { name: 'Download as PDF' })
+  expect(pdfButton).toHaveAttribute('aria-disabled', 'true')
+  await user.click(screen.getByText('Download as Word'))
+
+  expect(screen.getByRole('status', { hidden: true })).toBe(progress)
+  expect(progress).toHaveAttribute('aria-atomic', 'false')
+  expect(progress).toHaveTextContent('Preparing PDF download…')
+  expect(progress).toHaveTextContent('Preparing Word download…')
+
+  await act(async () => pdf.resolve(jest.fn()))
+  expect(progress).not.toHaveTextContent('Preparing PDF')
+  expect(progress).toHaveTextContent('Preparing Word download…')
+  await act(async () => word.resolve(jest.fn()))
+  expect(screen.getByRole('status')).toBe(progress)
+  expect(progress).toBeEmptyDOMElement()
 })
 
 test('keeps the measuring element laid out independently and removes it on completion', async () => {
@@ -99,16 +140,16 @@ test('defers export errors until the dialog closes and allows keyboard retry', a
       }),
     )
     .mockResolvedValueOnce(async () => save)
-  const { user } = await openDownload(load)
-  expect(screen.getByRole('status')).toBeVisible()
+  const { user, progress } = await openDownload(load)
+  expect(progress).toBeVisible()
+  expect(progress).toHaveTextContent('Preparing PDF download…')
   const { unmount } = render(
     <Modal show animation={false} aria-label="Instructions">
       <button type="button">Read instructions</button>
     </Modal>,
   )
-  await waitFor(() =>
-    expect(screen.queryByRole('status')).not.toBeInTheDocument(),
-  )
+  await waitFor(() => expect(progress).toBeEmptyDOMElement())
+  expect(progress).toBeInTheDocument()
   await act(async () => fail(new Error('Export unavailable')))
   expect(screen.getByRole('dialog')).toBeVisible()
   expect(screen.queryByText('Export unavailable')).not.toBeInTheDocument()
@@ -120,6 +161,7 @@ test('defers export errors until the dialog closes and allows keyboard retry', a
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Export unavailable',
   )
+  expect(screen.getByRole('status')).toBe(progress)
   const retry = screen.getByRole('button', { name: 'Retry' })
   retry.focus()
   await user.keyboard('{Enter}')

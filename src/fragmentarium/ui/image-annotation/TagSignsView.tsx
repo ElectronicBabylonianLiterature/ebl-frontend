@@ -2,15 +2,19 @@ import React, { ReactNode } from 'react'
 
 import AppContent from 'common/ui/AppContent'
 import SessionContext from 'auth/SessionContext'
-import Spinner from 'common/ui/Spinner'
+import { LoadingStatus } from 'common/ui/Spinner'
 import { Session } from 'auth/Session'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import FragmentCrumb from 'fragmentarium/ui/FragmentCrumb'
+import type AnnotatorComponent from 'fragmentarium/ui/image-annotation/Annotator'
+import unavailableRoute from 'router/unavailableRoute'
 import SignService from 'signs/application/SignService'
 
-const Annotator = React.lazy(
-  () => import('fragmentarium/ui/image-annotation/Annotator'),
+const Annotator = React.lazy<typeof AnnotatorComponent>(() =>
+  import('fragmentarium/ui/image-annotation/Annotator').catch(() =>
+    unavailableRoute('sign annotation tools', 'div'),
+  ),
 )
 
 export default function TagSignsView({
@@ -38,9 +42,7 @@ export default function TagSignsView({
           session.isAllowedToAnnotateFragments() ? (
             <React.Suspense
               fallback={
-                <span role="status">
-                  <Spinner>Loading sign annotation tools…</Spinner>
-                </span>
+                <LoadingStatus>Loading sign annotation tools…</LoadingStatus>
               }
             >
               <Annotator

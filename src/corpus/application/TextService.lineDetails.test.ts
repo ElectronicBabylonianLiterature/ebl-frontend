@@ -1,4 +1,6 @@
 import { provenances, upsertProvenanceRecord } from 'corpus/domain/provenance'
+import { FragmentCache } from 'fragmentarium/application/fragmentCache'
+import { chapterDto } from 'test-support/test-corpus-text'
 import { isNoteLine } from 'transliteration/domain/type-guards'
 import { lines } from 'test-support/test-fragment'
 import {
@@ -12,6 +14,7 @@ jest.mock('bibliography/application/BibliographyService')
 jest.mock('dictionary/application/WordService')
 jest.mock('fragmentarium/application/FragmentService')
 jest.mock('http/ApiClient')
+jest.mock('common/errors/SentryErrorReporter')
 
 const { apiClient, fragmentServiceMock, textService } =
   createTextServiceTestContext()
@@ -97,6 +100,51 @@ test('Leaves a paratext line that is not a note untouched', async () => {
 
   expect(paratext).toHaveLength(1)
   expect(isNoteLine(paratext[0])).toBe(false)
+})
+
+test('manuscript and line reads share a provenance retry and recover their sigla', async () => {
+  const cache = new FragmentCache(() => 'reader')
+  const error = new Error('provenances unavailable')
+  const record = {
+    id: 'retry-site',
+    longName: 'Retry site',
+    abbreviation: 'Ret',
+    sortKey: 1,
+  }
+  const load = jest
+    .fn(() => {
+      upsertProvenanceRecord(record)
+      return Promise.resolve([record])
+    })
+    .mockRejectedValueOnce(error)
+  fragmentServiceMock.fetchProvenances.mockImplementation(() =>
+    cache.allProvenances(load),
+  )
+  const manuscript = {
+    ...chapterDto.manuscripts[0],
+    provenance: record.longName,
+  }
+  const line = lineDetailsDto([])
+  line.variants[0].manuscripts[0].provenance = record.longName
+  const readBoth = () => {
+    apiClient.fetchJson
+      .mockResolvedValueOnce([manuscript])
+      .mockResolvedValueOnce(line)
+    return [
+      textService.findManuscripts(chapterId),
+      textService.findChapterLine(chapterId, 0, 0),
+    ] as const
+  }
+
+  await Promise.all(readBoth().map((read) => expect(read).rejects.toBe(error)))
+  expect(load).toHaveBeenCalledTimes(1)
+  expect(provenances.some(({ name }) => name === record.longName)).toBe(false)
+
+  const [[retried], details] = await Promise.all(readBoth())
+  expect(retried.siglum).toMatch(/^Ret/)
+  expect(details.variants[0].manuscripts[0].siglum).toMatch(/^Ret/)
+  await Promise.all(readBoth())
+  expect(load).toHaveBeenCalledTimes(2)
 })
 
 test('waits for provenance before reading manuscript sigla on a direct Dictionary visit', async () => {

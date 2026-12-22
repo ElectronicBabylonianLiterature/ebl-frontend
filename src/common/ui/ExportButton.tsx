@@ -1,12 +1,13 @@
 import React, {
   createContext,
   useContext,
+  useMemo,
   useState,
   useSyncExternalStore,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { Alert, Button, Dropdown } from 'react-bootstrap'
-import { LoadingStatus } from 'common/ui/Spinner'
+import Spinner from 'common/ui/Spinner'
 import usePromiseEffect from 'common/hooks/usePromiseEffect'
 import { applyWhenNotAborted } from 'common/utils/applyWhenCurrent'
 
@@ -21,7 +22,15 @@ type Props = {
   children: React.ReactNode
 }
 
-const FeedbackHost = createContext<HTMLDivElement | null>(null)
+type FeedbackHosts = {
+  progress: HTMLDivElement | null
+  alerts: HTMLDivElement | null
+}
+
+const FeedbackHost = createContext<FeedbackHosts>({
+  progress: null,
+  alerts: null,
+})
 
 function observeModalState(notify: () => void): () => void {
   const observer = new MutationObserver(notify)
@@ -41,15 +50,19 @@ function ExportFeedback({
 export function ExportFeedbackProvider({
   children,
 }: React.PropsWithChildren): JSX.Element {
-  const [host, setHost] = useState<HTMLDivElement | null>(null)
+  const [progress, setProgress] = useState<HTMLDivElement | null>(null)
+  const [alerts, setAlerts] = useState<HTMLDivElement | null>(null)
+  const hosts = useMemo(() => ({ progress, alerts }), [progress, alerts])
   return (
-    <FeedbackHost.Provider value={host}>
+    <FeedbackHost.Provider value={hosts}>
       {children}
       {createPortal(
         <div
-          ref={setHost}
+          ref={setAlerts}
           className="toast-container position-fixed bottom-0 start-50 translate-middle-x"
-        />,
+        >
+          <div role="status" aria-atomic="false" ref={setProgress} />
+        </div>,
         document.body,
       )}
     </FeedbackHost.Provider>
@@ -92,7 +105,7 @@ export default function ExportButton({
   load,
   children,
 }: Props): JSX.Element {
-  const host = useContext(FeedbackHost)
+  const hosts = useContext(FeedbackHost)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
   const [runDownload] = usePromiseEffect()
@@ -111,12 +124,15 @@ export default function ExportButton({
     )
   }
 
-  const feedback = loading ? (
-    <div className="bg-body border rounded shadow p-3 mb-2">
-      <LoadingStatus>Preparing {format} download…</LoadingStatus>
-    </div>
-  ) : (
-    error && (
+  const progress = loading && (
+    <ExportFeedback>
+      <div className="bg-body border rounded shadow p-3 mb-2">
+        <Spinner>Preparing {format} download…</Spinner>
+      </div>
+    </ExportFeedback>
+  )
+  const failure = error && (
+    <ExportFeedback>
       <Alert
         className="pe-auto text-break"
         variant="danger"
@@ -129,7 +145,7 @@ export default function ExportButton({
           Retry
         </Button>
       </Alert>
-    )
+    </ExportFeedback>
   )
 
   return (
@@ -137,11 +153,12 @@ export default function ExportButton({
       <Dropdown.Item as="button" disabled={loading} onClick={download}>
         {children}
       </Dropdown.Item>
-      {feedback && (
-        <ExportFeedback>
-          {host ? createPortal(feedback, host) : feedback}
-        </ExportFeedback>
+      {hosts.progress ? (
+        createPortal(progress, hosts.progress)
+      ) : (
+        <div role="status">{progress}</div>
       )}
+      {hosts.alerts ? createPortal(failure, hosts.alerts) : failure}
     </>
   )
 }

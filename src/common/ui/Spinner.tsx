@@ -18,7 +18,6 @@ export default function Spinner({
         as="span"
         animation="border"
         size="sm"
-        role="status"
         aria-hidden="true"
       />
       {children || ' Loading...'}
@@ -29,9 +28,14 @@ export default function Spinner({
 export function LoadingStatus({
   children,
 }: React.PropsWithChildren): JSX.Element {
+  const [mounted, setMounted] = React.useState(false)
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
+
   return (
-    <span role="status">
-      <Spinner>{children}</Spinner>
+    <span role="status" aria-atomic="true">
+      {mounted && <Spinner>{children}</Spinner>}
     </span>
   )
 }

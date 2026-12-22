@@ -17,7 +17,6 @@ exports[`MesZl MesZl Content 1`] = `
             aria-hidden="true"
             aria-label="Spinner"
             class="mr-2 spinner-border spinner-border-sm"
-            role="status"
           />
            Loading...
         </div>
@@ -30,7 +29,6 @@ exports[`MesZl MesZl Content 1`] = `
         aria-hidden="true"
         aria-label="Spinner"
         class="mr-2 spinner-border spinner-border-sm"
-        role="status"
       />
        Loading...
     </div>

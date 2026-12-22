@@ -179,6 +179,12 @@ For development, copy `.env.test` to `.env.local` if a local file does not exist
 
 `yarn start` serves the app on port 3000 with Fast Refresh. `PORT` selects a different port if it is occupied. Codespaces forwards 3000 and its generated hostname is accepted. For local HTTPS, set `HTTPS=true` to generate a development certificate, or set both `SSL_CRT_FILE` and `SSL_KEY_FILE` to the paths of a trusted certificate and key. Register the resulting development origin with your authorized Auth0 tenant. Stop the dev server with Ctrl+C.
 
+## Publishing a newsletter
+
+1. Add the issue in `src/about/ui/newsletter/NNN.md.ts` and prepend its number, date and lazy import to `newsletters` in `src/about/ui/newsletters.ts`.
+2. Update `latestNewsletterPreview` in the same file. Skip the first four lines of the issue text, then copy the first three nonblank lines that do not start with `#`. Preserve Markdown and indentation.
+3. Run `yarn test:fast --runTestsByPath src/Introduction.test.tsx` to verify the homepage preview and archive entries.
+
 ## Production builds
 
 `yarn build` checks TypeScript and generates the static site in `build/`. The production Docker image serves the SPA and deep links on port 5000 with `serve -s` and the headers from `public/serve.json`.
