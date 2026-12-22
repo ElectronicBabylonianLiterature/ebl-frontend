@@ -1,6 +1,9 @@
-import { toCompoundLink } from 'sumerian-dictionary/infrastructure/sumerianCompoundDto'
+import {
+  CompoundLinkDto,
+  toCompoundLink,
+} from 'sumerian-dictionary/infrastructure/sumerianCompoundDto'
 
-const apiCompound = {
+const apiCompound: CompoundLinkDto = {
   id: 'sux-000011',
   citationForm: 'a gerin',
   rendering: {
@@ -43,36 +46,16 @@ const apiCompound = {
 }
 
 describe('toCompoundLink', () => {
-  it('keeps the meaning tree and rendering parts of an API compound', () => {
+  it('keeps the meaning tree and rendering of an API compound', () => {
     expect(toCompoundLink(apiCompound)).toEqual({
-      id: 'sux-000011',
-      citationForm: 'a gerin',
+      ...apiCompound,
       homonym: '',
       guideWord: '',
-      meanings: [
-        {
-          division: '',
-          label: '',
-          groups: [
-            {
-              senses: [
-                {
-                  number: 0,
-                  qualifier: '',
-                  gloss: 'eau pure',
-                  english: '',
-                  context: ' → (ge/ge₄)gerin(-na)',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-      renderingParts: [
-        { text: 'a', cuneiform: ['𒀀'] },
-        { text: ' ', cuneiform: [] },
-        { text: 'gerin', cuneiform: ['𒆸'] },
-      ],
+      rendering: {
+        ...apiCompound.rendering,
+        unrendered: [],
+        knownWrongCharacters: [],
+      },
     })
   })
 
@@ -81,8 +64,18 @@ describe('toCompoundLink', () => {
       toCompoundLink({
         id: 'o0029228',
         citationForm: 'gub',
-        meanings: [{ groups: [{ senses: [{ gloss: 'stehen' }] }, {}] }, {}],
-        rendering: null,
+        meanings: [
+          {
+            groups: [{ senses: [{ gloss: 'stehen' }], attestations: [{}] }, {}],
+          },
+          {},
+        ],
+        rendering: {
+          spelling: 'gub',
+          cuneiform: ['𒁺'],
+          complete: true,
+          parts: [{ text: 'gub' }],
+        },
       }),
     ).toEqual({
       id: 'o0029228',
@@ -100,24 +93,53 @@ describe('toCompoundLink', () => {
                   number: 0,
                   qualifier: '',
                   gloss: 'stehen',
-                  english: '',
+                  quoted: false,
                   context: '',
+                  separator: '',
+                  english: '',
+                  noteCalls: [],
+                  marks: [],
+                },
+              ],
+              attestations: [
+                {
+                  context: '',
+                  work: '',
+                  passage: '',
+                  comment: '',
+                  separator: '',
+                  edition: 'uncatalogued',
+                  etcsl: '',
+                  compositionId: '',
+                  abbreviationId: '',
+                  noteCalls: [],
+                  marks: [],
                 },
               ],
             },
-            { senses: [] },
+            { senses: [], attestations: [] },
           ],
+          noteCalls: [],
+          marks: [],
         },
-        { division: '', label: '', groups: [] },
+        { division: '', label: '', groups: [], noteCalls: [], marks: [] },
       ],
-      renderingParts: [],
+      rendering: {
+        spelling: 'gub',
+        cuneiform: ['𒁺'],
+        complete: true,
+        signLists: [],
+        unrendered: [],
+        knownWrongCharacters: [],
+        parts: [{ text: 'gub', cuneiform: [] }],
+      },
     })
   })
 
   it('reads a link without a meaning tree or rendering', () => {
     expect(toCompoundLink({ id: 'o1', citationForm: 'a' })).toMatchObject({
       meanings: [],
-      renderingParts: [],
+      rendering: null,
     })
   })
 })

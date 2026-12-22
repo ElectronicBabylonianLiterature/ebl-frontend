@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+  MutableRefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import { useHistory } from 'router/compat'
 import useActiveSection from 'common/hooks/useActiveSection'
@@ -15,6 +21,21 @@ import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
 
 export function hashSectionId(hash: string): string | null {
   return decodeUriComponentSafely(hash.replace(/^#/, '')) || null
+}
+
+function usePopPending(
+  cancelScroll: MutableRefObject<() => void>,
+): MutableRefObject<boolean> {
+  const popPending = useRef(false)
+  useEffect(() => {
+    const onPopState = (): void => {
+      popPending.current = true
+      cancelScroll.current()
+    }
+    window.addEventListener('popstate', onPopState)
+    return (): void => window.removeEventListener('popstate', onPopState)
+  }, [cancelScroll])
+  return popPending
 }
 
 export interface EntryPageNavigation {
@@ -59,7 +80,13 @@ export default function useEntryPageNavigation(
     const pendingScroll = cancelScroll
     return (): void => pendingScroll.current()
   }, [location.key, location.hash])
+  const popPending = usePopPending(cancelScroll)
   useEffect(() => {
+    if (navigationType === 'POP') {
+      popPending.current = false
+    } else if (popPending.current) {
+      return
+    }
     if (!selectedId) {
       handledLocation.current = null
       return
@@ -92,17 +119,19 @@ export default function useEntryPageNavigation(
     sectionByAnchor,
     openSection,
     selectActiveSection,
+    popPending,
   ])
 
   const navigateToSection = useCallback(
     (id: string): void => {
+      popPending.current = false
       history.push({
         pathname: location.pathname,
         search: location.search,
         hash: `#${id}`,
       })
     },
-    [history, location.pathname, location.search],
+    [history, location.pathname, location.search, popPending],
   )
 
   return {

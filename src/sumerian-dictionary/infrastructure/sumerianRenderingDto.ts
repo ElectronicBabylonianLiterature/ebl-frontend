@@ -79,6 +79,16 @@ function toSignPosition(dto: SignPositionDto): SignPosition {
   }
 }
 
+export function toRenderingLists(
+  dto: RenderingDto,
+): Pick<Rendering, 'unrendered' | 'signLists' | 'knownWrongCharacters'> {
+  return {
+    unrendered: dto.unrendered ?? [],
+    signLists: dto.signLists ?? [],
+    knownWrongCharacters: dto.knownWrongCharacters ?? [],
+  }
+}
+
 export function toRenderings(
   dtos: readonly AnyRenderingDto[],
   source: SumerianSource,
@@ -88,10 +98,8 @@ export function toRenderings(
     ...dto,
     source,
     kind,
-    unrendered: dto.unrendered ?? [],
+    ...toRenderingLists(dto),
     printed: dto.printed ?? '',
-    signLists: dto.signLists ?? [],
-    knownWrongCharacters: dto.knownWrongCharacters ?? [],
     signs: (dto.signs ?? []).map(toSignPosition),
     doubtful: dto.doubtful ?? false,
   }))

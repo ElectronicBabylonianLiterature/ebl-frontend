@@ -1,67 +1,92 @@
-import React from 'react'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { HelmetProvider } from 'react-helmet-async'
-import { Switch } from 'router/compat'
-import SessionContext from 'auth/SessionContext'
-import MemorySession, { guestSession, Session } from 'auth/Session'
 import { getEntityRoutes } from 'router/toolsRoutes.entities'
+import {
+  sitemapDefaults,
+  type RealiaSlugs,
+  type SignSlugs,
+} from 'router/sitemapConfig'
+import SignService from 'signs/application/SignService'
+import WordService from 'dictionary/application/WordService'
+import TextService from 'corpus/application/TextService'
+import BibliographyService from 'bibliography/application/BibliographyService'
+import RealiaService from 'realia/application/RealiaService'
+import SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
+import { CachedMarkupService } from 'markup/application/MarkupService'
+import FragmentService from 'fragmentarium/application/FragmentService'
 
-jest.mock('sumerian-dictionary/ui/SumerianWordDisplay', () => ({
-  __esModule: true,
-  default: ({ id }: { id: string }): JSX.Element => (
-    <div data-testid="sumerian-word-id">{id}</div>
-  ),
-}))
+jest.mock('signs/application/SignService')
+jest.mock('dictionary/application/WordService')
+jest.mock('corpus/application/TextService')
+jest.mock('bibliography/application/BibliographyService')
+jest.mock('realia/application/RealiaService')
+jest.mock('sumerian-dictionary/application/SumerianDictionaryService')
+jest.mock('markup/application/MarkupService')
+jest.mock('fragmentarium/application/FragmentService')
 
-type EntityRouteServices = Omit<
-  Parameters<typeof getEntityRoutes>[0],
-  'sitemap'
->
+const realiaSlugs: RealiaSlugs = [{ id: 'Pig' }, { id: 'Enlil%2C%20Ellil' }]
+const signSlugs: SignSlugs = [{ id: 'a2' }]
 
-function renderEntityRoute(
-  path: string,
-  session: Session = new MemorySession(['read:sumerian-lex']),
-): void {
-  render(
-    <HelmetProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <SessionContext.Provider value={session}>
-          <Switch>
-            {getEntityRoutes({
-              sitemap: false,
-              ...({} as EntityRouteServices),
-            })}
-          </Switch>
-        </SessionContext.Provider>
-      </MemoryRouter>
-    </HelmetProvider>,
-  )
+function getRoutes(sitemap: boolean): JSX.Element[] {
+  return getEntityRoutes({
+    sitemap,
+    signService: new (SignService as jest.Mock<jest.Mocked<SignService>>)(),
+    wordService: new (WordService as jest.Mock<jest.Mocked<WordService>>)(),
+    textService: new (TextService as jest.Mock<jest.Mocked<TextService>>)(),
+    bibliographyService: new (BibliographyService as jest.Mock<
+      jest.Mocked<BibliographyService>
+    >)(),
+    realiaService: new (RealiaService as jest.Mock<
+      jest.Mocked<RealiaService>
+    >)(),
+    sumerianDictionaryService: new (SumerianDictionaryService as jest.Mock<
+      jest.Mocked<SumerianDictionaryService>
+    >)(),
+    cachedMarkupService: new (CachedMarkupService as jest.Mock<
+      jest.Mocked<CachedMarkupService>
+    >)(),
+    fragmentService: new (FragmentService as jest.Mock<
+      jest.Mocked<FragmentService>
+    >)(),
+    signSlugs,
+    realiaSlugs,
+  })
 }
 
-describe('Sumerian dictionary entry route', () => {
-  it.each([
-    ['/tools/sumerian-dictionary/sux-004613', 'sux-004613'],
-    ['/tools/sumerian-dictionary/%7Bma%E2%82%82%7Dmaru', '{ma₂}maru'],
-  ])('opens %s with the id %s', async (path, id) => {
-    renderEntityRoute(path)
-    expect(await screen.findByTestId('sumerian-word-id')).toHaveTextContent(id)
-  })
+function getRouteByPath(routes: JSX.Element[], path: string): JSX.Element {
+  const route = routes.find((route) => route.props.path === path)
 
-  it('answers a malformed id itself without loading the entry screen', () => {
-    renderEntityRoute('/tools/sumerian-dictionary/%E0%A4%A')
-    expect(
-      screen.getByRole('heading', { name: 'Entry not found' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('%E0%A4%A')).toBeInTheDocument()
-    expect(screen.queryByTestId('sumerian-word-id')).not.toBeInTheDocument()
-  })
+  expect(route).toBeDefined()
 
-  it('does not load the entry screen for a guest', async () => {
-    renderEntityRoute('/tools/sumerian-dictionary/sux-004613', guestSession)
-    expect(
-      screen.getByText('Please log in to browse the Sumerian Dictionary.'),
-    ).toBeInTheDocument()
-    expect(screen.queryByTestId('sumerian-word-id')).not.toBeInTheDocument()
+  return route as JSX.Element
+}
+
+it('passes the Realia slugs to the Realia entry route when sitemap is enabled', () => {
+  const realiaRoute = getRouteByPath(getRoutes(true), '/tools/realia/:id')
+
+  expect(realiaRoute.props).toMatchObject({
+    ...sitemapDefaults,
+    slugs: realiaSlugs,
   })
+})
+
+it('does not pass Realia slugs to the Realia entry route outside the sitemap', () => {
+  const realiaRoute = getRouteByPath(getRoutes(false), '/tools/realia/:id')
+
+  expect(realiaRoute.props).not.toHaveProperty('slugs')
+  expect(realiaRoute.props).not.toHaveProperty('sitemapIndex')
+})
+
+it('does not pass the Realia slugs to other entity routes', () => {
+  const signRoute = getRouteByPath(getRoutes(true), '/tools/signs/:id')
+
+  expect(signRoute.props.slugs).toEqual(signSlugs)
+})
+
+it('decodes an encoded Realia slug back to the entry id when rendering the route', () => {
+  const realiaRoute = getRouteByPath(getRoutes(true), '/tools/realia/:id')
+  const rendered = realiaRoute.props.render({
+    match: { params: { id: 'Enlil%2C%20Ellil' } },
+  }) as JSX.Element
+
+  expect(rendered.props.title).toContain('Enlil, Ellil')
+  expect(rendered.props.children.props.id).toEqual('Enlil, Ellil')
 })

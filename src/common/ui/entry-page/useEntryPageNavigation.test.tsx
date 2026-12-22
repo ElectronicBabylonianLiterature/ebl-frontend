@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import useEntryPageNavigation from 'common/ui/entry-page/useEntryPageNavigation'
@@ -42,6 +42,12 @@ function renderEntry(): ReturnType<typeof render> {
   )
 }
 
+function twoFrames(): Promise<void> {
+  return new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  )
+}
+
 async function click(name: string): Promise<void> {
   await userEvent.click(screen.getByRole('button', { name }))
 }
@@ -81,8 +87,37 @@ it('drops the scroll to a part left by a quick Back', async () => {
   renderEntry()
   fireEvent.click(screen.getByRole('button', { name: 'Key' }))
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-  await new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(resolve)),
-  )
+  await twoFrames()
   expect(screen.getByTestId('signs-key')).not.toHaveFocus()
+})
+
+it('drops a scheduled scroll when the browser reports Back', async () => {
+  renderEntry()
+  fireEvent.click(screen.getByRole('button', { name: 'Key' }))
+  fireEvent.popState(window)
+  await twoFrames()
+  expect(screen.getByTestId('signs-key')).not.toHaveFocus()
+})
+
+it('skips a section link that renders after the browser reported Back', async () => {
+  renderEntry()
+  const key = screen.getByRole('button', { name: 'Key' })
+  act(() => {
+    key.click()
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await twoFrames()
+  expect(screen.getByTestId('signs-key')).not.toHaveFocus()
+  await click('Back')
+  await click('Key')
+  await twoFrames()
+  expect(screen.getByTestId('signs-key')).toHaveFocus()
+})
+
+it('scrolls to a section link followed after the browser reported Back', async () => {
+  renderEntry()
+  fireEvent.popState(window)
+  await click('Key')
+  await twoFrames()
+  expect(screen.getByTestId('signs-key')).toHaveFocus()
 })
