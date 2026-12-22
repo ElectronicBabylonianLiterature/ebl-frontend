@@ -81,6 +81,20 @@ describe('About component', () => {
     )
   })
 
+  test('formats roles and dates after links', async (): Promise<void> => {
+    await renderAbout()
+
+    const staff = screen.getByRole('list', {
+      name: "Project's Staff (Cuneiformists)",
+    })
+    const credit = within(staff).getByText(
+      ', Editor (PhD student, until 10.2022)',
+    )
+    expect(
+      within(credit).getByRole('link', { name: 'Tonio Mitto' }),
+    ).toBeVisible()
+  })
+
   test('credits current and former developers in separate lists', async () => {
     await renderAbout()
 
@@ -108,17 +122,16 @@ describe('About component', () => {
     const collaborators = within(
       screen.getByRole('list', { name: 'External Collaborators' }),
     )
-    const luis = collaborators.getByRole('link', { name: 'Luis Sáenz' })
+    const academyCredit = collaborators.getByText(
+      '(Saxon Academy of Sciences and Humanities in Leipzig)',
+    )
+    const luis = within(academyCredit).getByRole('link', { name: 'Luis Sáenz' })
 
+    expect(academyCredit).toBeVisible()
     expect(luis).toHaveAttribute(
       'href',
       'https://www.saw-leipzig.de/en/persons/sainzsantosd',
     )
-    expect(
-      collaborators.getByText(
-        /(Saxon Academy of Sciences and Humanities in Leipzig)/,
-      ),
-    ).toBeVisible()
     expect(
       collaborators.getByRole('link', { name: 'Jeremiah Peterson' }),
     ).toHaveAttribute('href', 'https://cdli.earth/authors/832')
