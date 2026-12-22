@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import { isCancellation } from 'common/utils/abortError'
 import type { RetryFocus } from 'http/useRetryFocus'
+import useWatchedRequest from 'http/useWatchedRequest'
 
 export type WithoutData<T> = Omit<T, 'data'>
 
@@ -101,35 +102,29 @@ function useDataRequest<PROPS, DATA>(
     setRetryRequestId(requestSequence.current + 1)
   }
 
-  useEffect(
-    () => {
-      requestSequence.current += 1
-      if (!config.filter(props)) {
+  useWatchedRequest([...config.watch(props), retryRequestId], (signal) => {
+    requestSequence.current += 1
+    if (!config.filter(props)) {
+      setFeedback(null)
+      setData(config.defaultData(props))
+      return
+    }
+    const retryError =
+      requestSequence.current === retryRequestId ? feedback?.error : undefined
+    if (!retryError) setFeedback(null)
+    setData(null)
+    getter(props, signal).then(
+      (result) => {
+        if (signal.aborted) return
         setFeedback(null)
-        setData(config.defaultData(props))
-        return
-      }
-      const retryError =
-        requestSequence.current === retryRequestId ? feedback?.error : undefined
-      if (!retryError) setFeedback(null)
-      setData(null)
-      const controller = new AbortController()
-      getter(props, controller.signal).then(
-        (result) => {
-          if (controller.signal.aborted) return
-          setFeedback(null)
-          setData(result)
-        },
-        (error: Error) => {
-          if (controller.signal.aborted) return
-          setFeedback(failureFeedback(error, retryError, focus))
-        },
-      )
-      return () => controller.abort()
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [...config.watch(props), retryRequestId],
-  )
+        setData(result)
+      },
+      (error: Error) => {
+        if (signal.aborted) return
+        setFeedback(failureFeedback(error, retryError, focus))
+      },
+    )
+  })
 
   return { data, feedback, retryRequest }
 }
