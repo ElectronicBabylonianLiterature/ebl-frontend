@@ -1,4 +1,4 @@
-import { accessDenied } from 'signs/ui/display/signImageAccess'
+import { accessDenied } from 'http/mediaErrors'
 import SignService from 'signs/application/SignService'
 import { SignImagePage } from 'signs/domain/CroppedAnnotation'
 import ConcurrencyLimiter from 'common/utils/ConcurrencyLimiter'

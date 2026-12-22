@@ -6,8 +6,7 @@ export interface CropFrame {
   tileSize?: number
 }
 
-// Match annotation_pixels.regions and Python's half-to-even edge rounding.
-function edge(percent: number, pixels: number): number {
+function roundEdgeHalfToEven(percent: number, pixels: number): number {
   const value = (percent / 100) * pixels
   const lower = Math.floor(value)
   return value - lower === 0.5 && lower % 2 === 0 ? lower : Math.round(value)
@@ -21,10 +20,10 @@ function unchanged(a: Geometry, b?: Geometry): boolean {
 
 function pixelBounds(geometry: Geometry, { width, height }: CropFrame) {
   const { x, y, width: w, height: h } = geometry
-  const left = edge(x, width)
-  const top = edge(y, height)
-  const right = edge(x + w, width)
-  const bottom = edge(y + h, height)
+  const left = roundEdgeHalfToEven(x, width)
+  const top = roundEdgeHalfToEven(y, height)
+  const right = roundEdgeHalfToEven(x + w, width)
+  const bottom = roundEdgeHalfToEven(y + h, height)
 
   return { left, top, right, bottom }
 }

@@ -7,10 +7,11 @@ import Content from 'fragmentarium/ui/image-annotation/annotation-tool/Content'
 type Point = { x: number; y: number }
 type Drag = { start: Point; id: number; left: number; top: number }
 type Pointer = React.PointerEvent<HTMLDivElement>
+const selectionTolerancePixels = 5
 
 function relativePoint(event: React.MouseEvent<HTMLDivElement>): Point {
   const rect = event.currentTarget.getBoundingClientRect()
-  const percent = (offset: number, size: number) =>
+  const percent = (offset: number, size: number): number =>
     Math.max(0, Math.min(100, (100 * offset) / size))
   return {
     x: percent(event.clientX - rect.left, rect.width),
@@ -60,19 +61,19 @@ function finishDrag(
   setHover: (hit?: Annotation) => void,
 ): void {
   const end = relativePoint(event)
-  const hit = smallestAt(end, state.annotations)
-  setHover(hit)
   const distance = Math.hypot(
     event.clientX - drag.left,
     event.clientY - drag.top,
   )
-  if (
-    distance === 0 ||
-    (hit && event.pointerType === 'touch' && distance <= 5)
-  ) {
-    state.selectBox(hit?.data.id)
-    return
+  if (distance <= selectionTolerancePixels) {
+    const pressed = smallestAt(drag.start, state.annotations)
+    if (pressed || distance === 0) {
+      setHover(pressed)
+      state.selectBox(pressed?.data.id)
+      return
+    }
   }
+  setHover(smallestAt(end, state.annotations))
   const selection = rectangle(drag.start, end)
   if (selection.geometry?.width && selection.geometry.height) {
     state.onChange(selection)
@@ -93,11 +94,11 @@ function move(
   event: Pointer,
   { disabled, drawing, setHover, cancel, state, setBox }: DrawingState,
 ): void {
+  if (drawing.current && event.pointerId !== drawing.current.id) return
   if (disabled || event.shiftKey) return cancel()
   const point = relativePoint(event)
   if (drawing.current) {
-    if (event.pointerId === drawing.current.id)
-      setBox(rectangle(drawing.current.start, point))
+    setBox(rectangle(drawing.current.start, point))
   } else setHover(smallestAt(point, state.annotations))
 }
 
@@ -108,6 +109,9 @@ function useDrawing(state: FragmentAnnotationState, disabled: boolean) {
   const cancel = (): void => {
     drawing.current = undefined
     setBox(undefined)
+  }
+  const cancelPointer = (event: Pointer): void => {
+    if (event.pointerId === drawing.current?.id) cancel()
   }
   useLayoutEffect(() => {
     if (disabled) {
@@ -122,7 +126,7 @@ function useDrawing(state: FragmentAnnotationState, disabled: boolean) {
     visible,
     leave: () => setHover(undefined),
     handlers: {
-      onPointerDown(event: Pointer) {
+      onPointerDown(event: Pointer): void {
         if (disabled || !canDraw(event)) return cancel()
         const point = relativePoint(event)
         setHover(undefined)
@@ -134,15 +138,15 @@ function useDrawing(state: FragmentAnnotationState, disabled: boolean) {
           top: event.clientY,
         }
       },
-      onPointerMove: (event: Pointer) => move(event, drawingState),
-      onPointerCancel: cancel,
-      onLostPointerCapture: cancel,
-      onPointerUp(event: Pointer) {
+      onPointerMove: (event: Pointer): void => move(event, drawingState),
+      onPointerCancel: cancelPointer,
+      onLostPointerCapture: cancelPointer,
+      onPointerUp(event: Pointer): void {
         const drag = drawing.current
+        if (!drag || event.pointerId !== drag.id) return
         cancel()
-        if (!drag || disabled || event.shiftKey) return
-        if (event.pointerId === drag.id)
-          finishDrag(event, drag, state, setHover)
+        if (disabled || event.shiftKey) return
+        finishDrag(event, drag, state, setHover)
       },
     },
   }

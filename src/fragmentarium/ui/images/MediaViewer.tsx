@@ -11,9 +11,8 @@ import {
 } from 'fragmentarium/domain/media'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import MediaPreview from 'fragmentarium/ui/images/MediaPreview'
-import PreviewFailure, {
-  requiresMediaRefresh,
-} from 'fragmentarium/ui/images/PreviewFailure'
+import { requiresMediaRefresh } from 'http/mediaErrors'
+import PreviewFailure from 'fragmentarium/ui/images/PreviewFailure'
 import MediaReferences from 'fragmentarium/ui/images/MediaReferences'
 import useMediaDownload from 'fragmentarium/ui/images/useMediaDownload'
 

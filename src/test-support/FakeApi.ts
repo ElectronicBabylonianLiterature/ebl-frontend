@@ -76,13 +76,6 @@ export default class FakeApi extends FakeApiBase {
     )
   }
 
-  expectPhoto(
-    number: string,
-    photo: { blobParts: string[]; options: { type: string } },
-  ): FakeApi {
-    return this.expectGet(`/fragments/${number}/photo`, photo, true)
-  }
-
   expectSearchWords(query: WordQuery, words: readonly Word[]): FakeApi {
     return this.expectGet(
       `/words?query=${encodeURIComponent(

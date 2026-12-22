@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import MediaGalleryLoader from 'fragmentarium/ui/images/MediaGalleryLoader'
 import type { Fragment } from 'fragmentarium/domain/fragment'
@@ -140,12 +140,15 @@ export default function MediaGallery(props: GalleryProps): JSX.Element {
     preferredId: '',
     missingTile: false,
   })
-  const onRefresh = (preferredId: string, missingTile = false): void =>
-    setRefresh(({ attempt }) => ({
-      attempt: attempt + 1,
-      preferredId,
-      missingTile,
-    }))
+  const onRefresh = useCallback(
+    (preferredId: string, missingTile = false): void =>
+      setRefresh(({ attempt }) => ({
+        attempt: attempt + 1,
+        preferredId,
+        missingTile,
+      })),
+    [],
+  )
   return refresh.attempt ? (
     <MediaGalleryLoader key={refresh.attempt} {...props}>
       {(media) => (

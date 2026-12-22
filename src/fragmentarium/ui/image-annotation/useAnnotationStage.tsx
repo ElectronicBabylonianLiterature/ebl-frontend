@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { ApiError } from 'http/ApiClient'
+import { requiresMediaRefresh } from 'http/mediaErrors'
 import { Button } from 'react-bootstrap'
-
-export function invalidatesPhoto(error?: Error): boolean {
-  return (
-    error instanceof ApiError &&
-    [401, 403, 404, 409].includes(error.status ?? 0)
-  )
-}
 
 export function useAnnotationStage<T>(
   name: string,
@@ -26,7 +19,7 @@ export function useAnnotationStage<T>(
       },
       (error: Error) => {
         if (signal.aborted) return
-        if (invalidate && invalidatesPhoto(error)) invalidate(error)
+        if (invalidate && requiresMediaRefresh(error)) invalidate(error)
         else setResult({ error })
       },
     )

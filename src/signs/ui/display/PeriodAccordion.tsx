@@ -18,13 +18,13 @@ import {
 
 function useClusterPages({
   expanded,
-  croppedAnnotations,
+  clusterKey,
   signService,
   signName,
   scriptAbbr,
 }: {
   expanded: boolean
-  croppedAnnotations: CroppedAnnotation[]
+  clusterKey: string
   signService: SignService
   signName: string
   scriptAbbr: string
@@ -33,15 +33,8 @@ function useClusterPages({
   const [pages, setPages] = useState(new Map<string, SignImagePage | null>())
   useEffect(() => {
     if (!expanded) return
-    const clusterIds = Array.from(
-      new Set(
-        croppedAnnotations.flatMap(({ pcaClustering }) =>
-          pcaClustering && !pages.has(pcaClustering.clusterId)
-            ? [pcaClustering.clusterId]
-            : [],
-        ),
-      ),
-    )
+    const ids: string[] = JSON.parse(clusterKey)
+    const clusterIds = ids.filter((id) => !pages.has(id))
     if (!clusterIds.length) return
     const controller = new AbortController()
     loadClusterAnnotations({
@@ -60,15 +53,7 @@ function useClusterPages({
       () => deny?.(),
     )
     return () => controller.abort()
-  }, [
-    deny,
-    expanded,
-    croppedAnnotations,
-    pages,
-    scriptAbbr,
-    signName,
-    signService,
-  ])
+  }, [deny, expanded, clusterKey, pages, scriptAbbr, signName, signService])
 
   return { pages, setPages }
 }
@@ -90,11 +75,15 @@ export default function PeriodAccordion({
   signService: SignService
   signName: string
 }): JSX.Element {
-  const sortedGroups = sortGroupsByClusterRank(croppedAnnotations)
+  const { sortedGroups, clusterKey } = React.useMemo(() => {
+    const groups = sortGroupsByClusterRank(croppedAnnotations)
+    const ids = groups.map(([id]) => id).filter((id) => id !== 'no-cluster')
+    return { sortedGroups: groups, clusterKey: JSON.stringify(ids) }
+  }, [croppedAnnotations])
   const expanded = activePeriod === eventKey
   const { pages, setPages } = useClusterPages({
     expanded,
-    croppedAnnotations,
+    clusterKey,
     signService,
     signName,
     scriptAbbr,

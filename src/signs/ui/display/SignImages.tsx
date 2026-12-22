@@ -79,15 +79,16 @@ function SignImagePagination({
   croppedAnnotations: CroppedAnnotation[]
   signService: SignService
   signName: string
-}) {
-  const scripts = _.groupBy(
-    croppedAnnotations,
-    (croppedAnnotation) => croppedAnnotation.script,
+}): JSX.Element {
+  const scriptsSorted = React.useMemo(
+    () =>
+      sortScriptsByPeriod(
+        _.groupBy(croppedAnnotations, (annotation) => annotation.script),
+      ),
+    [croppedAnnotations],
   )
 
   const [activePeriod, setActivePeriod] = useState<string | null>(null)
-
-  const scriptsSorted = sortScriptsByPeriod(scripts)
 
   return (
     <div className="sign-images">

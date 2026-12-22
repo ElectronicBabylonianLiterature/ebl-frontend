@@ -5,12 +5,15 @@ import MemorySession, { Session } from 'auth/Session'
 import SessionContext from 'auth/SessionContext'
 import Annotation from 'fragmentarium/domain/annotation'
 import { annotationSession } from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
+import BoxControls from 'fragmentarium/ui/image-annotation/annotation-tool/BoxControls'
 import FragmentAnnotation from 'fragmentarium/ui/image-annotation/annotation-tool/FragmentAnnotation'
+import { maximumAnnotations } from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationBoxes'
 import {
   fragmentService,
   initial,
   largeGeometry,
   resetAnnotationState,
+  setUp as renderAnnotationState,
 } from 'fragmentarium/ui/image-annotation/annotation-tool/useFragmentAnnotationState.testSupport'
 
 const box = new Annotation(largeGeometry, initial.annotations[0].data)
@@ -104,6 +107,49 @@ it('reassigns a reading by touch without a modifier key', async () => {
     fragmentService.updateAnnotations.mock.calls[0][0].annotations
   expect(updated.data).toMatchObject({ id: box.data.id, value: 'struct' })
   expect(updated.geometry).toEqual(box.geometry)
+})
+
+it('allows editing and keyboard cancellation at the box limit', async (): Promise<void> => {
+  const user = userEvent.setup()
+  const annotations = Array.from(
+    { length: maximumAnnotations },
+    (_, index) =>
+      new Annotation(largeGeometry, { ...box.data, id: String(index) }),
+  )
+  const { result } = renderAnnotationState(annotations)
+  const controls = (): JSX.Element => (
+    <BoxControls state={result.current} disabled={false} />
+  )
+  const { rerender } = render(controls())
+  const select = screen.getByRole('combobox', { name: 'Select a sign box' })
+  expect(select).toBeEnabled()
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Limit of 4096 boxes reached. Delete boxes before adding more.',
+  )
+  await user.click(screen.getByText('Draw by coordinates'))
+  expect(screen.getByRole('button', { name: 'Create box' })).toBeDisabled()
+
+  fireEvent.change(select, { target: { value: '1' } })
+  rerender(controls())
+  expect(select).toHaveValue('1')
+  expect(result.current.toggled).toBe(result.current.annotations[1])
+  expect(screen.getByRole('button', { name: 'Update box' })).toBeEnabled()
+  expect(
+    screen.getByRole('button', { name: 'Delete selected box' }),
+  ).toBeEnabled()
+  screen.getByRole('button', { name: 'Cancel selection' }).focus()
+  await user.keyboard('{Enter}')
+  rerender(controls())
+  expect(select).toHaveValue('')
+  expect(screen.getByRole('button', { name: 'Create box' })).toBeDisabled()
+
+  act(() => result.current.handleSelection(box))
+  rerender(controls())
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'No boxes added. Remove at least 1 before trying again.',
+  )
+  expect(result.current.dirty).toBe(false)
+  expect(fragmentService.updateAnnotations).not.toHaveBeenCalled()
 })
 
 it('creates, moves, resizes and deletes boxes with keyboard controls', async () => {

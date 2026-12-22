@@ -81,6 +81,28 @@ test('refreshing a removed photo clears stale pixels without fetching the origin
   expect(services.binaryLoader.fetch).toHaveBeenCalledTimes(1)
 })
 
+test('keeps a pending tile on a same-revision gallery rerender', async () => {
+  const props = { fragment, services: galleryServices() }
+  const fetchBinary = props.services.binaryLoader.fetch
+  let finish!: (blob: Blob) => void
+  const pending = new Promise<Blob>((resolve) => {
+    finish = resolve
+  })
+  fetchBinary.mockResolvedValueOnce(imageBlob).mockReturnValueOnce(pending)
+  const gallery = (): JSX.Element => (
+    <MediaGallery {...props} media={[photo('same')]} />
+  )
+  const { rerender } = render(gallery())
+  await waitFor(() => expect(fetchBinary).toHaveBeenCalledTimes(2))
+  const [request, signal] = fetchBinary.mock.calls[1]
+  expect(request.representation).toEqual({ divisor: 1, x: 0, y: 0 })
+  rerender(gallery())
+  expect(signal.aborted).toBe(false)
+  finish(imageBlob)
+  expect(await screen.findByAltText('')).toBeInTheDocument()
+  expect(fetchBinary).toHaveBeenCalledTimes(2)
+})
+
 test.each(['success', 'failure'])(
   'ignores late tile %s from a superseded revision',
   async (outcome) => {

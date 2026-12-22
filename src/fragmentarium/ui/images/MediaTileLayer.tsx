@@ -21,6 +21,10 @@ function tileKey(tile: Tile): string {
   return `${tile.divisor}-${tile.x}-${tile.y}`
 }
 
+function pixelDensity(): number {
+  return window.devicePixelRatio || 1
+}
+
 function DetailTile({
   onDecoded,
   tile,
@@ -136,12 +140,11 @@ export default function MediaTileLayer(props: Props): JSX.Element {
     let timer: ReturnType<typeof setTimeout>
     const update = (): void => {
       clearTimeout(timer)
-      // Block precision edits during the debounce too. An old tile finishing
-      // while panning cannot mark the new viewport ready.
       required.current = null
       if (onPending) {
-        const width = layer.current?.getBoundingClientRect().width ?? 0
-        onPending(width * (window.devicePixelRatio || 1) > previewWidth)
+        const bounds = layer.current?.getBoundingClientRect()
+        const width = bounds?.height ? bounds.width : 0
+        onPending(width * pixelDensity() > previewWidth)
       }
       timer = setTimeout(() => {
         const image = layer.current?.getBoundingClientRect()
@@ -153,7 +156,7 @@ export default function MediaTileLayer(props: Props): JSX.Element {
             y: image.height / scale / tiles.height,
           })
           const next = visibleTiles(tiles, previewWidth, image, viewport, {
-            density: window.devicePixelRatio || 1,
+            density: pixelDensity(),
             onLimit,
           })
           trackTiles(next)

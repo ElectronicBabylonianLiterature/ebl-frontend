@@ -10,6 +10,7 @@ import type {
   RawAnnotation,
 } from 'fragmentarium/domain/annotation'
 import { ApiError } from 'http/ApiClient'
+import { accessDenied } from 'http/mediaErrors'
 import type { AnnotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
 import { useAnnotationStage } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
 import AnnotationPreview from 'fragmentarium/ui/image-annotation/AnnotationPreview'
@@ -42,7 +43,7 @@ function sameVersion(draft: Draft, current: AnnotationSet): boolean {
 }
 
 export default function AnnotationWorkspace(props: Props): JSX.Element {
-  const [blocked, invalidate] = useState<Error>()
+  const [blocked, setBlocked] = useState<Error>()
   const { remember: retain } = props
   const draft = useRef<Draft>()
   const remember = useCallback(
@@ -51,6 +52,13 @@ export default function AnnotationWorkspace(props: Props): JSX.Element {
       retain(value)
     },
     [retain],
+  )
+  const invalidate = useCallback(
+    (error: Error): void => {
+      if (accessDenied(error)) remember()
+      setBlocked(error)
+    },
+    [remember],
   )
   if (!blocked)
     return <Session {...props} remember={remember} invalidate={invalidate} />
@@ -63,7 +71,7 @@ export default function AnnotationWorkspace(props: Props): JSX.Element {
           : 'Photograph access could not be verified.'}{' '}
         {blocked.message} Reload to check access and review the current version.
       </p>
-      {draft.current && (
+      {changed && draft.current && (
         <>
           <p>
             Your unsaved work is separate from the current version. Download it

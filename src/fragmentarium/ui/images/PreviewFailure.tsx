@@ -1,14 +1,7 @@
 import React from 'react'
 import { Button } from 'react-bootstrap'
 import ErrorAlert from 'common/errors/ErrorAlert'
-import { ApiError } from 'http/ApiClient'
-
-export function requiresMediaRefresh(error?: Error | null): error is ApiError {
-  return (
-    error instanceof ApiError &&
-    [401, 403, 404, 409].includes(error.status ?? 0)
-  )
-}
+import { requiresMediaRefresh } from 'http/mediaErrors'
 
 export default function PreviewFailure({
   error,
@@ -23,9 +16,8 @@ export default function PreviewFailure({
   onDownload: () => void
   onRetry: () => void
 }): JSX.Element {
-  const status = error instanceof ApiError ? error.status : undefined
-  const changed = status === 409
   const refresh = requiresMediaRefresh(error)
+  const changed = refresh && error.status === 409
   return (
     <>
       <ErrorAlert

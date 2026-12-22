@@ -5,6 +5,55 @@ import {
 } from 'fragmentarium/infrastructure/mediaMapper'
 
 describe('media representation normalization', () => {
+  const display = {
+    url: '/display',
+    mimeType: 'image/jpeg',
+    width: 5120,
+    height: 80,
+  }
+  const original = {
+    url: '/original',
+    mimeType: 'image/jpeg',
+    width: 65535,
+    height: 1024,
+  }
+  const tiles = { width: 65535, height: 1024, tileSize: 512, maxDivisor: 8 }
+
+  test('accepts a tile frame at the 65535 pixel edge limit', (): void => {
+    const result = normalizeMediaRepresentations(
+      { original, display, tiles },
+      'PHOTO',
+    )
+    expect(result?.tiles).toEqual(tiles)
+  })
+
+  test.each([
+    { width: 65536, height: 1024, preview: display },
+    {
+      width: 1024,
+      height: 65536,
+      preview: { ...display, width: 80, height: 5120 },
+    },
+  ])(
+    'drops oversized $width by $height tiles only',
+    ({ width, height, preview }): void => {
+      const source = { ...original, width: 65536 }
+      const result = normalizeMediaRepresentations(
+        {
+          original: source,
+          display: preview,
+          tiles: { ...tiles, width, height },
+        },
+        'PHOTO',
+      )
+      expect(result).toStrictEqual({
+        original: source,
+        display: preview,
+        thumbnails: {},
+      })
+    },
+  )
+
   test('normalizes valid representations and drops invalid dimensions', () => {
     expect(
       normalizeRasterRepresentation({

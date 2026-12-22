@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import withData from 'http/withData'
-import PreviewFailure, {
-  requiresMediaRefresh,
-} from 'fragmentarium/ui/images/PreviewFailure'
+import { requiresMediaRefresh } from 'http/mediaErrors'
+import PreviewFailure from 'fragmentarium/ui/images/PreviewFailure'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import type { MediaBinaryRequest } from 'fragmentarium/application/MediaBinaryLoader'
 import {

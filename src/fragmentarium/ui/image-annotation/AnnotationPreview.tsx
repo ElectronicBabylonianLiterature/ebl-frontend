@@ -3,10 +3,8 @@ import { Button } from 'react-bootstrap'
 import type MediaBinaryLoader from 'fragmentarium/application/MediaBinaryLoader'
 import MediaTileLayer from 'fragmentarium/ui/images/MediaTileLayer'
 import RasterImageViewer from 'fragmentarium/ui/images/RasterImageViewer'
-import {
-  invalidatesPhoto,
-  useAnnotationStage,
-} from 'fragmentarium/ui/image-annotation/useAnnotationStage'
+import { requiresMediaRefresh } from 'http/mediaErrors'
+import { useAnnotationStage } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
 import AnnotationOriginal from 'fragmentarium/ui/image-annotation/AnnotationOriginal'
 import type { AnnotationPhoto } from 'fragmentarium/ui/image-annotation/annotationPhoto'
 
@@ -86,7 +84,7 @@ function PreviewAttempt({
   const preview = usePreview(photo, binaryLoader, invalidate)
   const onDetailError = useCallback(
     (error?: Error) => {
-      if (error && invalidatesPhoto(error)) invalidate(error)
+      if (requiresMediaRefresh(error)) invalidate(error)
       else {
         setDecodedSize(undefined)
         setDetailError(true)

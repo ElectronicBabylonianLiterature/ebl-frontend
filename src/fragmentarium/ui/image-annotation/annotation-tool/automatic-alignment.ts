@@ -62,15 +62,13 @@ export default function automaticAlignment(
       .slice(0, neighbouringTokens.length)
       .map((box, index) => [box, neighbouringTokens[index]] as const),
   )
-  // A partial shift can change the reading of every subsequent box. Keep
-  // just the manual edit if a reading is occupied outside this replacement.
-  const occupied = new Set(
+  const pathsOutsideAlignment = new Set(
     annotations
       .filter((box) => !assignments.has(box) && box.data.path.length)
       .map((box) => box.data.path.join(',')),
   )
   for (const token of assignments.values()) {
-    if (occupied.has(token.path.join(','))) return annotations
+    if (pathsOutsideAlignment.has(token.path.join(','))) return annotations
   }
   return annotations.map((box) => {
     const token = assignments.get(box)

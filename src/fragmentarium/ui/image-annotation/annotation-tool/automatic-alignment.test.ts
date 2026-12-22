@@ -103,6 +103,38 @@ it('assigns readings left to right after a manual edit, preserving list order', 
   ])
 })
 
+it('orders equal x positions by y then ID and preserves the anchor', () => {
+  const anchor = annotations[2]
+  const neighbour = (id: string, y: number): Annotation =>
+    new Annotation(
+      { ...anchor.geometry, x: 2, y },
+      { ...annotations[4].data, id, path: [] },
+    )
+  const boxes = [
+    neighbour('a', 2.25),
+    neighbour('z', 2),
+    anchor,
+    neighbour('m', 2),
+  ]
+  const aligned = automaticAlignment(tokens, anchor, boxes)
+
+  expect(aligned[2]).toBe(anchor)
+  expect(aligned.map(({ data }) => [data.id, data.path])).toEqual([
+    ['a', [7]],
+    ['z', [6]],
+    ['3', [4]],
+    ['m', [5]],
+  ])
+})
+
+it('clears the previous sign name when the next reading has no sign', () => {
+  const [anchor, adjacent] = annotations
+  const stale = new Annotation(adjacent.geometry, annotations[3].data)
+  const aligned = automaticAlignment(tokens, anchor, [anchor, stale])
+
+  expect(aligned[1].data).toEqual({ ...adjacent.data, id: stale.data.id })
+})
+
 it('keeps the explicit edit when another row already uses a proposed reading', () => {
   const [, , , anchor, middle, right] = annotations
   const otherRow = new Annotation(annotations[0].geometry, {

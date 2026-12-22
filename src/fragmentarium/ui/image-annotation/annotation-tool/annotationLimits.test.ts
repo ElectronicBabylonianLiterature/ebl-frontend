@@ -21,6 +21,21 @@ function boxes(count: number): Annotation[] {
 
 beforeEach(resetAnnotationState)
 
+it('keeps the saved selection clean when detection adds no boxes', async (): Promise<void> => {
+  const { result } = setUp([box('saved')])
+  act(() => result.current.selectBox('saved'))
+  const saved = result.current.annotations
+
+  await act(async () => result.current.generateAnnotations())
+
+  expect(fragmentService.generateAnnotations).toHaveBeenCalledTimes(1)
+  expect(result.current.error).toBeNull()
+  expect(result.current.annotations).toBe(saved)
+  expect(result.current.toggled).toBe(saved[0])
+  expect(result.current.dirty).toBe(false)
+  expect(result.current.limitMessage).toBeUndefined()
+})
+
 it('rejects a whole oversized prediction batch, preserving edits and allowing another attempt', async () => {
   const { result } = setUp(boxes(4094))
   act(() => result.current.handleSelection(box('manual')))
@@ -128,6 +143,16 @@ it('counts only changed rectangles and resets the 32 MP allowance after save', a
   act(() => result.current.handleSelection(predictions[32]))
   expect(result.current.annotations).toHaveLength(33)
   expect(result.current.limitMessage).toBeUndefined()
+})
+
+it('rounds both 1.5 and 2.5 to pixel 2 when measuring a changed box', () => {
+  const saved = box('edited')
+  const edited = new Annotation(
+    { ...saved.geometry, x: 1.5, width: 1 },
+    saved.data,
+  )
+  const frame = { width: 100, height: 100 }
+  expect(cropWarning(frame, [saved], [edited])).toContain('at least one')
 })
 
 it('counts distinct native tiles and half-open edges, including round-to-even ties', () => {

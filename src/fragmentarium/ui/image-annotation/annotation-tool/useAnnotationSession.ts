@@ -4,7 +4,7 @@ import Annotation, {
   AnnotationSet,
 } from 'fragmentarium/domain/annotation'
 import { ApiError } from 'http/ApiClient'
-import { invalidatesPhoto } from 'fragmentarium/ui/image-annotation/useAnnotationStage'
+import { requiresMediaRefresh } from 'http/mediaErrors'
 import { maximumAnnotations } from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationBoxes'
 import useAnnotationAccess from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationAccess'
 import { AnnotationFragmentService } from 'fragmentarium/ui/image-annotation/annotation-tool/fragmentAnnotationStateTypes'
@@ -101,7 +101,7 @@ export default function useAnnotationSession(
   } = useAccessLifecycle(setGenerating)
   const fail = (reason: Error): void => {
     if (!active.current) return
-    if (invalidatesPhoto(reason)) {
+    if (requiresMediaRefresh(reason)) {
       active.current = false
       generation.current?.abort()
       invalidate(reason)

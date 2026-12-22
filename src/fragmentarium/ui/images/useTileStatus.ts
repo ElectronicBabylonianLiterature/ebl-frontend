@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { requiresMediaRefresh } from 'fragmentarium/ui/images/PreviewFailure'
+import { requiresMediaRefresh } from 'http/mediaErrors'
 
 interface TileStatusProps {
   mediaId: string

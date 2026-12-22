@@ -84,6 +84,20 @@ it.each(['different', ''])(
   },
 )
 
+it.each([401, 403, 404])(
+  'withholds a dirty draft when saving loses photo access (%i)',
+  async (status: number): Promise<void> => {
+    await start()
+    fragmentService.updateAnnotations.mockRejectedValueOnce(
+      new ApiError('Access denied', {}, status),
+    )
+    fireEvent.click(screen.getByText('Save'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Access denied')
+    expect(screen.queryByText('Download draft')).not.toBeInTheDocument()
+    expect(screen.queryByText('Save')).not.toBeInTheDocument()
+  },
+)
+
 it('keeps stale drafts separate on annotation changes', async () => {
   const renew = await start()
   fragmentService.findAnnotations.mockResolvedValueOnce({

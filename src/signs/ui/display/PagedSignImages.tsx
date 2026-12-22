@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { SignImageAccess, accessDenied } from 'signs/ui/display/signImageAccess'
+import { SignImageAccess } from 'signs/ui/display/signImageAccess'
+import { accessDenied } from 'http/mediaErrors'
 import { Button } from 'react-bootstrap'
 import {
   CroppedAnnotation,
