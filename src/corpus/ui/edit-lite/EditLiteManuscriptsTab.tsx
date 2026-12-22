@@ -52,7 +52,6 @@ function EditLiteManuscriptsTab({
 
   return (
     <EditLiteManuscripts
-      key={version}
       id={id}
       uncertainFragments={savedUncertainFragments ?? listedUncertainFragments}
       version={version}
