@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react'
 import _ from 'lodash'
+import classNames from 'classnames'
 
 export interface Explanation {
   readonly id: string
@@ -37,15 +38,20 @@ export function useExplanationDisclosure(): ExplanationDisclosure {
 export function ExplanationButton({
   explanation,
   disclosure,
+  warning = false,
 }: {
   explanation: Explanation
   disclosure: ExplanationDisclosure
+  warning?: boolean
 }): JSX.Element {
   const expanded = disclosure.open?.id === explanation.id
   return (
     <button
       type="button"
-      className="SumerianDictionary__info"
+      className={classNames('SumerianDictionary__info', {
+        'SumerianDictionary__info--warning': warning,
+      })}
+      title={warning ? explanation.text : undefined}
       aria-label={`About ${explanation.label}`}
       aria-expanded={expanded}
       aria-controls={expanded ? disclosure.regionId : undefined}
@@ -53,7 +59,11 @@ export function ExplanationButton({
         disclosure.toggle(explanation, clickEvent.currentTarget)
       }
     >
-      <span aria-hidden="true">i</span>
+      {warning ? (
+        <i className="fas fa-exclamation-triangle" aria-hidden="true" />
+      ) : (
+        <span aria-hidden="true">i</span>
+      )}
     </button>
   )
 }

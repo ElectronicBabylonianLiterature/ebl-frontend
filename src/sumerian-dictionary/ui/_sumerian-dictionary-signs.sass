@@ -7,7 +7,16 @@
 .SumerianDictionary__printed
     display: block
     font-size: 0.75rem
-    color: $ebl-color-text-secondary
+    color: $ebl-color-text-neutral
+
+.SumerianDictionary__tagged-spelling
+    display: block
+    font-size: 0.75rem
+    color: $ebl-color-text-neutral
+
+    code
+        font-size: inherit
+        color: inherit
 
 .SumerianDictionary__doubtful
     font-weight: 600
@@ -49,7 +58,7 @@
     font-family: inherit
     font-size: 0.72rem
     white-space: nowrap
-    color: $ebl-color-text-secondary
+    color: $ebl-color-text-neutral
 
 .SumerianDictionary__chip-reading
     font-size: 0.95rem
@@ -105,7 +114,7 @@
     font-size: 0.66rem
     letter-spacing: 0.03em
     text-align: center
-    color: $ebl-color-text-secondary
+    color: $ebl-color-text-neutral
 
 .SumerianDictionary__gloss-signs
     display: flex
@@ -120,7 +129,7 @@
     margin-top: 0.15rem
     padding: 0 0.35rem
     font-size: 0.65rem
-    color: $ebl-color-text-secondary
+    color: $ebl-color-text-neutral
     border: 1px solid $ebl-color-border-light
     border-radius: 0.25rem
 
@@ -175,6 +184,17 @@
         color: $ebl-color-surface-primary
         background: $ebl-color-text-primary
 
+.SumerianDictionary__info--warning
+    width: auto
+    padding: 0 0.3rem
+    font-size: 0.7rem
+    color: $ebl-color-text-warning
+    border-color: $ebl-color-text-warning
+    border-radius: 0.25rem
+
+    &[aria-expanded='true']
+        background: $ebl-color-text-warning
+
 .SumerianDictionary__explanation
     width: fit-content
     max-width: 40rem
@@ -186,4 +206,4 @@
     border-radius: 0.4rem
 
 .SumerianDictionary__explanation-hint
-    color: $ebl-color-text-secondary
+    color: $ebl-color-text-neutral

@@ -10,6 +10,10 @@ import {
   getKnownWrongCharacterText,
   unrenderedTitles,
 } from 'sumerian-dictionary/ui/sumerianSignTitles'
+import {
+  ExplanationButton,
+  ExplanationDisclosure,
+} from 'sumerian-dictionary/ui/SumerianExplanation'
 
 function CuneiformContent({
   cuneiform,
@@ -37,34 +41,34 @@ function CuneiformContent({
   )
 }
 
-function KnownWrongCharacterIcon({
-  characters,
-}: {
-  characters: readonly string[]
-}): JSX.Element {
-  const text = getKnownWrongCharacterText(characters)
-  return (
-    <i
-      className="fas fa-exclamation-triangle SumerianDictionary__warning-icon"
-      title={text}
-      aria-label={text}
-      role="img"
-    />
-  )
+export interface CuneiformWarning {
+  readonly id: string
+  readonly disclosure: ExplanationDisclosure
 }
 
 export function CuneiformView({
   cuneiform,
   className,
+  warning,
 }: {
   cuneiform: SpellingCuneiform
   className: string
+  warning: CuneiformWarning
 }): JSX.Element | null {
+  const characters = cuneiform.knownWrongCharacters
   return hasCuneiform(cuneiform) ? (
     <span className={className}>
       <CuneiformContent cuneiform={cuneiform} />
-      {cuneiform.knownWrongCharacters.length > 0 && (
-        <KnownWrongCharacterIcon characters={cuneiform.knownWrongCharacters} />
+      {characters.length > 0 && (
+        <ExplanationButton
+          warning
+          explanation={{
+            id: warning.id,
+            label: `known-wrong character ${characters.join(' ')}`,
+            text: `${getKnownWrongCharacterText(characters)}.`,
+          }}
+          disclosure={warning.disclosure}
+        />
       )}
     </span>
   ) : null
@@ -73,14 +77,20 @@ export function CuneiformView({
 export default function SumerianCuneiform({
   renderings,
   query,
+  disclosure,
 }: {
   renderings: readonly Rendering[]
   query: SpellingQuery
+  disclosure: ExplanationDisclosure
 }): JSX.Element | null {
   return (
     <CuneiformView
       cuneiform={getSpellingCuneiform(renderings, query)}
       className="SumerianDictionary__cuneiform"
+      warning={{
+        id: `${query.source} ${query.kind} ${query.spelling}`,
+        disclosure,
+      }}
     />
   )
 }

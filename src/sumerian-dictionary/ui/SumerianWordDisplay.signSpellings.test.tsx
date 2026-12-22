@@ -134,10 +134,15 @@ it('marks a doubtful base and explains the mark', async () => {
   expect(within(section).getByText(/A spelling marked/)).toBeInTheDocument()
 })
 
-it('prints an ePSD2 base without its language tag', async () => {
+it('prints an ePSD2 base without its language tag and gives the tagged spelling under it', async () => {
   await signsSectionOf([
     renderingFactory.build({
       spelling: 'a₂ %sux:ĝal₂',
+      source: 'epsd2',
+      kind: 'base',
+    }),
+    renderingFactory.build({
+      spelling: 'kalag',
       source: 'epsd2',
       kind: 'base',
     }),
@@ -145,8 +150,16 @@ it('prints an ePSD2 base without its language tag', async () => {
   const base = within(subsection('signs-base'))
   expect(base.getByText('a₂ ĝal₂')).toHaveClass('SumerianDictionary__translit')
   expect(base.queryByRole('button', { name: /^About/ })).not.toBeInTheDocument()
+  const [tagged, untagged] = base.getAllByRole('row').slice(1)
+  expect(
+    within(tagged).getByText('a₂ %sux:ĝal₂', { selector: 'code' }),
+  ).toBeInTheDocument()
+  expect(within(tagged).getAllByRole('cell')[0]).toHaveTextContent(
+    'a₂ ĝal₂ePSD2: a₂ %sux:ĝal₂',
+  )
+  expect(untagged).not.toHaveTextContent('ePSD2:')
   expect(region(/^Signs/)).toHaveTextContent(
-    "ePSD2's language tags, such as %sux:, are left out of its bases.",
+    "ePSD2's language tags, such as %sux:, are left out of its bases; the line under such a base gives ePSD2's spelling in full.",
   )
 })
 

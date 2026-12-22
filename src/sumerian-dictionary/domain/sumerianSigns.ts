@@ -69,6 +69,10 @@ export function removeLanguageTags(spelling: string): string {
     .trim()
 }
 
+export function hasLanguageTags(spelling: string): boolean {
+  return removeLanguageTags(spelling) !== spelling
+}
+
 export function splitGlossedSpelling(
   spelling: string,
 ): readonly SpellingPiece[] {

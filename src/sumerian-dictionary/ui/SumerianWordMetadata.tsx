@@ -13,6 +13,10 @@ import { getHeadCuneiform } from 'sumerian-dictionary/domain/sumerianRendering'
 import { formatCount } from 'sumerian-dictionary/domain/sumerianWordHelpers'
 import SumerianCitationForm from 'sumerian-dictionary/ui/SumerianCitationForm'
 import { CuneiformView } from 'sumerian-dictionary/ui/SumerianCuneiform'
+import {
+  ExplanationArea,
+  useExplanationDisclosure,
+} from 'sumerian-dictionary/ui/SumerianExplanation'
 import { SumerianWordLink } from 'sumerian-dictionary/ui/SumerianWordParts'
 
 function TranslitList({ values }: { values: readonly string[] }): JSX.Element {
@@ -28,28 +32,32 @@ export function SumerianWordHeading({
   word: SumerianWord
   markupService: MarkupService
 }): JSX.Element {
+  const disclosure = useExplanationDisclosure()
   return (
-    <h1 className="SumerianDictionary__heading">
-      <span>
-        <SumerianCitationForm
-          citationForm={word.citationForm}
-          atf={word.atf}
-          markupService={markupService}
-        />
-        {word.homonym && (
-          <span className="SumerianDictionary__homonym"> {word.homonym}</span>
-        )}
-      </span>
-      <CuneiformView
-        cuneiform={getHeadCuneiform(word)}
-        className="SumerianDictionary__heading-cuneiform"
-      />
-      {word.guideWord && (
-        <span className="SumerianDictionary__guide-word">
-          “{word.guideWord}”
+    <ExplanationArea disclosure={disclosure}>
+      <h1 className="SumerianDictionary__heading">
+        <span>
+          <SumerianCitationForm
+            citationForm={word.citationForm}
+            atf={word.atf}
+            markupService={markupService}
+          />
+          {word.homonym && (
+            <span className="SumerianDictionary__homonym"> {word.homonym}</span>
+          )}
         </span>
-      )}
-    </h1>
+        <CuneiformView
+          cuneiform={getHeadCuneiform(word)}
+          className="SumerianDictionary__heading-cuneiform"
+          warning={{ id: 'head', disclosure }}
+        />
+        {word.guideWord && (
+          <span className="SumerianDictionary__guide-word">
+            “{word.guideWord}”
+          </span>
+        )}
+      </h1>
+    </ExplanationArea>
   )
 }
 

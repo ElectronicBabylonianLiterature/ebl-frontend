@@ -48,13 +48,18 @@ it('shows the citation forms with their cuneiform and a known-wrong warning', as
     /^Citation forms$/,
   )
   expect(within(forms).getByRole('listitem')).toHaveTextContent('lugal𒈗')
-  expect(
-    within(forms).getByRole('img', {
-      name: 'eBL stores this character; it is known to be wrong: 𒈗',
-    }),
-  ).toHaveAttribute(
+  const warning = within(forms).getByRole('button', {
+    name: 'About known-wrong character 𒈗',
+  })
+  expect(warning).toHaveAttribute(
     'title',
-    'eBL stores this character; it is known to be wrong: 𒈗',
+    'eBL stores this character; it is known to be wrong: 𒈗.',
+  )
+  fireEvent.click(warning)
+  expect(
+    within(forms).getByRole('note', { name: 'About known-wrong character 𒈗' }),
+  ).toHaveTextContent(
+    'eBL stores this character; it is known to be wrong: 𒈗. (Esc closes)',
   )
 })
 

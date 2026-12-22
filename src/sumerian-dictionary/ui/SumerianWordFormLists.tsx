@@ -6,6 +6,10 @@ import {
   sortEpsd2FormsByCount,
 } from 'sumerian-dictionary/domain/sumerianWordHelpers'
 import SumerianCuneiform from 'sumerian-dictionary/ui/SumerianCuneiform'
+import {
+  ExplanationArea,
+  useExplanationDisclosure,
+} from 'sumerian-dictionary/ui/SumerianExplanation'
 import { CitationFormText } from 'sumerian-dictionary/ui/SumerianCitationForm'
 import {
   SectionNote,
@@ -58,6 +62,27 @@ export function formatShare(count: number, percent: number): string {
   return count > 0 && percent === 0 ? '<0.1 %' : `${percent} %`
 }
 
+function AttestedCuneiformCell({
+  word,
+  spelling,
+}: {
+  word: SumerianWord
+  spelling: string
+}): JSX.Element {
+  const disclosure = useExplanationDisclosure()
+  return (
+    <td>
+      <ExplanationArea disclosure={disclosure}>
+        <SumerianCuneiform
+          renderings={word.renderings}
+          query={{ source: 'epsd2', kind: 'form', spelling }}
+          disclosure={disclosure}
+        />
+      </ExplanationArea>
+    </td>
+  )
+}
+
 export function AttestedSpellings({
   word,
 }: {
@@ -86,16 +111,7 @@ export function AttestedSpellings({
         <tbody>
           {shown.map((form) => (
             <tr key={form.spelling}>
-              <td>
-                <SumerianCuneiform
-                  renderings={word.renderings}
-                  query={{
-                    source: 'epsd2',
-                    kind: 'form',
-                    spelling: form.spelling,
-                  }}
-                />
-              </td>
+              <AttestedCuneiformCell word={word} spelling={form.spelling} />
               <td className="SumerianDictionary__translit">{form.spelling}</td>
               <td className="SumerianDictionary__count">
                 {formatCount(form.count)}

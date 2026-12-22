@@ -6,6 +6,7 @@ import {
   getSignedRenderings,
   groupGlossRuns,
   hasEblSignPage,
+  hasLanguageTags,
   removeLanguageTags,
   splitGlossedSpelling,
 } from 'sumerian-dictionary/domain/sumerianSigns'
@@ -52,6 +53,7 @@ it.each([
   ['a₂-ĝal₂', 'a₂-ĝal₂'],
 ])('removes language tags from %s', (spelling, expected) => {
   expect(removeLanguageTags(spelling)).toEqual(expected)
+  expect(hasLanguageTags(spelling)).toEqual(spelling !== expected)
 })
 
 it.each([

@@ -36,7 +36,10 @@ it('opens each cited work for its ETCSL edition, or says there is none', async (
     'ELA ▾ 12',
     'InBil. ▾',
   ])
-  const button = within(items[0]).getByRole('button', { name: 'ELA 12' })
+  const button = within(items[0]).getByRole('button', {
+    name: 'ELA, show citation',
+  })
+  expect(button).toHaveTextContent(/^ELA ▾$/)
   expect(button).toHaveAttribute('aria-expanded', 'false')
   expect(button).not.toHaveAttribute('aria-controls')
   fireEvent.click(button)
@@ -52,7 +55,9 @@ it('opens each cited work for its ETCSL edition, or says there is none', async (
   button.focus()
   await userEvent.tab()
   expect(link).toHaveFocus()
-  fireEvent.click(within(items[1]).getByRole('button', { name: 'InBil.' }))
+  fireEvent.click(
+    within(items[1]).getByRole('button', { name: 'InBil., show citation' }),
+  )
   expect(items[1]).toHaveTextContent('InBil. · No ETCSL edition')
   fireEvent.click(button)
   expect(button).toHaveAttribute('aria-expanded', 'false')
@@ -61,7 +66,7 @@ it('opens each cited work for its ETCSL edition, or says there is none', async (
 
 it('closes a cited passage on Escape and returns focus to its button', async () => {
   await renderWordAndWait(sumerianWordFactory.build({ citations: [ela] }))
-  const button = screen.getByRole('button', { name: 'ELA 12' })
+  const button = screen.getByRole('button', { name: 'ELA, show citation' })
   fireEvent.keyDown(button, { key: 'Escape' })
   expect(button).toHaveAttribute('aria-expanded', 'false')
   fireEvent.click(button)

@@ -78,11 +78,29 @@ it('warns in the title when the head character is known to be wrong', async () =
   })
   await renderWordAndWait(word)
   const heading = screen.getByRole('heading', { level: 1 })
-  expect(
-    within(heading).getByRole('img', {
-      name: 'eBL stores this character; it is known to be wrong: LAK225',
-    }),
-  ).toBeInTheDocument()
+  const warning = within(heading).getByRole('button', {
+    name: 'About known-wrong character LAK225',
+  })
+  expect(warning).toHaveAttribute(
+    'title',
+    'eBL stores this character; it is known to be wrong: LAK225.',
+  )
+  expect(warning).toHaveAttribute('aria-expanded', 'false')
+  await userEvent.click(warning)
+  const note = screen.getByRole('note', {
+    name: 'About known-wrong character LAK225',
+  })
+  expect(note).toHaveTextContent(
+    'eBL stores this character; it is known to be wrong: LAK225. (Esc closes)',
+  )
+  expect(heading).not.toContainElement(note)
+  expect(warning).toHaveAttribute('aria-controls', note.id)
+  await userEvent.keyboard('{Escape}')
+  expect(note).not.toBeInTheDocument()
+  expect(warning).toHaveFocus()
+  await userEvent.click(warning)
+  await userEvent.click(warning)
+  expect(screen.queryByRole('note')).not.toBeInTheDocument()
 })
 
 it('renders the citation form from eBL-ATF where present', async () => {

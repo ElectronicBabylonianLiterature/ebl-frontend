@@ -4,6 +4,7 @@ import { Rendering } from 'sumerian-dictionary/domain/SumerianWordParts'
 import {
   getEpsd2FiledWord,
   getSignedRenderings,
+  hasLanguageTags,
   removeLanguageTags,
   SignedRenderingKind,
   splitGlossedSpelling,
@@ -73,6 +74,11 @@ function SpellingCell({
             disclosure={disclosure}
           />
         )}
+        {hasLanguageTags(rendering.spelling) && (
+          <small className="SumerianDictionary__tagged-spelling">
+            ePSD2: <code>{rendering.spelling}</code>
+          </small>
+        )}
         {rendering.printed && rendering.printed !== rendering.spelling && (
           <span className="SumerianDictionary__printed">
             printed{' '}
@@ -122,9 +128,7 @@ function describeBases(bases: readonly Rendering[]): {
 } {
   return {
     hasDoubtfulBase: bases.some((base) => base.doubtful),
-    hasLanguageTags: bases.some(
-      ({ spelling }) => removeLanguageTags(spelling) !== spelling,
-    ),
+    hasLanguageTags: bases.some(({ spelling }) => hasLanguageTags(spelling)),
   }
 }
 
@@ -155,7 +159,8 @@ export function SignsNote({ word }: { word: SumerianWord }): JSX.Element {
           {' '}
           ePSD2&apos;s language tags, such as{' '}
           <span className="SumerianDictionary__translit">%sux:</span>, are left
-          out of its bases.
+          out of its bases; the line under such a base gives ePSD2&apos;s
+          spelling in full.
         </>
       )}
       {hasDoubtfulBase && (
