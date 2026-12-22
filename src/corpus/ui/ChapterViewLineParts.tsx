@@ -10,7 +10,7 @@ export const translationColumns = lineNumberColumns + 1
 
 const rightToLeftLanguages = ['ar', 'fa', 'he']
 
-export function textDirection(language: string): 'rtl' | undefined {
+function textDirection(language: string): 'rtl' | undefined {
   return rightToLeftLanguages.includes(language) ? 'rtl' : undefined
 }
 
