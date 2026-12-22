@@ -11,12 +11,127 @@ export type WithData<PROPS, DATA> = PROPS & {
   data: DATA
 }
 
+type RetryPolicy = boolean | ((error: Error) => boolean)
+
 export type Config<PROPS, DATA> = {
   watch: (props: PROPS) => unknown[]
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
-  retry?: boolean | ((error: Error) => boolean)
+  retry?: RetryPolicy
   retryFocus?: (props: PROPS) => RetryFocus
+}
+
+type Feedback = {
+  error: Error
+  state: 'failed' | 'retrying' | 'retried'
+} | null
+
+function RequestFeedback({
+  feedback,
+  retry,
+  onRetry,
+}: {
+  feedback: Feedback
+  retry?: RetryPolicy
+  onRetry: (error: Error) => void
+}): JSX.Element {
+  const retrying = feedback?.state === 'retrying'
+  const failure = retrying ? null : feedback
+  const canRetry =
+    failure && (typeof retry === 'function' ? retry(failure.error) : retry)
+  return (
+    <>
+      {(canRetry || retrying) && (
+        <span className="visually-hidden" role="status">
+          {retrying && 'Retrying…'}
+        </span>
+      )}
+      {failure ? (
+        <ErrorAlert
+          error={failure.error}
+          onRetry={canRetry ? () => onRetry(failure.error) : undefined}
+          restoreFocus={failure.state === 'retried'}
+        />
+      ) : (
+        <div
+          className="text-center my-5 withData-spinner"
+          aria-hidden={retrying || undefined}
+        >
+          <Spinner />
+        </div>
+      )}
+    </>
+  )
+}
+
+function failureFeedback(
+  error: Error,
+  retryError: Error | undefined,
+  focus?: RetryFocus,
+): Feedback {
+  if (isCancellation(error)) {
+    return retryError ? { error: retryError, state: 'retried' } : null
+  }
+  const retried =
+    retryError !== undefined ||
+    (focus !== undefined && focus.target.current === focus.requestKey)
+  return { error, state: retried ? 'retried' : 'failed' }
+}
+
+type DataRequest<DATA> = {
+  data: DATA | null
+  feedback: Feedback
+  retryRequest: (error: Error) => void
+}
+
+function useDataRequest<PROPS, DATA>(
+  props: PROPS,
+  getter: (props: PROPS, signal: AbortSignal) => Promise<DATA>,
+  config: Config<PROPS, DATA>,
+): DataRequest<DATA> {
+  const [data, setData] = useState<DATA | null>(null)
+  const [feedback, setFeedback] = useState<Feedback>(null)
+  const [retryRequestId, setRetryRequestId] = useState(0)
+  const requestSequence = useRef(0)
+  const focus = config.retryFocus?.(props)
+
+  function retryRequest(error: Error): void {
+    if (focus) focus.target.current = focus.requestKey
+    setFeedback({ error, state: 'retrying' })
+    setRetryRequestId(requestSequence.current + 1)
+  }
+
+  useEffect(
+    () => {
+      requestSequence.current += 1
+      if (!config.filter(props)) {
+        setFeedback(null)
+        setData(config.defaultData(props))
+        return
+      }
+      const retryError =
+        requestSequence.current === retryRequestId ? feedback?.error : undefined
+      if (!retryError) setFeedback(null)
+      setData(null)
+      const controller = new AbortController()
+      getter(props, controller.signal).then(
+        (result) => {
+          if (controller.signal.aborted) return
+          setFeedback(null)
+          setData(result)
+        },
+        (error: Error) => {
+          if (controller.signal.aborted) return
+          setFeedback(failureFeedback(error, retryError, focus))
+        },
+      )
+      return () => controller.abort()
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [...config.watch(props), retryRequestId],
+  )
+
+  return { data, feedback, retryRequest }
 }
 
 export default function withData<PROPS, GETTER_PROPS, DATA>(
@@ -32,78 +147,21 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
     ...config,
   }
   return function ComponentWithData(props: PROPS & GETTER_PROPS): JSX.Element {
-    const [data, setData] = useState<DATA | null>(null)
-    const [failure, setFailure] = useState<{
-      error: Error
-      retried: boolean
-    } | null>(null)
-    const [retryRequestId, setRetryRequestId] = useState(0)
-    const requestSequence = useRef(0)
-    const error = failure?.error ?? null
-    const { retry } = fullConfig
-    const focus = fullConfig.retryFocus?.(props)
-    const canRetry =
-      error && (typeof retry === 'function' ? retry(error) : retry)
-
-    function retryRequest(): void {
-      if (focus) focus.target.current = focus.requestKey
-      setRetryRequestId(requestSequence.current + 1)
-    }
-
-    useEffect(
-      () => {
-        const requestId = requestSequence.current + 1
-        requestSequence.current = requestId
-        const abortController = new AbortController()
-        const isCurrent = (): boolean =>
-          requestSequence.current === requestId &&
-          !abortController.signal.aborted
-        setFailure(null)
-        if (fullConfig.filter(props)) {
-          setData(null)
-          getter(props, abortController.signal)
-            .then((resolvedData) => {
-              if (isCurrent()) {
-                setData(resolvedData)
-              }
-            })
-            .catch((resolvedError) => {
-              if (
-                isCurrent() &&
-                !isCancellation(resolvedError, abortController.signal)
-              ) {
-                setFailure({
-                  error: resolvedError as Error,
-                  retried:
-                    requestId === retryRequestId ||
-                    (focus !== undefined &&
-                      focus.target.current === focus.requestKey),
-                })
-              }
-            })
-        } else {
-          setData(fullConfig.defaultData(props))
-        }
-        return (): void => {
-          abortController.abort()
-        }
-      },
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [...fullConfig.watch(props), retryRequestId],
+    const { data, feedback, retryRequest } = useDataRequest(
+      props,
+      getter,
+      fullConfig,
     )
 
     return (
       <ErrorBoundary>
-        {!data && !error && (
-          <div className="text-center my-5 withData-spinner">
-            <Spinner />
-          </div>
+        {!data && (
+          <RequestFeedback
+            feedback={feedback}
+            retry={fullConfig.retry}
+            onRetry={retryRequest}
+          />
         )}
-        <ErrorAlert
-          error={error}
-          onRetry={canRetry ? retryRequest : undefined}
-          restoreFocus={failure?.retried}
-        />
         {data && <WrappedComponent data={data} {...props} />}
       </ErrorBoundary>
     )

@@ -2,9 +2,8 @@ import QueryResultCache from 'fragmentarium/application/QueryResultCache'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import { QueryResult } from 'query/QueryResult'
-import { hasPrefetchableFullFragment } from 'query/queryItemRenderReady'
-import fragmentPreviewLookup from 'query/fragmentPreviewLookup'
-import { CacheEntry, setCachedValue } from 'common/utils/cache'
+import { prefetchFrom } from 'fragmentarium/application/fragmentPrefetch'
+import { CacheEntry, getCachedValue, setCachedValue } from 'common/utils/cache'
 import { ThumbnailBlob } from 'fragmentarium/application/fragmentServicePorts'
 import {
   cacheEntryLifetimeInMilliseconds,
@@ -24,9 +23,6 @@ export const maximumCachedThumbnails = 250
 export const maximumCachedProvenanceRecords = 250
 export const maximumCachedProvenanceChildren = 250
 export const maximumCachedQueryResults = 250
-const prefetchedFragmentLinesToShow = 3
-
-type QueryItemWithPrefetchedFragment = QueryResult['items'][number]
 
 export class FragmentCache {
   private readonly scoped: ScopedCache
@@ -54,7 +50,7 @@ export class FragmentCache {
   private readonly fragments: Map<string, CacheEntry<Fragment>>
   private readonly fragmentRequests: Map<string, Promise<Fragment>>
   private readonly queryResults: QueryResultCache
-  private readonly prefetchedFragments: Map<string, Fragment>
+  private readonly prefetchedFragments: Map<string, CacheEntry<Fragment>>
   private readonly thumbnails: Map<string, CacheEntry<ThumbnailBlob>>
   private readonly thumbnailRequests: Map<string, Promise<ThumbnailBlob>>
 
@@ -68,18 +64,16 @@ export class FragmentCache {
     this.provenanceChildrenByIdRequests = this.scoped.register(new Map())
     this.fragments = this.scoped.register(new Map())
     this.fragmentRequests = this.scoped.register(new Map())
+    this.prefetchedFragments = this.scoped.register(new Map())
     this.queryResults = new QueryResultCache(
       this.scoped,
       (numbers) => this.invalidateFragments(numbers),
+      (result) =>
+        prefetchFrom(this.prefetchedFragments, result, maximumCachedFragments),
       maximumCachedQueryResults,
     )
-    this.prefetchedFragments = this.scoped.register(new Map())
     this.thumbnails = this.scoped.register(new Map())
     this.thumbnailRequests = this.scoped.register(new Map())
-  }
-
-  get currentGeneration(): number {
-    return this.scoped.currentGeneration
   }
 
   fragment(
@@ -185,28 +179,18 @@ export class FragmentCache {
     if (!numbers.size) return
     deleteFragmentKeys(this.fragments, numbers)
     deleteFragmentKeys(this.fragmentRequests, numbers)
+    deleteFragmentKeys(this.prefetchedFragments, numbers)
+    deleteFragmentKeys(this.thumbnails, numbers)
+    deleteFragmentKeys(this.thumbnailRequests, numbers)
   }
 
   clearQueryResults(): void {
     this.queryResults.clearResults()
     this.prefetchedFragments.clear()
-    this.scoped.bumpGeneration()
-  }
-
-  storePrefetchedFragments(queryResult: QueryResult): void {
-    this.prefetchedFragments.clear()
-    queryResult.items.forEach((queryItem) =>
-      this.storePrefetchedFragment(queryItem),
-    )
   }
 
   takePrefetchedFragment(key: string): Fragment | null {
-    const prefetchedFragment = this.prefetchedFragments.get(key)
-
-    if (!prefetchedFragment) {
-      return null
-    }
-
+    const prefetchedFragment = getCachedValue(this.prefetchedFragments, key)
     this.prefetchedFragments.delete(key)
     return prefetchedFragment
   }
@@ -216,28 +200,5 @@ export class FragmentCache {
     maximumCacheSize: number,
   ): void {
     this.scoped.trimCache(cache, maximumCacheSize)
-  }
-
-  private storePrefetchedFragment(
-    queryItem: QueryItemWithPrefetchedFragment,
-  ): void {
-    if (!hasPrefetchableFullFragment(queryItem)) {
-      return
-    }
-
-    const prefetchedFragment = queryItem.fragment
-    const { lines, excludeLines } = fragmentPreviewLookup(
-      queryItem.matchingLines,
-      prefetchedFragmentLinesToShow,
-    )
-
-    this.prefetchedFragments.set(
-      fragmentKey(queryItem.museumNumber, lines, excludeLines),
-      prefetchedFragment,
-    )
-    this.prefetchedFragments.set(
-      fragmentKey(queryItem.museumNumber),
-      prefetchedFragment,
-    )
   }
 }
