@@ -5,7 +5,11 @@ import {
   useMemo,
   useRef,
 } from 'react'
-import { useLocation, useNavigationType } from 'react-router-dom'
+import {
+  NavigationType,
+  useLocation,
+  useNavigationType,
+} from 'react-router-dom'
 import { useHistory } from 'router/compat'
 import useActiveSection from 'common/hooks/useActiveSection'
 import {
@@ -36,6 +40,16 @@ function usePopPending(
     return (): void => window.removeEventListener('popstate', onPopState)
   }, [cancelScroll])
   return popPending
+}
+
+function isStaleNavigation(
+  popPending: MutableRefObject<boolean>,
+  navigationType: NavigationType,
+): boolean {
+  if (navigationType === 'POP') {
+    popPending.current = false
+  }
+  return popPending.current
 }
 
 export interface EntryPageNavigation {
@@ -82,17 +96,13 @@ export default function useEntryPageNavigation(
   }, [location.key, location.hash])
   const popPending = usePopPending(cancelScroll)
   useEffect(() => {
-    if (navigationType === 'POP') {
-      popPending.current = false
-    } else if (popPending.current) {
-      return
-    }
+    const stale = isStaleNavigation(popPending, navigationType)
     if (!selectedId) {
       handledLocation.current = null
       return
     }
     const locationKey = `${location.key}${location.hash}`
-    if (handledLocation.current === locationKey) {
+    if (stale || handledLocation.current === locationKey) {
       return
     }
     if (navigationType === 'REPLACE' && handledHash.current === location.hash) {
