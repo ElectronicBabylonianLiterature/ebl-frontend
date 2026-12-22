@@ -40,13 +40,17 @@ function createOptions(body: unknown, method: string): Options {
     method: method,
   }
 }
+function withoutQuery(path: string): string {
+  return path.split('?')[0]
+}
+
 export class ApiError extends Error {
   readonly data: unknown
   readonly status?: number
 
   constructor(message: string, data: unknown, status?: number) {
     super(message)
-    this.name = this.constructor.name
+    this.name = 'ApiError'
     this.data = data
     this.status = status
     captureStackTrace(this, this.constructor)
@@ -141,7 +145,7 @@ export default class ApiClient {
         authError.__captured = true
         this.errorReporter.captureException(authError, {
           event: 'auth_token_error',
-          endpoint: path,
+          endpoint: withoutQuery(path),
           attempt,
           auth0Error: authError.message,
         })
@@ -182,7 +186,7 @@ export default class ApiClient {
       const capturedError = error as Error & { __captured?: boolean }
       if (!capturedError.__captured) {
         const errorInfo: Record<string, unknown> = {
-          endpoint: path,
+          endpoint: withoutQuery(path),
           method: options.method ?? 'GET',
         }
         if (error instanceof ApiError && error.status) {

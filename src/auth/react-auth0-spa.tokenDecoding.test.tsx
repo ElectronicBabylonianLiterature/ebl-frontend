@@ -114,7 +114,7 @@ describe('Auth0Provider', () => {
       await screen.findByText('child')
     })
 
-    test('prefers permissions over scope when both are present', async () => {
+    test('merges permissions and scope when both are present', async () => {
       const auth0ClientMock = createMockAuth0Client({
         isAuthenticated: jest.fn().mockResolvedValue(true),
         getUser: jest.fn().mockResolvedValue({ name: 'Test User' }),
@@ -123,20 +123,24 @@ describe('Auth0Provider', () => {
       ;(createAuth0Client as jest.Mock).mockResolvedValue(auth0ClientMock)
       ;(jwtDecode.default as jest.Mock).mockReturnValue(
         createMockDecodedToken({
-          scope: 'should-be-ignored',
-          permissions: ['read:words', 'write:words'],
+          scope: 'write:bibliography',
+          permissions: ['read:words'],
         }),
       )
 
       render(
         <Auth0Provider {...defaultProviderProps}>
-          <div>child</div>
+          <PermissionProbe />
         </Auth0Provider>,
       )
 
-      await screen.findByText('child')
+      await screen.findByTestId('can-write-bibliography')
 
       expect(jwtDecode.default).toHaveBeenCalledWith('valid-token')
+      expect(screen.getByTestId('can-read-words')).toHaveTextContent('true')
+      expect(screen.getByTestId('can-write-bibliography')).toHaveTextContent(
+        'true',
+      )
     })
 
     test('falls back to scope claim when permissions is missing', async () => {

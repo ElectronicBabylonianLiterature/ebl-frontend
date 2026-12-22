@@ -26,6 +26,10 @@ import {
   parseSearchCriteria,
   parseSearchPagination,
 } from 'fragmentarium/ui/search/pagination'
+import {
+  decodeRouteParameter,
+  decodeUriComponentSafely,
+} from 'common/utils/decodeUriComponentSafely'
 
 function parseStringParam(location: Location, param: string): string | null {
   const value = parse(location.search)[param]
@@ -45,11 +49,11 @@ function parseFragmentParams(
   activeLine: string
 } {
   return {
-    number: decodeURIComponent(match.params['id'] ?? ''),
+    number: decodeRouteParameter(match.params['id']),
     folioName: parseStringParam(location, 'folioName'),
     folioNumber: parseStringParam(location, 'folioNumber'),
     tab: parseStringParam(location, 'tab'),
-    activeLine: decodeURIComponent(location.hash.replace(/^#/, '')),
+    activeLine: decodeUriComponentSafely(location.hash.replace(/^#/, '')),
   }
 }
 
@@ -116,7 +120,7 @@ export default function FragmentariumRoutes({
         >
           <FragmentLineToVecRanking
             fragmentService={fragmentService}
-            number={decodeURIComponent(match.params.id ?? '')}
+            number={decodeRouteParameter(match.params.id)}
           />
         </HeadTagsService>
       )}
@@ -129,7 +133,7 @@ export default function FragmentariumRoutes({
         <TagSignsView
           signService={signService}
           fragmentService={fragmentService}
-          number={decodeURIComponent(match.params.id ?? '')}
+          number={decodeRouteParameter(match.params.id)}
         />
       )}
     />,
@@ -144,7 +148,7 @@ export default function FragmentariumRoutes({
         >
           <RecordView
             fragmentService={fragmentService}
-            number={decodeURIComponent(match.params.id ?? '')}
+            number={decodeRouteParameter(match.params.id)}
           />
         </HeadTagsService>
       )}

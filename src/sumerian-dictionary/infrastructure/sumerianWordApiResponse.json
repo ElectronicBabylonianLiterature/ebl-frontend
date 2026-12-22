@@ -1,0 +1,985 @@
+{
+  "_id": "complete-word",
+  "citationForm": "word0",
+  "lemma": ["word0"],
+  "homonym": "I",
+  "guideWord": "word",
+  "pos": "N",
+  "attingerPos": "N",
+  "language": "EMESAL",
+  "uncertain": true,
+  "stems": ["lugal"],
+  "determinatives": ["lu₂"],
+  "caseFrame": ["-e"],
+  "emesal": [
+    {
+      "form": "u₃-mu-un",
+      "source": "attinger"
+    }
+  ],
+  "attingerSenses": [
+    {
+      "meaning": "roi",
+      "lang": "fr",
+      "entryId": "att-04420"
+    }
+  ],
+  "epsd2Senses": [
+    {
+      "num": "1.",
+      "meaning": "king",
+      "lang": "en"
+    }
+  ],
+  "attingerForms": [
+    {
+      "spelling": "lu-gal",
+      "nonStandard": true,
+      "attestations": "ELA 12",
+      "heading": "de ta:",
+      "form": "ta",
+      "noteCalls": [
+        {
+          "part": "spelling",
+          "offset": 2,
+          "number": 1083
+        },
+        {
+          "part": "attestations",
+          "offset": 3,
+          "number": 1084
+        }
+      ]
+    }
+  ],
+  "epsd2Forms": [
+    {
+      "spelling": "kalag-ga",
+      "count": 8,
+      "percent": 0.2,
+      "tags": [
+        {
+          "form": "kalag-ga\\abs",
+          "count": 1,
+          "codes": [
+            {
+              "code": "abs",
+              "meaning": "absolutive",
+              "label": "absolutive"
+            }
+          ]
+        },
+        {
+          "form": "kalag-ga\\eE",
+          "count": 0,
+          "codes": [
+            {
+              "code": "eE",
+              "meaning": "",
+              "label": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "attingerKeyRenderings": [
+    {
+      "spelling": "kala-g",
+      "cuneiform": ["𒆗"],
+      "complete": true,
+      "signLists": ["ebl"],
+      "unrendered": [],
+      "knownWrongCharacters": [],
+      "signs": [
+        {
+          "reading": "kala",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "KAL",
+              "utf8": "𒆗",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            }
+          ],
+          "determinative": false,
+          "gloss": false,
+          "optional": false,
+          "printed": ""
+        },
+        {
+          "reading": "g",
+          "kind": "grammar",
+          "candidates": [],
+          "determinative": false,
+          "gloss": false,
+          "optional": false,
+          "printed": ""
+        },
+        {
+          "reading": "maru",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "TE@g",
+              "utf8": "𒋼",
+              "signList": "ogsl",
+              "characterList": "ebl",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            },
+            {
+              "name": "TUR",
+              "utf8": "𒌉",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            }
+          ],
+          "determinative": false,
+          "gloss": false,
+          "optional": false,
+          "printed": ""
+        }
+      ]
+    }
+  ],
+  "attingerVariantRenderings": [
+    {
+      "spelling": "lu₂-ga-al",
+      "cuneiform": ["𒇽?"],
+      "complete": false,
+      "signLists": ["ebl", "ogsl"],
+      "unrendered": [
+        {
+          "token": "ga",
+          "reason": "noCharacter"
+        }
+      ],
+      "knownWrongCharacters": ["𒇽"],
+      "signs": [
+        {
+          "reading": "lu₂",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "LU₂",
+              "utf8": "𒇽",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            }
+          ],
+          "determinative": false,
+          "gloss": false,
+          "optional": false,
+          "printed": ""
+        },
+        {
+          "reading": "ga",
+          "kind": "unresolved",
+          "candidates": [],
+          "determinative": false,
+          "gloss": false,
+          "optional": false,
+          "printed": ""
+        },
+        {
+          "reading": "en",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "EN",
+              "utf8": "𒂗",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            }
+          ],
+          "determinative": false,
+          "gloss": false,
+          "optional": false,
+          "printed": "e(n)"
+        },
+        {
+          "reading": "a",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "A",
+              "utf8": "𒀀",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            }
+          ],
+          "determinative": false,
+          "gloss": false,
+          "optional": true,
+          "printed": ""
+        }
+      ],
+      "printed": "˹lu˺-ga-al"
+    }
+  ],
+  "epsd2BaseRenderings": [
+    {
+      "spelling": "{+zi}ak-lu",
+      "cuneiform": ["𒍣𒀝?"],
+      "complete": false,
+      "signLists": ["ebl"],
+      "unrendered": [],
+      "knownWrongCharacters": [],
+      "signs": [
+        {
+          "reading": "zi",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "ZI",
+              "utf8": "𒍣",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            }
+          ],
+          "determinative": false,
+          "gloss": true,
+          "optional": false,
+          "printed": ""
+        },
+        {
+          "reading": "ak",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "AK",
+              "utf8": "𒀝",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": false,
+              "formOf": [],
+              "listNumber": null
+            }
+          ],
+          "determinative": false,
+          "gloss": false,
+          "optional": false,
+          "printed": ""
+        },
+        {
+          "reading": "lu",
+          "kind": "sign",
+          "candidates": [
+            {
+              "name": "LAK672",
+              "utf8": "",
+              "signList": "ebl",
+              "characterList": "",
+              "knownWrongCharacter": true,
+              "formOf": ["GAL"],
+              "listNumber": {
+                "list": "LAK",
+                "number": "672"
+              }
+            }
+          ],
+          "determinative": true,
+          "gloss": false,
+          "optional": false,
+          "printed": ""
+        }
+      ],
+      "doubtful": true
+    }
+  ],
+  "epsd2FormRenderings": [
+    {
+      "spelling": "lugal",
+      "cuneiform": ["𒈗"],
+      "complete": true,
+      "signLists": ["ebl"],
+      "unrendered": [],
+      "knownWrongCharacters": []
+    }
+  ],
+  "compounds": [
+    {
+      "id": "o0000002",
+      "citationForm": "lugal-ĝu₁₀",
+      "homonym": "",
+      "guideWord": "",
+      "rendering": {
+        "spelling": "u₄ … diri-g",
+        "cuneiform": ["𒌓𒋛𒀀"],
+        "complete": true,
+        "signLists": ["ebl"],
+        "unrendered": [],
+        "knownWrongCharacters": [],
+        "parts": [
+          {
+            "text": "u₄",
+            "cuneiform": ["𒌓"]
+          },
+          {
+            "text": " … ",
+            "cuneiform": []
+          },
+          {
+            "text": "diri-g",
+            "cuneiform": ["𒋛𒀀"]
+          }
+        ]
+      },
+      "meanings": [
+        {
+          "division": "intransitive",
+          "label": "(I) Intrans. ",
+          "groups": [
+            {
+              "senses": [
+                {
+                  "number": 0,
+                  "qualifier": "Litt. ",
+                  "gloss": "être au-dessus",
+                  "quoted": true,
+                  "context": " (nuage)",
+                  "separator": "; ",
+                  "english": "to surpass",
+                  "noteCalls": [
+                    {
+                      "part": "context",
+                      "offset": 1,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "gloss",
+                      "start": 0,
+                      "end": 3,
+                      "style": "i"
+                    }
+                  ]
+                },
+                {
+                  "number": 1,
+                  "qualifier": "Litt. ",
+                  "gloss": "déborder",
+                  "quoted": true,
+                  "context": " (nuage)",
+                  "separator": "; ",
+                  "english": "to surpass",
+                  "noteCalls": [
+                    {
+                      "part": "context",
+                      "offset": 1,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "gloss",
+                      "start": 0,
+                      "end": 3,
+                      "style": "i"
+                    }
+                  ]
+                }
+              ],
+              "attestations": [
+                {
+                  "context": "",
+                  "work": "InDesc.",
+                  "passage": " 402",
+                  "comment": " y",
+                  "separator": ", ",
+                  "edition": "etcsl",
+                  "etcsl": "1.4.1",
+                  "compositionId": "att-comp-0182",
+                  "abbreviationId": "att-abbr-0097",
+                  "noteCalls": [
+                    {
+                      "part": "passage",
+                      "offset": 2,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "work",
+                      "start": 0,
+                      "end": 2,
+                      "style": "i"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "noteCalls": [
+            {
+              "offset": 1,
+              "number": 1083
+            }
+          ],
+          "marks": [
+            {
+              "start": 0,
+              "end": 3,
+              "style": "i"
+            }
+          ]
+        },
+        {
+          "division": "",
+          "label": "",
+          "groups": [
+            {
+              "senses": [
+                {
+                  "number": 0,
+                  "qualifier": "Litt. ",
+                  "gloss": "multiplier",
+                  "quoted": true,
+                  "context": " (nuage)",
+                  "separator": "; ",
+                  "english": "to surpass",
+                  "noteCalls": [
+                    {
+                      "part": "context",
+                      "offset": 1,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "gloss",
+                      "start": 0,
+                      "end": 3,
+                      "style": "i"
+                    }
+                  ]
+                }
+              ],
+              "attestations": []
+            }
+          ],
+          "noteCalls": [],
+          "marks": []
+        }
+      ]
+    }
+  ],
+  "nameCompounds": [
+    {
+      "id": "o0000003",
+      "citationForm": "Lugal-banda",
+      "homonym": "",
+      "guideWord": "",
+      "rendering": {
+        "spelling": "u₄ … diri-g",
+        "cuneiform": ["𒌓𒋛𒀀"],
+        "complete": true,
+        "signLists": ["ebl"],
+        "unrendered": [],
+        "knownWrongCharacters": [],
+        "parts": [
+          {
+            "text": "u₄",
+            "cuneiform": ["𒌓"]
+          },
+          {
+            "text": " … ",
+            "cuneiform": []
+          },
+          {
+            "text": "diri-g",
+            "cuneiform": ["𒋛𒀀"]
+          }
+        ]
+      },
+      "meanings": [
+        {
+          "division": "intransitive",
+          "label": "(I) Intrans. ",
+          "groups": [
+            {
+              "senses": [
+                {
+                  "number": 0,
+                  "qualifier": "Litt. ",
+                  "gloss": "être au-dessus",
+                  "quoted": true,
+                  "context": " (nuage)",
+                  "separator": "; ",
+                  "english": "to surpass",
+                  "noteCalls": [
+                    {
+                      "part": "context",
+                      "offset": 1,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "gloss",
+                      "start": 0,
+                      "end": 3,
+                      "style": "i"
+                    }
+                  ]
+                },
+                {
+                  "number": 1,
+                  "qualifier": "Litt. ",
+                  "gloss": "déborder",
+                  "quoted": true,
+                  "context": " (nuage)",
+                  "separator": "; ",
+                  "english": "to surpass",
+                  "noteCalls": [
+                    {
+                      "part": "context",
+                      "offset": 1,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "gloss",
+                      "start": 0,
+                      "end": 3,
+                      "style": "i"
+                    }
+                  ]
+                }
+              ],
+              "attestations": [
+                {
+                  "context": "",
+                  "work": "InDesc.",
+                  "passage": " 402",
+                  "comment": " y",
+                  "separator": ", ",
+                  "edition": "etcsl",
+                  "etcsl": "1.4.1",
+                  "compositionId": "att-comp-0182",
+                  "abbreviationId": "att-abbr-0097",
+                  "noteCalls": [
+                    {
+                      "part": "passage",
+                      "offset": 2,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "work",
+                      "start": 0,
+                      "end": 2,
+                      "style": "i"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "noteCalls": [
+            {
+              "offset": 1,
+              "number": 1083
+            }
+          ],
+          "marks": [
+            {
+              "start": 0,
+              "end": 3,
+              "style": "i"
+            }
+          ]
+        },
+        {
+          "division": "",
+          "label": "",
+          "groups": [
+            {
+              "senses": [
+                {
+                  "number": 0,
+                  "qualifier": "Litt. ",
+                  "gloss": "multiplier",
+                  "quoted": true,
+                  "context": " (nuage)",
+                  "separator": "; ",
+                  "english": "to surpass",
+                  "noteCalls": [
+                    {
+                      "part": "context",
+                      "offset": 1,
+                      "number": 1083
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "part": "gloss",
+                      "start": 0,
+                      "end": 3,
+                      "style": "i"
+                    }
+                  ]
+                }
+              ],
+              "attestations": []
+            }
+          ],
+          "noteCalls": [],
+          "marks": []
+        }
+      ]
+    }
+  ],
+  "crossReferences": [
+    {
+      "relation": "compare",
+      "target": "nin",
+      "method": "homonym",
+      "targets": [
+        {
+          "id": "o0000004",
+          "citationForm": "nin",
+          "homonym": "",
+          "guideWord": ""
+        }
+      ],
+      "nameTargets": [
+        {
+          "id": "o0000005",
+          "citationForm": "Nin-lil₂",
+          "homonym": "",
+          "guideWord": ""
+        }
+      ],
+      "ambiguous": true
+    }
+  ],
+  "aliases": [
+    {
+      "form": "{ĝeš}lugal",
+      "relation": "equals",
+      "entryId": "att-1",
+      "method": "exact",
+      "source": "attinger",
+      "meanings": ["x"],
+      "uncertain": true,
+      "rendering": {
+        "spelling": "u₄ … diri-g",
+        "cuneiform": ["𒌓𒋛𒀀"],
+        "complete": true,
+        "signLists": ["ebl"],
+        "unrendered": [],
+        "knownWrongCharacters": [],
+        "parts": [
+          {
+            "text": "u₄",
+            "cuneiform": ["𒌓"]
+          },
+          {
+            "text": " … ",
+            "cuneiform": []
+          },
+          {
+            "text": "diri-g",
+            "cuneiform": ["𒋛𒀀"]
+          }
+        ]
+      }
+    }
+  ],
+  "akkadianEquivalents": [
+    {
+      "wordId": "šarru I",
+      "source": "borger",
+      "indexNumbers": "L118"
+    }
+  ],
+  "citations": [
+    {
+      "work": "ELA",
+      "passage": "12",
+      "etcsl": "1.8.2.3",
+      "compositionId": "c1823"
+    }
+  ],
+  "attingerNotes": [
+    {
+      "id": "att-note-1083",
+      "number": 1083,
+      "field": "definition",
+      "text": {
+        "text": "Voir ZA 85.",
+        "marks": [
+          {
+            "start": 5,
+            "end": 7,
+            "style": "i"
+          }
+        ]
+      }
+    }
+  ],
+  "attestation": {
+    "count": 1200,
+    "periods": [
+      {
+        "name": "Ur III",
+        "epsd2": ["Ur III"],
+        "ebl": true
+      },
+      {
+        "name": "Lagash II",
+        "epsd2": ["Lagash II", "Lagaš II"],
+        "ebl": true
+      },
+      {
+        "name": "Early Dynastic",
+        "epsd2": ["Early Dynastic"],
+        "ebl": false
+      }
+    ]
+  },
+  "sources": {
+    "attinger": {
+      "entryId": "att-00000",
+      "node": "node-0",
+      "letter": "L",
+      "depth": 1,
+      "partOfSpeech": "N",
+      "headword": {
+        "text": "lugal",
+        "display": "lugal",
+        "marks": [
+          {
+            "start": 0,
+            "end": 5,
+            "style": "i"
+          }
+        ],
+        "noteCalls": [
+          {
+            "offset": 5,
+            "number": 1083
+          }
+        ]
+      }
+    },
+    "epsd2": {
+      "oid": "o0000000",
+      "headword": "lugal[king]N",
+      "builds": ["package"]
+    }
+  },
+  "match": {
+    "tier": "exact",
+    "method": "spelling",
+    "spelling": "lugal",
+    "candidateCount": 1,
+    "curated": true,
+    "curatedOid": "o0032435",
+    "curatedStatus": "ok",
+    "oidStatus": "held",
+    "review": ["x"]
+  },
+  "atf": "lugal",
+  "truncated": true,
+  "attingerVerbClass": "I",
+  "attingerMeanings": [
+    {
+      "division": "intransitive",
+      "label": "(I) Intrans. ",
+      "groups": [
+        {
+          "senses": [
+            {
+              "number": 0,
+              "qualifier": "Litt. ",
+              "gloss": "être au-dessus",
+              "quoted": true,
+              "context": " (nuage)",
+              "separator": "; ",
+              "english": "to surpass",
+              "noteCalls": [
+                {
+                  "part": "context",
+                  "offset": 1,
+                  "number": 1083
+                }
+              ],
+              "marks": [
+                {
+                  "part": "gloss",
+                  "start": 0,
+                  "end": 3,
+                  "style": "i"
+                }
+              ]
+            },
+            {
+              "number": 1,
+              "qualifier": "Litt. ",
+              "gloss": "déborder",
+              "quoted": true,
+              "context": " (nuage)",
+              "separator": "; ",
+              "english": "to surpass",
+              "noteCalls": [
+                {
+                  "part": "context",
+                  "offset": 1,
+                  "number": 1083
+                }
+              ],
+              "marks": [
+                {
+                  "part": "gloss",
+                  "start": 0,
+                  "end": 3,
+                  "style": "i"
+                }
+              ]
+            }
+          ],
+          "attestations": [
+            {
+              "context": "",
+              "work": "InDesc.",
+              "passage": " 402",
+              "comment": " y",
+              "separator": ", ",
+              "edition": "etcsl",
+              "etcsl": "1.4.1",
+              "compositionId": "att-comp-0182",
+              "abbreviationId": "att-abbr-0097",
+              "noteCalls": [
+                {
+                  "part": "passage",
+                  "offset": 2,
+                  "number": 1083
+                }
+              ],
+              "marks": [
+                {
+                  "part": "work",
+                  "start": 0,
+                  "end": 2,
+                  "style": "i"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "noteCalls": [
+        {
+          "offset": 1,
+          "number": 1083
+        }
+      ],
+      "marks": [
+        {
+          "start": 0,
+          "end": 3,
+          "style": "i"
+        }
+      ]
+    },
+    {
+      "division": "",
+      "label": "",
+      "groups": [
+        {
+          "senses": [
+            {
+              "number": 0,
+              "qualifier": "Litt. ",
+              "gloss": "multiplier",
+              "quoted": true,
+              "context": " (nuage)",
+              "separator": "; ",
+              "english": "to surpass",
+              "noteCalls": [
+                {
+                  "part": "context",
+                  "offset": 1,
+                  "number": 1083
+                }
+              ],
+              "marks": [
+                {
+                  "part": "gloss",
+                  "start": 0,
+                  "end": 3,
+                  "style": "i"
+                }
+              ]
+            }
+          ],
+          "attestations": []
+        }
+      ],
+      "noteCalls": [],
+      "marks": []
+    }
+  ],
+  "attingerWorks": [
+    {
+      "work": "SP",
+      "title": "Sumerian Proverbs",
+      "references": {
+        "text": "ETCSL 6.1.1-6.1.28.",
+        "marks": [
+          {
+            "start": 0,
+            "end": 5,
+            "style": "sup"
+          }
+        ]
+      },
+      "compositionId": "att-comp-0414",
+      "abbreviationId": "att-abbr-0212",
+      "etcsl": "6.1.1"
+    },
+    {
+      "work": "Alster Wisdom",
+      "title": "",
+      "references": {
+        "text": "B. Alster, Wisdom (2005).",
+        "marks": []
+      },
+      "compositionId": "",
+      "abbreviationId": "",
+      "etcsl": ""
+    }
+  ],
+  "head": {
+    "id": "o0000001",
+    "citationForm": "lu₂",
+    "homonym": "I",
+    "guideWord": "man"
+  }
+}

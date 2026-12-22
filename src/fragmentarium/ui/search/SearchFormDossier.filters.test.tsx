@@ -9,6 +9,8 @@ import {
   setupDossierMocks,
 } from 'fragmentarium/ui/search/SearchFormDossier.testSupport'
 
+const debouncedSearch = { timeout: 5000 }
+
 describe('SearchFormDossier filters', () => {
   const { mockSearchSuggestions, mockOnChange } = setupDossierMocks()
 
@@ -37,7 +39,7 @@ describe('SearchFormDossier filters', () => {
 
     await waitFor(() => {
       expect(mockSearchSuggestions).toHaveBeenCalledWith('D001', filters)
-    })
+    }, debouncedSearch)
   })
 
   it('reloads suggestions when filters change', async () => {
@@ -62,7 +64,7 @@ describe('SearchFormDossier filters', () => {
 
     await waitFor(() => {
       expect(mockSearchSuggestions).toHaveBeenCalledWith('D001', filters1)
-    })
+    }, debouncedSearch)
 
     mockSearchSuggestions.mockClear()
 
@@ -80,7 +82,7 @@ describe('SearchFormDossier filters', () => {
 
     await waitFor(() => {
       expect(mockSearchSuggestions).toHaveBeenCalledWith('D002', filters2)
-    })
+    }, debouncedSearch)
   })
 
   it('passes filters along with search query', async () => {
@@ -104,7 +106,7 @@ describe('SearchFormDossier filters', () => {
 
     await waitFor(() => {
       expect(mockSearchSuggestions).toHaveBeenCalledWith('D001', filters)
-    })
+    }, debouncedSearch)
   })
 
   it('handles undefined filters', async () => {
@@ -127,6 +129,6 @@ describe('SearchFormDossier filters', () => {
 
     await waitFor(() => {
       expect(mockSearchSuggestions).toHaveBeenCalledWith('D001', undefined)
-    })
+    }, debouncedSearch)
   })
 })

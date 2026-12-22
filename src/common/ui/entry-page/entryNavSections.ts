@@ -7,6 +7,7 @@ export interface EntryNavSection {
   readonly id: string
   readonly label: string
   readonly subsections: readonly EntryNavSubsection[]
+  readonly anchors?: readonly string[]
   readonly collapsible?: boolean
 }
 
@@ -28,10 +29,13 @@ export function getEntrySectionByAnchor(
   sections: readonly EntryNavSection[],
 ): Readonly<Record<string, string>> {
   return Object.fromEntries(
-    sections.flatMap((section) => [
-      [section.id, section.id],
-      ...section.subsections.map((subsection) => [subsection.id, section.id]),
-    ]),
+    sections.flatMap((section) =>
+      [
+        section.id,
+        ...section.subsections.map((subsection) => subsection.id),
+        ...(section.anchors ?? []),
+      ].map((anchor) => [anchor, section.id]),
+    ),
   )
 }
 

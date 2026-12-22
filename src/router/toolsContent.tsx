@@ -16,11 +16,13 @@ import type WordService from 'dictionary/application/WordService'
 import type BibliographyService from 'bibliography/application/BibliographyService'
 import type AfoRegisterService from 'afo-register/application/AfoRegisterService'
 import type RealiaService from 'realia/application/RealiaService'
+import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import type DossiersService from 'dossiers/application/DossiersService'
 import DossiersSearchPage from 'dossiers/ui/DossiersSearchPage'
 import GenresPage from 'fragmentarium/ui/GenresPage'
+import { SumerianDictionarySearchScreen } from 'sumerian-dictionary/ui/SumerianDictionaryScreens'
 import {
   ContentHistory,
   ContentLocation,
@@ -65,6 +67,7 @@ export function getContent({
   bibliographyService,
   afoRegisterService,
   realiaService,
+  sumerianDictionaryService,
   dossiersService,
   fragmentService,
   findspotService,
@@ -79,6 +82,7 @@ export function getContent({
   bibliographyService: BibliographyService
   afoRegisterService: AfoRegisterService
   realiaService: RealiaService
+  sumerianDictionaryService: SumerianDictionaryService
   dossiersService: DossiersService
   fragmentService: FragmentService
   findspotService: FindspotService
@@ -91,6 +95,11 @@ export function getContent({
   const contentByTab: Partial<Record<TabId, React.ReactElement>> = {
     signs: <Signs {...routeProps} signService={signService} />,
     dictionary: <Dictionary wordService={wordService} {...routeProps} />,
+    'sumerian-dictionary': (
+      <SumerianDictionarySearchScreen
+        sumerianDictionaryService={sumerianDictionaryService}
+      />
+    ),
     references: (
       <BibliographyReferencesContent
         bibliographyService={bibliographyService}

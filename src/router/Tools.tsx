@@ -1,8 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { Container, Row, Col, Nav } from 'react-bootstrap'
+import classNames from 'classnames'
 import { Link, useLocation } from 'react-router-dom'
 import SessionContext from 'auth/SessionContext'
 import AppContent from 'common/ui/AppContent'
+import { isPlainLeftClick } from 'common/utils/pointerClicks'
 import 'router/tools.sass'
 import type MarkupService from 'markup/application/MarkupService'
 import type SignService from 'signs/application/SignService'
@@ -10,6 +12,7 @@ import type WordService from 'dictionary/application/WordService'
 import type BibliographyService from 'bibliography/application/BibliographyService'
 import type AfoRegisterService from 'afo-register/application/AfoRegisterService'
 import type RealiaService from 'realia/application/RealiaService'
+import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type DossiersService from 'dossiers/application/DossiersService'
 import type { FindspotService } from 'fragmentarium/application/FindspotService'
@@ -33,6 +36,15 @@ export {
 } from 'router/toolsConfig'
 export type { TabId } from 'router/toolsConfig'
 
+const compactNavigationTabs: readonly (TabId | undefined)[] = [
+  'map',
+  'sumerian-dictionary',
+]
+
+function hasCompactNavigation(tab: TabId | undefined): boolean {
+  return compactNavigationTabs.includes(tab)
+}
+
 export default function Tools({
   markupService,
   signService,
@@ -40,6 +52,7 @@ export default function Tools({
   bibliographyService,
   afoRegisterService,
   realiaService,
+  sumerianDictionaryService,
   dossiersService,
   fragmentService,
   findspotService,
@@ -51,6 +64,7 @@ export default function Tools({
   bibliographyService: BibliographyService
   afoRegisterService: AfoRegisterService
   realiaService: RealiaService
+  sumerianDictionaryService: SumerianDictionaryService
   dossiersService: DossiersService
   fragmentService: FragmentService
   findspotService: FindspotService
@@ -78,6 +92,9 @@ export default function Tools({
   const currentTab = getCurrentTab(selectedTab)
   const displayTitle = getDisplayTitle(selectedTab)
   const visibleTabs = tabConfig.filter((tab) => isTabVisible(tab.id, session))
+  const selectableTabs = tabConfig.filter(
+    (tab) => tab.id === selectedTab || isTabVisible(tab.id, session),
+  )
 
   return (
     <AppContent
@@ -85,12 +102,15 @@ export default function Tools({
       title="Tools"
     >
       <Container
-        className={`tools-container${selectedTab === 'map' ? ' tools-container--map' : ''}`}
+        className={classNames('tools-container', {
+          'tools-container--compact-navigation':
+            hasCompactNavigation(selectedTab),
+        })}
       >
         <Row>
           <Col xs={12} md={3} className="tools-sidebar">
-            {selectedTab === 'map' ? (
-              <label className="tools-map-navigation">
+            {hasCompactNavigation(selectedTab) ? (
+              <label className="tools-compact-navigation">
                 Choose a tool
                 <select
                   className="form-select"
@@ -101,7 +121,7 @@ export default function Tools({
                     history.push(`/tools/${tab}`)
                   }}
                 >
-                  {visibleTabs.map((tab) => (
+                  {selectableTabs.map((tab) => (
                     <option key={tab.id} value={tab.id}>
                       {tab.title}
                     </option>
@@ -118,7 +138,11 @@ export default function Tools({
                   className={`tools-nav__item ${
                     selectedTab === tab.id ? 'active' : ''
                   }`}
-                  onClick={() => handleSelect(tab.id)}
+                  onClick={(event: React.MouseEvent) => {
+                    if (isPlainLeftClick(event)) {
+                      handleSelect(tab.id)
+                    }
+                  }}
                 >
                   <span className="tools-nav__icon" aria-hidden="true">
                     {tab.icon}
@@ -147,6 +171,7 @@ export default function Tools({
                 bibliographyService,
                 afoRegisterService,
                 realiaService,
+                sumerianDictionaryService,
                 dossiersService,
                 fragmentService,
                 findspotService,

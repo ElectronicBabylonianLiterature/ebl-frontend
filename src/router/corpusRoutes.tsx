@@ -17,20 +17,21 @@ import MarkupService from 'markup/application/MarkupService'
 import { HeadTagsService } from 'router/head'
 import NotFoundPage from 'NotFoundPage'
 import withSearchAndHash from 'router/withSearchAndHash'
+import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
 
 function parseChapterId(params): ChapterId {
   return {
     textId: parseTextId(params),
-    stage: decodeURIComponent(stageFromAbbreviation(params.stage)),
-    name: decodeURIComponent(params.chapter),
+    stage: decodeUriComponentSafely(stageFromAbbreviation(params.stage)),
+    name: decodeUriComponentSafely(params.chapter),
   }
 }
 
 function parseTextId(params): TextId {
   return {
-    genre: decodeURIComponent(params.genre),
-    category: parseInt(decodeURIComponent(params.category)),
-    index: parseInt(decodeURIComponent(params.index)),
+    genre: decodeUriComponentSafely(params.genre),
+    category: parseInt(decodeUriComponentSafely(params.category)),
+    index: parseInt(decodeUriComponentSafely(params.index)),
   }
 }
 
@@ -96,7 +97,9 @@ export default function CorpusRoutes({
             wordService={wordService}
             markupService={markupService}
             id={parseChapterId(match.params)}
-            activeLine={decodeURIComponent(location.hash.replace(/^#/, ''))}
+            activeLine={decodeUriComponentSafely(
+              location.hash.replace(/^#/, ''),
+            )}
           />
         </HeadTagsService>
       )}

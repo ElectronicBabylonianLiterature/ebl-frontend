@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { guestSession } from 'auth/Session'
+import MemorySession, { guestSession } from 'auth/Session'
 import { renderTools, rerenderTools } from 'router/Tools.testSupport'
 
 const mockPush = jest.fn()
@@ -66,5 +66,30 @@ it('removes map-specific navigation when the route changes', async () => {
   await screen.findByText('Signs Mock')
   expect(
     screen.queryByRole('combobox', { name: 'Choose a tool' }),
+  ).not.toBeInTheDocument()
+})
+
+it('gives the Sumerian Dictionary the compact navigation too', async () => {
+  renderTools('sumerian-dictionary', new MemorySession(['read:sumerian-lex']))
+  await screen.findByText('Sumerian Dictionary Mock')
+  expect(screen.getByRole('combobox', { name: 'Choose a tool' })).toHaveValue(
+    'sumerian-dictionary',
+  )
+})
+
+it('shows the Sumerian Dictionary as chosen to a visitor without access', async () => {
+  renderTools('sumerian-dictionary', guestSession)
+  expect(
+    screen.getByText('Please log in to browse the Sumerian Dictionary.'),
+  ).toBeInTheDocument()
+  expect(screen.queryByText('Sumerian Dictionary Mock')).not.toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: 'Choose a tool' })).toHaveValue(
+    'sumerian-dictionary',
+  )
+  expect(
+    screen.getByRole('option', { name: 'Sumerian Dictionary', selected: true }),
+  ).toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: /Sumerian Dictionary/ }),
   ).not.toBeInTheDocument()
 })

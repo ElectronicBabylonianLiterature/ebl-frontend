@@ -15,6 +15,7 @@ export type Config<PROPS, DATA> = {
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
   retry?: boolean
+  errorView?: (error: Error, props: PROPS) => JSX.Element | null
 }
 
 export default function withData<PROPS, GETTER_PROPS, DATA>(
@@ -71,6 +72,8 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
       [...fullConfig.watch(props), retryCount],
     )
 
+    const customErrorView =
+      error && fullConfig.errorView ? fullConfig.errorView(error, props) : null
     return (
       <ErrorBoundary>
         {!data && !error && (
@@ -78,8 +81,9 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
             <Spinner />
           </div>
         )}
+        {customErrorView}
         <ErrorAlert
-          error={error}
+          error={customErrorView ? null : error}
           onRetry={
             fullConfig.retry === true
               ? () =>

@@ -1,6 +1,7 @@
 import { Auth0Client } from '@auth0/auth0-spa-js'
 import { Session, guestSession } from 'auth/Session'
 import { AuthenticationService, User } from 'auth/Auth'
+import { getCurrentTarget } from 'auth/redirectTarget'
 
 export type Auth0ClientApi = Pick<
   Auth0Client,
@@ -37,7 +38,7 @@ export default class Auth0AuthenticationService implements AuthenticationService
   }
   login(): void {
     this.auth0Client.loginWithRedirect({
-      appState: { targetUrl: window.location.pathname },
+      appState: { targetUrl: getCurrentTarget() },
     })
   }
   async logout(): Promise<void> {

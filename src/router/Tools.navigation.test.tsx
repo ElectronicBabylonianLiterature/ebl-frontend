@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { createEvent, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderTools, rerenderTools } from 'router/Tools.testSupport'
 import { expectToolsContentPagesMocked } from 'router/Tools.contentMocks.testSupport'
@@ -16,6 +16,26 @@ describe('Tools navigation', () => {
 
     expect(dictionaryLink).toHaveAttribute('href', '/tools/dictionary')
     expect(screen.getByText('Dictionary Mock')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Ctrl', { ctrlKey: true }],
+    ['Cmd', { metaKey: true }],
+    ['Shift', { shiftKey: true }],
+    ['Alt', { altKey: true }],
+    ['middle', { button: 1 }],
+  ])('keeps the current tab on a %s click', (_, modifiers) => {
+    renderTools('references')
+    const dictionaryLink = screen.getByRole('link', {
+      name: /Akkadian Dictionary/,
+    })
+
+    const click = createEvent.click(dictionaryLink, modifiers)
+    click.preventDefault()
+    fireEvent(dictionaryLink, click)
+
+    expect(dictionaryLink).not.toHaveClass('active')
+    expect(screen.queryByText('Dictionary Mock')).not.toBeInTheDocument()
   })
 
   it('keeps current tab active when clicking the already active tab', async () => {

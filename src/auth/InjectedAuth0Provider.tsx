@@ -4,6 +4,7 @@ import createAuth0Config from 'auth/createAuth0Config'
 import { Auth0Provider } from 'auth/react-auth0-spa'
 import { scopeString } from 'auth/Auth'
 import { RedirectAppState } from 'auth/Auth0AuthenticationService'
+import { toSameOriginTarget } from 'auth/redirectTarget'
 
 const redirectUriKey = 'redirect_uri'
 
@@ -22,8 +23,7 @@ export default function InjectedAuth0Provider({
   )
   const onRedirectCallback = useCallback(
     (appState?: RedirectAppState): void => {
-      const targetUrl = appState?.targetUrl
-      history.push(targetUrl ? targetUrl : window.location.pathname)
+      history.push(toSameOriginTarget(appState?.targetUrl))
     },
     [history],
   )

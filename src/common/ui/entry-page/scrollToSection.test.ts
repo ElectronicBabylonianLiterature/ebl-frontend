@@ -38,6 +38,16 @@ describe('scrollToSection', () => {
     expect(button).toHaveFocus()
   })
 
+  it('leaves the focus alone once cancelled', async () => {
+    const section = document.createElement('section')
+    section.id = 'cancelled'
+    document.body.appendChild(section)
+    scrollToSection('cancelled')()
+    await nextFrames()
+    await nextFrames()
+    expect(section).not.toHaveFocus()
+  })
+
   it('does nothing when the target does not exist', async () => {
     scrollToSection('missing')
     await nextFrames()

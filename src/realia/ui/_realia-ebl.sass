@@ -1,11 +1,12 @@
 @use 'src/design-tokens' as *
-@use 'src/realia/ui/realia-section' as *
+@use 'src/common/ui/entry-page/entry-subsection' as *
+@use 'src/realia/ui/realia-badge' as *
 
 .Realia__ebl-article
-    @extend %realia-section-surface
+    @extend %entry-subsection-surface
 
 .Realia__ebl-heading
-    @extend %realia-section-title
+    @extend %entry-subsection-title
     font-weight: 700
 
 .Realia__ebl-fields

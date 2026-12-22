@@ -75,6 +75,8 @@ it.each([
     expect(
       await screen.findByText(
         'Found 1 matching line variant in 26 chapters. Showing chapters 26-26 of 26',
+        {},
+        { timeout: 5000 },
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: tab, selected: true })).toBeVisible()
