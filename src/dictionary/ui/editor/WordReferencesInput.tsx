@@ -1,4 +1,5 @@
 import React from 'react'
+import _ from 'lodash'
 import { ReferenceDto } from 'bibliography/domain/referenceDto'
 import Reference from 'bibliography/domain/Reference'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
@@ -11,6 +12,28 @@ export function toReferenceDto(reference: Reference): ReferenceDto {
     ...serializeReference(reference),
     document: reference.document.toCslData(),
   }
+}
+
+export function keepGroups(
+  references: readonly ReferenceDto[],
+  previous: readonly ReferenceDto[],
+): ReferenceDto[] {
+  const unused = [...previous]
+  const take = (
+    matches: (candidate: ReferenceDto) => boolean,
+  ): ReferenceDto | undefined => _.pullAt(unused, unused.findIndex(matches))[0]
+  const exact = references.map((reference) =>
+    take(
+      ({ id, pages, notes }) =>
+        id === reference.id &&
+        pages === reference.pages &&
+        notes === reference.notes,
+    ),
+  )
+  return references.map((reference, index) => {
+    const group = (exact[index] ?? take(({ id }) => id === reference.id))?.group
+    return group ? { ...reference, group } : reference
+  })
 }
 
 export default function WordReferencesInput({
@@ -28,7 +51,9 @@ export default function WordReferencesInput({
     <ReferencesForm
       label="References"
       value={value.map(createReference)}
-      onChange={(references) => onChange(references.map(toReferenceDto))}
+      onChange={(references) =>
+        onChange(keepGroups(references.map(toReferenceDto), value))
+      }
       searchBibliography={searchBibliography}
     />
   )

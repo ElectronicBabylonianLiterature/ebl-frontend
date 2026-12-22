@@ -177,6 +177,58 @@
     padding: .35rem 0
     border-bottom: 1px solid #f1f3f5
 
+.word-entry__reference-index
+  margin-bottom: .9rem
+  font-size: .85rem
+  line-height: 1.75
+  color: #6c757d
+  ul
+    display: inline
+    margin: 0
+    padding: 0
+    list-style: none
+  li
+    display: inline
+  li + li::before
+    content: "· "
+    margin-left: .4rem
+    color: #ced4da
+  a
+    color: inherit
+    white-space: nowrap
+    text-decoration: none
+    border-bottom: 1px dotted currentColor
+
+.word-entry__reference-filter
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: .4rem .8rem
+  margin-bottom: .8rem
+  font-size: .82rem
+  color: #6c757d
+  input
+    flex: 1 1 14rem
+    max-width: 22rem
+
+.word-entry__reference-group
+  scroll-margin-top: 1rem
+  margin-bottom: 1rem
+  h4
+    margin: 0
+    padding: .35rem 0
+    border-bottom: 1px solid #ced4da
+    font-size: 1rem
+    font-weight: 600
+
+.word-entry__reference-count
+  margin-left: .35rem
+  padding: .05rem .45rem
+  border-radius: 1rem
+  background: #f1f3f5
+  color: #495057
+  font-size: .75rem
+
 .word-entry__credit
   font-size: .8rem
   color: #6c757d

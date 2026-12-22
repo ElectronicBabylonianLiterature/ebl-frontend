@@ -1,9 +1,8 @@
 import React from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import WordReferences, {
-  groupWordReferences,
-} from 'dictionary/ui/display/WordReferences'
+import WordReferences from 'dictionary/ui/display/WordReferences'
+import { groupWordReferences } from 'dictionary/ui/display/WordReferenceList'
 import { cslDataFactory } from 'test-support/bibliography-fixtures'
 import { ReferenceDto } from 'bibliography/domain/referenceDto'
 
