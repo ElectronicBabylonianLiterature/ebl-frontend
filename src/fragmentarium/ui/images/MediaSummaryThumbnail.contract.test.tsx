@@ -60,7 +60,7 @@ test.each([
 test.each([
   ['primary instead of source', serializedUrl.replace(mediaId, primaryId)],
   ['another fragment', serializedUrl.replace('B.1', 'B.2')],
-  ['noncanonical escaping', serializedUrl.replace('%2F', '%2f')],
+  ['noncanonical escaping', serializedUrl.replaceAll('%2F', '%2f')],
 ])('rejects a fallback URL with %s before loading', (_, url) => {
   const { binaryLoader } = renderThumbnail('A/B.1', url)
   expect(binaryLoader.fetch).not.toHaveBeenCalled()
