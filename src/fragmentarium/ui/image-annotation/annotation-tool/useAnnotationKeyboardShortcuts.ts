@@ -12,16 +12,49 @@ export function useAnnotationShortcutsPaused(): boolean {
   return isSessionRenewalUnresolved(useContext(SessionContext))
 }
 
+export function shouldIgnoreAnnotationShortcut(event: KeyboardEvent): boolean {
+  const { target } = event
+  if (event.defaultPrevented || event.isComposing) return true
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      Boolean(
+        target.closest(
+          'input, textarea, select, [contenteditable], [role="textbox"]',
+        ),
+      ))
+  )
+}
+
+function useUnsavedAnnotationWarning(
+  annotations: readonly Annotation[],
+  savedAnnotations: readonly Annotation[],
+): void {
+  useEffect(() => {
+    if (_.isEqual(savedAnnotations, annotations)) {
+      return
+    }
+
+    function warnBeforeUnload(event: BeforeUnloadEvent): void {
+      event.preventDefault()
+      event.returnValue = false
+    }
+
+    window.addEventListener('beforeunload', warnBeforeUnload, true)
+    return (): void => {
+      window.removeEventListener('beforeunload', warnBeforeUnload, true)
+    }
+  }, [annotations, savedAnnotations])
+}
+
 export default function useAnnotationKeyboardShortcuts({
   reset,
   annotations,
   savedAnnotations,
-  fragmentNumber,
 }: {
   reset: () => void
   annotations: readonly Annotation[]
   savedAnnotations: readonly Annotation[]
-  fragmentNumber: string
 }): {
   isChangeExistingModeButtonPressed: boolean
   isDisableAnnotating: boolean
@@ -41,6 +74,7 @@ export default function useAnnotationKeyboardShortcuts({
     }
 
     function onKeyDown(event: KeyboardEvent): void {
+      if (shouldIgnoreAnnotationShortcut(event)) return
       switch (event.keyCode) {
         case buttonEscape:
           reset()
@@ -72,24 +106,7 @@ export default function useAnnotationKeyboardShortcuts({
     }
   }, [paused, reset])
 
-  useEffect(() => {
-    const alertUser = (event: BeforeUnloadEvent): boolean | null => {
-      if (!_.isEqual(savedAnnotations, annotations)) {
-        event.preventDefault()
-        return (event.returnValue = false)
-      } else {
-        return null
-      }
-    }
-
-    window.addEventListener('beforeunload', alertUser, {
-      capture: true,
-      once: true,
-    })
-    return (): void => {
-      window.removeEventListener('beforeunload', alertUser, { capture: true })
-    }
-  }, [annotations, fragmentNumber, savedAnnotations])
+  useUnsavedAnnotationWarning(annotations, savedAnnotations)
 
   return { isChangeExistingModeButtonPressed, isDisableAnnotating }
 }

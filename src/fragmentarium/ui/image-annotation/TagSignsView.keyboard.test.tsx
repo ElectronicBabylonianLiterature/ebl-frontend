@@ -1,5 +1,11 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthenticationContext } from 'auth/Auth'
 import MemorySession, { renewingSession, Session } from 'auth/Session'
@@ -17,6 +23,7 @@ import { Text } from 'transliteration/domain/text'
 
 const writer = new MemorySession(['read:fragments', 'annotate:fragments'])
 const changeKey = { key: 'y', code: 'KeyY', keyCode: 89 }
+const deleteKey = { key: 'Delete', code: 'Delete' }
 const escapeKey = { key: 'Escape', code: 'Escape', keyCode: 27 }
 
 async function openAnnotator(): Promise<{
@@ -84,11 +91,10 @@ async function openAnnotator(): Promise<{
   }
 }
 
-function pressDelete(): void {
-  const key = { key: 'Delete', code: 'Delete', keyCode: 46 }
-  fireEvent.keyDown(document.body, key)
-  fireEvent.keyPress(document.body, { ...key, charCode: 127 })
-  fireEvent.keyUp(document.body, key)
+function pressDelete(target: HTMLElement = document.body): boolean {
+  const allowed = fireEvent.keyDown(target, deleteKey)
+  fireEvent.keyUp(target, deleteKey)
+  return allowed
 }
 
 function enterChangeMode(target: HTMLElement): void {
@@ -98,8 +104,7 @@ function enterChangeMode(target: HTMLElement): void {
   expect(screen.getByText('Mode: change existing')).toBeVisible()
 }
 
-test('a hovered annotation cannot be deleted until renewal completes', async () => {
-  const { target, pause, resume, updateAnnotations } = await openAnnotator()
+function hoverAnnotation(target: HTMLElement): HTMLElement {
   fireEvent.click(screen.getByRole('button', { name: 'Show Card' }))
   jest.spyOn(target, 'getBoundingClientRect').mockReturnValue({
     ...target.getBoundingClientRect(),
@@ -111,6 +116,12 @@ test('a hovered annotation cannot be deleted until renewal completes', async () 
   fireEvent.mouseMove(target, { clientX: 50, clientY: 50 })
   const remove = screen.getByRole('button', { name: 'Delete' })
   expect(remove).toBeEnabled()
+  return remove
+}
+
+test('a hovered annotation cannot be deleted until renewal completes', async () => {
+  const { target, pause, resume, updateAnnotations } = await openAnnotator()
+  const remove = hoverAnnotation(target)
 
   pause()
   expect(remove).toBeDisabled()
@@ -124,6 +135,42 @@ test('a hovered annotation cannot be deleted until renewal completes', async () 
   await waitFor(() => expect(updateAnnotations).toHaveBeenCalledWith('K.1', []))
   expect(updateAnnotations).toHaveBeenCalledTimes(1)
   expect(screen.queryByTestId('annotation__box')).not.toBeInTheDocument()
+})
+
+test('Delete in a focused search field leaves the hovered annotation intact', async () => {
+  const { target, updateAnnotations } = await openAnnotator()
+  hoverAnnotation(target)
+  const search = screen.getByRole('textbox', { name: 'Search' })
+  search.focus()
+  expect(search).toHaveFocus()
+  const allowed = pressDelete(search)
+  expect(allowed).toBe(true)
+  pressDelete(document.body)
+
+  expect(search).toHaveFocus()
+  expect(screen.getByTestId('annotation__box')).toBeVisible()
+  expect(updateAnnotations).not.toHaveBeenCalled()
+})
+
+test('resuming ignores a held Delete key and a canceled Delete', async () => {
+  const { target, pause, resume, updateAnnotations } = await openAnnotator()
+  const remove = hoverAnnotation(target)
+  pause()
+  fireEvent.keyDown(document.body, deleteKey)
+  resume()
+  expect(remove).toBeEnabled()
+  fireEvent.keyDown(document.body, { ...deleteKey, repeat: true })
+  fireEvent.keyUp(document.body, deleteKey)
+  expect(screen.getByTestId('annotation__box')).toBeVisible()
+
+  const canceled = createEvent.keyDown(document.body, deleteKey)
+  canceled.preventDefault()
+  expect(canceled.defaultPrevented).toBe(true)
+  fireEvent(document.body, canceled)
+  fireEvent.keyUp(document.body, deleteKey)
+
+  expect(screen.getByTestId('annotation__box')).toBeVisible()
+  expect(updateAnnotations).not.toHaveBeenCalled()
 })
 
 test('renewal clears a held y and ignores new y presses while paused', async () => {
@@ -140,7 +187,7 @@ test('renewal clears a held y and ignores new y presses while paused', async () 
   enterChangeMode(target)
 })
 
-test('Escape clears an unrelated search without resetting the paused editor', async () => {
+test('Escape in search leaves the editor alone during and after renewal', async () => {
   const { target, pause, resume } = await openAnnotator()
   enterChangeMode(target)
 
@@ -150,6 +197,9 @@ test('Escape clears an unrelated search without resetting the paused editor', as
   fireEvent.keyDown(search, escapeKey)
   expect(search).toHaveValue('')
   resume()
+  expect(screen.getByText('Mode: change existing')).toBeVisible()
+
+  fireEvent.keyDown(search, escapeKey)
   expect(screen.getByText('Mode: change existing')).toBeVisible()
 
   fireEvent.keyDown(target, escapeKey)

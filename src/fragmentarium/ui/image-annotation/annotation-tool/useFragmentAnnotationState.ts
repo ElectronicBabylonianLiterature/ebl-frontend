@@ -53,7 +53,6 @@ export default function useFragmentAnnotationState({
       reset,
       annotations,
       savedAnnotations,
-      fragmentNumber: fragment.number,
     })
 
   const persistence = useAnnotationPersistence({
