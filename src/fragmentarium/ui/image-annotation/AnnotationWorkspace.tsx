@@ -118,13 +118,20 @@ function Session({
     height: number
   }>(photo.tiles ?? photo.original)
   const [detailBlocked, setDetailBlocked] = useState(false)
+  const invalidateBinding = useCallback(
+    (error: Error): void => {
+      if (error instanceof ApiError && error.status === 404) remember()
+      invalidate(error)
+    },
+    [invalidate, remember],
+  )
   const annotations = useAnnotationStage(
     'annotations',
     useCallback(
       (signal: AbortSignal) => fragmentService.findAnnotations(binding, signal),
       [fragmentService, binding],
     ),
-    invalidate,
+    invalidateBinding,
   )
   const fragment = useAnnotationStage(
     'fragment',
@@ -133,7 +140,7 @@ function Session({
         fragmentService.fetchFreshFragment(binding.fragmentNumber, signal),
       [fragmentService, binding],
     ),
-    invalidate,
+    invalidateBinding,
   )
   const text = fragment.data?.text
   const mismatch = Boolean(
@@ -197,7 +204,7 @@ function Session({
             pan={pan}
             remember={remember}
             setBusy={setBusy}
-            invalidate={invalidate}
+            invalidate={invalidateBinding}
           />
         )}
       </Col>

@@ -49,7 +49,7 @@ const LoadedImages = withData<
   SignImagePage
 >(
   ({ data, signService, signName }) => (
-    <PagedSignImages first={data} key={signName} label="Load more sign images">
+    <PagedSignImages first={data} key={signName} itemName="sign image">
       {(items) =>
         items.length ? (
           <SignImagePagination

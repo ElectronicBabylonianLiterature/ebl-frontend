@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import ConcurrencyLimiter from 'common/utils/ConcurrencyLimiter'
 import { SignImageAccess } from 'signs/ui/display/signImageAccess'
 import Accordion from 'react-bootstrap/Accordion'
 import SignService from 'signs/application/SignService'
@@ -16,46 +17,95 @@ import {
   sortVariants,
 } from 'signs/ui/display/signImageGrouping'
 
-function useClusterPages({
-  expanded,
-  clusterKey,
-  signService,
-  signName,
-  scriptAbbr,
-}: {
-  expanded: boolean
-  clusterKey: string
+type ClusterPages = Map<string, SignImagePage | null>
+
+type PeriodSource = {
   signService: SignService
   signName: string
   scriptAbbr: string
-}) {
-  const deny = React.useContext(SignImageAccess)
-  const [pages, setPages] = useState(new Map<string, SignImagePage | null>())
-  useEffect(() => {
+}
+
+type ActivePeriod = {
+  signal: AbortSignal
+  limiter: ConcurrencyLimiter
+  requested: Set<string>
+}
+
+function useActivePeriod(
+  expanded: boolean,
+  source: PeriodSource,
+): React.MutableRefObject<ActivePeriod | undefined> {
+  const active = useRef<ActivePeriod>()
+  useLayoutEffect(() => {
     if (!expanded) return
-    const ids: string[] = JSON.parse(clusterKey)
-    const clusterIds = ids.filter((id) => !pages.has(id))
-    if (!clusterIds.length) return
     const controller = new AbortController()
-    loadClusterAnnotations({
-      clusterIds,
-      signService,
-      signName,
-      scriptAbbr,
+    active.current = {
       signal: controller.signal,
+      limiter: new ConcurrencyLimiter(4),
+      requested: new Set(),
+    }
+    return () => {
+      controller.abort()
+      active.current = undefined
+    }
+  }, [expanded, source])
+  return active
+}
+
+function mergePages(
+  current: ClusterPages,
+  ids: string[],
+  results: Map<string, SignImagePage>,
+): ClusterPages {
+  const next = new Map(current)
+  for (const id of ids) next.set(id, results.get(id) ?? null)
+  return next
+}
+
+function useClusterPages({
+  expanded,
+  clusterIds,
+  signService,
+  signName,
+  scriptAbbr,
+}: PeriodSource & { expanded: boolean; clusterIds: string[] }): ClusterPages {
+  const deny = React.useContext(SignImageAccess)
+  const [pages, setPages] = useState<ClusterPages>(() => new Map())
+  const source = React.useMemo(
+    () => ({ signService, signName, scriptAbbr, deny }),
+    [signService, signName, scriptAbbr, deny],
+  )
+  const active = useActivePeriod(expanded, source)
+
+  useLayoutEffect(() => setPages(new Map()), [source])
+  useLayoutEffect(() => {
+    if (!expanded)
+      setPages((current) => new Map([...current].filter(([, page]) => page)))
+  }, [expanded])
+
+  useEffect(() => {
+    if (!active.current) return
+    const { signal, limiter, requested } = active.current
+    const ids = clusterIds.filter((id) => !pages.has(id) && !requested.has(id))
+    if (!ids.length) return
+    for (const id of ids) requested.add(id)
+    loadClusterAnnotations({
+      ...source,
+      clusterIds: ids,
+      signal,
+      limiter,
     }).then(
       (result) => {
-        if (controller.signal.aborted) return
-        const updated = new Map(pages)
-        for (const id of clusterIds) updated.set(id, result.get(id) ?? null)
-        setPages(updated)
+        if (!signal.aborted)
+          setPages((current) => mergePages(current, ids, result))
       },
-      () => deny?.(),
+      () => {
+        if (!signal.aborted) deny?.()
+      },
     )
-    return () => controller.abort()
-  }, [deny, expanded, clusterKey, pages, scriptAbbr, signName, signService])
+  }, [active, deny, expanded, clusterIds, pages, source])
 
-  return { pages, setPages }
+  return pages
 }
 
 export default function PeriodAccordion({
@@ -75,15 +125,15 @@ export default function PeriodAccordion({
   signService: SignService
   signName: string
 }): JSX.Element {
-  const { sortedGroups, clusterKey } = React.useMemo(() => {
+  const { sortedGroups, clusterIds } = React.useMemo(() => {
     const groups = sortGroupsByClusterRank(croppedAnnotations)
     const ids = groups.map(([id]) => id).filter((id) => id !== 'no-cluster')
-    return { sortedGroups: groups, clusterKey: JSON.stringify(ids) }
+    return { sortedGroups: groups, clusterIds: ids }
   }, [croppedAnnotations])
   const expanded = activePeriod === eventKey
-  const { pages, setPages } = useClusterPages({
+  const pages = useClusterPages({
     expanded,
-    clusterKey,
+    clusterIds,
     signService,
     signName,
     scriptAbbr,
@@ -103,8 +153,6 @@ export default function PeriodAccordion({
             setActivePeriod((current) =>
               current === eventKey ? null : eventKey,
             )
-            if (!expanded && hasLoadFailures)
-              setPages(new Map([...pages].filter(([, page]) => page)))
           }}
         >
           <span className="sign-images__period-title">{script}</span>
@@ -119,7 +167,7 @@ export default function PeriodAccordion({
             </div>
           )}
           {sortedGroups.map(([clusterId, group]) => {
-            const renderGroup = (items: CroppedAnnotation[]) => (
+            const renderGroup = (items: CroppedAnnotation[]): JSX.Element => (
               <VariantGroup
                 form={
                   clusterId === 'no-cluster'
@@ -143,11 +191,7 @@ export default function PeriodAccordion({
             )
             const page = pages.get(clusterId)
             return page ? (
-              <PagedSignImages
-                first={page}
-                label="Load more variants"
-                key={clusterId}
-              >
+              <PagedSignImages first={page} itemName="variant" key={clusterId}>
                 {renderGroup}
               </PagedSignImages>
             ) : (

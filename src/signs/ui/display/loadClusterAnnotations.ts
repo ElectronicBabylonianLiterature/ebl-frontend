@@ -9,14 +9,15 @@ export default async function loadClusterAnnotations({
   signName,
   scriptAbbr,
   signal,
+  limiter = new ConcurrencyLimiter(4),
 }: {
   clusterIds: string[]
   signService: SignService
   signName: string
   scriptAbbr: string
   signal?: AbortSignal
+  limiter?: ConcurrencyLimiter
 }): Promise<Map<string, SignImagePage>> {
-  const limiter = new ConcurrencyLimiter(4)
   const results = await Promise.all(
     clusterIds.map((id) =>
       limiter
@@ -26,12 +27,13 @@ export default async function loadClusterAnnotations({
           signal,
         )
         .catch((error: unknown) => {
-          if (accessDenied(error)) throw error
+          if (!signal?.aborted && accessDenied(error)) throw error
           return undefined
         }),
     ),
   )
   const pages = new Map<string, SignImagePage>()
+  if (signal?.aborted) return pages
   results.forEach((result, index) => {
     if (result && (result.items.length || result.more)) {
       pages.set(clusterIds[index], result)
