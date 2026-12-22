@@ -10,7 +10,6 @@ import {
   SumerianDictionaryFeaturedEntries,
   SumerianDictionaryStatisticsBar,
 } from 'sumerian-dictionary/ui/SumerianDictionaryOverview'
-import { SumerianDictionaryAccess } from 'sumerian-dictionary/ui/SumerianDictionaryAccess'
 import { parseSumerianSearch } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'sumerian-dictionary/ui/SumerianDictionary.sass'
@@ -28,7 +27,7 @@ function SumerianDictionaryIntroduction(): JSX.Element {
   )
 }
 
-function AuthorizedSearchPage({
+export default function SumerianDictionarySearchPage({
   sumerianDictionaryService,
 }: {
   sumerianDictionaryService: SumerianDictionaryService
@@ -52,6 +51,7 @@ function AuthorizedSearchPage({
       </p>
       {state.query ? (
         <SumerianDictionarySearch
+          key={location.key}
           state={state}
           submission={location.key}
           session={session}
@@ -64,19 +64,5 @@ function AuthorizedSearchPage({
         />
       )}
     </div>
-  )
-}
-
-export default function SumerianDictionarySearchPage({
-  sumerianDictionaryService,
-}: {
-  sumerianDictionaryService: SumerianDictionaryService
-}): JSX.Element {
-  return (
-    <SumerianDictionaryAccess>
-      <AuthorizedSearchPage
-        sumerianDictionaryService={sumerianDictionaryService}
-      />
-    </SumerianDictionaryAccess>
   )
 }

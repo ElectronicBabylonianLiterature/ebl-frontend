@@ -1,6 +1,5 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import MemorySession, { guestSession } from 'auth/Session'
 import { featuredSumerianWordIds } from 'sumerian-dictionary/ui/SumerianDictionaryOverview'
 import {
   renderSearchPage,
@@ -18,33 +17,6 @@ beforeEach(() => {
   sumerianDictionaryService.statistics.mockResolvedValue(
     sumerianStatisticsFactory.build(),
   )
-})
-
-it('asks a guest to log in and fetches nothing', () => {
-  renderSearchPage(undefined, guestSession)
-  expect(
-    screen.getByText('Please log in to browse the Sumerian Dictionary.'),
-  ).toBeInTheDocument()
-  expect(
-    screen.queryByLabelText('Search Sumerian lemmata'),
-  ).not.toBeInTheDocument()
-  expect(sumerianDictionaryService.statistics).not.toHaveBeenCalled()
-  expect(sumerianDictionaryService.findSummaries).not.toHaveBeenCalled()
-})
-
-it('does not search a linked query without the scope', () => {
-  renderSearchPage(
-    '/tools/sumerian-dictionary?query=lugal',
-    new MemorySession(['read:realia']),
-  )
-  expect(
-    screen.getByText(
-      /Your account does not have access to the Sumerian Dictionary yet/,
-    ),
-  ).toBeInTheDocument()
-  expect(screen.queryByText(/Please log in/)).not.toBeInTheDocument()
-  expect(sumerianDictionaryService.search).not.toHaveBeenCalled()
-  expect(sumerianDictionaryService.statistics).not.toHaveBeenCalled()
 })
 
 it('shows the notice, the introduction and the statistics in order', async () => {

@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { Switch } from 'router/compat'
+import SessionContext from 'auth/SessionContext'
+import MemorySession, { guestSession, Session } from 'auth/Session'
 import { getEntityRoutes } from 'router/toolsRoutes.entities'
 
 jest.mock('sumerian-dictionary/ui/SumerianWordDisplay', () => ({
@@ -17,16 +19,21 @@ type EntityRouteServices = Omit<
   'sitemap'
 >
 
-function renderEntityRoute(path: string): void {
+function renderEntityRoute(
+  path: string,
+  session: Session = new MemorySession(['read:sumerian-lex']),
+): void {
   render(
     <HelmetProvider>
       <MemoryRouter initialEntries={[path]}>
-        <Switch>
-          {getEntityRoutes({
-            sitemap: false,
-            ...({} as EntityRouteServices),
-          })}
-        </Switch>
+        <SessionContext.Provider value={session}>
+          <Switch>
+            {getEntityRoutes({
+              sitemap: false,
+              ...({} as EntityRouteServices),
+            })}
+          </Switch>
+        </SessionContext.Provider>
       </MemoryRouter>
     </HelmetProvider>,
   )
@@ -36,9 +43,25 @@ describe('Sumerian dictionary entry route', () => {
   it.each([
     ['/tools/sumerian-dictionary/sux-004613', 'sux-004613'],
     ['/tools/sumerian-dictionary/%7Bma%E2%82%82%7Dmaru', '{ma₂}maru'],
-    ['/tools/sumerian-dictionary/%E0%A4%A', '%E0%A4%A'],
   ])('opens %s with the id %s', async (path, id) => {
     renderEntityRoute(path)
     expect(await screen.findByTestId('sumerian-word-id')).toHaveTextContent(id)
+  })
+
+  it('answers a malformed id itself without loading the entry screen', () => {
+    renderEntityRoute('/tools/sumerian-dictionary/%E0%A4%A')
+    expect(
+      screen.getByRole('heading', { name: 'Entry not found' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('%E0%A4%A')).toBeInTheDocument()
+    expect(screen.queryByTestId('sumerian-word-id')).not.toBeInTheDocument()
+  })
+
+  it('does not load the entry screen for a guest', async () => {
+    renderEntityRoute('/tools/sumerian-dictionary/sux-004613', guestSession)
+    expect(
+      screen.getByText('Please log in to browse the Sumerian Dictionary.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('sumerian-word-id')).not.toBeInTheDocument()
   })
 })

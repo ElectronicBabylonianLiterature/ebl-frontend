@@ -92,6 +92,9 @@ export default function Tools({
   const currentTab = getCurrentTab(selectedTab)
   const displayTitle = getDisplayTitle(selectedTab)
   const visibleTabs = tabConfig.filter((tab) => isTabVisible(tab.id, session))
+  const selectableTabs = tabConfig.filter(
+    (tab) => tab.id === selectedTab || isTabVisible(tab.id, session),
+  )
 
   return (
     <AppContent
@@ -118,7 +121,7 @@ export default function Tools({
                     history.push(`/tools/${tab}`)
                   }}
                 >
-                  {visibleTabs.map((tab) => (
+                  {selectableTabs.map((tab) => (
                     <option key={tab.id} value={tab.id}>
                       {tab.title}
                     </option>

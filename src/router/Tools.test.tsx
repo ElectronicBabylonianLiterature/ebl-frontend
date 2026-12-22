@@ -44,7 +44,7 @@ describe('Tools', () => {
   })
 
   it('renders sumerian dictionary content', async () => {
-    renderTools('sumerian-dictionary')
+    renderTools('sumerian-dictionary', new MemorySession(['read:sumerian-lex']))
     expect(
       await screen.findByText('Sumerian Dictionary Mock'),
     ).toBeInTheDocument()

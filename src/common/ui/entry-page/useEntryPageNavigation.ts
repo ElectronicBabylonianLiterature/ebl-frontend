@@ -58,7 +58,7 @@ export default function useEntryPageNavigation(
   useEffect(() => {
     const pendingScroll = cancelScroll
     return (): void => pendingScroll.current()
-  }, [])
+  }, [location.key, location.hash])
   useEffect(() => {
     if (!selectedId) {
       handledLocation.current = null

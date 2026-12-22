@@ -8,7 +8,10 @@ import {
   sumerianSearchPageSize,
   SumerianSearchResult,
 } from 'sumerian-dictionary/domain/SumerianWordSummary'
-import { SumerianSearchState } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
+import {
+  getSumerianSearchUrl,
+  SumerianSearchState,
+} from 'sumerian-dictionary/ui/sumerianDictionaryPage'
 import { getSearchStatus } from 'sumerian-dictionary/ui/sumerianSearchStatus'
 import SumerianDictionaryResultsList, {
   ResultFocusRequest,
@@ -44,11 +47,15 @@ function useStatus(onStatus: (status: string) => void, status: string): void {
   useEffect(() => (): void => onStatus(''), [onStatus])
 }
 
+function pageKey({ state, submission }: SearchProps): string {
+  return `${submission} ${getSumerianSearchUrl(state)}`
+}
+
 function useKeptPage(
   session: Session,
-  submission: string,
+  key: string,
 ): SumerianSearchPageState | undefined {
-  const [kept] = useState(() => findSearchPage(session, submission))
+  const [kept] = useState(() => findSearchPage(session, key))
   useLayoutEffect(() => {
     if (kept) {
       window.scrollTo(0, kept.scrollY)
@@ -61,8 +68,9 @@ function SearchResults({
   data,
   ...props
 }: SearchProps & { data: SumerianSearchResult }): JSX.Element {
-  const { session, submission } = props
-  const kept = useKeptPage(session, submission)
+  const { session } = props
+  const key = pageKey(props)
+  const kept = useKeptPage(session, key)
   const [more, setMore] = useState(kept?.more ?? [])
   const [offset, setOffset] = useState(kept?.offset ?? data.entries.length)
   const [exhausted, setExhausted] = useState(kept?.exhausted ?? false)
@@ -80,17 +88,18 @@ function SearchResults({
   )
   useLayoutEffect(
     () => (): void =>
-      keepSearchPage(session, submission, {
+      keepSearchPage(session, key, {
         firstPage: data,
         more,
         offset,
         exhausted,
         scrollY: window.scrollY,
       }),
-    [session, submission, data, more, offset, exhausted],
+    [session, key, data, more, offset, exhausted],
   )
 
   function showMore(): void {
+    const trigger = document.activeElement
     setLoading(true)
     setError(null)
     run((signal) =>
@@ -100,9 +109,11 @@ function SearchResults({
         setMore((previous) => [...previous, ...unseen])
         setOffset(offset + result.entries.length)
         setExhausted(unseen.length === 0)
-        setFocusRequest({
-          index: unseen.length > 0 ? entries.length : entries.length - 1,
-        })
+        if (document.activeElement === trigger) {
+          setFocusRequest({
+            index: unseen.length > 0 ? entries.length : entries.length - 1,
+          })
+        }
         setLoading(false)
       }),
     ).catch((searchError: Error) => {
@@ -134,7 +145,7 @@ function SearchResults({
 export default withData<SearchProps, unknown, SumerianSearchResult>(
   SearchResults,
   (props, signal) => {
-    const kept = findSearchPage(props.session, props.submission)
+    const kept = findSearchPage(props.session, pageKey(props))
     return kept ? Promise.resolve(kept.firstPage) : searchPage(props, 0, signal)
   },
   {

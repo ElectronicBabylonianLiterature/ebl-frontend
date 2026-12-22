@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import useEntryPageNavigation from 'common/ui/entry-page/useEntryPageNavigation'
@@ -24,7 +24,7 @@ function Entry(): JSX.Element {
     <>
       <div id="top" />
       <p>{openSections.signs ? 'Signs open' : 'Signs closed'}</p>
-      <div id="signs-key" />
+      <div id="signs-key" data-testid="signs-key" />
       <button onClick={(): void => toggleSection('signs')}>Toggle</button>
       <button onClick={(): void => navigateToSection('signs')}>Signs</button>
       <button onClick={(): void => navigateToSection('signs-key')}>Key</button>
@@ -75,4 +75,14 @@ it('drops a pending scroll when the entry closes', async () => {
   unmount()
   expect(cancelAnimationFrame).toHaveBeenCalled()
   cancelAnimationFrame.mockRestore()
+})
+
+it('drops the scroll to a part left by a quick Back', async () => {
+  renderEntry()
+  fireEvent.click(screen.getByRole('button', { name: 'Key' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  )
+  expect(screen.getByTestId('signs-key')).not.toHaveFocus()
 })

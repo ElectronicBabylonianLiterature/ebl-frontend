@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import withData, { WithoutData } from 'http/withData'
 import AppContent from 'common/ui/AppContent'
-import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
+import { TextCrumb } from 'common/ui/Breadcrumbs'
 import EntryNavMenu from 'common/ui/entry-page/EntryNavMenu'
 import { EntrySection } from 'common/ui/entry-page/EntrySection'
 import useEntryPageNavigation from 'common/ui/entry-page/useEntryPageNavigation'
@@ -15,7 +15,10 @@ import SumerianWordMetadata, {
   SumerianWordHeading,
 } from 'sumerian-dictionary/ui/SumerianWordMetadata'
 import SumerianWordSectionContent from 'sumerian-dictionary/ui/SumerianWordSectionContent'
-import { SumerianDictionaryAccess } from 'sumerian-dictionary/ui/SumerianDictionaryAccess'
+import {
+  inSumerianDictionarySection,
+  sumerianDictionaryCrumbs,
+} from 'sumerian-dictionary/ui/SumerianDictionaryAccess'
 import {
   buildSumerianWordSections,
   sumerianWordTopId,
@@ -27,19 +30,6 @@ import SumerianEntryNotFound, {
 import { sumerianWordDescription } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'sumerian-dictionary/ui/SumerianDictionary.sass'
-
-const sectionCrumbs = [
-  new SectionCrumb('Tools'),
-  new SectionCrumb('Sumerian Dictionary'),
-]
-
-function inSection(content: JSX.Element): JSX.Element {
-  return (
-    <AppContent crumbs={sectionCrumbs} hideHeading>
-      {content}
-    </AppContent>
-  )
-}
 
 function AuthorizedSumerianWord({
   word,
@@ -103,7 +93,7 @@ function SumerianWordPage({
 }): JSX.Element {
   return (
     <AppContent
-      crumbs={[...sectionCrumbs, new TextCrumb(getWordTitle(word))]}
+      crumbs={[...sumerianDictionaryCrumbs, new TextCrumb(getWordTitle(word))]}
       hideHeading
     >
       <HeadTags
@@ -115,7 +105,7 @@ function SumerianWordPage({
   )
 }
 
-const SumerianWordWithData = withData<
+const SumerianWordDisplay = withData<
   WithoutData<{ data: SumerianWord; markupService: MarkupService }>,
   { id: string; sumerianDictionaryService: SumerianDictionaryService },
   SumerianWord
@@ -127,19 +117,9 @@ const SumerianWordWithData = withData<
     retry: true,
     errorView: (error, props) =>
       isEntryNotFound(error)
-        ? inSection(<SumerianEntryNotFound id={props.id} />)
+        ? inSumerianDictionarySection(<SumerianEntryNotFound id={props.id} />)
         : null,
   },
 )
 
-export default function SumerianWordDisplay(props: {
-  id: string
-  sumerianDictionaryService: SumerianDictionaryService
-  markupService: MarkupService
-}): JSX.Element {
-  return (
-    <SumerianDictionaryAccess frame={inSection}>
-      <SumerianWordWithData {...props} />
-    </SumerianDictionaryAccess>
-  )
-}
+export default SumerianWordDisplay

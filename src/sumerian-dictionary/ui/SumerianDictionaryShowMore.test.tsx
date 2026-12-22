@@ -59,6 +59,36 @@ it('keeps the busy button focused and ignores clicks while loading', async () =>
   expect(screen.getByText('Showing 30 of 30 lemmata')).toBeInTheDocument()
 })
 
+it('leaves the focus where the reader moved it while loading', async () => {
+  let resolvePendingPage: (result: SumerianSearchResult) => void = () => {}
+  sumerianDictionaryService.search
+    .mockResolvedValueOnce({
+      total: 30,
+      entries: sumerianWordSummaryFactory.buildList(25),
+    })
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePendingPage = resolve
+      }),
+    )
+  renderSearchPage('/tools/sumerian-dictionary?query=lugal')
+  const button = await screen.findByRole('button', {
+    name: 'Show more (5 left)',
+  })
+  button.focus()
+  fireEvent.click(button)
+  const field = screen.getByLabelText('Search Sumerian lemmata')
+  field.focus()
+  await act(async () =>
+    resolvePendingPage({
+      total: 30,
+      entries: sumerianWordSummaryFactory.buildList(5),
+    }),
+  )
+  expect(screen.getByText('Showing 30 of 30 lemmata')).toBeInTheDocument()
+  expect(field).toHaveFocus()
+})
+
 it('clears the status when the query is removed', async () => {
   sumerianDictionaryService.search.mockResolvedValue({
     total: 1,

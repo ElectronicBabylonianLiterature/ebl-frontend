@@ -1,6 +1,21 @@
 import React, { PropsWithChildren } from 'react'
 import SessionContext from 'auth/SessionContext'
 import { Session } from 'auth/Session'
+import AppContent from 'common/ui/AppContent'
+import { SectionCrumb } from 'common/ui/Breadcrumbs'
+
+export const sumerianDictionaryCrumbs = [
+  new SectionCrumb('Tools'),
+  new SectionCrumb('Sumerian Dictionary'),
+]
+
+export function inSumerianDictionarySection(content: JSX.Element): JSX.Element {
+  return (
+    <AppContent crumbs={sumerianDictionaryCrumbs} hideHeading>
+      {content}
+    </AppContent>
+  )
+}
 
 function SumerianDictionaryAccessNotice({
   session,

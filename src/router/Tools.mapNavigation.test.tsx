@@ -76,3 +76,20 @@ it('gives the Sumerian Dictionary the compact navigation too', async () => {
     'sumerian-dictionary',
   )
 })
+
+it('shows the Sumerian Dictionary as chosen to a visitor without access', async () => {
+  renderTools('sumerian-dictionary', guestSession)
+  expect(
+    screen.getByText('Please log in to browse the Sumerian Dictionary.'),
+  ).toBeInTheDocument()
+  expect(screen.queryByText('Sumerian Dictionary Mock')).not.toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: 'Choose a tool' })).toHaveValue(
+    'sumerian-dictionary',
+  )
+  expect(
+    screen.getByRole('option', { name: 'Sumerian Dictionary', selected: true }),
+  ).toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: /Sumerian Dictionary/ }),
+  ).not.toBeInTheDocument()
+})

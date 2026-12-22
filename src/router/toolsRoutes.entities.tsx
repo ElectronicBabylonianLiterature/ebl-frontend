@@ -16,7 +16,7 @@ import type RealiaService from 'realia/application/RealiaService'
 import RealiaDisplay from 'realia/ui/RealiaDisplay'
 import type SumerianDictionaryService from 'sumerian-dictionary/application/SumerianDictionaryService'
 import { sumerianWordDescription } from 'sumerian-dictionary/ui/sumerianDictionaryPage'
-import Spinner from 'common/ui/Spinner'
+import { SumerianWordScreen } from 'sumerian-dictionary/ui/SumerianDictionaryScreens'
 import type { CachedMarkupService } from 'markup/application/MarkupService'
 import type FragmentService from 'fragmentarium/application/FragmentService'
 import type TextService from 'corpus/application/TextService'
@@ -27,10 +27,6 @@ import WordEditor from 'dictionary/ui/editor/WordEditor'
 import WordDisplay from 'dictionary/ui/display/WordDisplay'
 import type { TabId } from 'router/Tools'
 import { decodeUriComponentSafely } from 'common/utils/decodeUriComponentSafely'
-
-const SumerianWordDisplay = React.lazy(
-  () => import('sumerian-dictionary/ui/SumerianWordDisplay'),
-)
 
 export const tabDescriptions: Record<TabId, string> = {
   signs:
@@ -116,13 +112,11 @@ export function getEntityRoutes({
           title="Sumerian Dictionary - eBL"
           description={sumerianWordDescription}
         >
-          <React.Suspense fallback={<Spinner />}>
-            <SumerianWordDisplay
-              sumerianDictionaryService={sumerianDictionaryService}
-              markupService={cachedMarkupService}
-              id={decodeUriComponentSafely(match.params.id ?? '')}
-            />
-          </React.Suspense>
+          <SumerianWordScreen
+            sumerianDictionaryService={sumerianDictionaryService}
+            markupService={cachedMarkupService}
+            encodedId={match.params.id ?? ''}
+          />
         </HeadTagsService>
       )}
     />,

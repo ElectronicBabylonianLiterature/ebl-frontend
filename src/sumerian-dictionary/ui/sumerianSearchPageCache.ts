@@ -31,19 +31,19 @@ function pagesFor(session: Session): SearchPages {
 
 export function findSearchPage(
   session: Session,
-  submission: string,
+  key: string,
 ): SumerianSearchPageState | undefined {
-  return getCachedValue(pagesFor(session), submission) ?? undefined
+  return getCachedValue(pagesFor(session), key) ?? undefined
 }
 
 export function keepSearchPage(
   session: Session,
-  submission: string,
+  key: string,
   page: SumerianSearchPageState,
 ): void {
   setCachedValue({
     cache: pagesFor(session),
-    key: submission,
+    key,
     value: page,
     maximumCacheSize: sumerianSearchPageCacheSize,
     cacheEntryLifetimeInMilliseconds: sumerianSearchPageLifetimeInMilliseconds,

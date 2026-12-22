@@ -44,15 +44,17 @@ function RadioGroup<T extends string>({
   )
 }
 
-type Draft = SumerianSearchState & { readonly locationKey: string }
-
 function useDraft(
   state: SumerianSearchState,
 ): [SumerianSearchState, (change: Partial<SumerianSearchState>) => void] {
   const { key } = useLocation()
-  const [saved, setSaved] = useState<Draft>({ ...state, locationKey: key })
-  const draft =
-    saved.locationKey === key ? saved : { ...state, locationKey: key }
+  const [saved, setSaved] = useState<SumerianSearchState | null>(null)
+  const [savedKey, setSavedKey] = useState(key)
+  if (savedKey !== key) {
+    setSavedKey(key)
+    setSaved(null)
+  }
+  const draft = (savedKey === key && saved) || state
   return [draft, (change): void => setSaved({ ...draft, ...change })]
 }
 

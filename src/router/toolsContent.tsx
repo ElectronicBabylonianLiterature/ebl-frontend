@@ -22,6 +22,7 @@ import type { FindspotService } from 'fragmentarium/application/FindspotService'
 import type DossiersService from 'dossiers/application/DossiersService'
 import DossiersSearchPage from 'dossiers/ui/DossiersSearchPage'
 import GenresPage from 'fragmentarium/ui/GenresPage'
+import { SumerianDictionarySearchScreen } from 'sumerian-dictionary/ui/SumerianDictionaryScreens'
 import {
   ContentHistory,
   ContentLocation,
@@ -30,9 +31,6 @@ import {
 } from 'router/toolsConfig'
 
 const MapTab = React.lazy(() => import('map/ui/MapTab'))
-const SumerianDictionarySearchPage = React.lazy(
-  () => import('sumerian-dictionary/ui/SumerianDictionarySearchPage'),
-)
 
 export function ToolsIntroduction(): JSX.Element {
   return (
@@ -98,11 +96,9 @@ export function getContent({
     signs: <Signs {...routeProps} signService={signService} />,
     dictionary: <Dictionary wordService={wordService} {...routeProps} />,
     'sumerian-dictionary': (
-      <React.Suspense fallback={<Spinner />}>
-        <SumerianDictionarySearchPage
-          sumerianDictionaryService={sumerianDictionaryService}
-        />
-      </React.Suspense>
+      <SumerianDictionarySearchScreen
+        sumerianDictionaryService={sumerianDictionaryService}
+      />
     ),
     references: (
       <BibliographyReferencesContent
