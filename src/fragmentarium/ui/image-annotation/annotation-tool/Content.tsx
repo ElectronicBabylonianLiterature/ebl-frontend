@@ -1,6 +1,7 @@
-import React, { ReactElement, useEffect } from 'react'
+import React, { ReactElement, useEffect, useLayoutEffect } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import Annotation from 'fragmentarium/domain/annotation'
+import { useAnnotationShortcutsPaused } from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationKeyboardShortcuts'
 
 export type ContentProps = {
   annotation: Annotation
@@ -20,6 +21,7 @@ export default function Content({
   disabled,
 }: ContentProps): ReactElement {
   const { geometry, data, outdated } = annotation
+  const paused = useAnnotationShortcutsPaused()
 
   const cardStyle = outdated ? 'warning' : 'light'
   const textStyle = outdated ? 'white' : undefined
@@ -27,18 +29,20 @@ export default function Content({
 
   useEffect(() => {
     setHovering(annotation)
-    function debug(event) {
-      if (event.code === 'Delete' && !disabled) {
+    return () => setHovering(null)
+  }, [annotation, setHovering])
+
+  useLayoutEffect(() => {
+    if (paused || disabled) return
+    function deleteOnKeyPress(event: KeyboardEvent): void {
+      if (event.code === 'Delete') {
         onDelete(annotation).then()
       }
     }
 
-    document.addEventListener('keypress', debug, false)
-    return () => {
-      document.removeEventListener('keypress', debug, false)
-      setHovering(null)
-    }
-  }, [annotation, setHovering, onDelete, disabled])
+    document.addEventListener('keypress', deleteOnKeyPress)
+    return () => document.removeEventListener('keypress', deleteOnKeyPress)
+  }, [annotation, onDelete, disabled, paused])
 
   return (
     <div
@@ -62,7 +66,7 @@ export default function Content({
             <Button
               size={'sm'}
               variant="danger"
-              disabled={disabled}
+              disabled={disabled || paused}
               onClick={() => onDelete(annotation)}
             >
               Delete

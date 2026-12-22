@@ -5,6 +5,7 @@ import {
   queryResult,
   FragmentariumSearchHarness,
 } from 'fragmentarium/ui/search/FragmentariumSearch.testSupport'
+import { corpusQueryItemFactory } from 'test-support/query-item-factory'
 
 let harness: FragmentariumSearchHarness
 
@@ -60,6 +61,38 @@ test('loads only the latest criteria when the Corpus is first activated', async 
     },
     expect.any(AbortSignal),
   )
+})
+
+test('requeries the active Corpus on transliteration changes', async (): Promise<void> => {
+  const { textService, renderSearch, buildSearchElement } = harness
+  const view = renderSearch({ transliteration: 'kur' }, 'corpus')
+  expect(await screen.findByText('Found 0 chapters')).toBeVisible()
+
+  const criteria = { transliteration: 'kur', number: 'K.1' }
+  view.rerender(buildSearchElement(criteria, 'corpus'))
+  expect(textService.query).toHaveBeenCalledTimes(1)
+  const [firstQuery, firstSignal] = textService.query.mock.calls[0]
+  expect(firstQuery.transliteration).toBe('kur')
+  expect(firstSignal).toBeInstanceOf(AbortSignal)
+
+  textService.query.mockResolvedValueOnce({
+    items: [corpusQueryItemFactory.build({ name: 'Updated chapter' })],
+    matchCountTotal: 1,
+  })
+  view.rerender(
+    buildSearchElement({ ...criteria, transliteration: 'ana' }, 'corpus'),
+  )
+
+  expect(await screen.findByText('Updated chapter')).toBeVisible()
+  expect(textService.query).toHaveBeenCalledTimes(2)
+  expect(textService.query).toHaveBeenNthCalledWith(
+    2,
+    { transliteration: 'ana', limit: 51, offset: 0 },
+    expect.any(AbortSignal),
+  )
+  const secondSignal = textService.query.mock.calls[1][1]
+  expect(secondSignal).not.toBe(firstSignal)
+  expect(secondSignal?.aborted).toBe(false)
 })
 
 test('aborts a pending Library request on tab switch and restarts it on revisit', async () => {

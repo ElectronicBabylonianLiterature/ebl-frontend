@@ -62,6 +62,7 @@ function FragmentariumSearch({
     authenticated,
     subject,
     paused,
+    restoring,
     hasAccess: canRead,
   } = useAccessDuringRenewal((session) => session.isAllowedToReadFragments())
   const { selectedTab, selectTab } = useSearchTab(activeTab)
@@ -161,7 +162,8 @@ function FragmentariumSearch({
           )}
         </section>
       )}
-      {!canRead && <p>Please log in to browse the Library.</p>}
+      {restoring && <p>Waiting for access to Library search to be restored.</p>}
+      {!canRead && !restoring && <p>Please log in to browse the Library.</p>}
     </AppContent>
   )
 }

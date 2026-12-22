@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useState } from 'react'
 import _ from 'lodash'
+import { isSessionRenewalUnresolved } from 'auth/Session'
+import SessionContext from 'auth/SessionContext'
 import Annotation from 'fragmentarium/domain/annotation'
 
 const buttonY = 89
 const buttonEscape = 27
 const buttonShift = 16
+
+export function useAnnotationShortcutsPaused(): boolean {
+  return isSessionRenewalUnresolved(useContext(SessionContext))
+}
 
 export default function useAnnotationKeyboardShortcuts({
   reset,
@@ -20,14 +26,21 @@ export default function useAnnotationKeyboardShortcuts({
   isChangeExistingModeButtonPressed: boolean
   isDisableAnnotating: boolean
 } {
+  const paused = useAnnotationShortcutsPaused()
   const [
     isChangeExistingModeButtonPressed,
     setIsChangeExistingModeButtonPressed,
   ] = useState(false)
   const [isDisableAnnotating, setIsDisableAnnotating] = useState(false)
 
-  const onPressingDown = useCallback(
-    (event: KeyboardEvent): void => {
+  useLayoutEffect(() => {
+    if (paused) {
+      setIsChangeExistingModeButtonPressed(false)
+      setIsDisableAnnotating(false)
+      return
+    }
+
+    function onKeyDown(event: KeyboardEvent): void {
       switch (event.keyCode) {
         case buttonEscape:
           reset()
@@ -41,20 +54,23 @@ export default function useAnnotationKeyboardShortcuts({
         default:
           break
       }
-    },
-    [reset, setIsChangeExistingModeButtonPressed, setIsDisableAnnotating],
-  )
+    }
 
-  const onReleaseButton = useCallback(
-    (event: KeyboardEvent): void => {
+    function onKeyUp(event: KeyboardEvent): void {
       if (event.keyCode === buttonY) {
         setIsChangeExistingModeButtonPressed(false)
       } else if (event.keyCode === buttonShift) {
         setIsDisableAnnotating(false)
       }
-    },
-    [setIsChangeExistingModeButtonPressed],
-  )
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('keyup', onKeyUp)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('keyup', onKeyUp)
+    }
+  }, [paused, reset])
 
   useEffect(() => {
     const alertUser = (event: BeforeUnloadEvent): boolean | null => {
@@ -70,20 +86,10 @@ export default function useAnnotationKeyboardShortcuts({
       capture: true,
       once: true,
     })
-    document.addEventListener('keydown', onPressingDown, false)
-    document.addEventListener('keyup', onReleaseButton, false)
     return (): void => {
-      document.removeEventListener('keydown', onPressingDown, false)
       window.removeEventListener('beforeunload', alertUser, { capture: true })
-      document.removeEventListener('keyup', onReleaseButton, false)
     }
-  }, [
-    annotations,
-    fragmentNumber,
-    savedAnnotations,
-    onPressingDown,
-    onReleaseButton,
-  ])
+  }, [annotations, fragmentNumber, savedAnnotations])
 
   return { isChangeExistingModeButtonPressed, isDisableAnnotating }
 }

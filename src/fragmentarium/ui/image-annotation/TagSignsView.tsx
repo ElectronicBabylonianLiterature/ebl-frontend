@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react'
+import React from 'react'
 
 import AppContent from 'common/ui/AppContent'
 import useAccessDuringRenewal from 'auth/useAccessDuringRenewal'
@@ -26,24 +26,11 @@ function AnnotationPage({
   fragmentService,
   number,
 }: Props): JSX.Element {
-  const { subject, paused, hasAccess } = useAccessDuringRenewal(
+  const { subject, paused, restoring, hasAccess } = useAccessDuringRenewal(
     (session) =>
       session.isAllowedToReadFragments() &&
       session.isAllowedToAnnotateFragments(),
   )
-  useLayoutEffect(() => {
-    if (!paused) return
-    const pauseShortcut = (event: KeyboardEvent): void => {
-      if (['Escape', 'Delete', 'y', 'Y'].includes(event.key))
-        event.stopPropagation()
-    }
-    document.addEventListener('keydown', pauseShortcut, true)
-    document.addEventListener('keypress', pauseShortcut, true)
-    return () => {
-      document.removeEventListener('keydown', pauseShortcut, true)
-      document.removeEventListener('keypress', pauseShortcut, true)
-    }
-  }, [paused])
   return (
     <AppContent
       crumbs={[
@@ -60,7 +47,8 @@ function AnnotationPage({
           Signing in again will discard unsaved annotations.
         </p>
       )}
-      {hasAccess ? (
+      {restoring && <p>Waiting for access to Tag Signs to be restored.</p>}
+      {hasAccess && (
         <fieldset
           key={JSON.stringify(subject)}
           disabled={paused}
@@ -80,9 +68,10 @@ function AnnotationPage({
             />
           </React.Suspense>
         </fieldset>
-      ) : (
-        'Please log in with annotation permission to tag signs.'
       )}
+      {!hasAccess &&
+        !restoring &&
+        'Please log in with annotation permission to tag signs.'}
     </AppContent>
   )
 }
