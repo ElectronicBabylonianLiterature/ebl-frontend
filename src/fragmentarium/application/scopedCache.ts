@@ -10,22 +10,13 @@ interface ClearableCache {
 
 export class ScopedCache {
   private scope: string | null = null
-  private generation = 0
   private readonly caches: ClearableCache[] = []
 
   constructor(private readonly getCacheScope: () => string) {}
 
-  get currentGeneration(): number {
-    return this.generation
-  }
-
   register<Cache extends ClearableCache>(cache: Cache): Cache {
     this.caches.push(cache)
     return cache
-  }
-
-  bumpGeneration(): void {
-    this.generation += 1
   }
 
   getOrFetch<CacheValue>(
@@ -54,7 +45,7 @@ export class ScopedCache {
     }
     if (this.scope !== nextScope) {
       this.scope = nextScope
-      this.clearAll()
+      this.caches.forEach((cache) => cache.clear())
     }
   }
 
@@ -63,11 +54,6 @@ export class ScopedCache {
     maximumCacheSize: number,
   ): void {
     trimCache(cache, maximumCacheSize)
-  }
-
-  private clearAll(): void {
-    this.caches.forEach((cache) => cache.clear())
-    this.bumpGeneration()
   }
 
   private resolveCacheScope(): string {

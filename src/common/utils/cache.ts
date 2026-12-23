@@ -56,7 +56,7 @@ export function setCachedValue<CacheKey, CacheValue>({
 }
 
 export function trimCache<CacheKey, CacheValue>(
-  cache: Map<CacheKey, CacheEntry<CacheValue>>,
+  cache: Map<CacheKey, CacheValue>,
   maximumCacheSize: number,
 ): void {
   while (cache.size > maximumCacheSize) {
