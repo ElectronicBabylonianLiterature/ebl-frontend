@@ -137,7 +137,6 @@
       font-size: 1.2rem
 
     ul
-      list-style: none
       padding-left: 0
 
       li
@@ -145,8 +144,21 @@
         border-bottom: 1px solid $ebl-color-border-soft
         color: $ebl-color-text-muted-body
 
+        &::marker
+          content: ''
+          font-size: 0
+
         &:last-child
           border-bottom: none
+
+        a
+          color: $ebl-color-brand-primary
+          text-decoration: underline
+          text-underline-offset: 0.15em
+
+          &:focus-visible
+            outline: 2px solid $ebl-color-brand-primary
+            outline-offset: 2px
 
 .team-photos
   display: grid

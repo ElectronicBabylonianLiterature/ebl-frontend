@@ -1,6 +1,7 @@
 import React from 'react'
 import Markup from 'markup/ui/markup'
 import MarkupService from 'markup/application/MarkupService'
+import ProjectParticipants from 'about/ui/ProjectParticipants'
 
 import eblteam2020 from 'about/ui/static/eblteam2020.jpg'
 import eblteam2023 from 'about/ui/static/eblteam2023.jpg'
@@ -99,62 +100,7 @@ export default function AboutProject(
           </figure>
         </div>
 
-        <div className="team-section">
-          <div className="team-section__grid">
-            <div className="team-section__card">
-              <h4>Project&apos;s Staff (Cuneiformists)</h4>
-              <ul>
-                <li>Enrique Jiménez, Principal Investigator</li>
-                <li>Zsombor Földi, Editor</li>
-                <li>Aino Hätinen, Editor</li>
-                <li>Adrian Heinrich, Editor (until 03.2022)</li>
-                <li>Tonio Mitto, Editor (PhD student, until 10.2022)</li>
-                <li>Geraldina Rozzi, Editor (since 01.2021)</li>
-              </ul>
-            </div>
-
-            <div className="team-section__card">
-              <h4>Project&apos;s Staff (Developers)</h4>
-              <ul>
-                <li>Ilya Khait (since 03.2022)</li>
-                <li>Jussi Laasonen (until 04.2022)</li>
-                <li>Fabian Simonjetz (since 04.2022)</li>
-              </ul>
-            </div>
-
-            <div className="team-section__card">
-              <h4>Student Assistants</h4>
-              <ul>
-                <li>Yunus Cobanoglu (Computer Science)</li>
-                <li>Cyril Dankwardt</li>
-                <li>Ekaterine Gogokhia</li>
-                <li>Louisa Grill</li>
-                <li>Wasim Khatabe</li>
-                <li>Alexander Kudriavtcev (until 2021)</li>
-                <li>Daniel López-Kuczmik</li>
-                <li>Mays Al-Rawi</li>
-                <li>Wadieh Zerkly</li>
-              </ul>
-            </div>
-
-            <div className="team-section__card">
-              <h4>External Collaborators</h4>
-              <ul>
-                <li>Anmar A. Fadhil (University of Baghdad)</li>
-                <li>Benjamin R. Foster (Yale University)</li>
-                <li>Alberto Giannese (British Museum)</li>
-                <li>Carmen Gütschow</li>
-                <li>Ivor Kerslake (British Museum)</li>
-                <li>Felix Müller (Universität Göttingen)</li>
-                <li>Jeremiah Peterson</li>
-                <li>Luis Sáenz (Universität Heidelberg)</li>
-                <li>Henry Stadhouders</li>
-                <li>Junko Taniguchi</li>
-                <li>Abraham Winitzer (University of Notre Dame)</li>
-              </ul>
-            </div>
-          </div>
-        </div>
+        <ProjectParticipants />
       </section>
 
       <section className="project-section">
