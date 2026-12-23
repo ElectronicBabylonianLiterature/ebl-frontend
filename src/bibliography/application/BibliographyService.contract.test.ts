@@ -19,6 +19,17 @@ test('keys canonical-only backend list results by each requested alias', async (
   expect([...entries.keys()].sort()).toEqual(['Q123', 'RN1971axx'])
   expect(entries.get('Q123')?.id).toBe('Q123')
   expect(entries.get('RN1971axx')?.id).toBe('Q123')
+  await expect(service.find('RN1971axx')).resolves.toMatchObject(canonical)
+  await expect(service.find('Q123')).resolves.toMatchObject(canonical)
   expect(api.fetchJson).toHaveBeenCalledTimes(2)
-  expect(api.fetchJson).toHaveBeenCalledWith('/bibliography/RN1971axx', false)
+  expect(api.fetchJson).toHaveBeenNthCalledWith(
+    1,
+    '/bibliography/list?ids=Q123,RN1971axx',
+    false,
+  )
+  expect(api.fetchJson).toHaveBeenNthCalledWith(
+    2,
+    '/bibliography/RN1971axx',
+    false,
+  )
 })

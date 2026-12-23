@@ -136,7 +136,7 @@ class SignRepository {
     return this.apiClient
       .fetchJson<
         MesZlKap2Entry[]
-      >(`/signs/${encodeURIComponent(signName)}/${resource}`, true, signal)
+      >(`/signs/${encodeURIComponent(signName)}/${resource}`, true, signal, { expectedStatus: 404 })
       .catch((error) => {
         if (isNotFoundError(error)) {
           return []
@@ -166,6 +166,7 @@ class SignRepository {
       `/signs/transliteration/${encodeURIComponent(text)}`,
       false,
       signal,
+      { expectedStatus: 422 },
     )
   }
 }

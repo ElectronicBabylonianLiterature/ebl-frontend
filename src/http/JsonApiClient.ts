@@ -1,6 +1,6 @@
 export interface FetchJsonOptions {
   readonly cache?: RequestCache
-  readonly reportNotFound?: boolean
+  readonly expectedStatus?: 404 | 422
 }
 
 export type JsonApiClient = {

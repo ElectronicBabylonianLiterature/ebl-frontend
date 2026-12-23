@@ -38,9 +38,9 @@ export default class BibliographyService implements BibliographySearch {
     )
   }
 
-  find(id: string): Promise<BibliographyEntry> {
+  find(id: string, lookup?: 'interactive'): Promise<BibliographyEntry> {
     this.clearCachesWhenScopeChanges()
-    return this.cache.find(id)
+    return this.cache.find(id, lookup)
   }
 
   findManyById(

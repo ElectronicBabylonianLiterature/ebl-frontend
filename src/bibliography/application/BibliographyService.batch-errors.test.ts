@@ -42,6 +42,29 @@ describe('BibliographyService batch errors', () => {
     expect(bibliographyRepository.find).not.toHaveBeenCalled()
   })
 
+  test('reports a batch 404 once and allows a later retry', async () => {
+    const error = new ApiError('Not Found', {}, 404)
+    const service = new BibliographyService(bibliographyRepository)
+    const reportError = jest.fn()
+    bibliographyRepository.findMany
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce([])
+
+    await expect(
+      service.findManyById(['RN1', 'RN2'], reportError),
+    ).resolves.toEqual(new Map())
+    expect(reportError).toHaveBeenCalledTimes(1)
+    expect(reportError).toHaveBeenCalledWith(error)
+    expect(bibliographyRepository.find).not.toHaveBeenCalled()
+    bibliographyRepository.find.mockRejectedValueOnce(error)
+    await expect(service.findManyById(['RN1'], reportError)).resolves.toEqual(
+      new Map(),
+    )
+    expect(bibliographyRepository.findMany).toHaveBeenCalledTimes(2)
+    expect(bibliographyRepository.find).toHaveBeenCalledWith('RN1')
+    expect(reportError).toHaveBeenCalledTimes(1)
+  })
+
   test('propagates a shared in-flight batch 404 to every findMany caller', async () => {
     const error = new ApiError('Not Found', {}, 404)
     let rejectBatch: ((error: Error) => void) | undefined

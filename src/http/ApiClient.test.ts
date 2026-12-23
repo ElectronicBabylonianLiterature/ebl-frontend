@@ -196,7 +196,7 @@ function commonTests(action) {
     fetchMock.mockResponseOnce('', errorResponse)
     await expect(action()).rejects.toThrow(expectedError)
     expect(errorReporter.captureException).toBeCalledWith(
-      expectedError,
+      new ApiError('API request failed (HTTP 404)', {}, 404),
       expect.any(Object),
     )
   })
@@ -207,7 +207,7 @@ function commonTests(action) {
     fetchMock.mockResponseOnce(JSON.stringify(jsonError), errorResponse)
     await expect(action()).rejects.toThrow(expectedError)
     expect(errorReporter.captureException).toBeCalledWith(
-      expectedError,
+      new ApiError('API request failed (HTTP 404)', {}, 404),
       expect.any(Object),
     )
   })

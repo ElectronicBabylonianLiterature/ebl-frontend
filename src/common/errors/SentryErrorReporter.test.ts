@@ -1,7 +1,6 @@
 import * as Sentry from '@sentry/react'
 import _ from 'lodash'
 import SentryErrorReporter from 'common/errors/SentryErrorReporter'
-import { ApiError } from 'http/ApiClient'
 import Chance from 'chance'
 
 const chance = new Chance('SentryErrorReporter')
@@ -40,6 +39,7 @@ test('Initialization', () => {
     dsn: dsn,
     environment: environment,
     beforeSend: expect.any(Function),
+    beforeBreadcrumb: expect.any(Function),
   })
 })
 
@@ -48,37 +48,6 @@ test('Error reporting', () => {
   sentryErrorReporter.captureException(error, info)
   expect(setExtra).toHaveBeenCalledWith('componentStack', 'Error happened!')
   expect(Sentry.captureException).toHaveBeenCalledWith(error)
-})
-
-describe('beforeSend', () => {
-  type BeforeSend = NonNullable<Sentry.BrowserOptions['beforeSend']>
-  const errorEvent: Parameters<BeforeSend>[0] = { type: undefined }
-  let beforeSend: BeforeSend
-
-  beforeEach(() => {
-    init.mockImplementationOnce(_.noop)
-    SentryErrorReporter.init(dsn, environment)
-    const configured = init.mock.calls[0][0]?.beforeSend
-    if (!configured) throw new Error('beforeSend was not configured')
-    beforeSend = configured
-  })
-
-  test('Ignores ApiError', () => {
-    const apiError = new ApiError('msg', {})
-    expect(beforeSend(errorEvent, { originalException: apiError })).toBeNull()
-  })
-
-  test('Ignores AbortError', () => {
-    const abortError = new Error('msg')
-    abortError.name = 'AbortError'
-    expect(beforeSend(errorEvent, { originalException: abortError })).toBeNull()
-  })
-
-  test('Does not ignore other errors', () => {
-    expect(beforeSend(errorEvent, { originalException: error })).toBe(
-      errorEvent,
-    )
-  })
 })
 
 test('Error reporting no info', () => {

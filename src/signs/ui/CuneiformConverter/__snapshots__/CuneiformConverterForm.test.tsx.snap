@@ -74,6 +74,11 @@ exports[`CuneiformConverterForm renders form, options, and scenario panel correc
     >
       Convert
     </button>
+    <p
+      class="d-inline m-0"
+      id="outputHelpBlock"
+      role="status"
+    />
     <label
       class="mt-3 form-label"
       for="outputText"
