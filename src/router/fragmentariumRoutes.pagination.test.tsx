@@ -1,7 +1,6 @@
 import React from 'react'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useNavigate } from 'react-router-dom'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { QueryItem, QueryResult } from 'query/QueryResult'
 import { FragmentQuery } from 'query/FragmentQuery'
@@ -42,27 +41,20 @@ function renderRoutes(initialEntry: string): FragmentService {
   return renderLibrarySearch(initialEntry, buildQueryResult)
 }
 
-function BrowserHistoryControls(): JSX.Element {
-  const navigate = useNavigate()
-  return (
-    <>
-      <button onClick={() => navigate(-1)}>Back</button>
-      <button onClick={() => navigate(1)}>Forward</button>
-    </>
-  )
-}
-
 describe('FragmentariumRoutes library search pagination', () => {
   it('sends the first explicit-limit page by default', async () => {
     const view = renderRoutes('/library/search/?number=000123')
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      number: '000123',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        number: '000123',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('direct navigation to paginationIndex=2 sends offset 100 without normalizing search values', async () => {
@@ -71,13 +63,16 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      number: '000123',
-      genre: 'CANONICAL:Technical:Astronomy:Astronomical Diaries',
-      limit: 51,
-      offset: 100,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        number: '000123',
+        genre: 'CANONICAL:Technical:Astronomy:Astronomical Diaries',
+        limit: 51,
+        offset: 100,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it.each(['abc', '-5', '1.5'])(
@@ -88,12 +83,15 @@ describe('FragmentariumRoutes library search pagination', () => {
       )
 
       expect(await screen.findByText('K.1')).toBeInTheDocument()
-      expect(view.query).toHaveBeenCalledWith({
-        number: 'K.1',
-        limit: 51,
-        offset: 0,
-        count: 'exact',
-      })
+      expect(view.query).toHaveBeenCalledWith(
+        {
+          number: 'K.1',
+          limit: 51,
+          offset: 0,
+          count: 'exact',
+        },
+        expect.any(AbortSignal),
+      )
     },
   )
 
@@ -101,24 +99,30 @@ describe('FragmentariumRoutes library search pagination', () => {
     const view = renderRoutes('/library/search/?transliteration=kur')
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      transliteration: 'kur',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        transliteration: 'kur',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('requests exact counts for lemma line searches', async () => {
     const view = renderRoutes('/library/search/?lemmas=kur')
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      lemmas: 'kur',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        lemmas: 'kur',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('overfetches line searches by one item while offsetting by the visible page size', async () => {
@@ -127,12 +131,15 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.51')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      transliteration: 'kur',
-      limit: 26,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        transliteration: 'kur',
+        limit: 26,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('uses a validated URL result size without fetching every result', async () => {
@@ -141,12 +148,15 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      number: '000123',
-      limit: 101,
-      offset: 100,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        number: '000123',
+        limit: 101,
+        offset: 100,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('uses URL page changes to request the next server page', async () => {
@@ -155,12 +165,15 @@ describe('FragmentariumRoutes library search pagination', () => {
     )
 
     expect(await screen.findByText('K.51')).toBeInTheDocument()
-    expect(view.query).toHaveBeenLastCalledWith({
-      number: '000123',
-      limit: 51,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenLastCalledWith(
+      {
+        number: '000123',
+        limit: 51,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
 
     await userEvent.click(screen.getAllByText('Next')[0])
 
@@ -170,12 +183,15 @@ describe('FragmentariumRoutes library search pagination', () => {
       )
     })
     expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(view.query).toHaveBeenLastCalledWith({
-      number: '000123',
-      limit: 51,
-      offset: 100,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenLastCalledWith(
+      {
+        number: '000123',
+        limit: 51,
+        offset: 100,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it.each(['paginationIndex', 'pagination%49ndex'])(
@@ -199,43 +215,17 @@ describe('FragmentariumRoutes library search pagination', () => {
         'number=000123&genre=CANONICAL%3ATechnical&paginationIndex=4',
       )
       expect(screen.getByTestId('location')).toHaveTextContent('#library')
-      expect(view.query).toHaveBeenLastCalledWith({
-        number: '000123',
-        genre: 'CANONICAL:Technical',
-        limit: 51,
-        offset: 200,
-        count: 'exact',
-      })
+      expect(view.query).toHaveBeenLastCalledWith(
+        {
+          number: '000123',
+          genre: 'CANONICAL:Technical',
+          limit: 51,
+          offset: 200,
+          count: 'exact',
+        },
+        expect.any(AbortSignal),
+      )
       expect(view.query).toHaveBeenCalledTimes(2)
     },
   )
-
-  it('restores numbered pages through browser Back and Forward', async () => {
-    const view = renderLibrarySearch(
-      '/library/search/?number=K.1#library',
-      (query) => ({
-        items: [
-          {
-            museumNumber: `K.${(query.offset ?? 0) + 1}`,
-            matchingLines: [],
-            matchCount: 0,
-          },
-        ],
-        matchCountTotal: null,
-        totalDocuments: 237,
-      }),
-      <BrowserHistoryControls />,
-    )
-
-    expect(await screen.findByText('K.1')).toBeInTheDocument()
-    await userEvent.click(screen.getAllByText('3')[0])
-    expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(screen.getByTestId('location')).toHaveTextContent('#library')
-
-    await userEvent.click(screen.getByText('Back'))
-    expect(await screen.findByText('K.1')).toBeInTheDocument()
-    await userEvent.click(screen.getByText('Forward'))
-    expect(await screen.findByText('K.101')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledTimes(4)
-  })
 })

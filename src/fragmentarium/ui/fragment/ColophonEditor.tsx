@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+import React, { useContext, useLayoutEffect, useState } from 'react'
+import _ from 'lodash'
+import { EditionDraftContext } from 'fragmentarium/ui/edition/EditionDraft'
 import { Form, Button, Row } from 'react-bootstrap'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import {
@@ -25,6 +27,7 @@ const ColophonEditor: React.FC<Props> = ({
   updateColophon,
   fragmentService,
 }) => {
+  const { metadata } = useContext(EditionDraftContext)
   const { colophon } = fragment
   const [formData, setFormData] = useState<Colophon>({
     colophonStatus: colophon?.colophonStatus,
@@ -34,8 +37,17 @@ const ColophonEditor: React.FC<Props> = ({
     writtenIn: colophon?.writtenIn,
     notesToScribalProcess: colophon?.notesToScribalProcess,
     individuals: colophon?.individuals,
+    ...metadata?.current.colophon,
   })
   const [error, setError] = useState<Error | null>(null)
+
+  useLayoutEffect(() => {
+    if (!metadata) return
+    metadata.current.colophon = _.pickBy(
+      formData,
+      (value, key) => !_.isEqual(value, colophon?.[key]),
+    )
+  }, [metadata, formData, colophon])
 
   const handleChange = (field: keyof Colophon, value) => {
     setFormData((prevState) => ({

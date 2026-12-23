@@ -26,14 +26,15 @@ const queryTestCases: FragmentQuery[] = [
   { latest: true },
 ]
 
+const querySignal = new AbortController().signal
 const queryTestData: TestData<FragmentRepository>[] = queryTestCases.map(
   (query) =>
     new TestData(
       'query',
-      [query],
+      [query, querySignal],
       apiClient.fetchJson,
       queryResult,
-      [`/fragments/query?${stringify(query)}`, false],
+      [`/fragments/query?${stringify(query)}`, false, querySignal],
       Promise.resolve(queryResultDto),
     ),
 )

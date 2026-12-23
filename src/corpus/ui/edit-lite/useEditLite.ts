@@ -26,6 +26,7 @@ export default function useEditLite(
   source: ChapterEditSource,
   outline: ChapterOutline,
   canWrite: boolean,
+  accessPaused = false,
 ): EditLite {
   const [state, setState] = useState<EditLiteState>(() =>
     createEditLiteState(outline),
@@ -48,14 +49,15 @@ export default function useEditLite(
   const manuscripts = state.outline.manuscripts
   const context = useMemo<EditLiteContextValue>(
     () => ({
-      canWrite,
+      canWrite: canWrite && !accessPaused,
+      writePaused: canWrite && accessPaused,
       manuscripts,
       actions,
       searchLemma: (query) => source.searchLemma(query),
       createProperNoun: (lemma, namedEntityTag) =>
         source.createProperNoun(lemma, namedEntityTag),
     }),
-    [source, canWrite, manuscripts, actions],
+    [source, canWrite, accessPaused, manuscripts, actions],
   )
 
   return { state, context }

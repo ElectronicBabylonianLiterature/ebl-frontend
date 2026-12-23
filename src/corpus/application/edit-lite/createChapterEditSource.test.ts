@@ -10,6 +10,7 @@ import createChapterEditSource, {
   ChapterEditTextService,
   createChapterEditSource as namedCreateChapterEditSource,
 } from 'corpus/application/edit-lite/createChapterEditSource'
+import { deferred } from 'test-support/concurrencyLimiterHelpers'
 
 const apiError = new Error('Not Found')
 
@@ -50,6 +51,34 @@ it('creates a source that refuses to save without write permission', async () =>
 
   await expect(source.deleteLine(0)).rejects.toThrow(savingNotPermittedMessage)
   expect(textService.updateChapterOutline).not.toHaveBeenCalled()
+})
+
+it('invalidates a queued write when the session loses permission', async () => {
+  const pendingWrite = deferred<typeof apiOutline>()
+  textService.updateChapterOutline.mockReturnValueOnce(pendingWrite.promise)
+  let canWriteNow = true
+  const { source } = await createChapterEditSource({
+    textService,
+    id: editChapterId,
+    canWrite: true,
+    mayWriteNow: () => canWriteNow,
+  })
+
+  const firstWrite = source.deleteLine(0)
+  const queuedWrite = source.deleteLine(1)
+  const refused = expect(queuedWrite).rejects.toThrow(savingNotPermittedMessage)
+  await Promise.resolve()
+  expect(textService.updateChapterOutline).toHaveBeenCalledTimes(1)
+
+  canWriteNow = false
+  pendingWrite.resolve(apiOutline)
+  await firstWrite
+  await refused
+  await expect(source.createProperNoun('Marduk', 'DN')).rejects.toThrow(
+    savingNotPermittedMessage,
+  )
+  expect(textService.updateChapterOutline).toHaveBeenCalledTimes(1)
+  expect(textService.createDictionaryProperNoun).not.toHaveBeenCalled()
 })
 
 it('rejects when the outline request fails', async () => {

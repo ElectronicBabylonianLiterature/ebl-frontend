@@ -1,23 +1,36 @@
-import React, { ReactNode } from 'react'
+import React from 'react'
 
 import AppContent from 'common/ui/AppContent'
-import SessionContext from 'auth/SessionContext'
-import Annotator from 'fragmentarium/ui/image-annotation/Annotator'
-import { Session } from 'auth/Session'
+import useAccessDuringRenewal from 'auth/useAccessDuringRenewal'
+import Spinner from 'common/ui/Spinner'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import FragmentCrumb from 'fragmentarium/ui/FragmentCrumb'
 import SignService from 'signs/application/SignService'
 
-export default function TagSignsView({
-  signService,
-  fragmentService,
-  number,
-}: {
+const Annotator = React.lazy(
+  () => import('fragmentarium/ui/image-annotation/Annotator'),
+)
+
+export default function TagSignsView(props: Props): JSX.Element {
+  return <AnnotationPage key={props.number} {...props} />
+}
+
+type Props = {
   signService: SignService
   fragmentService: FragmentService
   number: string
-}): JSX.Element {
+}
+function AnnotationPage({
+  signService,
+  fragmentService,
+  number,
+}: Props): JSX.Element {
+  const { subject, paused, restoring, hasAccess } = useAccessDuringRenewal(
+    (session) =>
+      session.isAllowedToReadFragments() &&
+      session.isAllowedToAnnotateFragments(),
+  )
   return (
     <AppContent
       crumbs={[
@@ -28,19 +41,37 @@ export default function TagSignsView({
       breadcrumbsFullWidth={false}
       wide
     >
-      <SessionContext.Consumer>
-        {(session: Session): ReactNode =>
-          session.isAllowedToReadFragments() ? (
+      {paused && (
+        <p role="status">
+          Sign editing is paused. Retry access to keep your draft on this page.
+          Signing in again will discard unsaved annotations.
+        </p>
+      )}
+      {restoring && <p>Waiting for access to Tag Signs to be restored.</p>}
+      {hasAccess && (
+        <fieldset
+          key={JSON.stringify(subject)}
+          disabled={paused}
+          hidden={paused}
+        >
+          <React.Suspense
+            fallback={
+              <span role="status">
+                <Spinner>Loading sign annotation tools…</Spinner>
+              </span>
+            }
+          >
             <Annotator
               number={number}
               fragmentService={fragmentService}
               signService={signService}
             />
-          ) : (
-            'Please log in to tag signs.'
-          )
-        }
-      </SessionContext.Consumer>
+          </React.Suspense>
+        </fieldset>
+      )}
+      {!hasAccess &&
+        !restoring &&
+        'Please log in with annotation permission to tag signs.'}
     </AppContent>
   )
 }

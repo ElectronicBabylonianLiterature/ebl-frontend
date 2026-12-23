@@ -1,6 +1,10 @@
-import React, { ReactElement, useEffect } from 'react'
+import React, { ReactElement, useEffect, useLayoutEffect, useRef } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import Annotation from 'fragmentarium/domain/annotation'
+import {
+  shouldIgnoreAnnotationShortcut,
+  useAnnotationShortcutsPaused,
+} from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationKeyboardShortcuts'
 
 export type ContentProps = {
   annotation: Annotation
@@ -9,6 +13,17 @@ export type ContentProps = {
   setHovering: (annotation: Annotation | null) => void
   displayCards: boolean
   disabled: boolean
+}
+
+function isPlainDelete(event: KeyboardEvent): boolean {
+  const modified =
+    event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+  return (
+    event.key === 'Delete' &&
+    !modified &&
+    !event.repeat &&
+    !shouldIgnoreAnnotationShortcut(event)
+  )
 }
 
 export default function Content({
@@ -20,6 +35,8 @@ export default function Content({
   disabled,
 }: ContentProps): ReactElement {
   const { geometry, data, outdated } = annotation
+  const paused = useAnnotationShortcutsPaused()
+  const deleteButton = useRef<HTMLButtonElement>(null)
 
   const cardStyle = outdated ? 'warning' : 'light'
   const textStyle = outdated ? 'white' : undefined
@@ -27,18 +44,23 @@ export default function Content({
 
   useEffect(() => {
     setHovering(annotation)
-    function debug(event) {
-      if (event.code === 'Delete' && !disabled) {
-        onDelete(annotation).then()
+    return () => setHovering(null)
+  }, [annotation, setHovering])
+
+  useLayoutEffect(() => {
+    if (paused || disabled) return
+    function deleteOnKeyDown(event: KeyboardEvent): void {
+      const { target } = event
+      if (!isPlainDelete(event) || target !== document.activeElement) return
+      if (target === document.body || target === deleteButton.current) {
+        event.preventDefault()
+        void onDelete(annotation)
       }
     }
 
-    document.addEventListener('keypress', debug, false)
-    return () => {
-      document.removeEventListener('keypress', debug, false)
-      setHovering(null)
-    }
-  }, [annotation, setHovering, onDelete, disabled])
+    document.addEventListener('keydown', deleteOnKeyDown)
+    return () => document.removeEventListener('keydown', deleteOnKeyDown)
+  }, [annotation, onDelete, disabled, paused])
 
   return (
     <div
@@ -60,9 +82,10 @@ export default function Content({
           </Card.Body>
           <Card.Footer className={'p-1'}>
             <Button
+              ref={deleteButton}
               size={'sm'}
               variant="danger"
-              disabled={disabled}
+              disabled={disabled || paused}
               onClick={() => onDelete(annotation)}
             >
               Delete

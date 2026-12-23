@@ -37,12 +37,15 @@ function buildQueryResult(query: FragmentQuery): QueryResult {
 
 describe('FragmentariumRoutes library search tabs', () => {
   it('selects the tab requested by the URL hash', async () => {
-    renderLibrarySearch('/library/search/?number=K.1#corpus', buildQueryResult)
+    const view = renderLibrarySearch(
+      '/library/search/?number=K.1#corpus',
+      buildQueryResult,
+    )
 
     expect(
       await screen.findByRole('tab', { name: 'Corpus', selected: true }),
     ).toBeVisible()
-    expect(await screen.findByText('K.1')).toBeInTheDocument()
+    expect(view.query).not.toHaveBeenCalled()
     expect(
       screen.getByRole('tab', { name: 'Library', selected: false }),
     ).toBeVisible()
@@ -54,8 +57,9 @@ describe('FragmentariumRoutes library search tabs', () => {
       buildQueryResult,
     )
 
-    expect(await screen.findByText('K.1')).toBeInTheDocument()
+    expect(view.query).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('tab', { name: 'Library' }))
+    expect(await screen.findByText('K.1')).toBeVisible()
     expect(screen.getByTestId('location')).toHaveTextContent(
       '/library/search/?number=K.1#library',
     )
@@ -71,11 +75,14 @@ describe('FragmentariumRoutes library search tabs', () => {
     expect(
       screen.getByRole('tab', { name: 'Library', selected: true }),
     ).toBeVisible()
-    expect(view.query).toHaveBeenLastCalledWith({
-      number: 'K.1',
-      limit: 51,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenLastCalledWith(
+      {
+        number: 'K.1',
+        limit: 51,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 })

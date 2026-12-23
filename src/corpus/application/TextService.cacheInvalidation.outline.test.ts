@@ -81,3 +81,28 @@ test.each<[ChapterEndpoint, number]>([
     apiClient.fetchJson.mock.calls.filter(([path]) => path === '/texts'),
   ).toHaveLength(requests)
 })
+
+test('a successful line edit invalidates completed and pending search pages', async () => {
+  const { apiClient, service } = createChapterCacheTestContext()
+  const query = { lemmas: 'ina I', offset: 0 }
+  const old = { items: [], matchCountTotal: 1 }
+  const fresh = { items: [], matchCountTotal: 2 }
+  apiClient.fetchJson.mockResolvedValueOnce(old)
+  await expect(service.query(query)).resolves.toBe(old)
+  let resolvePending!: (value: typeof old) => void
+  apiClient.fetchJson.mockReturnValueOnce(
+    new Promise((resolve) => {
+      resolvePending = resolve
+    }),
+  )
+  const secondPage = { ...query, offset: 50 }
+  const pending = service.query(secondPage)
+  await service.updateEditedLines(chapterId, noLineChanges)
+  apiClient.fetchJson.mockResolvedValue(fresh)
+  await expect(service.query(query)).resolves.toBe(fresh)
+  await expect(service.query(secondPage)).resolves.toBe(fresh)
+  resolvePending(old)
+  await pending
+  await expect(service.query(secondPage)).resolves.toBe(fresh)
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(4)
+})

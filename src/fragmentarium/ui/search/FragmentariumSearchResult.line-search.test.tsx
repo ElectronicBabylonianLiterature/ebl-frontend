@@ -77,12 +77,15 @@ describe('FragmentariumSearchResult line-search counts', () => {
     })
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      transliteration: 'kur',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        transliteration: 'kur',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
     expect(
       screen.getByText('Found 90 matching lines. Showing documents 1-50'),
     ).toBeInTheDocument()
@@ -140,12 +143,15 @@ describe('FragmentariumSearchResult line-search counts', () => {
     })
 
     expect(await screen.findByText('K.1')).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      lemmas: 'kur I',
-      limit: 26,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        lemmas: 'kur I',
+        limit: 26,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
     expect(
       screen.getByText('Found about 1 matching line. Showing documents 51-51'),
     ).toBeInTheDocument()
