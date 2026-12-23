@@ -1,8 +1,9 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, RenderResult, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import PeriodAccordion from 'signs/ui/display/PeriodAccordion'
+import { SignImageAccess } from 'signs/ui/display/signImageAccess'
 import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
 import loadClusterAnnotations from 'signs/ui/display/loadClusterAnnotations'
 import {
@@ -31,29 +32,32 @@ function createAnnotation(
 
 function renderAccordion(
   annotations: CroppedAnnotation[],
-  overrides: { scriptAbbr?: string; setActivePeriod?: jest.Mock } = {},
-): void {
-  render(
+  overrides: {
+    scriptAbbr?: string
+    setActivePeriod?: jest.Mock
+    deny?: jest.Mock
+  } = {},
+): RenderResult {
+  return render(
     <MemoryRouter>
-      <PeriodAccordion
-        eventKey="0"
-        activePeriod="0"
-        setActivePeriod={overrides.setActivePeriod ?? jest.fn()}
-        scriptAbbr={overrides.scriptAbbr ?? ''}
-        croppedAnnotations={annotations}
-        signService={createMockSignService()}
-        signName={signName}
-      />
+      <SignImageAccess.Provider value={overrides.deny ?? null}>
+        <PeriodAccordion
+          eventKey="0"
+          activePeriod="0"
+          setActivePeriod={overrides.setActivePeriod ?? jest.fn()}
+          scriptAbbr={overrides.scriptAbbr ?? ''}
+          croppedAnnotations={annotations}
+          signService={createMockSignService()}
+          signName={signName}
+        />
+      </SignImageAccess.Provider>
     </MemoryRouter>,
   )
 }
 
 beforeEach(() => {
   jest.clearAllMocks()
-  loadClusterAnnotationsMock.mockResolvedValue({
-    annotations: [],
-    hasFailures: false,
-  })
+  loadClusterAnnotationsMock.mockResolvedValue(new Map())
 })
 
 test('An unclustered group is labelled as ungrouped', () => {
@@ -62,7 +66,7 @@ test('An unclustered group is labelled as ungrouped', () => {
   expect(screen.getByText(/Ungrouped instances/)).toBeVisible()
 })
 
-test('A clustered group without a form falls back to an unknown-form label', () => {
+test('A clustered group without a form falls back to an unknown-form label', async () => {
   renderAccordion([
     createAnnotation({
       clusterId: 'cluster-1',
@@ -74,11 +78,26 @@ test('A clustered group without a form falls back to an unknown-form label', () 
     }),
   ])
 
+  expect(
+    await screen.findByText(/Some variants could not be loaded/),
+  ).toBeVisible()
   expect(screen.getByText(/Unknown form/)).toBeVisible()
 })
 
+const preview = createAnnotation({
+  clusterId: 'c',
+  clusterRank: 1,
+  form: 'canonical1',
+  isCentroid: true,
+  clusterSize: 1,
+  isMain: true,
+})
+
 test('Annotations already loaded are not fetched again', async () => {
-  renderAccordion([createAnnotation(undefined)])
+  loadClusterAnnotationsMock.mockResolvedValue(
+    new Map([['c', { items: [preview] }]]),
+  )
+  renderAccordion([preview])
   const header = screen.getByRole('button', { name: /Unclassified/ })
 
   await userEvent.click(header)
@@ -112,12 +131,21 @@ test('Clicking the open period closes it', async () => {
   expect(toggle('1')).toBe('0')
 })
 
+test('a queued denial cannot clear a view after its period unmounts', async () => {
+  const deny = jest.fn()
+  const request = Promise.reject(new Error('Access changed'))
+  loadClusterAnnotationsMock.mockReturnValueOnce(request)
+  const { unmount } = renderAccordion([preview], { deny })
+  expect(loadClusterAnnotationsMock).toHaveBeenCalledTimes(1)
+
+  unmount()
+  await expect(request).rejects.toThrow('Access changed')
+  expect(loadClusterAnnotationsMock.mock.calls[0][0].signal?.aborted).toBe(true)
+  expect(deny).not.toHaveBeenCalled()
+})
+
 test('A failed variant load shows a warning and keeps the centroid fallback', async () => {
-  loadClusterAnnotationsMock.mockResolvedValue({
-    annotations: [],
-    hasFailures: true,
-  })
-  renderAccordion([createAnnotation(undefined)])
+  renderAccordion([preview])
 
   await userEvent.click(screen.getByRole('button', { name: /Unclassified/ }))
 

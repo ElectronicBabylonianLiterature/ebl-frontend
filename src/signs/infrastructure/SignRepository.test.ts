@@ -69,9 +69,9 @@ const testData: TestData<SignRepository>[] = [
     'getCentroidImages',
     [signName],
     apiClient.fetchJson,
-    [getImagesResult],
+    { items: [getImagesResult] },
     [
-      `/signs/${encodeURIComponent(signName)}/images?centroids_only=true&include_unclustered=true`,
+      `/signs/${encodeURIComponent(signName)}/images?centroids_only=true&include_unclustered=true&cursor=start`,
       false,
       undefined,
     ],
@@ -81,12 +81,13 @@ const testData: TestData<SignRepository>[] = [
     'getClusterVariants',
     [signName, 'cluster-id', 'NA'],
     apiClient.fetchJson,
-    [getImagesResult],
+    { items: [getImagesResult] },
     [
       `/signs/${encodeURIComponent(
         signName,
-      )}/images/cluster/cluster-id?script=NA`,
+      )}/images/cluster/cluster-id?script=NA&cursor=start`,
       false,
+      undefined,
     ],
     Promise.resolve([getImagesResult]),
   ),

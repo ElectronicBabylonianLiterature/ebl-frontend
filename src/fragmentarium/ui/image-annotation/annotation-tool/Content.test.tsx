@@ -1,4 +1,5 @@
 import React from 'react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Content from 'fragmentarium/ui/image-annotation/annotation-tool/Content'
@@ -22,17 +23,17 @@ function renderContent(
     <Content
       annotation={shown}
       onDelete={onDelete}
-      contentScale={1}
       setHovering={setHovering}
       displayCards={displayCards}
       disabled={disabled}
     />,
+    { wrapper: AnnotationSession },
   )
   return { onDelete, setHovering, unmount }
 }
 
 function pressDelete(): void {
-  fireEvent.keyPress(document, { code: 'Delete', charCode: 127 })
+  fireEvent.keyDown(document, { key: 'Delete' })
 }
 
 it('deletes the annotation from its card', async () => {
@@ -43,10 +44,18 @@ it('deletes the annotation from its card', async () => {
   expect(onDelete).toHaveBeenCalledWith(annotation)
 })
 
-it('deletes the annotation with the Delete key', () => {
+it('deletes with the Delete key only on the focused card action', () => {
   const { onDelete } = renderContent(false)
 
   pressDelete()
+  expect(onDelete).not.toHaveBeenCalled()
+  const button = screen.getByRole('button', { name: 'Delete' })
+  fireEvent.keyDown(button, { key: 'Delete' })
+  expect(onDelete).not.toHaveBeenCalled()
+  button.focus()
+  fireEvent.keyDown(button, { key: 'Delete', repeat: true })
+  expect(onDelete).not.toHaveBeenCalled()
+  fireEvent.keyDown(button, { key: 'Delete' })
 
   expect(onDelete).toHaveBeenCalledWith(annotation)
 })
@@ -54,7 +63,7 @@ it('deletes the annotation with the Delete key', () => {
 it('ignores other keys', () => {
   const { onDelete } = renderContent(false)
 
-  fireEvent.keyPress(document, { code: 'KeyA', charCode: 97 })
+  fireEvent.keyDown(document, { code: 'KeyA', charCode: 97 })
 
   expect(onDelete).not.toHaveBeenCalled()
 })
@@ -95,9 +104,19 @@ it('shows an outdated annotation without a sign name', () => {
 })
 
 it('hides the card when cards are not displayed', () => {
-  renderContent(false, annotation, false)
+  const { onDelete } = renderContent(false, annotation, false)
+  pressDelete()
+  expect(onDelete).not.toHaveBeenCalled()
 
   expect(
     screen.queryByRole('button', { name: 'Delete' }),
   ).not.toBeInTheDocument()
+})
+
+it('ignores held keys and editing a field', () => {
+  const { onDelete } = renderContent(false)
+  fireEvent.keyDown(document, { key: 'Delete', repeat: true })
+  render(<input aria-label="field" />)
+  fireEvent.keyDown(screen.getByLabelText('field'), { key: 'Delete' })
+  expect(onDelete).not.toHaveBeenCalled()
 })

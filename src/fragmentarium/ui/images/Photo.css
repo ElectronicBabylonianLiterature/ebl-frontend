@@ -40,3 +40,26 @@
   max-height: 72vh;
   object-fit: contain;
 }
+
+.photo-surface {
+  position: relative;
+  max-width: 100%;
+}
+
+.photo-surface > img {
+  display: block;
+}
+
+.MediaTileLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.MediaTileLayer img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}

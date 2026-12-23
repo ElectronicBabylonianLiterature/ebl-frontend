@@ -36,13 +36,23 @@ describe('change-existing mode', () => {
     enterChangeExistingMode(result, hovered)
 
     expect(result.current.isChangeExistingMode).toBe(true)
-    expect(result.current.toggled).toBe(hovered)
+    expect(result.current.toggled).toBe(result.current.annotations[0])
+  })
+
+  it('clears the edit target after deleting the selected box', async () => {
+    const { result } = setUp()
+    const selected = result.current.annotations[0]
+    enterChangeExistingMode(result, selected)
+    await act(() => result.current.onDelete(selected))
+    expect(result.current.toggled).toBeNull()
+    expect(result.current.isChangeExistingMode).toBe(false)
   })
 
   it('drawing a new selection while in the mode leaves it', () => {
     const { result } = setUp()
 
-    enterChangeExistingMode(result)
+    enterChangeExistingMode(result, result.current.annotations[0])
+    act(() => result.current.setHovering(null))
     act(() =>
       result.current.onChange({
         selection: { mode: 'SELECTING' },

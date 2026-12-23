@@ -46,6 +46,10 @@ describe('media architecture isolation: real source tree', () => {
       'fragmentarium/infrastructure/ApiMediaRepository.ts',
       'fragmentarium/infrastructure/fragmentFactories.ts',
       'fragmentarium/infrastructure/querySummaryFragment.ts',
+      'fragmentarium/ui/fragment/FragmentView.tsx',
+      'fragmentarium/ui/image-annotation/AnnotationPreview.tsx',
+      'fragmentarium/ui/image-annotation/Annotator.tsx',
+      'fragmentarium/ui/image-annotation/annotationPhoto.ts',
       'fragmentarium/ui/search/FragmentCardThumbnail.tsx',
       'fragmentarium/ui/images/FragmentMediaGallery.tsx',
       'fragmentarium/ui/images/Images.tsx',
@@ -57,6 +61,20 @@ describe('media architecture isolation: real source tree', () => {
       )
       .map(({ relativePath }) => relativePath)
     expect(actualIntegrationPoints.sort()).toEqual(integrationPoints.sort())
+  })
+
+  test('keeps Tag Signs independent of legacy photo access', () => {
+    const editor = sources.filter(
+      ({ relativePath }) =>
+        relativePath.startsWith('fragmentarium/ui/image-annotation/') &&
+        isProductionSourceFile(relativePath),
+    )
+    expect(editor.length).toBeGreaterThan(0)
+    for (const { source } of editor) {
+      expect(source).not.toMatch(
+        /\b(?:hasPhoto|findPhoto|findThumbnail|ImageRepository)\b|\/(?:photo|thumbnail)\b/,
+      )
+    }
   })
 
   test('finds barrel-style re-export files, proving the scan is not vacuous', () => {

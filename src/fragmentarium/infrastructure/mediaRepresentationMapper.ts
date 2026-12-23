@@ -1,6 +1,7 @@
 import {
   MediaRepresentations,
   MediaType,
+  MediaTileSet,
   OriginalMediaRepresentation,
   RasterMediaRepresentation,
   ThumbnailSize,
@@ -82,9 +83,16 @@ export function normalizeOriginalRepresentation(
     return undefined
   }
 
-  return isSvgMediaMimeType(mimeType) && !isSvgAllowedAsOriginal(mediaType)
-    ? undefined
-    : { ...rest, mimeType }
+  if (isSvgMediaMimeType(mimeType) && !isSvgAllowedAsOriginal(mediaType)) return
+  const revision =
+    isRecord(representation) && normalizeNonEmptyString(representation.revision)
+  return {
+    ...rest,
+    mimeType,
+    ...(revision
+      ? { revision, annotationReady: representation.annotationReady === true }
+      : {}),
+  }
 }
 
 function normalizeThumbnailMap(
@@ -110,6 +118,34 @@ function normalizeThumbnailMap(
   return normalizedThumbnails
 }
 
+function tileDimension(value: unknown): number | undefined {
+  const size = normalizePositiveInteger(value)
+  return size && size <= 65535 ? size : undefined
+}
+
+function normalizeTiles(
+  value: unknown,
+  original: OriginalMediaRepresentation,
+): MediaTileSet | undefined {
+  if (!isRecord(value) || original.mimeType !== 'image/jpeg') return
+  const width = tileDimension(value.width)
+  const height = tileDimension(value.height)
+  const maxDivisor = normalizePositiveInteger(value.maxDivisor)
+  const validLevel =
+    maxDivisor !== undefined && [1, 2, 4, 8].includes(maxDivisor)
+  if (!width || !height || !validLevel || value.tileSize !== 512) return
+  if (
+    !(
+      (width === original.width && height === original.height) ||
+      (height === original.width && width === original.height)
+    )
+  )
+    return
+  const revision = normalizeNonEmptyString(value.revision)
+  if (value.revision !== undefined && !revision) return
+  return { width, height, maxDivisor, tileSize: 512, revision }
+}
+
 export function normalizeMediaRepresentations(
   representations: unknown,
   mediaType: MediaType,
@@ -118,7 +154,7 @@ export function normalizeMediaRepresentations(
     return undefined
   }
 
-  const { original, display, thumbnails } =
+  const { original, display, thumbnails, tiles } =
     representations as MediaRepresentationsDto
   const normalizedOriginal = normalizeOriginalRepresentation(
     original,
@@ -129,9 +165,16 @@ export function normalizeMediaRepresentations(
   }
 
   const normalizedDisplay = normalizeRasterRepresentation(display)
+  const tileSet =
+    mediaType === 'PHOTO' &&
+    normalizedDisplay?.width &&
+    normalizedDisplay.height
+      ? normalizeTiles(tiles, normalizedOriginal)
+      : undefined
 
   return {
     original: normalizedOriginal,
+    ...(tileSet ? { tiles: tileSet } : {}),
     ...(normalizedDisplay ? { display: normalizedDisplay } : {}),
     thumbnails: normalizeThumbnailMap(thumbnails),
   }
