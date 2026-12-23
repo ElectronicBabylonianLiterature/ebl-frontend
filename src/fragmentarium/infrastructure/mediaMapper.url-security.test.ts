@@ -1,7 +1,7 @@
 import {
   normalizeMediaRepresentations,
   normalizeMediaResource,
-  normalizeCompatibleMediaSummary,
+  normalizeMediaSummary,
 } from 'fragmentarium/infrastructure/mediaMapper'
 import { normalizeRelativeMediaUrl } from 'fragmentarium/infrastructure/mediaMapperValidation'
 
@@ -106,35 +106,33 @@ describe('unsafe urls in mapped representations', () => {
   })
 })
 
-describe('unsafe legacy thumbnail paths', () => {
-  test('keeps a safe legacy route hint', () => {
+describe('summary thumbnail URLs', () => {
+  const summary = { count: 1, types: ['PHOTO'] }
+  const thumbnailMediaId = 'photo-id'
+
+  test('keeps a safe fragment-scoped thumbnail with its source', (): void => {
+    const thumbnail = {
+      url: '/media/photo-id/thumbnail/small?fragment=K.1',
+      mimeType: 'image/jpeg',
+    }
     expect(
-      normalizeCompatibleMediaSummary({
-        hasPhoto: true,
-        thumbnailPath: '/fragments/K.1/thumbnail/small',
-      }),
+      normalizeMediaSummary({ ...summary, thumbnailMediaId, thumbnail }),
     ).toEqual({
-      mediaSummary: { count: 1, types: ['PHOTO'] },
-      legacyThumbnailPath: '/fragments/K.1/thumbnail/small',
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: false,
+      ...summary,
+      fallbackThumbnail: { id: thumbnailMediaId, thumbnail },
     })
   })
 
   test.each(['https://evil.example/t', '//evil.example/t', scriptUrl])(
-    'drops unsafe legacy thumbnail path %p',
-    (thumbnailPath) => {
+    'drops the fallback and its source when the URL is unsafe %p',
+    (url: string): void => {
       expect(
-        normalizeCompatibleMediaSummary({
-          hasPhoto: true,
-          thumbnailPath,
+        normalizeMediaSummary({
+          ...summary,
+          thumbnailMediaId,
+          thumbnail: { url, mimeType: 'image/jpeg' },
         }),
-      ).toEqual({
-        mediaSummary: { count: 1, types: ['PHOTO'] },
-        legacyThumbnailPath: null,
-        newSummaryIsMalformed: false,
-        hasUnrecognizedMedia: false,
-      })
+      ).toEqual(summary)
     },
   )
 })

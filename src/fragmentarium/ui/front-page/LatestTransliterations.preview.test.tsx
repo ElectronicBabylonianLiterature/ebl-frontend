@@ -41,7 +41,6 @@ async function setupPreview(): Promise<void> {
     .forEach((fragment) =>
       fragmentService.find.mockReturnValueOnce(Promise.resolve(fragment)),
     )
-  fragmentService.findThumbnail.mockResolvedValue({ blob: null })
   dossiersService.queryByIds.mockResolvedValue([])
 
   renderLatest(true)
@@ -92,7 +91,6 @@ describe('preview mode', () => {
     fragmentService.find.mockReturnValueOnce(
       Promise.resolve(fragmentWithProject),
     )
-    fragmentService.findThumbnail.mockResolvedValue({ blob: null })
     dossiersService.queryByIds.mockResolvedValue([])
 
     renderLatest(true)
@@ -100,7 +98,7 @@ describe('preview mode', () => {
     await screen.findByAltText(ResearchProjects.CAIC.name)
   })
 
-  test('shows thumbnails when thumbnail endpoint returns a blob', async () => {
+  test('skips legacy thumbnail requests for hydrated cards', async () => {
     const { fragmentService, dossiersService, renderLatest } = context
     const fragmentWithPhoto = fragmentFactory.build(
       { hasPhoto: true },
@@ -111,8 +109,6 @@ describe('preview mode', () => {
       matchingLines: [1, 2, 3, 4],
       matchCount: 4,
     }
-    const thumbnailBlob = new Blob(['thumbnail'], { type: 'image/jpeg' })
-    ;(URL.createObjectURL as jest.Mock).mockReturnValueOnce('blob:thumbnail')
     fragmentService.queryLatest.mockReturnValueOnce(
       Promise.resolve({
         items: [queryItem],
@@ -120,23 +116,19 @@ describe('preview mode', () => {
       }),
     )
     fragmentService.find.mockReturnValueOnce(Promise.resolve(fragmentWithPhoto))
-    fragmentService.findThumbnail.mockResolvedValueOnce({ blob: thumbnailBlob })
     dossiersService.queryByIds.mockResolvedValue([])
 
     renderLatest(true)
 
-    const thumbnail = await screen.findByAltText(
-      `Preview of ${fragmentWithPhoto.number}`,
-    )
-    expect(thumbnail).toHaveAttribute('src', 'blob:thumbnail')
+    await screen.findByText(fragmentWithPhoto.number)
+    expect(
+      screen.queryByAltText(`Preview of ${fragmentWithPhoto.number}`),
+    ).not.toBeInTheDocument()
     expect(fragmentService.find).toHaveBeenCalledWith(
       fragmentWithPhoto.number,
       [1, 2, 3],
       false,
     )
-    expect(fragmentService.findThumbnail).toHaveBeenCalledWith(
-      fragmentWithPhoto,
-      'small',
-    )
+    expect(fragmentService.find).toHaveBeenCalledTimes(1)
   })
 })

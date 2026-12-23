@@ -58,6 +58,10 @@ export interface MediaSummary {
   readonly count: number
   readonly types: readonly MediaType[]
   readonly primary?: MediaSummaryPrimary
+  readonly fallbackThumbnail?: {
+    readonly id: string
+    readonly thumbnail: RasterMediaRepresentation
+  }
 }
 
 export interface MediaResource {
@@ -73,7 +77,7 @@ export interface MediaResource {
 
 export interface FragmentMedia {
   readonly media: readonly MediaResource[]
-  readonly hasUnrecognizedMedia: boolean
+  readonly hasInvalidMedia: boolean
 }
 
 export function isMediaType(value: unknown): value is MediaType {

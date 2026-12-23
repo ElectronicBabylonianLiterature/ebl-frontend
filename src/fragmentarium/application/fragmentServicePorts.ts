@@ -20,9 +20,6 @@ import { MesopotamianDateDto } from 'fragmentarium/domain/FragmentDtos'
 import { UncertainFragmentAttestation } from 'corpus/domain/uncertainFragmentAttestation'
 import { AnnotationSpans } from 'fragmentarium/ui/text-annotation/annotationSpan'
 import { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
-import type { ThumbnailSize } from 'fragmentarium/domain/media'
-
-export type { ThumbnailSize }
 
 export const onError = (error) => {
   if (error.message === '403 Forbidden') {
@@ -32,15 +29,10 @@ export const onError = (error) => {
   }
 }
 
-export interface ThumbnailBlob {
-  readonly blob: Blob | null
-}
-
 export interface ImageRepository {
   find(fileName: string): Promise<Blob>
   findFolio(folio: Folio, signal?: AbortSignal): Promise<Blob>
   findPhoto(number: string, signal?: AbortSignal): Promise<Blob>
-  findThumbnail(number: string, size: ThumbnailSize): Promise<ThumbnailBlob>
 }
 
 export const editionFields = [

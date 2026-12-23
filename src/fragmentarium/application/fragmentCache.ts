@@ -4,7 +4,6 @@ import { QueryResult } from 'query/QueryResult'
 import { hasPrefetchableFullFragment } from 'query/queryItemRenderReady'
 import fragmentPreviewLookup from 'query/fragmentPreviewLookup'
 import { CacheEntry, setCachedValue } from 'common/utils/cache'
-import { ThumbnailBlob } from 'fragmentarium/application/fragmentServicePorts'
 import {
   cacheEntryLifetimeInMilliseconds,
   defaultCacheScope,
@@ -20,7 +19,6 @@ import {
 export { defaultCacheScope }
 
 export const maximumCachedFragments = 250
-export const maximumCachedThumbnails = 250
 export const maximumCachedProvenanceRecords = 250
 export const maximumCachedProvenanceChildren = 250
 export const maximumCachedQueryResults = 250
@@ -56,8 +54,6 @@ export class FragmentCache {
   private readonly queryResults: Map<string, CacheEntry<QueryResult>>
   private readonly queryResultRequests: Map<string, Promise<QueryResult>>
   private readonly prefetchedFragments: Map<string, Fragment>
-  private readonly thumbnails: Map<string, CacheEntry<ThumbnailBlob>>
-  private readonly thumbnailRequests: Map<string, Promise<ThumbnailBlob>>
 
   constructor(getCacheScope: () => string) {
     this.scoped = new ScopedCache(getCacheScope)
@@ -72,8 +68,6 @@ export class FragmentCache {
     this.queryResults = this.scoped.register(new Map())
     this.queryResultRequests = this.scoped.register(new Map())
     this.prefetchedFragments = this.scoped.register(new Map())
-    this.thumbnails = this.scoped.register(new Map())
-    this.thumbnailRequests = this.scoped.register(new Map())
   }
 
   get currentGeneration(): number {
@@ -102,19 +96,6 @@ export class FragmentCache {
       this.queryResultRequests,
       key,
       maximumCachedQueryResults,
-      fetchValue,
-    )
-  }
-
-  thumbnail(
-    key: string,
-    fetchValue: () => Promise<ThumbnailBlob>,
-  ): Promise<ThumbnailBlob> {
-    return this.scoped.getOrFetch(
-      this.thumbnails,
-      this.thumbnailRequests,
-      key,
-      maximumCachedThumbnails,
       fetchValue,
     )
   }

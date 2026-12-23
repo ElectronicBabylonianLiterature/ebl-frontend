@@ -101,18 +101,22 @@ export function normalizeMediaResource(
 export function normalizeFragmentMediaResponse(
   response: FragmentMediaResponseDto | null | undefined,
 ): FragmentMedia {
-  const media = Array.isArray(response?.media) ? response.media : []
-  const hasUnrecognizedMedia = media.some(
-    (resource) =>
-      isRecord(resource) &&
-      typeof (resource as MediaResourceDto).type === 'string' &&
-      !isMediaType((resource as MediaResourceDto).type),
-  )
-
-  return {
-    media: media
-      .map((resource) => normalizeMediaResource(resource))
-      .filter((resource): resource is MediaResource => Boolean(resource)),
-    hasUnrecognizedMedia,
+  const resources = Array.isArray(response?.media) ? response.media : []
+  const media: MediaResource[] = []
+  const ids = new Set<string>()
+  let hasInvalidMedia = false
+  for (const resource of resources) {
+    const id = isRecord(resource) && normalizeNonEmptyString(resource.id)
+    if (!id || ids.has(id)) {
+      hasInvalidMedia = true
+      continue
+    }
+    ids.add(id)
+    const type = normalizeNonEmptyString(resource.type)
+    if (type && !isMediaType(type)) continue
+    const item = normalizeMediaResource(resource)
+    if (item) media.push(item)
+    else hasInvalidMedia = true
   }
+  return { media, hasInvalidMedia }
 }

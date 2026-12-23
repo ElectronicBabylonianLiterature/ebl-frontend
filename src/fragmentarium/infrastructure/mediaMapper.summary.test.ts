@@ -13,6 +13,38 @@ describe('media summary normalization', () => {
     })
   })
 
+  test('ignores a fallback without a source or a raster image', (): void => {
+    const thumbnail = {
+      url: '/media/photo-id/thumbnail/small?fragment=K.1',
+      mimeType: 'image/jpeg',
+      width: 240,
+      height: 180,
+    }
+    const summary = {
+      count: 2,
+      types: ['PHOTO'],
+      primary: { id: 'editorial-photo', type: 'PHOTO' },
+      thumbnail,
+    }
+
+    expect(normalizeMediaSummary(summary)).toEqual({
+      count: 2,
+      types: ['PHOTO'],
+      primary: summary.primary,
+    })
+    expect(
+      normalizeMediaSummary({
+        ...summary,
+        thumbnailMediaId: 'photo-id',
+        thumbnail: { ...thumbnail, mimeType: 'image/svg+xml' },
+      }),
+    ).toEqual({
+      count: 2,
+      types: ['PHOTO'],
+      primary: summary.primary,
+    })
+  })
+
   test('normalizes an empty summary to a zero count with no types', () => {
     expect(
       normalizeMediaSummary({
@@ -41,7 +73,7 @@ describe('media summary normalization', () => {
     })
   })
 
-  test('rejects a summary with an unrecognized primary type', () => {
+  test('drops an unrecognized primary along with its thumbnail', (): void => {
     expect(
       normalizeMediaSummary({
         count: 1,
@@ -49,18 +81,22 @@ describe('media summary normalization', () => {
         primary: {
           id: 'media-id',
           type: 'LINE_DRAWING',
+          thumbnail: {
+            url: '/media/media-id/thumbnail/small?fragment=K.1',
+            mimeType: 'image/jpeg',
+          },
         },
       }),
-    ).toBeNull()
+    ).toEqual({ count: 1, types: ['PHOTO'] })
   })
 
-  test('rejects mixed recognized and unrecognized media types', () => {
+  test('deduplicates known types and keeps the total count', (): void => {
     expect(
       normalizeMediaSummary({
-        count: 2,
-        types: ['PHOTO', 'LINE_DRAWING'],
+        count: 4,
+        types: ['PHOTO', 'LINE_DRAWING', 'COPY', 'PHOTO'],
       }),
-    ).toBeNull()
+    ).toEqual({ count: 4, types: ['PHOTO', 'COPY'] })
   })
 
   test('adds a valid primary type that is missing from the type list', () => {

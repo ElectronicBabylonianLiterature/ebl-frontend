@@ -1,9 +1,5 @@
 import Folio from 'fragmentarium/domain/Folio'
-import {
-  ImageRepository,
-  ThumbnailSize,
-  ThumbnailBlob,
-} from 'fragmentarium/application/FragmentService'
+import type { ImageRepository } from 'fragmentarium/application/FragmentService'
 
 class ApiImageRepository implements ImageRepository {
   private readonly apiClient
@@ -37,22 +33,6 @@ class ApiImageRepository implements ImageRepository {
       false,
       signal,
     )
-  }
-
-  findThumbnail(number: string, size: ThumbnailSize): Promise<ThumbnailBlob> {
-    return this.apiClient
-      .fetchBlob(
-        `/fragments/${encodeURIComponent(number)}/thumbnail/${size}`,
-        false,
-      )
-      .then((data) => ({ blob: data }))
-      .catch((error) => {
-        if (error.data.title === '404 Not Found') {
-          return { blob: null }
-        } else {
-          throw error
-        }
-      })
   }
 }
 
