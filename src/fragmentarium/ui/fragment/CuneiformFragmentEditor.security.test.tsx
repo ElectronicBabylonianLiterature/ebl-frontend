@@ -70,7 +70,7 @@ describe('Security: Fragment View Tabs', () => {
     expect(screen.getByRole('table')).toBeInTheDocument()
   })
 
-  it('should show all tabs for authenticated users', () => {
+  it('should show all tabs for authenticated users', async () => {
     const authenticatedSession = new MemorySession([
       'read:words',
       'write:words',
@@ -94,6 +94,9 @@ describe('Security: Fragment View Tabs', () => {
       </MemoryRouter>,
     )
 
+    expect(
+      await screen.findByTestId('transliteration-form'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /display/i })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /edition/i })).toBeInTheDocument()
     expect(

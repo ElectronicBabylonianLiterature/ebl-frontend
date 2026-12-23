@@ -4,8 +4,8 @@ import userEvent from '@testing-library/user-event'
 import {
   getKingsByDynasty,
   findKingByOrderGlobal,
-  KingField,
 } from 'chronology/ui/Kings/Kings'
+import { KingField } from 'chronology/ui/Kings/KingField'
 
 describe('getKingsByDynasty', () => {
   it('returns kings from the specified dynasty', () => {

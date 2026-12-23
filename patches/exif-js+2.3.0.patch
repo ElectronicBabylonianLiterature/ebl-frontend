@@ -1,0 +1,10 @@
+diff --git a/node_modules/exif-js/exif.js b/node_modules/exif-js/exif.js
+--- a/node_modules/exif-js/exif.js
++++ b/node_modules/exif-js/exif.js
+@@ -739,5 +739,5 @@
+     function getStringFromDB(buffer, start, length) {
+         var outstr = "";
+-        for (n = start; n < start+length; n++) {
++        for (var n = start; n < start+length; n++) {
+             outstr += String.fromCharCode(buffer.getUint8(n));
+         }

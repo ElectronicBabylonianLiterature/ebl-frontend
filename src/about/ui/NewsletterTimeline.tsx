@@ -1,12 +1,7 @@
 import React, { useRef, useEffect } from 'react'
 import prefersReducedMotion from 'common/utils/prefersReducedMotion'
 import 'about/ui/NewsletterTimeline.sass'
-
-interface Newsletter {
-  readonly content: string
-  readonly date: Date
-  readonly number: number
-}
+import type { Newsletter } from 'about/ui/newsletters'
 
 interface NewsletterTimelineProps {
   newsletters: readonly Newsletter[]

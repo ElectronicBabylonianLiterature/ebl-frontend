@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from 'react'
-import { immerable } from 'immer'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import * as TeiExport from 'fragmentarium/ui/fragment/TeiExport'
 import WordService from 'dictionary/application/WordService'
 import WordDownloadButton from 'common/ui/WordDownloadButton'
 import PdfDownloadButton from 'fragmentarium/ui/fragment/PdfDownloadButton'
 import Download from 'common/ui/Download'
-import { wordExport } from 'fragmentarium/ui/fragment/WordExport'
-import { Document } from 'docx'
 import FragmentService from 'fragmentarium/application/FragmentService'
 
 type DowndloadFragmentProps = {
@@ -36,9 +33,12 @@ export default function DownloadFragment({
   )
   const wordDownloadButton = (
     <WordDownloadButton
-      context={new FragmentWordExportContext(fragment, wordService)}
       baseFileName={baseFileName}
-      getWordDoc={getWordDoc}
+      loadWordExport={async () => {
+        const { wordExport } =
+          await import('fragmentarium/ui/fragment/WordExport')
+        return (container) => wordExport(fragment, wordService, container)
+      }}
       key="wordDownload"
     >
       Download as Word
@@ -83,22 +83,4 @@ export default function DownloadFragment({
       teiUrl={xml}
     />
   )
-}
-
-export class FragmentWordExportContext {
-  readonly [immerable] = true
-
-  constructor(
-    readonly fragment: Fragment,
-    readonly wordService: WordService,
-  ) {}
-}
-
-function getWordDoc(
-  this: FragmentWordExportContext,
-  jQueryRef: JQuery,
-): Promise<Document> {
-  return new Promise((resolve) => {
-    resolve(wordExport(this.fragment, this.wordService, jQueryRef))
-  })
 }

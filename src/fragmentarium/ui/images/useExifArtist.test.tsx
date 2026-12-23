@@ -19,6 +19,18 @@ beforeEach(() => {
   mockGetTag.mockReset()
 })
 
+test.each([
+  ['M\xc3\xbcller', 'Müller'],
+  ['\xef\xbb\xbfA', '\ufeffA'],
+  ['\u0100', '?'],
+])('decodes the EXIF artist byte string %s', (value, expected) => {
+  mockGetTag.mockReturnValue(value)
+  const photo = new Blob(['image'])
+  const { result } = renderHook(() => useExifArtist(photo))
+  act(() => callbacks[0]())
+  expect(result.current).toBe(expected)
+})
+
 test('ignores missing EXIF and resets when the image changes', () => {
   mockGetTag.mockReturnValueOnce('Photographer').mockReturnValueOnce(undefined)
   const { result, rerender } = renderHook(
