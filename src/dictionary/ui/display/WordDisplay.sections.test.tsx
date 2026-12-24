@@ -18,14 +18,6 @@ jest.mock('dictionary/application/WordService')
 jest.mock('corpus/application/TextService')
 jest.mock('fragmentarium/application/FragmentService')
 jest.mock('signs/application/SignService')
-jest.mock('dictionary/infrastructure/LadRepository', () => ({
-  __esModule: true,
-  ladApiUrl: 'https://lad.saw-leipzig.de/api/v1/entries',
-  default: class {
-    find = (): Promise<never> => new Promise(() => undefined)
-  },
-}))
-
 const wordService = new (WordService as jest.Mock<jest.Mocked<WordService>>)()
 const textService = new (TextService as jest.Mock<jest.Mocked<TextService>>)()
 const signService = new (SignService as jest.Mock<jest.Mocked<SignService>>)()
@@ -44,7 +36,6 @@ async function renderWordDisplay(word: Word): Promise<void> {
 const sectionTitles = [
   'A Concise Dictionary of Akkadian',
   'References',
-  'Leipzig Akkadian Dictionary',
   'Supplement to the Akkadian Dictionaries',
   'Digital Akkadian Lexicon',
   'AfO Register (Akkadische Glossare und Indizes)',
@@ -78,7 +69,10 @@ test('shows the sections of a word in order, with a navigation', async () => {
     ).getAllByRole('link'),
   ).toHaveLength(sectionTitles.length)
   expect(screen.getByText('SAD 1: B, P (2018) 19')).toBeInTheDocument()
-  expect(screen.getByText('LAD010163')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'LAD' })).toHaveAttribute(
+    'href',
+    'https://lad.saw-leipzig.de/entry/LAD010163',
+  )
 })
 
 test('shows the CDA section of a word only in the CDA addenda', async () => {

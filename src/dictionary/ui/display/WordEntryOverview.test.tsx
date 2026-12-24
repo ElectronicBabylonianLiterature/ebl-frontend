@@ -29,7 +29,7 @@ test('shows badges, forms with sources, ghost forms and corpus links', () => {
 
   expect(
     screen.getAllByText(/CDA|LAD/).map((element) => element.textContent),
-  ).toEqual(['CDA', 'LAD', 'CDA'])
+  ).toEqual(['CDA', 'CDA'])
   expect(screen.getByText('SAD')).toHaveAttribute(
     'title',
     'Supplement to the Akkadian Dictionaries',
@@ -37,7 +37,7 @@ test('shows badges, forms with sources, ghost forms and corpus links', () => {
   expect(screen.getByText('ghost')).toBeInTheDocument()
   expect(screen.getByText(/Ghost word/)).toBeInTheDocument()
   expect(screen.getByText('Roots:')).toBeInTheDocument()
-  expect(screen.getByText('In the corpora')).toBeInTheDocument()
+  expect(screen.getByText('Look up in')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'DAPCA' })).toHaveAttribute(
     'href',
     'https://dapca.cnr.it/lemma/ebl/%C5%A1ak%C4%81nu%20I',
@@ -63,7 +63,7 @@ test('leaves out what a word does not have', () => {
   expect(screen.queryByText('Logograms:')).not.toBeInTheDocument()
   expect(screen.queryByText('Derived from:')).not.toBeInTheDocument()
   expect(screen.queryByText('Roots:')).not.toBeInTheDocument()
-  expect(screen.queryByText('In the corpora')).not.toBeInTheDocument()
+  expect(screen.queryByText('Look up in')).not.toBeInTheDocument()
   expect(screen.queryByText(/New in eBL/)).not.toBeInTheDocument()
 })
 
@@ -117,4 +117,34 @@ test('shows the DAPCA link alone', () => {
 
   expect(screen.getByRole('link', { name: 'DAPCA' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /Oracc/ })).not.toBeInTheDocument()
+})
+
+test('links to the LAD entry of a word without corpus links', () => {
+  const word = wordFactory.build({
+    origin: ['LAD'],
+    lad: ['LAD010163'],
+    derivedFrom: undefined,
+  })
+  render(<WordEntryOverview word={word} />)
+
+  const link = screen.getByRole('link', { name: 'LAD' })
+  expect(link).toHaveAttribute(
+    'href',
+    'https://lad.saw-leipzig.de/entry/LAD010163',
+  )
+  expect(link).toHaveAttribute(
+    'title',
+    'Leipzig Akkadian Dictionary: LAD010163',
+  )
+  expect(
+    screen.queryByRole('group', { name: 'Sources of this entry' }),
+  ).not.toBeInTheDocument()
+})
+
+test('shows the numbers when a word has several LAD entries', () => {
+  render(<WordCorpusLinks wordId="abu I" ladIds={['LAD000001', 'LAD000002']} />)
+
+  expect(
+    screen.getAllByRole('link').map((element) => element.textContent),
+  ).toEqual(['LADLAD000001', 'LADLAD000002'])
 })

@@ -7,7 +7,6 @@ import { AfoRegisterRedirectBox } from 'afo-register/ui/AfoRegisterSearch'
 import { WordEntrySectionProps } from 'dictionary/ui/display/WordEntrySection'
 import WordCdaSection from 'dictionary/ui/display/WordCdaSection'
 import WordReferences from 'dictionary/ui/display/WordReferences'
-import LadEntries from 'dictionary/ui/display/LadEntries'
 import DalCards from 'dictionary/ui/display/DalCards'
 import { AGI } from 'dictionary/ui/display/WordDisplayAGI'
 import {
@@ -61,7 +60,6 @@ function cdaSection(
 
 function sourceSections(word: Word): WordEntrySectionContent[] {
   const references = word.references ?? []
-  const ladIds = word.lad ?? []
   const dalRecords = word.dal ?? []
   const afoRecords = word.akkadischeGlossareUndIndices ?? []
   return [
@@ -69,11 +67,6 @@ function sourceSections(word: Word): WordEntrySectionContent[] {
       id: 'references',
       title: 'References',
       content: <WordReferences references={references} />,
-    },
-    ladIds.length > 0 && {
-      id: 'lad',
-      title: findWordSource('LAD').title,
-      content: <LadEntries ladIds={ladIds} />,
     },
     word.supplementsAkkadianDictionaries && {
       id: 'sad',

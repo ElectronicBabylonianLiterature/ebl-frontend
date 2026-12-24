@@ -17,3 +17,7 @@ export function oraccUrl(link: OraccLink): string {
 export function dalUrl(dalId: string): string {
   return `https://dnms.org/dal/p#${encodeURIComponent(dalId)}`
 }
+
+export function ladUrl(ladId: string): string {
+  return `https://lad.saw-leipzig.de/entry/${encodeURIComponent(ladId)}`
+}

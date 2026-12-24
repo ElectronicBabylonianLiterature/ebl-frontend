@@ -62,15 +62,3 @@ export const DalCredit = (
     icon={externalIcon}
   />
 )
-
-export const LadCredit = (
-  <LiteratureRedirectBox
-    authors="Sächsische Akademie der Wissenschaften zu Leipzig"
-    book="Leipzig Akkadian Dictionary (LAD)"
-    notelink="https://creativecommons.org/licenses/by-nc-nd/4.0/"
-    subtitle="Leipzig"
-    note="CC BY-NC-ND 4.0"
-    link="https://lad.saw-leipzig.de/"
-    icon={externalIcon}
-  />
-)

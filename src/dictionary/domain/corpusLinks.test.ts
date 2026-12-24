@@ -2,6 +2,7 @@ import {
   archibabUrl,
   dalUrl,
   dapcaUrl,
+  ladUrl,
   oraccUrl,
 } from 'dictionary/domain/corpusLinks'
 
@@ -27,4 +28,10 @@ test('oraccUrl opens the neo glossary article', () => {
 
 test('dalUrl links the DAL record', () => {
   expect(dalUrl('P0344')).toEqual('https://dnms.org/dal/p#P0344')
+})
+
+test('ladUrl links the LAD entry', () => {
+  expect(ladUrl('LAD010163')).toEqual(
+    'https://lad.saw-leipzig.de/entry/LAD010163',
+  )
 })

@@ -1,7 +1,13 @@
 import React, { PropsWithChildren } from 'react'
 import ExternalLink from 'common/ui/ExternalLink'
 import { CorpusLinks } from 'dictionary/domain/Word'
-import { archibabUrl, dapcaUrl, oraccUrl } from 'dictionary/domain/corpusLinks'
+import {
+  archibabUrl,
+  dapcaUrl,
+  ladUrl,
+  oraccUrl,
+} from 'dictionary/domain/corpusLinks'
+import { findWordSource } from 'dictionary/domain/wordSources'
 import 'dictionary/ui/display/wordEntry.sass'
 
 function CorpusChip({
@@ -35,17 +41,33 @@ export function hasCorpusLinks(links?: CorpusLinks): boolean {
 
 export default function WordCorpusLinks({
   wordId,
-  links,
+  links = {},
+  ladIds = [],
 }: {
   wordId: string
   links?: CorpusLinks
+  ladIds?: readonly string[]
 }): JSX.Element {
-  if (!links || !hasCorpusLinks(links)) {
+  if (ladIds.length === 0 && !hasCorpusLinks(links)) {
     return <></>
   }
   return (
-    <div className="word-entry__corpora" role="group" aria-label="Text corpora">
-      <span className="word-entry__corpora-label">In the corpora</span>
+    <div
+      className="word-entry__corpora"
+      role="group"
+      aria-label="Other dictionaries and text corpora"
+    >
+      <span className="word-entry__corpora-label">Look up in</span>
+      {ladIds.map((ladId) => (
+        <CorpusChip
+          key={ladId}
+          href={ladUrl(ladId)}
+          name="LAD"
+          title={`${findWordSource('LAD').title}: ${ladId}`}
+        >
+          {ladIds.length > 1 && ladId}
+        </CorpusChip>
+      ))}
       {links.dapca && (
         <CorpusChip
           href={dapcaUrl(wordId)}

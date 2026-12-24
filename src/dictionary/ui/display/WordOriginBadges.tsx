@@ -18,6 +18,9 @@ export default function WordOriginBadges({
 }: {
   origins: readonly string[]
 }): JSX.Element {
+  if (origins.length === 0) {
+    return <></>
+  }
   return (
     <div
       className="word-entry__badges"

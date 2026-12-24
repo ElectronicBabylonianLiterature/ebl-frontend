@@ -53,9 +53,15 @@ export default function WordEntryOverview({
           Ghost word: listed by a dictionary, but not an Akkadian word.
         </div>
       )}
-      <WordOriginBadges origins={wordOrigins(word)} />
+      <WordOriginBadges
+        origins={wordOrigins(word).filter((code) => code !== 'LAD')}
+      />
       <WordMetadata word={word} />
-      <WordCorpusLinks wordId={word._id} links={word.corpusLinks} />
+      <WordCorpusLinks
+        wordId={word._id}
+        links={word.corpusLinks}
+        ladIds={word.lad}
+      />
     </div>
   )
 }
