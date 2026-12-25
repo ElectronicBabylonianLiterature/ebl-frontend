@@ -1,4 +1,5 @@
 import React from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import _ from 'lodash'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -74,7 +75,7 @@ test('keeps the order of the groups and puts ungrouped references last', () => {
 })
 
 test('shows an index and the references under headings', () => {
-  render(<WordReferences references={references} />)
+  render(<WordReferences references={references} />, { wrapper: MemoryRouter })
 
   const index = screen.getByRole('navigation', { name: 'References by group' })
   expect(
@@ -88,7 +89,9 @@ test('shows an index and the references under headings', () => {
 })
 
 test('shows the first fifteen entries, then all, then fewer again', async () => {
-  render(<WordReferences references={manyReferences} />)
+  render(<WordReferences references={manyReferences} />, {
+    wrapper: MemoryRouter,
+  })
 
   expect(entries()).toHaveLength(15)
   expect(headings()).toEqual(['“Mouth” of canals 16'])
@@ -107,7 +110,9 @@ test('shows the first fifteen entries, then all, then fewer again', async () => 
 })
 
 test('shows a hidden group chosen in the index', async () => {
-  render(<WordReferences references={manyReferences} />)
+  render(<WordReferences references={manyReferences} />, {
+    wrapper: MemoryRouter,
+  })
 
   await userEvent.click(screen.getByRole('link', { name: /Etymology/ }))
 
@@ -116,7 +121,9 @@ test('shows a hidden group chosen in the index', async () => {
 
 test('opens all references at a group linked from the address', async () => {
   window.history.replaceState(null, '', '/#reference-group-2')
-  render(<WordReferences references={manyReferences} />)
+  render(<WordReferences references={manyReferences} />, {
+    wrapper: MemoryRouter,
+  })
 
   expect(entries()).toHaveLength(17)
   expect(screen.getByText(/Cognate in Eblaite/)).toBeVisible()
@@ -126,7 +133,9 @@ test('opens all references at a group linked from the address', async () => {
 })
 
 test('filters all references by author and by words without diacritics', async () => {
-  render(<WordReferences references={[...references, ...manyReferences]} />)
+  render(<WordReferences references={[...references, ...manyReferences]} />, {
+    wrapper: MemoryRouter,
+  })
 
   await userEvent.type(filterBox(), 'mayer nartu')
   expect(screen.getByRole('status')).toHaveTextContent('1 of 20 references')

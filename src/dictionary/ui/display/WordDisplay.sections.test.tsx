@@ -35,7 +35,7 @@ async function renderWordDisplay(word: Word): Promise<void> {
 
 const sectionTitles = [
   'A Concise Dictionary of Akkadian',
-  'References',
+  'Akkadian Lexicographical Index',
   'Supplement to the Akkadian Dictionaries',
   'Digital Akkadian Lexicon',
   'AfO Register (Akkadische Glossare und Indizes)',
@@ -48,7 +48,7 @@ test('shows the sections of a word in order, with a navigation', async () => {
     wordFactory.build({
       origin: ['CDA', 'SAD', 'LAD', 'DAL', 'AFO_REGISTER'],
       references: [referenceDtoFactory.build()],
-      lad: ['LAD010163'],
+      lad: [{ id: 'LAD010163', lemma: 'pašāru', meaning: 'to release' }],
       supplementsAkkadianDictionaries: 'SAD text',
       sadLabel: 'SAD 1: B, P (2018) 19',
       dal: [{ id: 'P0344', lemma: 'pašāru', translation: 'to loosen' }],
@@ -69,10 +69,9 @@ test('shows the sections of a word in order, with a navigation', async () => {
     ).getAllByRole('link'),
   ).toHaveLength(sectionTitles.length)
   expect(screen.getByText('SAD 1: B, P (2018) 19')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'LAD' })).toHaveAttribute(
-    'href',
-    'https://lad.saw-leipzig.de/entry/LAD010163',
-  )
+  expect(
+    screen.getByRole('link', { name: 'LAD pašāru “to release”' }),
+  ).toHaveAttribute('href', 'https://lad.saw-leipzig.de/entry/LAD010163')
 })
 
 test('shows the CDA section of a word only in the CDA addenda', async () => {

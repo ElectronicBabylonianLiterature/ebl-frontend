@@ -122,29 +122,44 @@ test('shows the DAPCA link alone', () => {
 test('links to the LAD entry of a word without corpus links', () => {
   const word = wordFactory.build({
     origin: ['LAD'],
-    lad: ['LAD010163'],
+    lad: [{ id: 'LAD010163', lemma: 'pašāru', meaning: 'to release' }],
     derivedFrom: undefined,
   })
   render(<WordEntryOverview word={word} />)
 
-  const link = screen.getByRole('link', { name: 'LAD' })
+  const link = screen.getByRole('link', { name: 'LAD pašāru “to release”' })
   expect(link).toHaveAttribute(
     'href',
     'https://lad.saw-leipzig.de/entry/LAD010163',
   )
   expect(link).toHaveAttribute(
     'title',
-    'Leipzig Akkadian Dictionary: LAD010163',
+    'Leipzig Akkadian Dictionary: LAD010163 (CC BY-NC-ND 4.0)',
   )
   expect(
     screen.queryByRole('group', { name: 'Sources of this entry' }),
   ).not.toBeInTheDocument()
 })
 
-test('shows the numbers when a word has several LAD entries', () => {
-  render(<WordCorpusLinks wordId="abu I" ladIds={['LAD000001', 'LAD000002']} />)
+test('shows the headword and meaning of every LAD entry', () => {
+  render(
+    <WordCorpusLinks
+      wordId="nagbu I"
+      ladEntries={[
+        {
+          id: 'LAD009131',
+          lemma: 'nagbu I',
+          meaning: 'underground water, spring',
+        },
+        { id: 'LAD009132', lemma: 'nagbu II', meaning: '' },
+      ]}
+    />,
+  )
 
   expect(
     screen.getAllByRole('link').map((element) => element.textContent),
-  ).toEqual(['LADLAD000001', 'LADLAD000002'])
+  ).toEqual(['LADnagbu I “underground water, spring”', 'LADnagbu II'])
+  expect(
+    screen.getAllByText('nagbu').map((element) => element.tagName),
+  ).toEqual(['EM', 'EM'])
 })

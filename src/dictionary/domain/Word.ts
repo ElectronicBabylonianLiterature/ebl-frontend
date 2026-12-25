@@ -64,6 +64,12 @@ export interface OraccLink {
   readonly guideWord: string
 }
 
+export interface LadEntry {
+  readonly id: string
+  readonly lemma: string
+  readonly meaning: string
+}
+
 export interface CorpusLinks {
   readonly dapca?: boolean
   readonly archibab?: readonly ArchibabLink[]
@@ -122,7 +128,7 @@ export default interface Word {
   readonly oraccWords: readonly OraccWord[]
   readonly akkadischeGlossareUndIndices?: readonly AkkadischeGlossareUndIndex[]
   readonly references?: readonly ReferenceDto[]
-  readonly lad?: readonly string[]
+  readonly lad?: readonly LadEntry[]
   readonly dal?: readonly DalRecord[]
   readonly sadLabel?: string
   readonly isGhostWord?: boolean

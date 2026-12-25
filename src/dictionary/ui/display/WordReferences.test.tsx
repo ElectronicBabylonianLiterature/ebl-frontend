@@ -1,4 +1,5 @@
 import React from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import WordReferences from 'dictionary/ui/display/WordReferences'
@@ -49,7 +50,7 @@ test('sorts references without a year last', () => {
 })
 
 test('shows the notes inline and leaves them out of the popover', async () => {
-  render(<WordReferences references={references} />)
+  render(<WordReferences references={references} />, { wrapper: MemoryRouter })
 
   const [mayer, soden] = screen.getAllByRole('listitem')
   expect(mayer).toHaveTextContent(
@@ -68,7 +69,9 @@ test('shows the notes inline and leaves them out of the popover', async () => {
 })
 
 test('shows the note of a work cited once', async () => {
-  render(<WordReferences references={[references[0]]} />)
+  render(<WordReferences references={[references[0]]} />, {
+    wrapper: MemoryRouter,
+  })
 
   expect(screen.getByRole('listitem')).toHaveTextContent(/: Read abu\.$/)
   await userEvent.click(screen.getByText(/Mayer/))

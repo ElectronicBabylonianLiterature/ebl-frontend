@@ -2,6 +2,7 @@ import React from 'react'
 import Word from 'dictionary/domain/Word'
 import WordService from 'dictionary/application/WordService'
 import { findWordSource, hasOrigin } from 'dictionary/domain/wordSources'
+import { lexicographicalIndexTitle } from 'dictionary/domain/lexicographicalIndex'
 import { Markdown } from 'common/ui/Markdown'
 import { AfoRegisterRedirectBox } from 'afo-register/ui/AfoRegisterSearch'
 import { WordEntrySectionProps } from 'dictionary/ui/display/WordEntrySection'
@@ -65,7 +66,7 @@ function sourceSections(word: Word): WordEntrySectionContent[] {
   return [
     references.length > 0 && {
       id: 'references',
-      title: 'References',
+      title: lexicographicalIndexTitle,
       content: <WordReferences references={references} />,
     },
     word.supplementsAkkadianDictionaries && {

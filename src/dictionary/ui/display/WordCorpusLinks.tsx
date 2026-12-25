@@ -1,34 +1,9 @@
-import React, { PropsWithChildren } from 'react'
-import ExternalLink from 'common/ui/ExternalLink'
-import { CorpusLinks } from 'dictionary/domain/Word'
-import {
-  archibabUrl,
-  dapcaUrl,
-  ladUrl,
-  oraccUrl,
-} from 'dictionary/domain/corpusLinks'
-import { findWordSource } from 'dictionary/domain/wordSources'
+import React from 'react'
+import { CorpusLinks, LadEntry } from 'dictionary/domain/Word'
+import { archibabUrl, dapcaUrl, oraccUrl } from 'dictionary/domain/corpusLinks'
+import CorpusChip from 'dictionary/ui/display/CorpusChip'
+import LadLink from 'dictionary/ui/display/LadLink'
 import 'dictionary/ui/display/wordEntry.sass'
-
-function CorpusChip({
-  href,
-  name,
-  title,
-  children,
-}: PropsWithChildren<{
-  href: string
-  name: string
-  title: string
-}>): JSX.Element {
-  return (
-    <ExternalLink className="word-entry__corpus" href={href} title={title}>
-      <span className="word-entry__corpus-name">{name}</span>
-      {children && (
-        <span className="word-entry__corpus-detail">{children}</span>
-      )}
-    </ExternalLink>
-  )
-}
 
 export function hasCorpusLinks(links?: CorpusLinks): boolean {
   return Boolean(
@@ -42,13 +17,13 @@ export function hasCorpusLinks(links?: CorpusLinks): boolean {
 export default function WordCorpusLinks({
   wordId,
   links = {},
-  ladIds = [],
+  ladEntries = [],
 }: {
   wordId: string
   links?: CorpusLinks
-  ladIds?: readonly string[]
+  ladEntries?: readonly LadEntry[]
 }): JSX.Element {
-  if (ladIds.length === 0 && !hasCorpusLinks(links)) {
+  if (ladEntries.length === 0 && !hasCorpusLinks(links)) {
     return <></>
   }
   return (
@@ -58,15 +33,8 @@ export default function WordCorpusLinks({
       aria-label="Other dictionaries and text corpora"
     >
       <span className="word-entry__corpora-label">Look up in</span>
-      {ladIds.map((ladId) => (
-        <CorpusChip
-          key={ladId}
-          href={ladUrl(ladId)}
-          name="LAD"
-          title={`${findWordSource('LAD').title}: ${ladId}`}
-        >
-          {ladIds.length > 1 && ladId}
-        </CorpusChip>
+      {ladEntries.map((entry) => (
+        <LadLink key={entry.id} entry={entry} />
       ))}
       {links.dapca && (
         <CorpusChip

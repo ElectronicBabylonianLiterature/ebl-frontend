@@ -60,7 +60,7 @@ export default function WordEntryOverview({
       <WordCorpusLinks
         wordId={word._id}
         links={word.corpusLinks}
-        ladIds={word.lad}
+        ladEntries={word.lad}
       />
     </div>
   )

@@ -5,6 +5,7 @@ import MarkupService from 'markup/application/MarkupService'
 
 import cda from 'about/ui/static/cda.png'
 import AboutFigure from 'about/ui/AboutFigure'
+import AboutLexicographicalIndex from 'about/ui/lexicographicalIndex'
 
 export default function AboutDictionary(
   markupService: MarkupService,
@@ -101,6 +102,7 @@ export default function AboutDictionary(
               The project’s director, Michael P. Streck, has kindly consented to the reproduction
               of the “Supplement” on the eBL platform."
       />
+      <AboutLexicographicalIndex />
     </>
   )
 }
