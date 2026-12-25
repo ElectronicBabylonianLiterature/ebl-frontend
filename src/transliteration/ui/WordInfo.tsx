@@ -1,6 +1,11 @@
+import classNames from 'classnames'
 import React from 'react'
 import { PropsWithChildren } from 'react'
-import { AnyWord, Token } from 'transliteration/domain/token'
+import {
+  AnyWord,
+  Token,
+  isUncheckedMachineLemma,
+} from 'transliteration/domain/token'
 import { Overlay, Popover } from 'react-bootstrap'
 import { useDictionary } from 'dictionary/ui/dictionary-context'
 
@@ -91,6 +96,24 @@ function handleTabAtPopoverBoundary(
   }
 }
 
+function LemmaProvenanceNote({
+  token,
+}: {
+  token: AnyWord
+}): JSX.Element | null {
+  const provenance = token.lemmaProvenance
+  if (!provenance) {
+    return null
+  }
+  return (
+    <p className="word-info__provenance">
+      {provenance.source === 'MACHINE'
+        ? 'Lemma set by a program, not yet checked.'
+        : 'Lemma proposed by a program and confirmed.'}
+    </p>
+  )
+}
+
 function LemmaInfoPopover({
   token,
   children,
@@ -171,6 +194,7 @@ function LemmaInfoPopover({
         {children}
       </PopoverTitle>
       <Popover.Body>
+        <LemmaProvenanceNote token={token} />
         <LineLemmasContext.Provider value={{ lemmaMap, lemmaSetter }}>
           <LemmaInfo
             word={token}
@@ -188,7 +212,9 @@ function LemmaInfoPopover({
         role="button"
         tabIndex={0}
         ref={triggerRef}
-        className="word-info__trigger"
+        className={classNames('word-info__trigger', {
+          'word-info__trigger--machine-lemma': isUncheckedMachineLemma(token),
+        })}
         aria-haspopup="dialog"
         aria-expanded={show}
         aria-controls={show ? popoverId : undefined}

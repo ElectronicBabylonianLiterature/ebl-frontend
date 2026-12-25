@@ -10,6 +10,7 @@ import GenreSearchForm from 'fragmentarium/ui/search/SearchFormGenre'
 import MuseumSearchForm from 'fragmentarium/ui/search/SearchFormMuseum'
 import PeriodSearchForm from 'fragmentarium/ui/search/SearchFormPeriod'
 import ProvenanceSearchForm from 'fragmentarium/ui/search/SearchFormProvenance'
+import LemmaSourceSearchForm from 'fragmentarium/ui/search/SearchFormLemmaSource'
 import SearchFormDossier from 'fragmentarium/ui/search/SearchFormDossier'
 
 type Props = Pick<
@@ -20,6 +21,7 @@ type Props = Pick<
   | 'scriptPeriodModifier'
   | 'site'
   | 'dossier'
+  | 'lemmaSource'
 > & {
   onChange: (name: string) => (value: SearchFormValue) => void
   fragmentService: FragmentService
@@ -33,6 +35,7 @@ export default function SearchFormAdvanced({
   scriptPeriodModifier,
   site,
   dossier,
+  lemmaSource,
   onChange,
   fragmentService,
   dossiersService,
@@ -56,6 +59,10 @@ export default function SearchFormAdvanced({
         value={site}
         onChange={onChange('site')}
         fragmentService={fragmentService}
+      />
+      <LemmaSourceSearchForm
+        value={lemmaSource}
+        onChange={onChange('lemmaSource')}
       />
       <SearchFormDossier
         ariaLabel="Dossier"

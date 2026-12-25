@@ -24,18 +24,16 @@ export async function saveLemmaAnnotations(
   updateAnnotation: SaveLemmaAnnotations,
 ): Promise<Fragment> {
   const annotations: LineLemmaAnnotations = {}
-  tokens.forEach(
-    ({ lineIndex, indexInLine, newLemmas, isDirty, isConfirmed }) => {
-      if (isDirty && isConfirmed) {
-        _.setWith(
-          annotations,
-          [lineIndex, indexInLine],
-          _.map(newLemmas, (option) => option.value),
-          Object,
-        )
-      }
-    },
-  )
+  tokens.forEach(({ lineIndex, indexInLine, lemmas, isDirty, isConfirmed }) => {
+    if (isDirty && isConfirmed) {
+      _.setWith(
+        annotations,
+        [lineIndex, indexInLine],
+        _.map(lemmas, (option) => option.value),
+        Object,
+      )
+    }
+  })
   let acknowledged = false
   try {
     return await updateAnnotation(annotations, () => {

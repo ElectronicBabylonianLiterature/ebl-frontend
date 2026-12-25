@@ -1,6 +1,6 @@
 import React, { PropsWithChildren } from 'react'
 import { Badge } from 'react-bootstrap'
-import { Token } from 'transliteration/domain/token'
+import { isUncheckedMachineLemma, Token } from 'transliteration/domain/token'
 import classNames from 'classnames'
 import { LemmaOption } from 'fragmentarium/ui/lemmatization/lemmaOptions'
 import _ from 'lodash'
@@ -51,6 +51,7 @@ export default class EditableToken {
   public lineIndex: number
   public initialLemmas: readonly LemmaOption[]
   public newLemmas: LemmaOption[] | null = null
+  public isMachineLemmaConfirmed = false
   public isSelected = false
   public isPending = false
   public isGlowing = false
@@ -70,7 +71,18 @@ export default class EditableToken {
   }
 
   get isDirty(): boolean {
-    return this.newLemmas !== null
+    return this.newLemmas !== null || this.isMachineLemmaConfirmed
+  }
+
+  get isUncheckedMachineLemma(): boolean {
+    return !this.isDirty && isUncheckedMachineLemma(this.token)
+  }
+
+  confirmMachineLemma = (): void => {
+    if (this.isUncheckedMachineLemma) {
+      this.isMachineLemmaConfirmed = true
+      this.glow()
+    }
   }
 
   glow = (state = true): void => {
@@ -81,6 +93,7 @@ export default class EditableToken {
   }
 
   updateLemmas = (lemmas: LemmaOption[] | null): void => {
+    this.isMachineLemmaConfirmed = false
     if (!isEquivalent(this.initialLemmas, lemmas)) {
       this.newLemmas = lemmas
       this.glow()
@@ -98,7 +111,7 @@ export default class EditableToken {
   }
 
   get lemmas(): LemmaOption[] {
-    const lemmas = (this.isDirty ? this.newLemmas : this.initialLemmas) || []
+    const lemmas = this.newLemmas ?? this.initialLemmas
     return [...lemmas]
   }
 
@@ -187,6 +200,8 @@ export default class EditableToken {
             </DisplayLemmaEntry>
           ))
         )}
+        {this.isUncheckedMachineLemma && <Badge bg="info">Machine</Badge>}
+        {this.isMachineLemmaConfirmed && <Badge bg="success">Confirmed</Badge>}
       </>
     )
   }

@@ -25,6 +25,7 @@ export interface SearchFormState {
   site: string | null
   museum: string | null
   dossier: string | null
+  lemmaSource: NonNullable<FragmentQuery['lemmaSource']> | null
   findspotId: number | string | null
 }
 
@@ -73,6 +74,7 @@ export function initializeSearchFormState(
     project: fragmentQuery.project || null,
     museum: fragmentQuery.museum || null,
     dossier: fragmentQuery.dossier || null,
+    lemmaSource: fragmentQuery.lemmaSource || null,
     findspotId: fragmentQuery.findspotId ?? null,
   }
 }
@@ -97,6 +99,7 @@ export function flattenSearchFormState(state: SearchFormState): FragmentQuery {
       project: state.project,
       museum: state.museum,
       dossier: state.dossier,
+      lemmaSource: state.lemmaSource,
       findspotId: state.findspotId,
     },
     (value) => value === null || value === undefined || value === '',
