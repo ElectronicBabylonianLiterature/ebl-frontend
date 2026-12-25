@@ -110,6 +110,11 @@ export default class LemmaAnnotation extends TokenAnnotation {
       <>{children}</>
     )
   }
+  confirmMachineLemma = (): void => {
+    this.state.activeToken?.confirmMachineLemma()
+    this.setActiveToken(this.state.activeToken)
+  }
+
   applyToPendingInstances = (): void => {
     this.state.activeToken?.confirmSuggestion()
     const pendingTokens = this.tokens.filter((token) => token.isPending)
@@ -205,6 +210,7 @@ export default class LemmaAnnotation extends TokenAnnotation {
     onMultiReset: this.undoPendingInstances,
     onProperNounCreated: this.onCreateProperNoun,
     onProperNounCorrected: this.refreshDictionaryRows,
+    onConfirmMachineLemma: this.confirmMachineLemma,
   }
 
   render(): React.ReactNode {

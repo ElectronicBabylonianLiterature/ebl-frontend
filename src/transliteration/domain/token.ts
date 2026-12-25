@@ -26,7 +26,19 @@ export interface NotLemmatizableToken extends BaseToken {
   readonly lemmatizable?: false
   readonly normalized?: boolean
   readonly uniqueLemma?: null
+  readonly lemmaProvenance?: undefined
   readonly alignment?: null
+}
+
+/** Set only for lemmas proposed by a program: a lemma without it is manual. */
+export interface LemmaProvenance {
+  readonly source: 'MACHINE' | 'MACHINE_REVIEWED'
+  readonly run?: string
+  readonly confidence?: number
+}
+
+export function isUncheckedMachineLemma(token: Token): boolean {
+  return token.lemmaProvenance?.source === 'MACHINE'
 }
 
 export interface LemmatizableToken extends BaseToken {
@@ -36,6 +48,7 @@ export interface LemmatizableToken extends BaseToken {
   readonly lemmatizable: boolean
   readonly alignable: boolean
   readonly uniqueLemma: readonly string[]
+  readonly lemmaProvenance?: LemmaProvenance
   readonly alignment: number | null
   readonly variant: Word | AkkadianWord | null
   readonly hasVariantAlignment: boolean

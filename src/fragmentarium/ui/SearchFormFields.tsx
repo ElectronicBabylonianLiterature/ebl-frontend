@@ -116,6 +116,7 @@ export default function SearchFormFields({
               scriptPeriodModifier={state.scriptPeriodModifier}
               site={state.site}
               dossier={state.dossier}
+              lemmaSource={state.lemmaSource}
               onChange={onChange}
               fragmentService={fragmentService}
               dossiersService={dossiersService}

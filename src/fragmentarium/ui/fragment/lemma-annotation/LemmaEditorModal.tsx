@@ -22,6 +22,7 @@ interface Callbacks extends Omit<LemmaActionCallbacks, 'onCreateProperNoun'> {
   saveUpdates: () => void
   onProperNounCreated: (word: Word) => void
   onProperNounCorrected?: (word: Word) => void
+  onConfirmMachineLemma?: () => void
 }
 
 export default function LemmaEditorModal({
@@ -129,6 +130,19 @@ export default function LemmaEditorModal({
   const body = (
     <div className="p-3">
       {formBody}
+      {token?.isUncheckedMachineLemma && callbacks.onConfirmMachineLemma && (
+        <div className="d-flex align-items-center justify-content-between mb-2">
+          <small>This lemma was set by a program and not yet checked.</small>
+          <Button
+            variant="outline-success"
+            size="sm"
+            disabled={tabletSaveBlocked}
+            onClick={callbacks.onConfirmMachineLemma}
+          >
+            Confirm lemma
+          </Button>
+        </div>
+      )}
       {canCorrectPersonalName &&
         personalNames.map((word) => (
           <Button
