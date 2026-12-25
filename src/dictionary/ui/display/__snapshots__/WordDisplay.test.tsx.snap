@@ -120,21 +120,6 @@ exports[`Fetch word correctly displays word parts 1`] = `
           id="top"
         >
           <div
-            aria-label="Sources of this entry"
-            class="word-entry__badges"
-            role="group"
-          >
-            <span
-              class="word-entry__badge word-entry__badge--cda"
-            >
-              <abbr
-                title="A Concise Dictionary of Akkadian"
-              >
-                CDA
-              </abbr>
-            </span>
-          </div>
-          <div
             class="word-entry__metadata"
           >
             <div

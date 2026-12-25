@@ -12,7 +12,7 @@ const corpusLinks = {
   oracc: [{ id: 'x001', citationForm: 'šakānu', guideWord: 'put' }],
 }
 
-test('shows badges, forms with sources, ghost forms and corpus links', () => {
+test('shows forms with sources, ghost forms and corpus links', () => {
   const word = wordFactory.build({
     _id: 'šakānu I',
     origin: ['LAD', 'CDA'],
@@ -29,7 +29,7 @@ test('shows badges, forms with sources, ghost forms and corpus links', () => {
 
   expect(
     screen.getAllByText(/CDA|LAD/).map((element) => element.textContent),
-  ).toEqual(['CDA', 'CDA'])
+  ).toEqual(['CDA'])
   expect(screen.getByText('SAD')).toHaveAttribute(
     'title',
     'Supplement to the Akkadian Dictionaries',
@@ -136,9 +136,6 @@ test('links to the LAD entry of a word without corpus links', () => {
     'title',
     'Leipzig Akkadian Dictionary: LAD010163 (CC BY-NC-ND 4.0)',
   )
-  expect(
-    screen.queryByRole('group', { name: 'Sources of this entry' }),
-  ).not.toBeInTheDocument()
 })
 
 test('shows the headword and meaning of every LAD entry', () => {

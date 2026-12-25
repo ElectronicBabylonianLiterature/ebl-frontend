@@ -1,7 +1,5 @@
 import React from 'react'
 import Word from 'dictionary/domain/Word'
-import { wordOrigins } from 'dictionary/domain/wordSources'
-import WordOriginBadges from 'dictionary/ui/display/WordOriginBadges'
 import WordFormsList from 'dictionary/ui/display/WordFormsList'
 import WordCorpusLinks from 'dictionary/ui/display/WordCorpusLinks'
 import {
@@ -53,9 +51,6 @@ export default function WordEntryOverview({
           Ghost word: listed by a dictionary, but not an Akkadian word.
         </div>
       )}
-      <WordOriginBadges
-        origins={wordOrigins(word).filter((code) => code !== 'LAD')}
-      />
       <WordMetadata word={word} />
       <WordCorpusLinks
         wordId={word._id}
