@@ -28,10 +28,11 @@ it.each([
 ])('keeps the cursor %s', (_name, initial, typed, expected) => {
   render(<Wrapper initial={initial} />)
   const input = screen.getByLabelText<HTMLInputElement>('word')
-  const cursor = typed.indexOf('|')
+  const [before, after] = typed.split('|')
+  const cursor = before.length
   fireEvent.change(input, {
     target: {
-      value: typed.replace('|', ''),
+      value: `${before}${after}`,
       selectionStart: cursor,
       selectionEnd: cursor,
     },
