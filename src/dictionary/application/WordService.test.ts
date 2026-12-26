@@ -31,6 +31,20 @@ const testData: TestData<WordService>[] = [
     ['word=aklu', undefined],
   ),
   new TestData(
+    'search',
+    [{ word: 'qaltu', source: ['CDA', 'SAD'] }, 100],
+    wordRepository.search,
+    resultStub,
+    ['offset=100&source=CDA&source=SAD&word=qaltu', undefined],
+  ),
+  new TestData(
+    'nominalPatterns',
+    [],
+    wordRepository.nominalPatterns,
+    resultStub,
+    [undefined],
+  ),
+  new TestData(
     'searchLemma',
     ['aklu I'],
     wordRepository.searchLemma,

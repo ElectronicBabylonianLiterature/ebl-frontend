@@ -35,8 +35,16 @@ const testData: TestData<WordRepository>[] = [
     [query],
     apiClient.fetchJson,
     [resultStub],
-    [`/words?query=${encodeURIComponent(query)}`, false, undefined],
+    [`/words/search?${query}`, false, undefined],
     Promise.resolve([resultStub]),
+  ),
+  new TestData(
+    'nominalPatterns',
+    [],
+    apiClient.fetchJson,
+    resultStub,
+    ['/words/nominal-patterns', false, undefined],
+    Promise.resolve(resultStub),
   ),
   new TestData(
     'searchLemma',

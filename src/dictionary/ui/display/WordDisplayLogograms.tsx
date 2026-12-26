@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react'
+import React, { useEffect } from 'react'
 import { Col, Row } from 'react-bootstrap'
 import SignService from 'signs/application/SignService'
 import MarkdownAndHtmlToHtml from 'common/utils/MarkdownAndHtmlToHtml'
@@ -6,7 +6,15 @@ import withData from 'http/withData'
 import Sign from 'signs/domain/Sign'
 import { flatten } from 'lodash'
 import { LiteratureRedirectBox } from 'common/ui/LiteratureRedirectBox'
-import { EmptySection } from 'dictionary/ui/display/EmptySection'
+import {
+  WordEntrySection,
+  WordEntrySectionProps,
+} from 'dictionary/ui/display/WordEntrySection'
+
+export const logogramsSection: WordEntrySectionProps = {
+  id: 'logograms',
+  title: 'Logograms',
+}
 
 function filterLogogramsData(
   signs: readonly Sign[],
@@ -43,14 +51,22 @@ Göttingen, ²2010"
 function LogogramsDisplay({
   signs,
   wordId,
+  onLogogramsFound,
 }: {
   signs: readonly Sign[]
   wordId: string
+  onLogogramsFound?: () => void
 }): JSX.Element {
   const filteredLogograms = filterLogogramsData(signs, wordId)
-  if (filteredLogograms.length > 0) {
+  const hasLogograms = filteredLogograms.length > 0
+  useEffect(() => {
+    if (hasLogograms) {
+      onLogogramsFound?.()
+    }
+  }, [hasLogograms, onLogogramsFound])
+  if (hasLogograms) {
     return (
-      <Fragment key="akkadischeLogogramme">
+      <WordEntrySection {...logogramsSection}>
         {filteredLogograms.map((logogram, index) => (
           <Row className="ml-5" key={`logogram_${index}`}>
             <Col>
@@ -70,10 +86,10 @@ function LogogramsDisplay({
           </Row>
         ))}
         {SchrammCitation}
-      </Fragment>
+      </WordEntrySection>
     )
   } else {
-    return <EmptySection key="akkadischeLogogramme" />
+    return <></>
   }
 }
 
@@ -81,6 +97,7 @@ export default withData<
   {
     signService: SignService
     wordId: string
+    onLogogramsFound?: () => void
   },
   { wordId: string },
   Sign[]

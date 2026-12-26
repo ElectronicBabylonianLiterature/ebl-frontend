@@ -80,3 +80,45 @@ it('decodes an encoded Realia slug back to the entry id when rendering the route
   expect(rendered.props.title).toContain('Enlil, Ellil')
   expect(rendered.props.children.props.id).toEqual('Enlil, Ellil')
 })
+
+it.each([
+  [
+    '/tools/realia/:id',
+    (rendered: JSX.Element) => rendered.props.children.props.id,
+  ],
+  [
+    '/tools/signs/:id',
+    (rendered: JSX.Element) => rendered.props.children.props.id,
+  ],
+  ['/tools/dictionary/:id/edit', (rendered: JSX.Element) => rendered.props.id],
+  [
+    '/tools/dictionary/:id',
+    (rendered: JSX.Element) => rendered.props.children.props.wordId,
+  ],
+])('renders %s with an empty id when the id is missing', (path, entityId) => {
+  const route = getRouteByPath(getRoutes(false), path)
+  const rendered = route.props.render({ match: { params: {} } }) as JSX.Element
+
+  expect(entityId(rendered)).toEqual('')
+})
+
+it('passes the bibliography service to the word editor', () => {
+  const routes = getRoutes(false)
+  const route = getRouteByPath(routes, '/tools/dictionary/:id/edit')
+  const rendered = route.props.render({
+    match: { params: { id: 'pa%C5%A1%C4%81ru%20I' } },
+  }) as JSX.Element
+
+  expect(rendered.props.id).toEqual('pašāru I')
+  expect(rendered.props.bibliographyService).toBeDefined()
+})
+
+it('renders the bibliography editor with the route props', () => {
+  const route = getRouteByPath(getRoutes(false), '/tools/references/:id/edit')
+  const routeProps = { match: { params: { id: 'RN1' } } }
+  const rendered = route.props.render(routeProps) as JSX.Element
+
+  expect(rendered.props.title).toEqual('Edit Bibliography entry: eBL')
+  expect(rendered.props.children.props.match).toBe(routeProps.match)
+  expect(rendered.props.children.props.bibliographyService).toBeDefined()
+})

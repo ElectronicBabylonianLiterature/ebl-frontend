@@ -1,11 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { changeValueByLabel, submitForm } from 'test-support/utils'
-import { stringify } from 'common/utils/queryString'
-import {
-  emptyQuery,
-  renderWordSearchForm,
-} from 'dictionary/ui/search/WordSearchForm.testSupport'
+import { renderWordSearchForm } from 'dictionary/ui/search/WordSearchForm.testSupport'
 
 const mockNavigate = jest.fn()
 jest.mock('react-router-dom', () => ({
@@ -13,98 +8,115 @@ jest.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
 }))
 
-const modifiedQuery = {
-  word: 'lemma',
-  meaning: 'some meaning',
-  root: 'lmm',
-  vowelClass: ['a/a'],
-  origin: ['CDA'],
-}
+const toggle = (name: string) =>
+  userEvent.click(screen.getByRole('checkbox', { name }))
+const queryButton = () => screen.getByRole('button', { name: 'Query' })
 
 beforeEach(() => {
   mockNavigate.mockClear()
 })
 
-it('Adds lemma to query string on submit', async () => {
-  const { container } = renderWordSearchForm()
+it('submits all fields', async () => {
+  await renderWordSearchForm()
+  await userEvent.type(screen.getByLabelText('Word'), 'szarru')
+  await userEvent.type(screen.getByLabelText('Meaning'), 'some meaning')
+  await userEvent.type(screen.getByLabelText('Root'), 's,rr')
+  await toggle('a/a')
+  await userEvent.selectOptions(
+    screen.getByRole('combobox', { name: 'Nominal pattern' }),
+    'pirs',
+  )
+  await userEvent.selectOptions(
+    screen.getByRole('combobox', { name: 'Ending of the pattern' }),
+    'ūt',
+  )
+  await toggle('Verb')
+  await toggle('Oracc')
+  await userEvent.click(queryButton())
 
-  changeValueByLabel(screen, 'Word', 'lemma')
-  changeValueByLabel(screen, 'Meaning', 'some meaning')
-  changeValueByLabel(screen, 'Root', 'lmm')
-  await userEvent.click(screen.getByRole('checkbox', { name: 'a/a' }))
-  await submitForm(container)
-
-  expect(mockNavigate).toHaveBeenCalledWith(`?${stringify(modifiedQuery)}`)
+  const query = new URLSearchParams(mockNavigate.mock.calls[0][0])
+  expect(query.get('word')).toEqual('šarru')
+  expect(query.get('meaning')).toEqual('some meaning')
+  expect(query.get('root')).toEqual('ṣrr')
+  expect(query.getAll('vowelClass')).toEqual(['a/a'])
+  expect(query.get('pattern')).toEqual('pirs')
+  expect(query.get('ending')).toEqual('ūt')
+  expect(query.getAll('pos')).toEqual(['N', 'AJ', 'AV', 'OTHER'])
+  expect(query.getAll('source')).toEqual([
+    'CDA',
+    'LAD',
+    'SAD',
+    'DAL',
+    'AFO_REGISTER',
+    'INDEX',
+    'EBL',
+  ])
 })
 
-it('Applies transliteration on word and root change', () => {
-  renderWordSearchForm()
-
-  const wordInput = screen.getByPlaceholderText('word')
-  fireEvent.change(wordInput, { target: { value: 'sz' } })
-  expect(wordInput).toHaveValue('š')
-
-  const rootInput = screen.getByPlaceholderText('root')
-  fireEvent.change(rootInput, { target: { value: 's,' } })
-  expect(rootInput).toHaveValue('ṣ')
+it('leaves the defaults out of the address', async () => {
+  await renderWordSearchForm({ meaning: 'king' })
+  await userEvent.click(queryButton())
+  expect(mockNavigate).toHaveBeenCalledWith('?meaning=king')
 })
 
-it('Removes vowel when unchecked', async () => {
-  renderWordSearchForm()
-
-  const wordInput = screen.getByPlaceholderText('word')
-  fireEvent.change(wordInput, { target: { value: 'test' } })
-
-  const vowelCheckbox = screen.getByRole('checkbox', { name: 'a/a' })
-  await userEvent.click(vowelCheckbox)
-  expect(vowelCheckbox).toBeChecked()
-
-  await userEvent.click(vowelCheckbox)
-  expect(vowelCheckbox).not.toBeChecked()
-
-  await userEvent.click(screen.getByRole('button', { name: 'Query' }))
-
-  expect(mockNavigate).toHaveBeenCalled()
-  const callArg = mockNavigate.mock.calls[0][0]
-  expect(callArg).toContain('word=test')
-  expect(callArg).toContain('origin=CDA')
-})
-
-it('Allows changing meaning field without transliteration', async () => {
-  renderWordSearchForm()
-
-  const meaningInput = screen.getByPlaceholderText('meaning')
-  fireEvent.change(meaningInput, { target: { value: 'to drink' } })
-  expect(meaningInput).toHaveValue('to drink')
-
-  await userEvent.click(screen.getByRole('button', { name: 'Query' }))
-  expect(mockNavigate).toHaveBeenCalledWith(
-    expect.stringMatching(/meaning=to%20drink/),
+it('shows the query of the address', async () => {
+  await renderWordSearchForm({
+    word: 'šarru',
+    vowelClass: ['a/i'],
+    source: ['SAD'],
+    pattern: 'purussāʾ',
+  })
+  expect(screen.getByLabelText('Word')).toHaveValue('šarru')
+  expect(screen.getByRole('checkbox', { name: 'a/i' })).toBeChecked()
+  expect(screen.getByRole('checkbox', { name: 'SAD' })).toBeChecked()
+  expect(screen.getByRole('checkbox', { name: 'CDA' })).not.toBeChecked()
+  expect(screen.getByRole('checkbox', { name: 'Noun' })).toBeChecked()
+  expect(
+    screen.getByRole('checkbox', { name: 'Proper nouns' }),
+  ).not.toBeChecked()
+  expect(screen.getByRole('combobox', { name: 'Nominal pattern' })).toHaveValue(
+    'purussāʾ',
   )
 })
 
-it('Disables Query button when all fields are empty', () => {
-  renderWordSearchForm(emptyQuery)
+it('needs something to search for', async () => {
+  await renderWordSearchForm()
+  expect(queryButton()).toBeDisabled()
+  await toggle('a/a')
+  expect(queryButton()).toBeEnabled()
+  await toggle('a/a')
+  expect(queryButton()).toBeDisabled()
+})
 
-  expect(screen.getByRole('button', { name: 'Query' })).toBeDisabled()
+it('asks for a source and a part of speech', async () => {
+  await renderWordSearchForm({ word: 'šarru' })
+  await toggle('All sources')
+  expect(screen.getByText('Switch on at least one source.')).toBeVisible()
+  expect(queryButton()).toBeDisabled()
+  await toggle('LAD')
+  await toggle('All')
+  expect(
+    screen.getByText('Switch on at least one part of speech.'),
+  ).toBeVisible()
+  await toggle('Proper nouns')
+  expect(queryButton()).toBeEnabled()
+})
+
+it('works without the list of patterns', async () => {
+  await renderWordSearchForm({}, Promise.reject(new Error('failed')))
+  expect(
+    screen.getByRole('option', { name: 'Any pattern' }),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'No ending' })).toBeInTheDocument()
 })
 
 it.each([
-  ['word', 'test'],
-  ['meaning', 'test meaning'],
-  ['root', 'test'],
-])('Enables Query button when %s field has content', (field, value) => {
-  renderWordSearchForm(emptyQuery)
-
-  fireEvent.change(screen.getByPlaceholderText(field), { target: { value } })
-
-  expect(screen.getByRole('button', { name: 'Query' })).toBeEnabled()
-})
-
-it('Enables Query button when vowel class is selected', async () => {
-  renderWordSearchForm(emptyQuery)
-
-  await userEvent.click(screen.getByRole('checkbox', { name: 'a/a' }))
-
-  expect(screen.getByRole('button', { name: 'Query' })).toBeEnabled()
+  ['Word', /from the beginning/],
+  ['Meaning', /Whole words/],
+  ['Root', /verbal root/],
+  ['Dictionary source', /Leipzig Akkadian Dictionary/],
+])('explains %s', async (label, text) => {
+  await renderWordSearchForm()
+  await userEvent.hover(screen.getByRole('button', { name: `Help: ${label}` }))
+  expect(await screen.findByText(text)).toBeInTheDocument()
 })

@@ -74,9 +74,9 @@ If you prefer to develop locally without using Codespaces, follow these steps:
 
    The install applies the versioned DOCX patch needed for Word export under the production Content Security Policy. For a clean installation, run the command in a fresh checkout. If the native `canvas` dependency fails to build locally, use the development container or install the Cairo, Pango and image libraries listed in the CI workflow.
 
-1. Configure environment variables in `.env.local` (see [Running the application](#running-the-application) section)
+3. Configure environment variables in `.env.local` (see [Running the application](#running-the-application) section)
 
-2. Start the development server:
+4. Start the development server:
 
 ```sh
 yarn start
@@ -86,15 +86,15 @@ yarn start
 
 Run commands in the development container or a POSIX shell.
 
-| Command | Purpose |
-| --- | --- |
-| `yarn lint` | Check application source, scripts, build configuration and stylesheets. |
-| `yarn tsc` | Type-check the application and Vite configuration. |
-| `yarn test` | Run standalone Jest. An interactive terminal defaults to watch mode. |
-| `yarn test:fast --runTestsByPath src/fragmentarium/ui/FragmentLink.test.tsx` | Run a focused test without collecting coverage. |
-| `yarn test:ci:workers` | Run the covered suite with the two workers used by CI. |
-| `yarn test:ci` | Run the covered suite serially and trace open handles. |
-| `yarn test:diag` | Add per-suite heap measurements to the serial diagnostics. |
+| Command                                                                      | Purpose                                                                 |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `yarn lint`                                                                  | Check application source, scripts, build configuration and stylesheets. |
+| `yarn tsc`                                                                   | Type-check the application and Vite configuration.                      |
+| `yarn test`                                                                  | Run standalone Jest. An interactive terminal defaults to watch mode.    |
+| `yarn test:fast --runTestsByPath src/fragmentarium/ui/FragmentLink.test.tsx` | Run a focused test without collecting coverage.                         |
+| `yarn test:ci:workers`                                                       | Run the covered suite with the two workers used by CI.                  |
+| `yarn test:ci`                                                               | Run the covered suite serially and trace open handles.                  |
+| `yarn test:diag`                                                             | Add per-suite heap measurements to the serial diagnostics.              |
 
 Coverage thresholds live in `config/jest-coverage.cjs`. CI uploads `coverage/lcov.info` on qualifying branches and treats forced worker shutdown as a failure. Use `yarn test:diag:handles` to investigate. The CI build step runs `yarn build:ci-stable` after separate lint and type-check steps.
 

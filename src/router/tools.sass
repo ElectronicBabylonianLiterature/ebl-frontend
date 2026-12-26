@@ -26,11 +26,21 @@
     color: $ebl-color-text-primary
     margin-bottom: 1.25rem
 
-.tools-map-navigation
+.tools-select-navigation
   display: none
 
+.tools-container--search
+  .tools-content__header
+    margin-bottom: 1.25rem
+    padding-bottom: 1rem
+
+  .tools-content__about
+    margin-left: auto
+    flex: none
+
 @media (max-width: $ebl-breakpoint-md-max)
-  .tools-container--map
+  .tools-container--map,
+  .tools-container--search
     padding-top: 0.5rem
     padding-bottom: 1.5rem
 
@@ -51,7 +61,7 @@
     .tools-nav
       display: none
 
-    .tools-map-navigation
+    .tools-select-navigation
       display: grid
       gap: 0.35rem
       color: $ebl-color-text-neutral
