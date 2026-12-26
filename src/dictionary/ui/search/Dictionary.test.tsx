@@ -5,10 +5,13 @@ import { MemoryRouter } from 'react-router-dom'
 
 import SessionContext from 'auth/SessionContext'
 import Dictionary from 'dictionary/ui/search/Dictionary'
-import Word from 'dictionary/domain/Word'
 import WordService from 'dictionary/application/WordService'
 import MemorySession from 'auth/Session'
-import { wordFactory } from 'test-support/word-fixtures'
+import {
+  kingSummary,
+  nominalPatterns,
+  searchResult,
+} from 'test-support/word-search-fixtures'
 import { stringify } from 'common/utils/queryString'
 
 jest.mock('dictionary/application/WordService')
@@ -20,23 +23,23 @@ const query = {
   vowelClass: ['a/a'],
 }
 
-let words: Word[]
+const result = searchResult([kingSummary])
 const wordService = new (WordService as jest.Mock<jest.Mocked<WordService>>)()
 let session: MemorySession
 
 beforeEach(() => {
-  words = wordFactory.buildList(2)
+  wordService.nominalPatterns.mockResolvedValue(nominalPatterns)
 })
 
 describe('Searching for word', () => {
   beforeEach(() => {
     session = new MemorySession(['read:words'])
-    wordService.search.mockReturnValue(Promise.resolve(words))
+    wordService.search.mockResolvedValue(result)
   })
 
   it('displays result on successfull query', async () => {
     await renderDictionary(`/dictionary?${stringify(query)}`)
-    expect(screen.getByText(words[1].meaning)).toBeInTheDocument()
+    expect(await screen.findByText('“king”')).toBeInTheDocument()
     expect(screen.getByLabelText('Word')).toHaveValue('lemma')
     expect(screen.getByLabelText('Meaning')).toHaveValue('some meaning')
     expect(screen.getByLabelText('Root')).toHaveValue('lmm')
@@ -71,7 +74,7 @@ describe('Searching for word', () => {
       </MemoryRouter>,
     )
 
-    await screen.findByText(words[1].meaning)
+    await screen.findByText('“king”')
     const callsAfterInitialRender = wordService.search.mock.calls.length
 
     view.rerender(
@@ -84,6 +87,17 @@ describe('Searching for word', () => {
 
     expect(wordService.search.mock.calls.length).toBe(callsAfterInitialRender)
   })
+})
+
+it('follows the address when it changes', async () => {
+  session = new MemorySession(['read:words'])
+  wordService.search.mockResolvedValue(searchResult([], { properNouns: 2 }))
+  await renderDictionary('/dictionary?word=marduk')
+  await userEvent.click(
+    await screen.findByRole('link', { name: '2 proper nouns also match' }),
+  )
+  expect(screen.getByRole('checkbox', { name: 'Proper nouns' })).toBeChecked()
+  expect(screen.getByLabelText('Word')).toHaveValue('marduk')
 })
 
 it('Displays a message if user is not logged in', async () => {

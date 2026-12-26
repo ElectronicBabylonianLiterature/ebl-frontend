@@ -1,0 +1,76 @@
+@use 'src/design-tokens' as *
+
+.word-search
+  margin-top: 1.5rem
+
+  .word-search__total
+    margin-bottom: 0.5rem
+
+  .word-search__results
+    padding: 0
+    list-style: none
+    line-height: 1.6
+
+.tools-content__body .word-search__results > .word-result,
+.word-result
+  margin: 0
+  padding: 0.75rem 0
+  border-top: 1px solid $ebl-color-border-light
+
+.word-result
+  &__heading
+    display: flex
+    flex-wrap: wrap
+    align-items: baseline
+    gap: 0 0.6rem
+
+  dfn
+    font-style: normal
+
+  .word-result__lemma
+    font-size: 1.25rem
+    font-style: italic
+    font-weight: bold
+
+  &__detail
+    color: $ebl-color-text-muted-body
+    font-size: 1rem
+
+  &__tag
+    padding: 0 0.45rem
+    border-radius: 0.375rem
+    background: $ebl-color-brand-soft
+    color: $ebl-color-brand-primary-dark
+    font-size: 0.875rem
+
+    &--ghost
+      background: $ebl-color-border-light
+      color: $ebl-color-text-muted-body
+
+  &__edit
+    margin-left: auto
+
+  &__definition
+    overflow-wrap: anywhere
+
+    &--cut
+      display: -webkit-box
+      -webkit-line-clamp: 3
+      -webkit-box-orient: vertical
+      overflow: hidden
+
+  &__source
+    color: $ebl-color-brand-primary-dark
+
+  &__toggle
+    padding: 0
+    border: 0
+    background: none
+    color: $ebl-color-brand-primary
+
+    &:hover
+      text-decoration: underline
+
+  &__fact:not(:last-child)::after
+    content: '·'
+    margin: 0 0.4rem

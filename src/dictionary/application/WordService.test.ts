@@ -1,5 +1,5 @@
 import { testDelegation, TestData } from 'test-support/utils'
-import WordService, { expandOrigins } from 'dictionary/application/WordService'
+import WordService from 'dictionary/application/WordService'
 import WordRepository from 'dictionary/infrastructure/WordRepository'
 import { wordFactory } from 'test-support/word-fixtures'
 
@@ -32,10 +32,17 @@ const testData: TestData<WordService>[] = [
   ),
   new TestData(
     'search',
-    [{ word: 'qaltu', origin: ['CDA', 'SAD'] }],
+    [{ word: 'qaltu', source: ['CDA', 'SAD'] }, 100],
     wordRepository.search,
     resultStub,
-    ['origin=CDA&origin=CDA_ADDENDA&origin=SAD&word=qaltu', undefined],
+    ['offset=100&source=CDA&source=SAD&word=qaltu', undefined],
+  ),
+  new TestData(
+    'nominalPatterns',
+    [],
+    wordRepository.nominalPatterns,
+    resultStub,
+    [undefined],
   ),
   new TestData(
     'searchLemma',
@@ -70,25 +77,4 @@ test('searchLemma resolves to no words for an empty lemma', async () => {
   jest.clearAllMocks()
   await expect(wordService.searchLemma('')).resolves.toEqual([])
   expect(wordRepository.searchLemma).not.toHaveBeenCalled()
-})
-
-describe('expandOrigins', () => {
-  it('adds the CDA Addenda to the CDA', () => {
-    expect(expandOrigins(['CDA'])).toEqual(['CDA', 'CDA_ADDENDA'])
-  })
-  it('leaves other sources as they are', () => {
-    expect(expandOrigins(['SAD', 'AFO_REGISTER'])).toEqual([
-      'SAD',
-      'AFO_REGISTER',
-    ])
-  })
-  it('lists each source once', () => {
-    expect(expandOrigins(['CDA', 'CDA_ADDENDA'])).toEqual([
-      'CDA',
-      'CDA_ADDENDA',
-    ])
-  })
-  it('keeps an absent filter absent (all sources)', () => {
-    expect(expandOrigins(undefined)).toBeUndefined()
-  })
 })

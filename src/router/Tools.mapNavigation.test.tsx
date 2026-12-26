@@ -37,10 +37,10 @@ it('navigates to the selected tool', async () => {
   await screen.findByText('Map Mock')
   await userEvent.selectOptions(
     screen.getByRole('combobox', { name: 'Choose a tool' }),
-    'dictionary',
+    'signs',
   )
-  expect(mockPush).toHaveBeenCalledWith('/tools/dictionary')
-  expect(await screen.findByText('Dictionary Mock')).toBeInTheDocument()
+  expect(mockPush).toHaveBeenCalledWith('/tools/signs')
+  expect(await screen.findByText('Signs Mock')).toBeInTheDocument()
   expect(
     screen.queryByRole('combobox', { name: 'Choose a tool' }),
   ).not.toBeInTheDocument()
@@ -66,5 +66,19 @@ it('removes map-specific navigation when the route changes', async () => {
   await screen.findByText('Signs Mock')
   expect(
     screen.queryByRole('combobox', { name: 'Choose a tool' }),
+  ).not.toBeInTheDocument()
+})
+
+it('shows the search layout for the dictionary', async () => {
+  renderTools('dictionary')
+  await screen.findByText('Dictionary Mock')
+  expect(screen.getByRole('combobox', { name: 'Choose a tool' })).toHaveValue(
+    'dictionary',
+  )
+  expect(
+    screen.getByRole('link', { name: 'Learn more about Akkadian Dictionary' }),
+  ).toHaveAttribute('href', '/about/akkadian-dictionary')
+  expect(
+    screen.queryByRole('heading', { name: 'Tools' }),
   ).not.toBeInTheDocument()
 })

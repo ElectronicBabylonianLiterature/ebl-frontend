@@ -1,0 +1,100 @@
+@use 'src/design-tokens' as *
+
+.search-form
+  display: grid
+  grid-template-columns: repeat(6, minmax(0, 1fr))
+  gap: 0.9rem 1rem
+  padding: 1rem 1.25rem 1.25rem
+  background: $ebl-color-surface-subtle
+  border: 1px solid $ebl-color-border-subtle
+  border-radius: 8px
+
+  &__field
+    &--third
+      grid-column: span 2
+
+    &--half
+      grid-column: span 3
+
+    &--full
+      grid-column: 1 / -1
+
+    @media (max-width: $ebl-breakpoint-sm-max)
+      grid-column: 1 / -1
+
+  &__label
+    display: flex
+    align-items: center
+    min-height: 1.9rem
+    font-weight: bold
+
+  &__help
+    display: grid
+    place-items: center
+    width: 1.9rem
+    height: 1.9rem
+    padding: 0
+    border: 0
+    background: none
+    color: $ebl-color-brand-primary
+
+    &:focus-visible
+      outline: 2px solid $ebl-color-brand-primary-dark
+
+  &__pair
+    display: grid
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr)
+    gap: 0.75rem
+
+    @media (max-width: $ebl-breakpoint-sm-max)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+
+  &__options
+    display: flex
+    flex-wrap: wrap
+    gap: 0 1rem
+
+    .form-check
+      display: flex
+      align-items: center
+      gap: 0.5rem
+      min-height: 1.9rem
+      margin: 0
+      padding: 0
+
+    .form-check-input
+      flex: none
+      float: none
+      margin: 0
+
+      &:checked
+        background-color: $ebl-color-brand-primary
+        border-color: $ebl-color-brand-primary
+
+    @media (max-width: $ebl-breakpoint-sm-max)
+      .form-check
+        min-height: 2.4rem
+
+  &__submit
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 0.5rem 1rem
+
+    .btn-primary
+      background-color: $ebl-color-brand-primary
+      border-color: $ebl-color-brand-primary
+
+      &:hover
+        background-color: $ebl-color-brand-primary-dark
+        border-color: $ebl-color-brand-primary-dark
+
+.search-form__popover
+  p, ul
+    margin-bottom: 0.5rem
+
+  ul
+    padding-left: 1.2rem
+
+  .popover-body > :last-child
+    margin-bottom: 0

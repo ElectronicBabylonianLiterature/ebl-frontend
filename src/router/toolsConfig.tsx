@@ -48,6 +48,28 @@ export const tabConfig = [
   { id: 'map', title: 'Findspot Map', icon: '◈' },
 ] as const
 
+/** Tools with a layout of their own: narrow screens get a list to choose the
+ * tool from instead of the row of tabs. */
+const toolLayouts: { readonly [tab in TabId]?: 'map' | 'search' } = {
+  map: 'map',
+  dictionary: 'search',
+}
+
+/** Shown beside the title in the search layout. */
+const aboutUrls: { readonly [tab in TabId]?: string } = {
+  dictionary: '/about/akkadian-dictionary',
+}
+
+export function getToolLayout(
+  selectedTab?: TabId,
+): 'map' | 'search' | undefined {
+  return selectedTab && toolLayouts[selectedTab]
+}
+
+export function getAboutUrl(selectedTab?: TabId): string | undefined {
+  return selectedTab && aboutUrls[selectedTab]
+}
+
 export function isTabVisible(tabId: string, session: Session): boolean {
   if (tabId === 'realia') {
     return session.isAllowedToReadRealia()

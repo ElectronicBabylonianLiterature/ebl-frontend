@@ -1,15 +1,18 @@
 import FakeApi from 'test-support/FakeApi'
 import AppDriver from 'test-support/AppDriver'
-import { wordDto } from 'test-support/test-word'
+import {
+  kingSummary,
+  nominalPatterns,
+  searchResult,
+} from 'test-support/word-search-fixtures'
 
 const query = {
   word: 'lem[ma?]',
   meaning: 'some meaning',
   root: 'lmm',
   vowelClass: ['a/a'],
-  origin: ['CDA'],
 }
-const words = [wordDto]
+const result = searchResult([kingSummary])
 
 let fakeApi: FakeApi
 let appDriver: AppDriver
@@ -19,7 +22,7 @@ afterEach(() => {
 })
 
 beforeEach(async () => {
-  fakeApi = new FakeApi()
+  fakeApi = new FakeApi().allowNominalPatterns(nominalPatterns)
   appDriver = new AppDriver(fakeApi.client)
     .withSession()
     .withPath(`/dictionary`)
@@ -42,25 +45,19 @@ test.each([
   ['Meaning', 'meaning'],
   ['Root', 'root'],
 ])('%s', async (label, attribute) => {
-  fakeApi.expectSearchWords(
-    { [attribute]: query[attribute], origin: ['CDA', 'CDA_ADDENDA'] },
-    words,
-  )
+  fakeApi.expectSearchWords({ [attribute]: query[attribute] }, result)
   appDriver.changeValueByLabel(label, query[attribute])
   appDriver.click('Query', 0)
-  await appDriver.waitForText(words[0].lemma.join(' '))
+  await appDriver.waitForText('šarru')
   expect(appDriver.getView().container).toMatchSnapshot()
-  expect(appDriver.getView().getByText(words[0].lemma.join(' '))).toBeVisible()
+  expect(appDriver.getView().getByText('šarru')).toBeVisible()
 })
 
 test('Vowel class', async () => {
-  fakeApi.expectSearchWords(
-    { vowelClass: query.vowelClass, origin: ['CDA', 'CDA_ADDENDA'] },
-    words,
-  )
+  fakeApi.expectSearchWords({ vowelClass: query.vowelClass }, result)
   appDriver.clickByRole('checkbox', /a\/a/)
   appDriver.click('Query', 0)
-  await appDriver.waitForText(words[0].lemma.join(' '))
+  await appDriver.waitForText('šarru')
   expect(appDriver.getView().container).toMatchSnapshot()
-  expect(appDriver.getView().getByText(words[0].lemma.join(' '))).toBeVisible()
+  expect(appDriver.getView().getByText('šarru')).toBeVisible()
 })
