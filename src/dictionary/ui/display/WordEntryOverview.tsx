@@ -8,7 +8,6 @@ import {
   SingleDerivative,
 } from 'dictionary/ui/display/WordDisplayParts'
 import MetadataItem from 'dictionary/ui/display/WordMetadataItem'
-import WordCreationNotice from 'dictionary/ui/display/WordCreationNotice'
 import 'dictionary/ui/display/wordEntry.sass'
 
 function WordMetadata({ word }: { word: Word }): JSX.Element {
@@ -43,9 +42,6 @@ export default function WordEntryOverview({
 }): JSX.Element {
   return (
     <div className="word-entry__overview" id="top">
-      {word.createdFrom && (
-        <WordCreationNotice createdFrom={word.createdFrom} />
-      )}
       {word.isGhostWord && (
         <div className="alert alert-secondary">
           Ghost word: listed by a dictionary, but not an Akkadian word.

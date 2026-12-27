@@ -64,32 +64,15 @@ test('leaves out what a word does not have', () => {
   expect(screen.queryByText('Derived from:')).not.toBeInTheDocument()
   expect(screen.queryByText('Roots:')).not.toBeInTheDocument()
   expect(screen.queryByText('Look up in')).not.toBeInTheDocument()
-  expect(screen.queryByText(/New in eBL/)).not.toBeInTheDocument()
 })
 
-test('says which source created a new word', () => {
-  const word = wordFactory.build({
-    derivedFrom: undefined,
-    createdFrom: { source: 'SAD', note: 'Linked to *LAD010968*.' },
-  })
+test('does not say which source created a word', () => {
+  const word = wordFactory.build({ createdFrom: { source: 'SAD' } })
   render(<WordEntryOverview word={word} />)
 
-  expect(screen.getByRole('note')).toHaveTextContent(
-    'New in eBL. Created from Supplement to the Akkadian Dictionaries.',
-  )
-  expect(screen.getByText('LAD010968')).toBeInTheDocument()
-})
-
-test('a creation notice without a note', () => {
-  const word = wordFactory.build({
-    derivedFrom: undefined,
-    createdFrom: { source: 'DAL' },
-  })
-  render(<WordEntryOverview word={word} />)
-
-  expect(screen.getByRole('note')).toHaveTextContent(
-    'New in eBL. Created from Digital Akkadian Lexicon.',
-  )
+  expect(
+    screen.queryByText(/Supplement to the Akkadian Dictionaries/),
+  ).not.toBeInTheDocument()
 })
 
 test.each([
