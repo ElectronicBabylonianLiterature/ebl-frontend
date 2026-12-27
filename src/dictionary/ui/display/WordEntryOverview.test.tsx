@@ -36,7 +36,7 @@ test('shows forms with sources, ghost forms and corpus links', () => {
   )
   expect(screen.getByText('ghost')).toBeInTheDocument()
   expect(screen.getByText(/Ghost word/)).toBeInTheDocument()
-  expect(screen.getByText('Roots:')).toBeInTheDocument()
+  expect(screen.getByText('Root:')).toBeInTheDocument()
   expect(screen.getByText('Look up in')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'DAPCA' })).toHaveAttribute(
     'href',
@@ -62,8 +62,14 @@ test('leaves out what a word does not have', () => {
   expect(screen.queryByText('Other forms:')).not.toBeInTheDocument()
   expect(screen.queryByText('Logograms:')).not.toBeInTheDocument()
   expect(screen.queryByText('Derived from:')).not.toBeInTheDocument()
-  expect(screen.queryByText('Roots:')).not.toBeInTheDocument()
+  expect(screen.queryByText('Root:')).not.toBeInTheDocument()
   expect(screen.queryByText('Look up in')).not.toBeInTheDocument()
+})
+
+test('leaves out an empty root', () => {
+  render(<WordEntryOverview word={wordFactory.build({ roots: [''] })} />)
+
+  expect(screen.queryByText('Root:')).not.toBeInTheDocument()
 })
 
 test('does not say which source created a word', () => {

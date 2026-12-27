@@ -7,12 +7,19 @@ import {
   Logogram,
   SingleDerivative,
 } from 'dictionary/ui/display/WordDisplayParts'
+import WordRoots from 'dictionary/ui/display/WordRoots'
 import MetadataItem from 'dictionary/ui/display/WordMetadataItem'
 import 'dictionary/ui/display/wordEntry.sass'
 
 function WordMetadata({ word }: { word: Word }): JSX.Element {
+  const roots = (word.roots ?? []).filter((root) => root.length > 0)
   return (
     <div className="word-entry__metadata">
+      {roots.length > 0 && (
+        <MetadataItem label="Root">
+          <WordRoots roots={roots} />
+        </MetadataItem>
+      )}
       {word.forms.length > 0 && (
         <MetadataItem label="Other forms">
           <WordFormsList forms={word.forms} />
@@ -27,9 +34,6 @@ function WordMetadata({ word }: { word: Word }): JSX.Element {
         <MetadataItem label="Logograms">
           <Join list={word.logograms} separator={', '} Component={Logogram} />
         </MetadataItem>
-      )}
-      {word.roots && word.roots.length > 0 && (
-        <MetadataItem label="Roots">{word.roots.join(', ')}</MetadataItem>
       )}
     </div>
   )
