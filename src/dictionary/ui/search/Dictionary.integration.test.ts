@@ -29,6 +29,7 @@ beforeEach(async () => {
     .render()
   await appDriver.waitForRouteLoadingToDisappear()
   await appDriver.waitForText('Akkadian Dictionary')
+  await appDriver.waitForText(/^pars/)
 })
 
 test('renders dictionary search page', () => {
