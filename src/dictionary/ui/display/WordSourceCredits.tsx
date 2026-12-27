@@ -22,7 +22,7 @@ export const CdaAddendaCredit = (
     notelink=""
     subtitle="2003–2011"
     note="By permission from the authors"
-    link="https://www.soas.ac.uk/cda-archive/"
+    link="https://web.archive.org/web/20210506222246/https://www.soas.ac.uk/cda-archive/"
     icon={externalIcon}
   />
 )

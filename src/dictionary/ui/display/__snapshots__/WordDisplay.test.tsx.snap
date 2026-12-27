@@ -649,7 +649,7 @@ exports[`Fetch word correctly displays word parts 1`] = `
                 <a
                   aria-label="Open external source for A Concise Dictionary of Akkadian (Justifications, Addenda and Corrigenda)"
                   class="text-dark "
-                  href="https://www.soas.ac.uk/cda-archive/"
+                  href="https://web.archive.org/web/20210506222246/https://www.soas.ac.uk/cda-archive/"
                   rel="noopener noreferrer"
                   target="_blank"
                 >
