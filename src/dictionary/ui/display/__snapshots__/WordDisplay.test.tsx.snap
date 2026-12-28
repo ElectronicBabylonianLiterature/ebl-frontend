@@ -212,61 +212,6 @@ exports[`Fetch word correctly displays word parts 1`] = `
                 </span>
               </span>
             </div>
-            <div
-              class="word-entry__metadata-item"
-            >
-              <span
-                class="word-entry__metadata-label"
-              >
-                Logograms
-                :
-              </span>
-               
-               
-              <span>
-                <span>
-                  zuisi
-                </span>
-                <span>
-                  echo
-                </span>
-                 
-                <span>
-                   
-                  <span>
-                    bravo
-                  </span>
-                   
-                </span>
-                 
-                 
-                <span>
-                  lan
-                </span>
-              </span>
-              , 
-              <span>
-                <span>
-                  ofinijvef
-                </span>
-                <span>
-                  bravo
-                </span>
-                 
-                <span>
-                   
-                  <span>
-                    charlie
-                  </span>
-                   
-                </span>
-                 
-                 
-                <span>
-                  lo
-                </span>
-              </span>
-            </div>
           </div>
         </div>
         <nav

@@ -25,28 +25,6 @@ export function OtherForm({ attested, lemma, notes }: Form): JSX.Element {
   )
 }
 
-interface JoinProps<T extends object> {
-  list: readonly T[]
-  separator: string
-  Component: React.ComponentType<T>
-}
-export function Join<T extends object>({
-  list,
-  separator,
-  Component,
-}: JoinProps<T>): JSX.Element {
-  return (
-    <>
-      {' '}
-      {list.map((props, index) => (
-        <React.Fragment key={index}>
-          <Component {...props} />
-          {index !== list.length - 1 ? separator : ''}
-        </React.Fragment>
-      ))}
-    </>
-  )
-}
 interface JoinMarkdownProps {
   listOfMarkdown: string[]
   separator: string
@@ -65,33 +43,6 @@ export function JoinMarkdown({
         </React.Fragment>
       ))}
     </>
-  )
-}
-
-export function Logogram({
-  logogram,
-  notes,
-}: {
-  logogram: readonly string[]
-  notes: readonly string[]
-}): JSX.Element {
-  return (
-    <span>
-      {notes[0] && <Markdown text={`${notes[0]} `} />}
-      {logogram[0] && <Markdown text={logogram[0]} />}&nbsp;
-      {logogram.length > 1 && (
-        <span>
-          <JoinMarkdown listOfMarkdown={logogram.slice(1)} separator={', '} />
-          &nbsp;
-        </span>
-      )}
-      {notes.length > 1 && (
-        <>
-          &nbsp;
-          <JoinMarkdown separator={' '} listOfMarkdown={notes.slice(1)} />
-        </>
-      )}
-    </span>
   )
 }
 

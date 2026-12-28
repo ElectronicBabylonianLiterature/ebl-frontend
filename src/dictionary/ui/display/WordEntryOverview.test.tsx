@@ -53,17 +53,25 @@ test('shows forms with sources, ghost forms and corpus links', () => {
 test('leaves out what a word does not have', () => {
   const word = wordFactory.build({
     forms: [],
-    logograms: [],
     derivedFrom: undefined,
     roots: undefined,
   })
   render(<WordEntryOverview word={word} />)
 
   expect(screen.queryByText('Other forms:')).not.toBeInTheDocument()
-  expect(screen.queryByText('Logograms:')).not.toBeInTheDocument()
   expect(screen.queryByText('Derived from:')).not.toBeInTheDocument()
   expect(screen.queryByText('Root:')).not.toBeInTheDocument()
   expect(screen.queryByText('Look up in')).not.toBeInTheDocument()
+})
+
+test('leaves the logograms to their own section', () => {
+  const word = wordFactory.build({
+    logograms: [{ logogram: ['LUGAL'], notes: [] }],
+  })
+  render(<WordEntryOverview word={word} />)
+
+  expect(screen.queryByText('Logograms:')).not.toBeInTheDocument()
+  expect(screen.queryByText('LUGAL')).not.toBeInTheDocument()
 })
 
 test('leaves out an empty root', () => {

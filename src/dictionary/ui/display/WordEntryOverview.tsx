@@ -2,11 +2,7 @@ import React from 'react'
 import Word from 'dictionary/domain/Word'
 import WordFormsList from 'dictionary/ui/display/WordFormsList'
 import WordCorpusLinks from 'dictionary/ui/display/WordCorpusLinks'
-import {
-  Join,
-  Logogram,
-  SingleDerivative,
-} from 'dictionary/ui/display/WordDisplayParts'
+import { SingleDerivative } from 'dictionary/ui/display/WordDisplayParts'
 import WordRoots from 'dictionary/ui/display/WordRoots'
 import MetadataItem from 'dictionary/ui/display/WordMetadataItem'
 import 'dictionary/ui/display/wordEntry.sass'
@@ -28,11 +24,6 @@ function WordMetadata({ word }: { word: Word }): JSX.Element {
       {word.derivedFrom && (
         <MetadataItem label="Derived from">
           <SingleDerivative {...word.derivedFrom} />
-        </MetadataItem>
-      )}
-      {word.logograms.length > 0 && (
-        <MetadataItem label="Logograms">
-          <Join list={word.logograms} separator={', '} Component={Logogram} />
         </MetadataItem>
       )}
     </div>
