@@ -14,7 +14,7 @@ export default function AboutLexicographicalIndex(): JSX.Element {
         text={`Much of what is known about the Akkadian lexicon is scattered over text
         editions, articles, reviews, and footnotes, and is not found in the dictionaries. The
         *${lexicographicalIndexTitle}* collects these discussions and books them under the word
-        they concern. As of December 2026 it contains around 114,500 entries from some 5,700
+        they concern. As of December 2026 it contains around 115,800 entries from some 5,900
         books and articles, on more than 12,000 words.`}
       />
       <h4>Goals</h4>
