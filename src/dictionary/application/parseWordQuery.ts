@@ -1,6 +1,7 @@
 import _ from 'lodash'
 import { parse } from 'common/utils/queryString'
 import {
+  EBLA,
   PROPER_NOUN,
   WordQuery,
   compactWordQuery,
@@ -36,6 +37,7 @@ export default function parseWordQuery(search: string): WordQuery {
       parsed.source ?? parsed.origin,
       defaultWordQuery.source,
     ),
+    period: toKnownValues(parsed.period, [EBLA, ...defaultWordQuery.period]),
   }
   return compactWordQuery({
     ..._.fromPairs(

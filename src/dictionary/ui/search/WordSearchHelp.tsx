@@ -42,6 +42,20 @@ export const rootHelp = (
   </>
 )
 
+export const periodHelp = (
+  <>
+    <p>
+      Words attested in at least one of the periods switched on. To find the
+      words of one period, switch off all the others.
+    </p>
+    <p>
+      Words known only from Ebla are left out unless “Ebla” is on. The periods
+      are collected from the dictionaries, the AfO Register and the
+      Lexicographical Index.
+    </p>
+  </>
+)
+
 export const sourceHelp = (
   <>
     <p>Words found in at least one of the sources switched on.</p>

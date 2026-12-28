@@ -59,6 +59,20 @@ it('leaves the defaults out of the address', async () => {
   expect(mockNavigate).toHaveBeenCalledWith('?meaning=king')
 })
 
+it('leaves out words known only from Ebla unless asked for', async () => {
+  await renderWordSearchForm({ word: 'a' })
+  expect(screen.getByRole('checkbox', { name: 'Ebla' })).not.toBeChecked()
+  expect(screen.getByRole('checkbox', { name: 'Not stated' })).toBeChecked()
+  await toggle('Ebla')
+  await toggle('Not stated')
+  await userEvent.click(queryButton())
+
+  const query = new URLSearchParams(mockNavigate.mock.calls[0][0])
+  expect(query.getAll('period').sort()).toEqual(
+    'Ebla,LB,MA,MB,NA,NB,OA,OAkk,OB,SB,Ur III'.split(','),
+  )
+})
+
 it('shows the query of the address', async () => {
   await renderWordSearchForm({
     word: 'šarru',

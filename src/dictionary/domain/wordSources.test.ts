@@ -27,6 +27,7 @@ test('hasOrigin compares whole codes', () => {
 
 test('findWordSource of a known and an unknown code', () => {
   expect(findWordSource('AFO_REGISTER').abbreviation).toEqual('AfO')
+  expect(findWordSource('INDEX').abbreviation).toEqual('Index')
   expect(findWordSource('STOL')).toEqual({
     code: 'STOL',
     abbreviation: 'STOL',

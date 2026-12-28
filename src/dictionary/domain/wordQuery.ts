@@ -1,4 +1,5 @@
 import _ from 'lodash'
+import { attestationPeriods } from 'dictionary/domain/attestationPeriods'
 
 export interface WordQuery {
   readonly word?: string
@@ -9,6 +10,7 @@ export interface WordQuery {
   readonly vowelClass?: readonly string[]
   readonly pos?: readonly string[]
   readonly source?: readonly string[]
+  readonly period?: readonly string[]
 }
 
 export type CompleteWordQuery = Required<WordQuery>
@@ -20,6 +22,8 @@ interface QueryOption {
 
 export const NO_ENDING = '-'
 export const PROPER_NOUN = 'PROPER_NOUN'
+export const EBLA = 'Ebla'
+export const PERIOD_NOT_STATED = '-'
 
 export const vowelClasses: readonly string[] = [
   'a/a',
@@ -76,6 +80,27 @@ export const searchSources: readonly (QueryOption & {
   { value: 'EBL', label: 'eBL', title: 'Words added by eBL' },
 ]
 
+export const eblaOption = {
+  value: EBLA,
+  label: 'Ebla',
+  title: attestationPeriods[EBLA],
+}
+
+export const periodOptions: readonly (QueryOption & {
+  readonly title: string
+})[] = [
+  ..._.map(_.omit(attestationPeriods, EBLA), (title, value) => ({
+    value,
+    label: value,
+    title,
+  })),
+  {
+    value: PERIOD_NOT_STATED,
+    label: 'Not stated',
+    title: 'No source names a period',
+  },
+]
+
 export const defaultWordQuery: CompleteWordQuery = {
   word: '',
   meaning: '',
@@ -85,6 +110,7 @@ export const defaultWordQuery: CompleteWordQuery = {
   vowelClass: [],
   pos: wordClassOptions.map(({ value }) => value),
   source: searchSources.map(({ value }) => value),
+  period: periodOptions.map(({ value }) => value),
 }
 
 function hasSameItems(
@@ -108,17 +134,22 @@ export function compactWordQuery(query: WordQuery): WordQuery {
 }
 
 export function hasCriteria(query: WordQuery): boolean {
-  const { source: _source, pos, ...criteria } = compactWordQuery(query)
+  const { source: _source, ...criteria } = compactWordQuery(query)
+  const { pos, period } = completeWordQuery(query)
   return (
-    !_.isEmpty(criteria) ||
-    (pos !== undefined && !_.isEmpty(_.difference(defaultWordQuery.pos, pos)))
+    !_.isEmpty(_.omit(criteria, 'pos', 'period')) ||
+    !_.isEmpty(_.difference(defaultWordQuery.pos, pos)) ||
+    !_.isEmpty(_.difference(defaultWordQuery.period, period))
   )
 }
 
 export function findQueryProblem(query: WordQuery): string | null {
-  const { pos, source } = completeWordQuery(query)
+  const { pos, source, period } = completeWordQuery(query)
   if (source.length === 0) {
     return 'Switch on at least one source.'
   }
-  return pos.length === 0 ? 'Switch on at least one part of speech.' : null
+  if (pos.length === 0) {
+    return 'Switch on at least one part of speech.'
+  }
+  return period.length === 0 ? 'Switch on at least one period.' : null
 }

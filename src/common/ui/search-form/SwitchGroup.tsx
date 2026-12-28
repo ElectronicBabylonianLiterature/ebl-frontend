@@ -50,7 +50,7 @@ export default function SwitchGroup<Value extends string>({
         <Form.Check
           key={value}
           type="switch"
-          id={`${id}-${value}`}
+          id={`${id}-${value}`.replace(/\s/g, '-')}
           label={label}
           title={title}
           checked={selected.includes(value)}

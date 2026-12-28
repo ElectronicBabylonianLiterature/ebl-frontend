@@ -21,6 +21,13 @@ export const kingSummary: WordSummary = {
     [{ lemma: ['šarratu'], homonym: 'I', notes: [] }],
     [{ lemma: ['šarrūtu'], homonym: 'I', notes: [] }],
   ],
+  attestedIn: {
+    periods: [
+      { name: 'OB', sources: ['CDA'] },
+      { name: 'SB', sources: ['CDA', 'INDEX'] },
+    ],
+    places: [{ name: 'Mari', sources: ['LAD'] }],
+  },
   sources: ['CDA', 'AFO_REGISTER', 'INDEX'],
   referenceCount: 1234,
   definition: { source: 'CDA', text: '"king" **1.** of *mātu*' },

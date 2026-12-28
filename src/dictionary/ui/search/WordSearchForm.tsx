@@ -8,8 +8,10 @@ import {
   CompleteWordQuery,
   WordQuery,
   completeWordQuery,
+  eblaOption,
   findQueryProblem,
   hasCriteria,
+  periodOptions,
   properNounOption,
   searchSources,
   wordClassOptions,
@@ -21,6 +23,7 @@ import NominalPatternSelector from 'dictionary/ui/search/NominalPatternSelector'
 import VowelClassSelector from 'dictionary/ui/search/VowelClassSelector'
 import {
   meaningHelp,
+  periodHelp,
   rootHelp,
   sourceHelp,
   wordHelp,
@@ -110,6 +113,16 @@ export default function WordSearchForm({
           extraOptions={[properNounOption]}
           selected={query.pos}
           onChange={(pos) => update({ pos })}
+        />
+      </SearchField>
+      <SearchField label="Attested in" help={periodHelp}>
+        <SwitchGroup
+          id="period"
+          allLabel="All periods"
+          options={periodOptions}
+          extraOptions={[eblaOption]}
+          selected={query.period}
+          onChange={(period) => update({ period })}
         />
       </SearchField>
       <SearchField label="Dictionary source" help={sourceHelp}>

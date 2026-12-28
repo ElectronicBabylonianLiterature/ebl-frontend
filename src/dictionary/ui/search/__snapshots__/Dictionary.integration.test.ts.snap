@@ -969,6 +969,255 @@ exports[`Meaning 1`] = `
                     </div>
                   </div>
                   <div
+                    aria-labelledby="attested-in-label"
+                    class="search-form__field search-form__field--full"
+                    role="group"
+                  >
+                    <div
+                      class="search-form__label"
+                    >
+                      <span
+                        id="attested-in-label"
+                      >
+                        Attested in
+                      </span>
+                      <button
+                        aria-label="Help: Attested in"
+                        class="search-form__help"
+                        type="button"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="fas fa-info-circle"
+                        />
+                      </button>
+                    </div>
+                    <div
+                      class="search-form__options"
+                    >
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-all"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-all"
+                          title=""
+                        >
+                          All periods
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OAkk"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OAkk"
+                          title="Old Akkadian"
+                        >
+                          OAkk
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-Ur-III"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ur-III"
+                          title="Ur III"
+                        >
+                          Ur III
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OB"
+                          title="Old Babylonian"
+                        >
+                          OB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OA"
+                          title="Old Assyrian"
+                        >
+                          OA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MB"
+                          title="Middle Babylonian"
+                        >
+                          MB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MA"
+                          title="Middle Assyrian"
+                        >
+                          MA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-SB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-SB"
+                          title="Standard Babylonian"
+                        >
+                          SB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NB"
+                          title="Neo-Babylonian"
+                        >
+                          NB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NA"
+                          title="Neo-Assyrian"
+                        >
+                          NA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-LB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-LB"
+                          title="Late Babylonian"
+                        >
+                          LB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period--"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period--"
+                          title="No source names a period"
+                        >
+                          Not stated
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          class="form-check-input"
+                          id="period-Ebla"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ebla"
+                          title="Eblaite"
+                        >
+                          Ebla
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div
                     aria-labelledby="dictionary-source-label"
                     class="search-form__field search-form__field--full"
                     role="group"
@@ -1265,6 +1514,15 @@ exports[`Meaning 1`] = `
                           <em>
                             *šarraʾu
                           </em>
+                        </span>
+                        <span
+                          class="word-result__fact"
+                        >
+                          <span
+                            title="Attested in"
+                          >
+                            OB, SB (Mari)
+                          </span>
                         </span>
                         <span
                           class="word-result__fact"
@@ -2502,6 +2760,255 @@ exports[`Root 1`] = `
                     </div>
                   </div>
                   <div
+                    aria-labelledby="attested-in-label"
+                    class="search-form__field search-form__field--full"
+                    role="group"
+                  >
+                    <div
+                      class="search-form__label"
+                    >
+                      <span
+                        id="attested-in-label"
+                      >
+                        Attested in
+                      </span>
+                      <button
+                        aria-label="Help: Attested in"
+                        class="search-form__help"
+                        type="button"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="fas fa-info-circle"
+                        />
+                      </button>
+                    </div>
+                    <div
+                      class="search-form__options"
+                    >
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-all"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-all"
+                          title=""
+                        >
+                          All periods
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OAkk"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OAkk"
+                          title="Old Akkadian"
+                        >
+                          OAkk
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-Ur-III"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ur-III"
+                          title="Ur III"
+                        >
+                          Ur III
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OB"
+                          title="Old Babylonian"
+                        >
+                          OB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OA"
+                          title="Old Assyrian"
+                        >
+                          OA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MB"
+                          title="Middle Babylonian"
+                        >
+                          MB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MA"
+                          title="Middle Assyrian"
+                        >
+                          MA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-SB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-SB"
+                          title="Standard Babylonian"
+                        >
+                          SB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NB"
+                          title="Neo-Babylonian"
+                        >
+                          NB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NA"
+                          title="Neo-Assyrian"
+                        >
+                          NA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-LB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-LB"
+                          title="Late Babylonian"
+                        >
+                          LB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period--"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period--"
+                          title="No source names a period"
+                        >
+                          Not stated
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          class="form-check-input"
+                          id="period-Ebla"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ebla"
+                          title="Eblaite"
+                        >
+                          Ebla
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div
                     aria-labelledby="dictionary-source-label"
                     class="search-form__field search-form__field--full"
                     role="group"
@@ -2798,6 +3305,15 @@ exports[`Root 1`] = `
                           <em>
                             *šarraʾu
                           </em>
+                        </span>
+                        <span
+                          class="word-result__fact"
+                        >
+                          <span
+                            title="Attested in"
+                          >
+                            OB, SB (Mari)
+                          </span>
                         </span>
                         <span
                           class="word-result__fact"
@@ -4035,6 +4551,255 @@ exports[`Vowel class 1`] = `
                     </div>
                   </div>
                   <div
+                    aria-labelledby="attested-in-label"
+                    class="search-form__field search-form__field--full"
+                    role="group"
+                  >
+                    <div
+                      class="search-form__label"
+                    >
+                      <span
+                        id="attested-in-label"
+                      >
+                        Attested in
+                      </span>
+                      <button
+                        aria-label="Help: Attested in"
+                        class="search-form__help"
+                        type="button"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="fas fa-info-circle"
+                        />
+                      </button>
+                    </div>
+                    <div
+                      class="search-form__options"
+                    >
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-all"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-all"
+                          title=""
+                        >
+                          All periods
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OAkk"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OAkk"
+                          title="Old Akkadian"
+                        >
+                          OAkk
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-Ur-III"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ur-III"
+                          title="Ur III"
+                        >
+                          Ur III
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OB"
+                          title="Old Babylonian"
+                        >
+                          OB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OA"
+                          title="Old Assyrian"
+                        >
+                          OA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MB"
+                          title="Middle Babylonian"
+                        >
+                          MB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MA"
+                          title="Middle Assyrian"
+                        >
+                          MA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-SB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-SB"
+                          title="Standard Babylonian"
+                        >
+                          SB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NB"
+                          title="Neo-Babylonian"
+                        >
+                          NB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NA"
+                          title="Neo-Assyrian"
+                        >
+                          NA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-LB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-LB"
+                          title="Late Babylonian"
+                        >
+                          LB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period--"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period--"
+                          title="No source names a period"
+                        >
+                          Not stated
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          class="form-check-input"
+                          id="period-Ebla"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ebla"
+                          title="Eblaite"
+                        >
+                          Ebla
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div
                     aria-labelledby="dictionary-source-label"
                     class="search-form__field search-form__field--full"
                     role="group"
@@ -4331,6 +5096,15 @@ exports[`Vowel class 1`] = `
                           <em>
                             *šarraʾu
                           </em>
+                        </span>
+                        <span
+                          class="word-result__fact"
+                        >
+                          <span
+                            title="Attested in"
+                          >
+                            OB, SB (Mari)
+                          </span>
                         </span>
                         <span
                           class="word-result__fact"
@@ -5568,6 +6342,255 @@ exports[`Word 1`] = `
                     </div>
                   </div>
                   <div
+                    aria-labelledby="attested-in-label"
+                    class="search-form__field search-form__field--full"
+                    role="group"
+                  >
+                    <div
+                      class="search-form__label"
+                    >
+                      <span
+                        id="attested-in-label"
+                      >
+                        Attested in
+                      </span>
+                      <button
+                        aria-label="Help: Attested in"
+                        class="search-form__help"
+                        type="button"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="fas fa-info-circle"
+                        />
+                      </button>
+                    </div>
+                    <div
+                      class="search-form__options"
+                    >
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-all"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-all"
+                          title=""
+                        >
+                          All periods
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OAkk"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OAkk"
+                          title="Old Akkadian"
+                        >
+                          OAkk
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-Ur-III"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ur-III"
+                          title="Ur III"
+                        >
+                          Ur III
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OB"
+                          title="Old Babylonian"
+                        >
+                          OB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OA"
+                          title="Old Assyrian"
+                        >
+                          OA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MB"
+                          title="Middle Babylonian"
+                        >
+                          MB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MA"
+                          title="Middle Assyrian"
+                        >
+                          MA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-SB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-SB"
+                          title="Standard Babylonian"
+                        >
+                          SB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NB"
+                          title="Neo-Babylonian"
+                        >
+                          NB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NA"
+                          title="Neo-Assyrian"
+                        >
+                          NA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-LB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-LB"
+                          title="Late Babylonian"
+                        >
+                          LB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period--"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period--"
+                          title="No source names a period"
+                        >
+                          Not stated
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          class="form-check-input"
+                          id="period-Ebla"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ebla"
+                          title="Eblaite"
+                        >
+                          Ebla
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div
                     aria-labelledby="dictionary-source-label"
                     class="search-form__field search-form__field--full"
                     role="group"
@@ -5864,6 +6887,15 @@ exports[`Word 1`] = `
                           <em>
                             *šarraʾu
                           </em>
+                        </span>
+                        <span
+                          class="word-result__fact"
+                        >
+                          <span
+                            title="Attested in"
+                          >
+                            OB, SB (Mari)
+                          </span>
                         </span>
                         <span
                           class="word-result__fact"
@@ -7096,6 +8128,255 @@ exports[`renders dictionary search page 1`] = `
                           title=""
                         >
                           Proper nouns
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    aria-labelledby="attested-in-label"
+                    class="search-form__field search-form__field--full"
+                    role="group"
+                  >
+                    <div
+                      class="search-form__label"
+                    >
+                      <span
+                        id="attested-in-label"
+                      >
+                        Attested in
+                      </span>
+                      <button
+                        aria-label="Help: Attested in"
+                        class="search-form__help"
+                        type="button"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="fas fa-info-circle"
+                        />
+                      </button>
+                    </div>
+                    <div
+                      class="search-form__options"
+                    >
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-all"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-all"
+                          title=""
+                        >
+                          All periods
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OAkk"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OAkk"
+                          title="Old Akkadian"
+                        >
+                          OAkk
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-Ur-III"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ur-III"
+                          title="Ur III"
+                        >
+                          Ur III
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OB"
+                          title="Old Babylonian"
+                        >
+                          OB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-OA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-OA"
+                          title="Old Assyrian"
+                        >
+                          OA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MB"
+                          title="Middle Babylonian"
+                        >
+                          MB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-MA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-MA"
+                          title="Middle Assyrian"
+                        >
+                          MA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-SB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-SB"
+                          title="Standard Babylonian"
+                        >
+                          SB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NB"
+                          title="Neo-Babylonian"
+                        >
+                          NB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-NA"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-NA"
+                          title="Neo-Assyrian"
+                        >
+                          NA
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period-LB"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-LB"
+                          title="Late Babylonian"
+                        >
+                          LB
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          checked=""
+                          class="form-check-input"
+                          id="period--"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period--"
+                          title="No source names a period"
+                        >
+                          Not stated
+                        </label>
+                      </div>
+                      <div
+                        class="form-check form-switch"
+                      >
+                        <input
+                          class="form-check-input"
+                          id="period-Ebla"
+                          type="checkbox"
+                        />
+                        <label
+                          class="form-check-label"
+                          for="period-Ebla"
+                          title="Eblaite"
+                        >
+                          Ebla
                         </label>
                       </div>
                     </div>

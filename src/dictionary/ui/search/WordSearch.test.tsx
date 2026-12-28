@@ -54,7 +54,7 @@ it('shows a word with its definition', async () => {
   expect(item()).toHaveTextContent('CDA: “king” 1. of mātu')
   expect(item()).toHaveTextContent('Related: šarratu I, šarrūtu I')
   expect(item()).toHaveTextContent(
-    'also *šarraʾuCDA, AfO, Index1,234 references',
+    'also *šarraʾuOB, SB (Mari)CDA, AfO, Index1,234 references',
   )
   expect(within(item()).queryByText('new')).not.toBeInTheDocument()
   expect(
@@ -147,6 +147,22 @@ it('offers the proper nouns that also match', async () => {
 it('does not offer proper nouns which are already shown', async () => {
   await renderWordSearch(searchResult([kingSummary], { properNouns: 24 }), {
     pos: ['N', 'PROPER_NOUN'],
+  })
+  expect(screen.queryByText(/also match/)).not.toBeInTheDocument()
+})
+
+it('offers the words known only from Ebla that also match', async () => {
+  await renderWordSearch(searchResult([kingSummary], { onlyFromEbla: 1 }))
+  const link = screen.getByRole('link', {
+    name: '1 word known only from Ebla also matches',
+  })
+  expect(link).toHaveAttribute('href', expect.stringMatching(/period=Ebla&/))
+  expect(link).toHaveAttribute('href', expect.stringMatching(/word=a/))
+})
+
+it('does not offer words from Ebla which are already shown', async () => {
+  await renderWordSearch(searchResult([kingSummary], { onlyFromEbla: 5 }), {
+    period: ['Ebla'],
   })
   expect(screen.queryByText(/also match/)).not.toBeInTheDocument()
 })

@@ -11,6 +11,24 @@ export interface AkkadischeGlossareUndIndex {
   readonly reference: string
   readonly AfO: string
   readonly agiID: string
+  readonly isInIndex?: boolean
+}
+
+export interface SedEntry {
+  readonly url: string
+  readonly level?: string
+  readonly form?: string
+  readonly reconstructionUrl?: string
+}
+
+export interface Attestation {
+  readonly name: string
+  readonly sources: readonly string[]
+}
+
+export interface AttestedIn {
+  readonly periods: readonly Attestation[]
+  readonly places: readonly Attestation[]
 }
 
 export interface Form {
@@ -135,6 +153,8 @@ export default interface Word {
   readonly nominalPattern?: PatternLabel
   readonly createdFrom?: WordCreation
   readonly corpusLinks?: CorpusLinks
+  readonly sed?: readonly SedEntry[]
+  readonly attestedIn?: AttestedIn
 }
 
 export function wordPosLabels(

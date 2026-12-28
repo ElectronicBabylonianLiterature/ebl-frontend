@@ -1,4 +1,4 @@
-import Word, { Derived, PatternLabel } from 'dictionary/domain/Word'
+import Word, { AttestedIn, Derived, PatternLabel } from 'dictionary/domain/Word'
 
 export interface WordSummary extends Pick<
   Word,
@@ -6,6 +6,7 @@ export interface WordSummary extends Pick<
 > {
   readonly namedEntityTags?: readonly string[]
   readonly nominalPattern?: PatternLabel
+  readonly attestedIn?: AttestedIn
   readonly isGhostWord?: boolean
   readonly forms: readonly {
     readonly lemma: readonly string[]
@@ -25,6 +26,7 @@ export interface WordSearchResult {
   readonly items: readonly WordSummary[]
   readonly total: number
   readonly properNouns: number
+  readonly onlyFromEbla?: number
 }
 
 export interface PatternCount {

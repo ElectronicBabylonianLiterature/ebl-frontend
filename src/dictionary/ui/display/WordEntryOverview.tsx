@@ -5,6 +5,8 @@ import WordCorpusLinks from 'dictionary/ui/display/WordCorpusLinks'
 import { SingleDerivative } from 'dictionary/ui/display/WordDisplayParts'
 import WordRoots from 'dictionary/ui/display/WordRoots'
 import MetadataItem from 'dictionary/ui/display/WordMetadataItem'
+import WordEtymology from 'dictionary/ui/display/WordEtymology'
+import WordAttestation from 'dictionary/ui/display/WordAttestation'
 import 'dictionary/ui/display/wordEntry.sass'
 
 function WordMetadata({ word }: { word: Word }): JSX.Element {
@@ -26,6 +28,8 @@ function WordMetadata({ word }: { word: Word }): JSX.Element {
           <SingleDerivative {...word.derivedFrom} />
         </MetadataItem>
       )}
+      <WordEtymology entries={word.sed ?? []} />
+      <WordAttestation attestedIn={word.attestedIn} />
     </div>
   )
 }

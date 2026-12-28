@@ -8,6 +8,7 @@ import { isCancellation } from 'common/utils/abortError'
 import WordService from 'dictionary/application/WordService'
 import { wordQueryUrl } from 'dictionary/application/wordQueryUrl'
 import {
+  EBLA,
   PROPER_NOUN,
   WordQuery,
   completeWordQuery,
@@ -31,12 +32,12 @@ function countOf(count: number, singular: string): string {
 
 function Total({
   query,
-  result: { total, properNouns },
+  result: { total, properNouns, onlyFromEbla = 0 },
 }: {
   query: WordQuery
   result: WordSearchResult
 }): JSX.Element {
-  const { pos, source } = completeWordQuery(query)
+  const { pos, source, period } = completeWordQuery(query)
   const isEverySource = source.length === defaultWordQuery.source.length
   return (
     <p className="word-search__total" role="status">
@@ -48,6 +49,15 @@ function Total({
           <Link to={wordQueryUrl({ ...query, pos: [...pos, PROPER_NOUN] })}>
             {countOf(properNouns, 'proper noun')} also{' '}
             {properNouns === 1 ? 'matches' : 'match'}
+          </Link>
+        </>
+      )}
+      {onlyFromEbla > 0 && !period.includes(EBLA) && (
+        <>
+          {' '}
+          <Link to={wordQueryUrl({ ...query, period: [EBLA, ...period] })}>
+            {countOf(onlyFromEbla, 'word')} known only from Ebla also{' '}
+            {onlyFromEbla === 1 ? 'matches' : 'match'}
           </Link>
         </>
       )}

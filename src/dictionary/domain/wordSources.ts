@@ -29,6 +29,11 @@ export const wordSources: readonly WordSource[] = [
     abbreviation: 'AfO',
     title: 'AfO Register (Akkadische Glossare und Indizes)',
   },
+  {
+    code: 'INDEX',
+    abbreviation: 'Index',
+    title: 'Akkadian Lexicographical Index',
+  },
   { code: 'EBL', abbreviation: 'eBL', title: 'electronic Babylonian Library' },
 ]
 

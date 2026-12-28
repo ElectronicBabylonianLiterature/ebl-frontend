@@ -13,6 +13,7 @@ it.each([
     '?origin=CDA&origin=CDA_ADDENDA&origin=SAD&word=a',
     { source: ['CDA', 'SAD'], word: 'a' },
   ],
+  ['?period=Ebla&period=OB&period=X', { period: ['Ebla', 'OB'] }],
   ['?source=unknown&word=a', { word: 'a' }],
   ['?meaning=king&unknown=1', { meaning: 'king' }],
 ])('parses %p', (search, expected) => {

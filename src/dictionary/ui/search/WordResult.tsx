@@ -172,8 +172,15 @@ function Fact({ children }: PropsWithChildren): JSX.Element {
   return <span className="word-result__fact">{children}</span>
 }
 
+function attestedNames({ attestedIn }: WordSummary): string {
+  const names = (attestedIn?.periods ?? []).map(({ name }) => name).join(', ')
+  const places = (attestedIn?.places ?? []).map(({ name }) => name).join(', ')
+  return names && places ? `${names} (${places})` : names || places
+}
+
 function Facts({ word }: { word: WordSummary }): JSX.Element {
   const forms = otherForms(word)
+  const attested = attestedNames(word)
   const facts: ReactNode[] = [
     word.derivedFrom && isWord(word.derivedFrom) && (
       <>
@@ -186,6 +193,7 @@ function Facts({ word }: { word: WordSummary }): JSX.Element {
         {forms.length > MAX_FORMS && ' …'}
       </>
     ),
+    attested && <span title="Attested in">{attested}</span>,
     word.sources.map(sourceLabel).join(', '),
     word.referenceCount > 0 &&
       `${word.referenceCount.toLocaleString('en')} reference${
