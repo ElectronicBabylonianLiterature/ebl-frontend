@@ -48,6 +48,8 @@ describe('remaining line totals on the dictionary page', () => {
     expect(fragmentService.find).toHaveBeenCalledWith(
       previewSubsetFragment.number,
       [0, 1, 2],
+      undefined,
+      expect.any(AbortSignal),
     )
   })
 

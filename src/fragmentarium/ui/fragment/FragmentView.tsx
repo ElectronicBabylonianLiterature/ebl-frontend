@@ -1,5 +1,8 @@
 import React from 'react'
 
+import { useSearchCacheScope } from 'auth/searchCacheScope'
+import useAccessDuringRenewal from 'auth/useAccessDuringRenewal'
+import EditionDraft from 'fragmentarium/ui/edition/EditionDraft'
 import AppContent from 'common/ui/AppContent'
 import CuneiformFragment from 'fragmentarium/ui/fragment/CuneiformFragment'
 import FragmentPager from 'fragmentarium/ui/fragment/FragmentPager'
@@ -144,4 +147,21 @@ const FragmentWithData = withData<
     watch: (props) => [props.number],
   },
 )
-export default FragmentWithData
+export default function ScopedFragment(
+  props: React.ComponentProps<typeof FragmentWithData>,
+): JSX.Element {
+  const scope = useSearchCacheScope()
+  const { subject, hasAccess } = useAccessDuringRenewal(
+    (session) =>
+      session.isAllowedToReadFragments() &&
+      session.isAllowedToTransliterateFragments(),
+  )
+  const fragment = <FragmentWithData key={scope} {...props} />
+  return hasAccess && typeof subject === 'string' ? (
+    <EditionDraft key={JSON.stringify([subject, props.number])}>
+      {fragment}
+    </EditionDraft>
+  ) : (
+    fragment
+  )
+}

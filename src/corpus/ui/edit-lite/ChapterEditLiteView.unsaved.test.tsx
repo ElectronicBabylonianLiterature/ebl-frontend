@@ -1,6 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { guestSession } from 'auth/Session'
+import Auth0AuthenticationService from 'auth/Auth0AuthenticationService'
+import { createMockAuth0Client } from 'auth/react-auth0-spa.testSupport'
+import {
+  guestSession,
+  renewingSession,
+  renewalFailedSession,
+} from 'auth/Session'
 import {
   countRequests,
   createEditLiteFakeApi,
@@ -12,6 +18,7 @@ import {
   openManuscriptsTab,
   renderLoadedEditLiteRoute,
   tabPanel,
+  writerSession,
 } from 'corpus/ui/edit-lite/ChapterEditLiteView.testSupport'
 import {
   firstSiglum,
@@ -73,16 +80,31 @@ test('a draft of a line that is no longer selected still warns', async () => {
   expect(leavePage()).toBe(unsavedChangesMessage)
 })
 
-test('an unsaved new line warns until it is discarded', async () => {
+test('an unsaved new line warns and can only be discarded after renewal', async () => {
+  const authentication = new Auth0AuthenticationService(
+    createMockAuth0Client(),
+    '/',
+    { user: { sub: 'researcher-one' }, session: writerSession },
+  )
   mockEditSource()
-  await renderLoadedEditLiteRoute()
+  const { changeSession } = await renderLoadedEditLiteRoute({ authentication })
   await loadedEditor('1')
   await userEvent.click(button('Add line'))
-  await screen.findByRole('button', { name: 'Discard new line' })
-
+  const discard = await screen.findByRole('button', {
+    name: 'Discard new line',
+  })
+  expect(discard).toBeEnabled()
   expect(leavePage()).toBe(unsavedChangesMessage)
+  for (const session of [renewingSession, renewalFailedSession]) {
+    changeSession(session)
+    expect(discard).toBeDisabled()
+    await userEvent.click(discard)
+    expect(leavePage()).toBe(unsavedChangesMessage)
+  }
 
-  await userEvent.click(button('Discard new line'))
+  changeSession(writerSession)
+  expect(discard).toBeEnabled()
+  await userEvent.click(discard)
 
   expect(leavePage()).toBe('')
 })

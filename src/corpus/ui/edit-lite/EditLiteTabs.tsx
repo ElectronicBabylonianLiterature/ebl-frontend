@@ -39,6 +39,7 @@ export default function EditLiteTabs({
   bibliographyService,
 }: Props): JSX.Element {
   const tabsId = useId()
+  const [importVisited, setImportVisited] = useState(false)
   const [activeTab, setActiveTab] = useState<string>(linesTab)
   const [importedLine, setImportedLine] = useState<number | null>(null)
   const showImportedLines = useCallback((importedLines: ImportedLines) => {
@@ -47,13 +48,19 @@ export default function EditLiteTabs({
     }
     setActiveTab(linesTab)
   }, [])
+  const showImport =
+    context.canWrite ||
+    (context.writePaused && (activeTab === 'import' || importVisited))
   const lineImport = useLineImport(context.actions, showImportedLines)
 
   return (
     <EditLiteContext.Provider value={context}>
       <Tabs
         activeKey={activeTab}
-        onSelect={(tab: string | null): void => setActiveTab(tab as string)}
+        onSelect={(tab: string | null): void => {
+          if (tab === 'import') setImportVisited(true)
+          if (tab) setActiveTab(tab)
+        }}
         id={tabsId}
         mountOnEnter
         transition={false}
@@ -80,8 +87,12 @@ export default function EditLiteTabs({
             bibliographyService={bibliographyService}
           />
         </Tab>
-        {context.canWrite && (
-          <Tab eventKey="import" title="Import" unmountOnExit>
+        {showImport && (
+          <Tab
+            eventKey="import"
+            title="Import"
+            unmountOnExit={!context.writePaused}
+          >
             <EditLiteImport lineImport={lineImport} />
           </Tab>
         )}

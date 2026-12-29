@@ -16,12 +16,15 @@ describe('FragmentariumSearchResult pagination', () => {
     expect(await screen.findByText('K.1')).toBeInTheDocument()
     expect(screen.getByText(/Showing documents 51-100/)).toBeInTheDocument()
     expect(screen.getAllByText('Page 2')[0]).toBeInTheDocument()
-    expect(view.query).toHaveBeenCalledWith({
-      number: 'K.1',
-      limit: 51,
-      offset: 50,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        number: 'K.1',
+        limit: 51,
+        offset: 50,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
   })
 
   it('enables Next only when hasNextPage is true and updates the URL', async () => {

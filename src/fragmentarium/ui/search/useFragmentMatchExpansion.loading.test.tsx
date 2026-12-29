@@ -1,4 +1,6 @@
 import { act, renderHook, RenderHookResult } from '@testing-library/react'
+import React from 'react'
+import { DataLoadingContext } from 'http/withData'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import useFragmentMatchExpansion from 'fragmentarium/ui/search/useFragmentMatchExpansion'
@@ -13,13 +15,14 @@ type ExpansionState = ReturnType<typeof useFragmentMatchExpansion>
 type PendingExpansion = {
   result: RenderHookResult<ExpansionState, void>['result']
   unmount: () => void
+  rerender: () => void
   find: jest.Mock<Promise<Fragment>, Parameters<FragmentService['find']>>
   fullFragment: Fragment
   resolveRequest: (fragment: Fragment) => void
   rejectRequest: (error: Error) => void
 }
 
-function renderPendingExpansion(): PendingExpansion {
+function renderPendingExpansion(active = () => true): PendingExpansion {
   const base = fragmentFactory.build({ hasPhoto: false, dossiers: [] })
   const lines = [previewLine(1, []), previewLine(2, []), previewLine(3, [])]
   const fullFragment = withPreviewLines(base, lines)
@@ -39,21 +42,49 @@ function renderPendingExpansion(): PendingExpansion {
     .fn<Promise<Fragment>, Parameters<FragmentService['find']>>()
     .mockReturnValue(pendingRequest)
   const fragmentService: Pick<FragmentService, 'find'> = { find }
-  const { result, unmount } = renderHook<ExpansionState, void>(() =>
-    useFragmentMatchExpansion({
-      fragment: previewFragment,
-      queryItem,
-      linesToShow: 2,
-      fragmentService,
-      enableExpansion: true,
-    }),
+  const { result, unmount, rerender } = renderHook<ExpansionState, void>(
+    () =>
+      useFragmentMatchExpansion({
+        fragment: previewFragment,
+        queryItem,
+        linesToShow: 2,
+        fragmentService,
+        enableExpansion: true,
+      }),
+    {
+      wrapper: ({ children }) => (
+        <DataLoadingContext.Provider value={active()}>
+          {children}
+        </DataLoadingContext.Provider>
+      ),
+    },
   )
-  return { result, unmount, find, fullFragment, resolveRequest, rejectRequest }
+  return {
+    result,
+    unmount,
+    rerender,
+    find,
+    fullFragment,
+    resolveRequest,
+    rejectRequest,
+  }
 }
 
 function expansionCall(fragment: Fragment): unknown[] {
   return [fragment.number, undefined, undefined, expect.any(AbortSignal)]
 }
+
+it('hiding the tab aborts expansion and ignores late fragment data', async () => {
+  let active = true
+  const view = renderPendingExpansion(() => active)
+  act(() => view.result.current.showMore())
+  const signal = view.find.mock.calls[0][3]
+  active = false
+  view.rerender()
+  expect(signal?.aborted).toBe(true)
+  await act(async () => view.resolveRequest(view.fullFragment))
+  expect(view.result.current).toMatchObject({ loading: false, expanded: false })
+})
 
 it('reuses a pending request when showMore is invoked after the loading rerender', async () => {
   const { result, find, fullFragment, resolveRequest } =

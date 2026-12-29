@@ -1,4 +1,7 @@
 import { act, renderHook, RenderHookResult } from '@testing-library/react'
+import { createElement } from 'react'
+import MemorySession, { renewingSession, Session } from 'auth/Session'
+import SessionContext from 'auth/SessionContext'
 import Annotation from 'fragmentarium/domain/annotation'
 import useAnnotationKeyboardShortcuts from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationKeyboardShortcuts'
 import { annotations as annotationFixtures } from 'test-support/test-annotation'
@@ -11,18 +14,29 @@ const buttonUnrelated = 65
 type Shortcuts = ReturnType<typeof useAnnotationKeyboardShortcuts>
 
 const reset = jest.fn()
+const writer = new MemorySession(['read:fragments', 'annotate:fragments'])
 
 function setUp(
   annotations: readonly Annotation[] = [],
-  savedAnnotations: readonly Annotation[] = [],
-): RenderHookResult<Shortcuts, unknown> {
-  return renderHook(() =>
-    useAnnotationKeyboardShortcuts({
-      reset,
-      annotations,
-      savedAnnotations,
-      fragmentNumber: 'K.1',
-    }),
+  initialSaved: readonly Annotation[] = [],
+  getSession: () => Session = () => writer,
+): RenderHookResult<Shortcuts, readonly Annotation[]> {
+  return renderHook(
+    (savedAnnotations: readonly Annotation[]): Shortcuts =>
+      useAnnotationKeyboardShortcuts({
+        reset,
+        annotations,
+        savedAnnotations,
+      }),
+    {
+      initialProps: initialSaved,
+      wrapper: ({ children }): JSX.Element =>
+        createElement(
+          SessionContext.Provider,
+          { value: getSession() },
+          children,
+        ),
+    },
   )
 }
 
@@ -63,6 +77,22 @@ describe('key presses', () => {
     expect(result.current.isDisableAnnotating).toBe(false)
   })
 
+  it('clears held Shift during renewal even if keyup is missed', (): void => {
+    let session: Session = writer
+    const { result, rerender } = setUp([], [], () => session)
+    press(buttonShift, 'keydown')
+    expect(result.current.isDisableAnnotating).toBe(true)
+
+    session = renewingSession
+    rerender([])
+    expect(result.current.isDisableAnnotating).toBe(false)
+    press(buttonShift, 'keydown')
+    expect(result.current.isDisableAnnotating).toBe(false)
+    session = writer
+    rerender([])
+    expect(result.current.isDisableAnnotating).toBe(false)
+  })
+
   it('ignores an unrelated key', () => {
     const { result } = setUp()
 
@@ -93,10 +123,24 @@ describe('leaving the page', () => {
     return event.defaultPrevented
   }
 
-  it('blocks leaving while there are unsaved annotations', () => {
-    setUp(annotationFixtures, [])
+  it('blocks repeated attempts to leave until unmount', (): void => {
+    const { unmount } = setUp(annotationFixtures, [])
 
     expect(dispatchBeforeUnload()).toBe(true)
+    expect(dispatchBeforeUnload()).toBe(true)
+    unmount()
+    expect(dispatchBeforeUnload()).toBe(false)
+  })
+
+  it('stops blocking when a save completes during renewal', (): void => {
+    let session: Session = writer
+    const { rerender } = setUp(annotationFixtures, [], () => session)
+    session = renewingSession
+    rerender([])
+    expect(dispatchBeforeUnload()).toBe(true)
+    expect(dispatchBeforeUnload()).toBe(true)
+    rerender([...annotationFixtures])
+    expect(dispatchBeforeUnload()).toBe(false)
   })
 
   it('allows leaving once every annotation is saved', () => {

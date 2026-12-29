@@ -130,12 +130,17 @@ export class ChapterDisplay implements ChapterDisplayProps {
   }
 
   get url(): string {
-    const idPartsAbbreviation = [
-      ...this.idParts.slice(0, 3),
-      stageToAbbreviation(this.idParts[3]),
-      this.idParts[4],
+    return ChapterDisplay.urlFor(this.id)
+  }
+
+  static urlFor({ textId, stage, name }: ChapterId): string {
+    return `${CANONICAL_ORIGIN}/corpus/${[
+      textId.genre,
+      textId.category,
+      textId.index,
+      stageToAbbreviation(stage),
+      name,
     ]
-    return `${CANONICAL_ORIGIN}/corpus/${idPartsAbbreviation
       .map(encodeURIComponent)
       .join('/')}`
   }

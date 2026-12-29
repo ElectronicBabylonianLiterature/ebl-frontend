@@ -43,6 +43,7 @@ export interface EditLiteActions {
 
 export interface EditLiteContextValue {
   readonly canWrite: boolean
+  readonly writePaused?: boolean
   readonly manuscripts: readonly ManuscriptSummary[]
   readonly actions: EditLiteActions
   searchLemma(query: string): Promise<readonly Word[]>

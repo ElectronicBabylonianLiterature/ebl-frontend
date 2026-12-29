@@ -8,7 +8,7 @@ import WordService from 'dictionary/application/WordService'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import BibliographyService from 'bibliography/application/BibliographyService'
 import { FragmentQuery } from 'query/FragmentQuery'
-import { CorpusQueryResult } from 'query/QueryResult'
+import { CorpusQueryItem } from 'query/QueryResult'
 import TextService from 'corpus/application/TextService'
 import DossiersService from 'dossiers/application/DossiersService'
 import { createFragmentCardSummary } from 'test-support/fragment-query-summary'
@@ -22,37 +22,14 @@ jest.mock('corpus/application/TextService')
 jest.mock('bibliography/application/BibliographyService')
 jest.mock('dossiers/application/DossiersService')
 
-function MockCorpusSearchResult({
-  textService,
-  corpusQuery,
-}: {
-  textService: Pick<TextService, 'query'>
-  corpusQuery: Record<string, unknown>
-}) {
-  const [result, setResult] = React.useState<CorpusQueryResult | null>(null)
-  React.useEffect(() => {
-    textService.query(corpusQuery).then(setResult)
-  }, [corpusQuery, textService])
-  if (result === null) return <div>Loading Corpus</div>
-  return (
-    <div>
-      <div>Found {result.items.length} chapters</div>
-      {result.items.map((item) => (
-        <div key={item.name}>{item.name}</div>
-      ))}
-    </div>
-  )
+function MockChapter({ chapter }: { chapter: CorpusQueryItem }) {
+  return <div>{chapter.name}</div>
 }
 
-MockCorpusSearchResult.propTypes = {
-  textService: PropTypes.shape({
-    query: PropTypes.func.isRequired,
-  }).isRequired,
-  corpusQuery: PropTypes.object.isRequired,
-}
-
-jest.mock('corpus/ui/search/CorpusSearchResult', () => ({
-  CorpusSearchResult: MockCorpusSearchResult,
+MockChapter.propTypes = { chapter: PropTypes.object.isRequired }
+jest.mock('corpus/ui/search/CorpusChapterResult', () => ({
+  __esModule: true,
+  default: MockChapter,
 }))
 
 export function queryResult(lines = 2, hasNextPage = false) {
@@ -98,7 +75,7 @@ export function createFragmentariumSearchHarness(
   dossiersService.fetchFilteredDossiers.mockResolvedValue([])
   dossiersService.queryByIds.mockResolvedValue([])
   wordService.findAll.mockResolvedValue([])
-  textService.query.mockResolvedValue({ items: [], matchCountTotal: 0 })
+  textService.query.mockResolvedValue({ items: [], matchCountTotal: null })
 
   const services = {
     fragmentSearchService,

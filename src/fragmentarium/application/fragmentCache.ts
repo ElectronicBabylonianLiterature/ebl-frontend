@@ -1,8 +1,10 @@
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import { QueryResult } from 'query/QueryResult'
-import { hasPrefetchableFullFragment } from 'query/queryItemRenderReady'
-import fragmentPreviewLookup from 'query/fragmentPreviewLookup'
+import { storePrefetchedFragment } from 'fragmentarium/application/fragmentPrefetch'
+import getOrFetchAbortableCachedValue, {
+  AbortableRequest,
+} from 'common/utils/getOrFetchAbortableCachedValue'
 import { CacheEntry, setCachedValue } from 'common/utils/cache'
 import { ThumbnailBlob } from 'fragmentarium/application/fragmentServicePorts'
 import {
@@ -24,9 +26,6 @@ export const maximumCachedThumbnails = 250
 export const maximumCachedProvenanceRecords = 250
 export const maximumCachedProvenanceChildren = 250
 export const maximumCachedQueryResults = 250
-const prefetchedFragmentLinesToShow = 3
-
-type QueryItemWithPrefetchedFragment = QueryResult['items'][number]
 
 export class FragmentCache {
   private readonly scoped: ScopedCache
@@ -54,7 +53,10 @@ export class FragmentCache {
   private readonly fragments: Map<string, CacheEntry<Fragment>>
   private readonly fragmentRequests: Map<string, Promise<Fragment>>
   private readonly queryResults: Map<string, CacheEntry<QueryResult>>
-  private readonly queryResultRequests: Map<string, Promise<QueryResult>>
+  private readonly queryResultRequests: Map<
+    string,
+    AbortableRequest<QueryResult>
+  >
   private readonly prefetchedFragments: Map<string, Fragment>
   private readonly thumbnails: Map<string, CacheEntry<ThumbnailBlob>>
   private readonly thumbnailRequests: Map<string, Promise<ThumbnailBlob>>
@@ -77,6 +79,7 @@ export class FragmentCache {
   }
 
   get currentGeneration(): number {
+    this.scoped.clearWhenScopeChanges()
     return this.scoped.currentGeneration
   }
 
@@ -95,15 +98,19 @@ export class FragmentCache {
 
   queryResult(
     key: string,
-    fetchValue: () => Promise<QueryResult>,
+    fetchValue: (signal: AbortSignal) => Promise<QueryResult>,
+    signal?: AbortSignal,
   ): Promise<QueryResult> {
-    return this.scoped.getOrFetch(
-      this.queryResults,
-      this.queryResultRequests,
+    this.scoped.clearWhenScopeChanges()
+    return getOrFetchAbortableCachedValue({
+      cache: this.queryResults,
+      requests: this.queryResultRequests,
       key,
-      maximumCachedQueryResults,
+      maximumCacheSize: maximumCachedQueryResults,
+      cacheEntryLifetimeInMilliseconds,
       fetchValue,
-    )
+      signal,
+    })
   }
 
   thumbnail(
@@ -167,10 +174,7 @@ export class FragmentCache {
     })
   }
 
-  storeUpdatedFragment(fragment: Fragment): Fragment {
-    this.scoped.clearWhenScopeChanges()
-    this.clearFragments(fragment.number)
-    this.clearQueryResults()
+  storeUpdatedFragment(fragment: Fragment): void {
     setCachedValue({
       cache: this.fragments,
       key: fragmentKey(fragment.number),
@@ -178,13 +182,18 @@ export class FragmentCache {
       maximumCacheSize: maximumCachedFragments,
       cacheEntryLifetimeInMilliseconds,
     })
-    return fragment
   }
 
   clearFragments(number: string): void {
     const prefix = fragmentKeyPrefix(number)
     deleteByPrefix(this.fragments, prefix)
     deleteByPrefix(this.fragmentRequests, prefix)
+  }
+
+  clearThumbnails(number: string): void {
+    const prefix = fragmentKeyPrefix(number)
+    deleteByPrefix(this.thumbnails, prefix)
+    deleteByPrefix(this.thumbnailRequests, prefix)
   }
 
   clearQueryResults(): void {
@@ -197,7 +206,7 @@ export class FragmentCache {
   storePrefetchedFragments(queryResult: QueryResult): void {
     this.prefetchedFragments.clear()
     queryResult.items.forEach((queryItem) =>
-      this.storePrefetchedFragment(queryItem),
+      storePrefetchedFragment(this.prefetchedFragments, queryItem),
     )
   }
 
@@ -217,28 +226,5 @@ export class FragmentCache {
     maximumCacheSize: number,
   ): void {
     this.scoped.trimCache(cache, maximumCacheSize)
-  }
-
-  private storePrefetchedFragment(
-    queryItem: QueryItemWithPrefetchedFragment,
-  ): void {
-    if (!hasPrefetchableFullFragment(queryItem)) {
-      return
-    }
-
-    const prefetchedFragment = queryItem.fragment
-    const { lines, excludeLines } = fragmentPreviewLookup(
-      queryItem.matchingLines,
-      prefetchedFragmentLinesToShow,
-    )
-
-    this.prefetchedFragments.set(
-      fragmentKey(queryItem.museumNumber, lines, excludeLines),
-      prefetchedFragment,
-    )
-    this.prefetchedFragments.set(
-      fragmentKey(queryItem.museumNumber),
-      prefetchedFragment,
-    )
   }
 }

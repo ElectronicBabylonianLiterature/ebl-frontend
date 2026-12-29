@@ -32,9 +32,14 @@ it('keeps valid Corpus searches available while suppressing an invalid Library r
   harness.renderSearch({ findspotId: '7x', transliteration: 'kur' }, 'corpus')
 
   expect(await screen.findByText('Found 0 chapters')).toBeVisible()
-  expect(harness.textService.query).toHaveBeenCalledWith({
-    transliteration: 'kur',
-  })
+  expect(harness.textService.query).toHaveBeenCalledWith(
+    {
+      transliteration: 'kur',
+      limit: 51,
+      offset: 0,
+    },
+    expect.any(AbortSignal),
+  )
   expect(harness.fragmentService.query).not.toHaveBeenCalled()
   expect(screen.getByRole('alert')).toHaveTextContent(
     'Findspot ID 7x is invalid.',
@@ -49,12 +54,15 @@ it.each(['0', '7', 0])(
     harness.renderSearch({ findspotId })
 
     expect(await screen.findByText('Found 1 document')).toBeVisible()
-    expect(harness.fragmentService.query).toHaveBeenCalledWith({
-      findspotId,
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(harness.fragmentService.query).toHaveBeenCalledWith(
+      {
+        findspotId,
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
     await userEvent.click(screen.getByRole('tab', { name: 'Corpus' }))
 
     expect(

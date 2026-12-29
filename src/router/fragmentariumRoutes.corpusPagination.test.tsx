@@ -107,12 +107,7 @@ it('keeps bounded Corpus pagination and independent Library state on the shared 
     limit: 26,
     offset: 0,
   })
-  expect(libraryQuery.mock.calls[0][0]).toEqual({
-    transliteration: 'a+b',
-    limit: 101,
-    offset: 100,
-    count: 'exact',
-  })
+  expect(libraryQuery).not.toHaveBeenCalled()
   const nextPage = screen
     .getAllByRole('link', { name: 'Next' })
     .find((link) =>
@@ -155,4 +150,17 @@ it('keeps bounded Corpus pagination and independent Library state on the shared 
   expect(
     screen.getByRole('tab', { name: 'Corpus', selected: true }),
   ).toBeVisible()
+  await userEvent.click(screen.getByRole('tab', { name: 'Library' }))
+  expect(
+    await screen.findByText(/Showing documents 101-101 of 101/),
+  ).toBeVisible()
+  expect(libraryQuery).toHaveBeenCalledWith(
+    {
+      transliteration: 'a+b',
+      limit: 101,
+      offset: 100,
+      count: 'exact',
+    },
+    expect.any(AbortSignal),
+  )
 })

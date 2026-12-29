@@ -1,5 +1,4 @@
 import ConcurrencyLimiter from 'common/utils/ConcurrencyLimiter'
-import SerialQueue from 'common/utils/SerialQueue'
 import {
   ChapterChange,
   ChapterEditSource,
@@ -11,6 +10,7 @@ import {
   outlineNotReturnedMessage,
 } from 'corpus/application/edit-lite/chapterChangeMessages'
 import { ChapterOutline } from 'corpus/application/edit-lite/chapterOutline'
+import ChapterWriteQueue from 'corpus/application/edit-lite/ChapterWriteQueue'
 import { toChapterUpdate } from 'corpus/application/edit-lite/chapterRequests'
 import {
   areLinesEqual,
@@ -49,21 +49,23 @@ export type ApiChapterEditTextService = Pick<
 >
 
 export { maximumLinesPerRequest }
+export { savingNotPermittedMessage } from 'corpus/application/edit-lite/ChapterWriteQueue'
 export const maximumConcurrentLineRequests = 3
-export const savingNotPermittedMessage =
-  'You do not have permission to save changes to this chapter.'
 
 export class ApiChapterEditSource implements ChapterEditSource {
   private readonly lineRequestLimiter = new ConcurrencyLimiter(
     maximumConcurrentLineRequests,
   )
-  private readonly saveQueue = new SerialQueue()
+  private readonly saveQueue = new ChapterWriteQueue(
+    () => this.canWrite && this.mayWriteNow(),
+  )
   private revision: string | undefined = undefined
 
   constructor(
     private readonly textService: ApiChapterEditTextService,
     private readonly id: ChapterId,
     private readonly canWrite: boolean,
+    private readonly mayWriteNow: () => boolean = () => true,
   ) {}
 
   loadOutline(signal?: AbortSignal): Promise<ChapterOutline> {
@@ -117,7 +119,9 @@ export class ApiChapterEditSource implements ChapterEditSource {
   }
 
   createProperNoun(lemma: string, namedEntityTag: string): Promise<Word> {
-    return this.textService.createDictionaryProperNoun(lemma, namedEntityTag)
+    return this.saveQueue.write(() =>
+      this.textService.createDictionaryProperNoun(lemma, namedEntityTag),
+    )
   }
 
   countWordInstances(word: string): Promise<WordInstances> {
@@ -131,7 +135,9 @@ export class ApiChapterEditSource implements ChapterEditSource {
     original: Line,
     draft: Line,
   ): Promise<ChapterOutline> {
-    return this.enqueue(() => this.saveWhenCurrent(index, original, draft))
+    return this.saveQueue.enqueue(() =>
+      this.saveWhenCurrent(index, original, draft),
+    )
   }
 
   addLine(line: Line): Promise<ChapterOutline> {
@@ -183,20 +189,12 @@ export class ApiChapterEditSource implements ChapterEditSource {
   }
 
   private apply(change: ChapterChange): Promise<ChapterOutline> {
-    return this.enqueue(() => {
+    return this.saveQueue.enqueue(() => {
       const { endpoint, body } = toChapterUpdate(change)
       return this.textService
         .updateChapterOutline(this.id, endpoint, body, this.revision)
         .then((outline) => this.keepRevision(outline), rejectRevisionConflict)
     })
-  }
-
-  private enqueue(
-    save: () => Promise<ChapterOutline>,
-  ): Promise<ChapterOutline> {
-    return this.canWrite
-      ? this.saveQueue.enqueue(save)
-      : Promise.reject(new Error(savingNotPermittedMessage))
   }
 
   private async saveWhenCurrent(
@@ -210,9 +208,11 @@ export class ApiChapterEditSource implements ChapterEditSource {
     if (current === undefined || !areLinesEqual(current, original)) {
       throw new Error(numberedLineChangedMessage(original.number))
     }
-    return this.textService
-      .updateEditedLines(this.id, toLineEditsDto(index, draft), this.revision)
-      .then((outline) => this.keepRevision(outline), rejectRevisionConflict)
+    return this.saveQueue.write(() =>
+      this.textService
+        .updateEditedLines(this.id, toLineEditsDto(index, draft), this.revision)
+        .then((outline) => this.keepRevision(outline), rejectRevisionConflict),
+    )
   }
 
   private readCurrent<Result>(

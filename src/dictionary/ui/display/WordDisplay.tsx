@@ -1,5 +1,6 @@
 import React, { Fragment } from 'react'
 import Word from 'dictionary/domain/Word'
+import { useSearchCacheScope } from 'auth/searchCacheScope'
 import AppContent from 'common/ui/AppContent'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import { Col, Row } from 'react-bootstrap'
@@ -65,6 +66,7 @@ function WordDisplay({
   signService: SignService
   fragmentService: FragmentService
 }): JSX.Element {
+  const searchScope = useSearchCacheScope()
   const cda = word.origin.includes('CDA') ? (
     <Fragment key="cda">
       <WordDisplayDetails word={word} />
@@ -150,11 +152,19 @@ function WordDisplay({
     )
 
   const fragmentarium = (
-    <FragmentLemmaLines lemmaId={word._id} fragmentService={fragmentService} />
+    <FragmentLemmaLines
+      key={searchScope}
+      lemmaId={word._id}
+      fragmentService={fragmentService}
+    />
   )
 
   const corpus = (
-    <CorpusLemmaLines textService={textService} lemmaId={word._id} />
+    <CorpusLemmaLines
+      key={searchScope}
+      textService={textService}
+      lemmaId={word._id}
+    />
   )
   return (
     <AppContent

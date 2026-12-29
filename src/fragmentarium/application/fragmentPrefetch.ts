@@ -1,3 +1,7 @@
+import { Fragment } from 'fragmentarium/domain/fragment'
+import { fragmentKey } from 'fragmentarium/application/fragmentCacheKeys'
+import { hasPrefetchableFullFragment } from 'query/queryItemRenderReady'
+import fragmentPreviewLookup from 'query/fragmentPreviewLookup'
 import { QueryResult } from 'query/QueryResult'
 
 interface PrefetchCache {
@@ -17,4 +21,27 @@ export function prefetchFrom(
     }
     return queryResult
   })
+}
+
+const prefetchedFragmentLinesToShow = 3
+
+export function storePrefetchedFragment(
+  fragments: Map<string, Fragment>,
+  queryItem: QueryResult['items'][number],
+): void {
+  if (!hasPrefetchableFullFragment(queryItem)) {
+    return
+  }
+
+  const prefetchedFragment = queryItem.fragment
+  const { lines, excludeLines } = fragmentPreviewLookup(
+    queryItem.matchingLines,
+    prefetchedFragmentLinesToShow,
+  )
+
+  fragments.set(
+    fragmentKey(queryItem.museumNumber, lines, excludeLines),
+    prefetchedFragment,
+  )
+  fragments.set(fragmentKey(queryItem.museumNumber), prefetchedFragment)
 }

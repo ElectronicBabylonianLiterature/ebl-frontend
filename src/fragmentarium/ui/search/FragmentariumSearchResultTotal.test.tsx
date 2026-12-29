@@ -20,12 +20,15 @@ describe('FragmentariumSearchResult known document totals', () => {
     expect(screen.getByText('Showing documents 1-50 of 237')).toBeVisible()
     expect(screen.queryByText(/900 matching lines/)).not.toBeInTheDocument()
     expect(screen.getAllByText('5')).toHaveLength(2)
-    expect(view.query).toHaveBeenCalledWith({
-      bibId: 'ABC',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(view.query).toHaveBeenCalledWith(
+      {
+        bibId: 'ABC',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
     expect(view.query).toHaveBeenCalledTimes(1)
   })
 

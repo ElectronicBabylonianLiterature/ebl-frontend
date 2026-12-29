@@ -48,6 +48,7 @@ export function cacheScopeResolverOf(
 
 export function stubPrefetches(): void {
   jest.clearAllMocks()
+  mockAuthService.getSession.mockReturnValue(guestSession)
   mockAuthService.isAuthenticated.mockReturnValue(false)
   mockAuthService.getUser.mockReturnValue({})
   FragmentService.prototype.fetchProvenances = jest

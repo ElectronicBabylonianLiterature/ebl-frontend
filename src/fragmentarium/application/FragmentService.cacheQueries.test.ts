@@ -146,3 +146,22 @@ describe('query result caching', () => {
     expect(fragmentRepository.query).toHaveBeenCalledTimes(2)
   })
 })
+
+test('keeps transport alive until the last search subscriber leaves and retries immediately', async () => {
+  fragmentRepository.query
+    .mockReturnValueOnce(new Promise(() => undefined))
+    .mockResolvedValueOnce(updatedQueryResult)
+  const first = new AbortController()
+  const second = new AbortController()
+  const a = service.query(query, first.signal)
+  const b = service.query(reorderedQuery, second.signal)
+  const transport = fragmentRepository.query.mock.calls[0][1]
+  first.abort()
+  await expect(a).rejects.toMatchObject({ name: 'AbortError' })
+  expect(transport?.aborted).toBe(false)
+  second.abort()
+  await expect(b).rejects.toMatchObject({ name: 'AbortError' })
+  expect(transport?.aborted).toBe(true)
+  await expect(service.query(query)).resolves.toBe(updatedQueryResult)
+  expect(fragmentRepository.query).toHaveBeenCalledTimes(2)
+})

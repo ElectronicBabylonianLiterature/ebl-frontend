@@ -90,11 +90,44 @@ describe('FragmentariumRoutes out-of-range pagination history', () => {
       exactly(lastPageLocation),
     )
     expect(query).toHaveBeenCalledTimes(5)
-    expect(query).toHaveBeenNthCalledWith(4, {
-      number: 'K.1',
-      limit: 51,
-      offset: 0,
-      count: 'exact',
-    })
+    expect(query).toHaveBeenNthCalledWith(
+      4,
+      {
+        number: 'K.1',
+        limit: 51,
+        offset: 0,
+        count: 'exact',
+      },
+      expect.any(AbortSignal),
+    )
+  })
+
+  it('restores numbered pages through browser Back and Forward', async () => {
+    const view = renderLibrarySearch(
+      '/library/search/?number=K.1#library',
+      (query) => ({
+        items: [
+          {
+            museumNumber: `K.${(query.offset ?? 0) + 1}`,
+            matchingLines: [],
+            matchCount: 0,
+          },
+        ],
+        matchCountTotal: null,
+        totalDocuments: 237,
+      }),
+      <HistoryControls />,
+    )
+
+    expect(await screen.findByText('K.1')).toBeInTheDocument()
+    await userEvent.click(screen.getAllByText('3')[0])
+    expect(await screen.findByText('K.101')).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('#library')
+
+    await userEvent.click(screen.getByText('Back'))
+    expect(await screen.findByText('K.1')).toBeInTheDocument()
+    await userEvent.click(screen.getByText('Forward'))
+    expect(await screen.findByText('K.101')).toBeInTheDocument()
+    expect(view.query).toHaveBeenCalledTimes(4)
   })
 })

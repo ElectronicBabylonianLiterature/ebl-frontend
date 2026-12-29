@@ -88,6 +88,8 @@ describe('Fetch word', () => {
       expect(fragmentService.find).toBeCalledWith(
         fragment.number,
         matchingLines,
+        undefined,
+        expect.any(AbortSignal),
       ),
     )
 

@@ -20,6 +20,9 @@ export interface User {
 export interface AuthenticationService {
   login(): void
   logout(): Promise<void>
+  readonly searchPermissionKey?: string
+  readonly sessionRevision?: number
+  subscribeSession?: (listener: () => void) => () => void
   getSession(): Session
   isAuthenticated(): boolean
   getAccessToken(): Promise<string>
@@ -51,4 +54,25 @@ export const AuthenticationContext = React.createContext<AuthenticationService>(
 
 export function useAuthentication(): AuthenticationService {
   return useContext(AuthenticationContext)
+}
+
+const sessionIds = new WeakMap<AuthenticationService, number>()
+let nextSessionId = 0
+
+export function getSessionIdentity(
+  auth: AuthenticationService,
+): string | number | undefined {
+  if (!auth.isAuthenticated()) return undefined
+  let subject: string | undefined
+  try {
+    subject = auth.getUser().sub?.trim()
+  } catch {
+    subject = undefined
+  }
+  if (subject) return subject
+  const existing = sessionIds.get(auth)
+  if (existing !== undefined) return existing
+  const id = ++nextSessionId
+  sessionIds.set(auth, id)
+  return id
 }

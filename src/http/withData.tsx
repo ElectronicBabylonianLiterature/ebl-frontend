@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Spinner from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import ErrorBoundary from 'common/errors/ErrorBoundary'
 import { isCancellation } from 'common/utils/abortError'
+import useWatchedRequest from 'http/useWatchedRequest'
+
+export const DataLoadingContext = React.createContext(true)
 
 export type WithoutData<T> = Omit<T, 'data'>
 
@@ -14,7 +17,49 @@ export type Config<PROPS, DATA> = {
   watch: (props: PROPS) => unknown[]
   filter: (props: PROPS) => boolean
   defaultData: (props: PROPS) => DATA | null
+  loadingMessage?: string
+  retainDataOnRefresh?: boolean
   retry?: boolean
+}
+
+function useData<PROPS, DATA>(
+  props: PROPS,
+  getter: (props: PROPS, signal: AbortSignal) => Promise<DATA>,
+  fullConfig: Config<PROPS, DATA>,
+  retryCount: number,
+) {
+  const [data, setData] = useState<DATA | null>(null)
+  const [failure, setFailure] = useState<{
+    error: Error
+    retried: boolean
+  } | null>(null)
+  const previousRetry = useRef(retryCount)
+  const active = React.useContext(DataLoadingContext)
+  const load = active || data !== null
+
+  useWatchedRequest(
+    [...fullConfig.watch(props), load, retryCount],
+    (signal) => {
+      const retried = retryCount !== previousRetry.current
+      previousRetry.current = retryCount
+      setFailure(null)
+      if (!load) return
+      if (!fullConfig.filter(props)) {
+        setData(fullConfig.defaultData(props))
+        return
+      }
+      if (!fullConfig.retainDataOnRefresh) setData(null)
+      getter(props, signal)
+        .then((resolvedData) => {
+          if (!signal.aborted) setData(resolvedData)
+        })
+        .catch((error: Error) => {
+          if (!isCancellation(error, signal)) setFailure({ error, retried })
+        })
+    },
+  )
+
+  return { data, failure, load }
 }
 
 export default function withData<PROPS, GETTER_PROPS, DATA>(
@@ -30,56 +75,26 @@ export default function withData<PROPS, GETTER_PROPS, DATA>(
     ...config,
   }
   return function ComponentWithData(props: PROPS & GETTER_PROPS): JSX.Element {
-    const [data, setData] = useState<DATA | null>(null)
-    const [error, setError] = useState<Error | null>(null)
     const [retryCount, setRetryCount] = useState(0)
-    const requestSequence = useRef(0)
-
-    useEffect(
-      () => {
-        const requestId = requestSequence.current + 1
-        requestSequence.current = requestId
-        const abortController = new AbortController()
-        const isCurrent = (): boolean =>
-          requestSequence.current === requestId &&
-          !abortController.signal.aborted
-        setError(null)
-        if (fullConfig.filter(props)) {
-          setData(null)
-          getter(props, abortController.signal)
-            .then((resolvedData) => {
-              if (isCurrent()) {
-                setData(resolvedData)
-              }
-            })
-            .catch((resolvedError) => {
-              if (
-                isCurrent() &&
-                !isCancellation(resolvedError, abortController.signal)
-              ) {
-                setError(resolvedError as Error)
-              }
-            })
-        } else {
-          setData(fullConfig.defaultData(props))
-        }
-        return (): void => {
-          abortController.abort()
-        }
-      },
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [...fullConfig.watch(props), retryCount],
+    const { data, failure, load } = useData(
+      props,
+      getter,
+      fullConfig,
+      retryCount,
     )
-
     return (
       <ErrorBoundary>
-        {!data && !error && (
-          <div className="text-center my-5 withData-spinner">
-            <Spinner />
+        {load && !data && !failure && (
+          <div
+            className="text-center my-5 withData-spinner"
+            role={fullConfig.loadingMessage ? 'status' : undefined}
+          >
+            <Spinner>{fullConfig.loadingMessage}</Spinner>
           </div>
         )}
         <ErrorAlert
-          error={error}
+          error={failure?.error ?? null}
+          restoreFocus={failure?.retried}
           onRetry={
             fullConfig.retry === true
               ? () =>

@@ -36,9 +36,14 @@ test('displays Corpus results when the Corpus tab is selected', async () => {
   await userEvent.click(screen.getByRole('tab', { name: 'Corpus' }))
 
   expect(await screen.findByText('Only Chapter')).toBeVisible()
-  expect(harness.textService.query).toHaveBeenCalledWith({
-    transliteration: 'kur',
-  })
+  expect(harness.textService.query).toHaveBeenCalledWith(
+    {
+      transliteration: 'kur',
+      limit: 51,
+      offset: 0,
+    },
+    expect.any(AbortSignal),
+  )
 })
 
 test('keeps router hash and selected tab in sync when switching tabs', async () => {

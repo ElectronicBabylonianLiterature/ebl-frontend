@@ -1,33 +1,80 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useState } from 'react'
 import _ from 'lodash'
+import { isSessionRenewalUnresolved } from 'auth/Session'
+import SessionContext from 'auth/SessionContext'
 import Annotation from 'fragmentarium/domain/annotation'
 
 const buttonY = 89
 const buttonEscape = 27
 const buttonShift = 16
 
+export function useAnnotationShortcutsPaused(): boolean {
+  return isSessionRenewalUnresolved(useContext(SessionContext))
+}
+
+export function shouldIgnoreAnnotationShortcut(event: KeyboardEvent): boolean {
+  const { target } = event
+  if (event.defaultPrevented || event.isComposing) return true
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      Boolean(
+        target.closest(
+          'input, textarea, select, [contenteditable], [role="textbox"]',
+        ),
+      ))
+  )
+}
+
+function useUnsavedAnnotationWarning(
+  annotations: readonly Annotation[],
+  savedAnnotations: readonly Annotation[],
+): void {
+  useEffect(() => {
+    if (_.isEqual(savedAnnotations, annotations)) {
+      return
+    }
+
+    function warnBeforeUnload(event: BeforeUnloadEvent): void {
+      event.preventDefault()
+      event.returnValue = false
+    }
+
+    window.addEventListener('beforeunload', warnBeforeUnload, true)
+    return (): void => {
+      window.removeEventListener('beforeunload', warnBeforeUnload, true)
+    }
+  }, [annotations, savedAnnotations])
+}
+
 export default function useAnnotationKeyboardShortcuts({
   reset,
   annotations,
   savedAnnotations,
-  fragmentNumber,
 }: {
   reset: () => void
   annotations: readonly Annotation[]
   savedAnnotations: readonly Annotation[]
-  fragmentNumber: string
 }): {
   isChangeExistingModeButtonPressed: boolean
   isDisableAnnotating: boolean
 } {
+  const paused = useAnnotationShortcutsPaused()
   const [
     isChangeExistingModeButtonPressed,
     setIsChangeExistingModeButtonPressed,
   ] = useState(false)
   const [isDisableAnnotating, setIsDisableAnnotating] = useState(false)
 
-  const onPressingDown = useCallback(
-    (event: KeyboardEvent): void => {
+  useLayoutEffect(() => {
+    if (paused) {
+      setIsChangeExistingModeButtonPressed(false)
+      setIsDisableAnnotating(false)
+      return
+    }
+
+    function onKeyDown(event: KeyboardEvent): void {
+      if (shouldIgnoreAnnotationShortcut(event)) return
       switch (event.keyCode) {
         case buttonEscape:
           reset()
@@ -41,49 +88,25 @@ export default function useAnnotationKeyboardShortcuts({
         default:
           break
       }
-    },
-    [reset, setIsChangeExistingModeButtonPressed, setIsDisableAnnotating],
-  )
+    }
 
-  const onReleaseButton = useCallback(
-    (event: KeyboardEvent): void => {
+    function onKeyUp(event: KeyboardEvent): void {
       if (event.keyCode === buttonY) {
         setIsChangeExistingModeButtonPressed(false)
       } else if (event.keyCode === buttonShift) {
         setIsDisableAnnotating(false)
       }
-    },
-    [setIsChangeExistingModeButtonPressed],
-  )
-
-  useEffect(() => {
-    const alertUser = (event: BeforeUnloadEvent): boolean | null => {
-      if (!_.isEqual(savedAnnotations, annotations)) {
-        event.preventDefault()
-        return (event.returnValue = false)
-      } else {
-        return null
-      }
     }
 
-    window.addEventListener('beforeunload', alertUser, {
-      capture: true,
-      once: true,
-    })
-    document.addEventListener('keydown', onPressingDown, false)
-    document.addEventListener('keyup', onReleaseButton, false)
-    return (): void => {
-      document.removeEventListener('keydown', onPressingDown, false)
-      window.removeEventListener('beforeunload', alertUser, { capture: true })
-      document.removeEventListener('keyup', onReleaseButton, false)
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('keyup', onKeyUp)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('keyup', onKeyUp)
     }
-  }, [
-    annotations,
-    fragmentNumber,
-    savedAnnotations,
-    onPressingDown,
-    onReleaseButton,
-  ])
+  }, [paused, reset])
+
+  useUnsavedAnnotationWarning(annotations, savedAnnotations)
 
   return { isChangeExistingModeButtonPressed, isDisableAnnotating }
 }

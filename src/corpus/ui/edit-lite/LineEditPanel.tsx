@@ -28,7 +28,7 @@ function LineEditPanel({
   disabled = false,
 }: Props): JSX.Element {
   const id = useId()
-  const { manuscripts, canWrite } = useEditLiteContext()
+  const { manuscripts, canWrite, writePaused } = useEditLiteContext()
   const isLocked = disabled || !canWrite
   const handleTranslationChange = useStableCallback(
     (translation: string): void =>
@@ -53,7 +53,8 @@ function LineEditPanel({
           className="edit-lite-input edit-lite-panel__number"
           type="text"
           value={line.number}
-          disabled={isLocked}
+          disabled={isLocked && !writePaused}
+          readOnly={writePaused}
           onChange={(event: React.ChangeEvent<HTMLInputElement>): void =>
             onChange(setLineNumber(line, event.target.value))
           }

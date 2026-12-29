@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter } from 'react-router-dom'
+import { AuthenticationContext, AuthenticationService } from 'auth/Auth'
 import MemorySession, { Session } from 'auth/Session'
 import SessionContext from 'auth/SessionContext'
 import { createChapterEditSource } from 'corpus/application/edit-lite/createChapterEditSource'
@@ -41,6 +42,7 @@ export interface EditLiteRouteOptions {
   readonly path?: string
   readonly search?: string
   readonly session?: Session
+  readonly authentication?: AuthenticationService
   readonly fakeApi?: EditLiteFakeApi
   readonly links?: readonly string[]
   readonly showLocation?: boolean
@@ -125,6 +127,7 @@ function EditLiteRoute({
   path = chapterEditPath,
   search = '',
   session = writerSession,
+  authentication,
   fakeApi,
   links = [],
   showLocation = false,
@@ -133,7 +136,7 @@ function EditLiteRoute({
     () => CorpusRoutes({ ...getServices(fakeApi.client), sitemap: false }),
     [fakeApi],
   )
-  return (
+  const route = (
     <MemoryRouter initialEntries={[`${path}${search}`]}>
       <SessionContext.Provider value={session}>
         {links.map((link) => (
@@ -145,6 +148,13 @@ function EditLiteRoute({
         <Switch>{routes}</Switch>
       </SessionContext.Provider>
     </MemoryRouter>
+  )
+  return authentication ? (
+    <AuthenticationContext.Provider value={authentication}>
+      {route}
+    </AuthenticationContext.Provider>
+  ) : (
+    route
   )
 }
 

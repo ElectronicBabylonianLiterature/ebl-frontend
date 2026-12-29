@@ -1,6 +1,12 @@
 import React from 'react'
-import { screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import Auth0AuthenticationService from 'auth/Auth0AuthenticationService'
+import MemorySession from 'auth/Session'
+import {
+  createMockAuth0Client,
+  unsignedAccessToken,
+} from 'auth/react-auth0-spa.testSupport'
 import InjectedApp from 'InjectedApp'
 import { AuthenticationContext } from 'auth/Auth'
 import BibliographyService from 'bibliography/application/BibliographyService'
@@ -80,7 +86,7 @@ describe('every cache-scoped service resolves the same scope', () => {
       renderInjectedApp()
 
       expect(cacheScopeResolverOf(mockClass, argumentIndex)()).toBe(
-        'authenticated:auth0|subject-a',
+        'authenticated:["auth0|subject-a","guest",0]',
       )
     },
   )
@@ -121,3 +127,31 @@ test.each(['known', 'missing', 'unavailable'] as const)(
     expect(screen.getByRole('button', { name: 'Edits 1' })).toBeVisible()
   },
 )
+
+test('refreshes media for a permission change without discarding unrelated edits', async () => {
+  process.env.REACT_APP_MEDIA_GALLERY_ENABLED = 'true'
+  const client = createMockAuth0Client()
+  const permissions = ['read:fragments', 'read:WGL-folios']
+  const auth = new Auth0AuthenticationService(client, '/', {
+    user: { sub: 'reader' },
+    session: new MemorySession(permissions),
+  })
+  render(
+    <AuthenticationContext.Provider value={auth}>
+      <InjectedApp errorReporter={mockErrorReporter} />
+    </AuthenticationContext.Provider>,
+  )
+  const scope = screen.getByTestId('media-scope')
+  const before = scope.textContent as string
+  await userEvent.click(screen.getByRole('button', { name: 'Edits 0' }))
+  for (const claims of [permissions, ['read:fragments']]) {
+    client.getTokenSilently.mockResolvedValue(
+      unsignedAccessToken({ sub: 'reader', permissions: claims }),
+    )
+    await act(async () => {
+      await auth.getAccessToken()
+    })
+    expect(scope.textContent === before).toBe(claims === permissions)
+  }
+  expect(screen.getByRole('button', { name: 'Edits 1' })).toBeVisible()
+})
