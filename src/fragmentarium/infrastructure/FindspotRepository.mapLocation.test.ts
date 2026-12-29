@@ -33,7 +33,7 @@ it('resolves all polygon IDs using the canonical site config', async () => {
     '/findspots/42/map-location',
     false,
     undefined,
-    { reportNotFound: false },
+    { expectedStatus: 404 },
   )
 })
 

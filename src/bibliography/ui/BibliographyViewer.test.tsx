@@ -4,6 +4,7 @@ import BibliographyViewer from 'bibliography/ui/BibliographyViewer'
 import { MemoryRouter } from 'react-router-dom'
 import { Route } from 'router/compat'
 import { createMemoryHistory } from 'history'
+import type BibliographyService from 'bibliography/application/BibliographyService'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import Citation from 'bibliography/domain/Citation'
 import Reference from 'bibliography/domain/Reference'
@@ -11,7 +12,7 @@ import SessionContext from 'auth/SessionContext'
 
 const entryId = 'RN1000'
 let entry
-let bibliographyService
+let bibliographyService: jest.Mocked<Pick<BibliographyService, 'find'>>
 let history
 let session
 
@@ -42,7 +43,10 @@ beforeEach(() => {
 describe('BibliographyViewer', () => {
   test('queries entry from API', async () => {
     await renderViewer()
-    expect(bibliographyService.find).toHaveBeenCalledWith(entryId)
+    expect(bibliographyService.find).toHaveBeenCalledWith(
+      entryId,
+      'interactive',
+    )
   })
 
   test('displays citation title', async () => {
@@ -79,6 +83,10 @@ describe('BibliographyViewer', () => {
     })
     bibliographyService.find.mockReturnValue(Promise.resolve(entry))
     await renderViewer(specialEntryId)
+    expect(bibliographyService.find).toHaveBeenCalledWith(
+      specialEntryId,
+      'interactive',
+    )
     fireEvent.click(await screen.findByText('Edit'))
     await waitFor(() =>
       expect(history.location.pathname).toBe(

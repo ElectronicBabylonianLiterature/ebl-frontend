@@ -6,6 +6,7 @@ import { useHistory } from 'router/compat'
 import { Parser } from 'html-to-react'
 import { SectionCrumb, TextCrumb } from 'common/ui/Breadcrumbs'
 import AppContent from 'common/ui/AppContent'
+import type BibliographyService from 'bibliography/application/BibliographyService'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import Citation from 'bibliography/domain/Citation'
 import DownloadButton from 'bibliography/ui/BibliographyDownloadButton'
@@ -14,13 +15,14 @@ import InlineMarkdown from 'common/ui/InlineMarkdown'
 import Reference from 'bibliography/domain/Reference'
 import SessionContext from 'auth/SessionContext'
 import withData from 'http/withData'
-import { referencesEditRoute } from 'bibliography/ui/referencesRouteContext'
+import {
+  loadReferenceEntry,
+  referencesEditRoute,
+} from 'bibliography/ui/referencesRouteContext'
 
 type Props = {
   data: BibliographyEntry
-  bibliographyService: {
-    find(id: string): Promise<BibliographyEntry>
-  }
+  bibliographyService: Pick<BibliographyService, 'find'>
   match: { params: Record<string, string | undefined> }
   history?: History
 }
@@ -134,7 +136,6 @@ export default withData<
   Omit<Props, 'data'>,
   { match: { params: Record<string, string | undefined> } },
   BibliographyEntry
->(BibliographyViewer, (props) => {
-  const decodedId = decodeURIComponent(props.match.params.id ?? '')
-  return Promise.resolve(props.bibliographyService.find(decodedId))
+>(BibliographyViewer, loadReferenceEntry, {
+  watch: (props) => [props.match.params.id],
 })

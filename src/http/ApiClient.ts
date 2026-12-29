@@ -3,6 +3,8 @@ import { AuthenticationService } from 'auth/Auth'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import captureStackTrace from 'common/utils/captureStackTrace'
+import reportingUrl from 'common/errors/reportingUrl'
+import getAccessTokenWithRetry from 'http/getAccessTokenWithRetry'
 import type { FetchJsonOptions } from 'http/JsonApiClient'
 
 export type AccessTokenProvider = Pick<
@@ -46,7 +48,7 @@ export class ApiError extends Error {
 
   constructor(message: string, data: unknown, status?: number) {
     super(message)
-    this.name = this.constructor.name
+    this.name = 'ApiError'
     this.data = data
     this.status = status
     captureStackTrace(this, this.constructor)
@@ -91,12 +93,36 @@ export class ApiError extends Error {
   }
 }
 
+export function apiFailureMessage(status?: number): string {
+  return status ? `API request failed (HTTP ${status})` : 'API request failed'
+}
+
+const reportedApiErrors = new WeakSet<ApiError>()
+
+export function isReportedApiError(error: unknown): boolean {
+  return error instanceof ApiError && reportedApiErrors.has(error)
+}
+
+function reportableError(error: Error): Error {
+  return error instanceof ApiError
+    ? new ApiError(apiFailureMessage(error.status), {}, error.status)
+    : error
+}
+
 export function isNotFoundError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
 
-function isUnreportedError(error: unknown, reportNotFound: boolean): boolean {
-  return isAbortError(error) || (!reportNotFound && isNotFoundError(error))
+function isUnreportedError(
+  error: unknown,
+  expectedStatus: FetchJsonOptions['expectedStatus'],
+): boolean {
+  return (
+    isAbortError(error) ||
+    (expectedStatus !== undefined &&
+      error instanceof ApiError &&
+      error.status === expectedStatus)
+  )
 }
 
 export default class ApiClient {
@@ -116,7 +142,7 @@ export default class ApiClient {
     const defaultHeaders: Record<string, string> =
       authenticate || this.auth.isAuthenticated()
         ? {
-            Authorization: `Bearer ${await this.getAccessTokenWithRetry(path)}`,
+            Authorization: `Bearer ${await getAccessTokenWithRetry(this.auth, this.errorReporter, path)}`,
           }
         : {}
     return new Headers({
@@ -125,40 +151,12 @@ export default class ApiClient {
     })
   }
 
-  private async getAccessTokenWithRetry(path: string): Promise<string> {
-    return this.tryGetAccessToken(path, 0)
-  }
-
-  private async tryGetAccessToken(
-    path: string,
-    attempt: number,
-  ): Promise<string> {
-    try {
-      return await this.auth.getAccessToken()
-    } catch (error) {
-      const authError = error as Error & { __captured?: boolean }
-      if (!authError.__captured) {
-        authError.__captured = true
-        this.errorReporter.captureException(authError, {
-          event: 'auth_token_error',
-          endpoint: path,
-          attempt,
-          auth0Error: authError.message,
-        })
-      }
-      if (attempt < 1) {
-        return this.tryGetAccessToken(path, attempt + 1)
-      }
-      throw authError
-    }
-  }
-
   private async fetch(
     path: string,
     authenticate: boolean,
     options: Options,
     signal?: AbortSignal,
-    reportNotFound = true,
+    expectedStatus?: FetchJsonOptions['expectedStatus'],
   ): Promise<Response> {
     try {
       const headers = await this.createHeaders(
@@ -176,13 +174,13 @@ export default class ApiClient {
       }
       throw await ApiError.fromResponse(response)
     } catch (error) {
-      if (isUnreportedError(error, reportNotFound)) {
+      if (isUnreportedError(error, expectedStatus)) {
         throw error
       }
       const capturedError = error as Error & { __captured?: boolean }
-      if (!capturedError.__captured) {
+      if (!capturedError.__captured && !isReportedApiError(error)) {
         const errorInfo: Record<string, unknown> = {
-          endpoint: path,
+          endpoint: reportingUrl(path),
           method: options.method ?? 'GET',
         }
         if (error instanceof ApiError && error.status) {
@@ -191,7 +189,11 @@ export default class ApiClient {
             errorInfo.authError = true
           }
         }
-        this.errorReporter.captureException(capturedError, errorInfo)
+        this.errorReporter.captureException(
+          reportableError(capturedError),
+          errorInfo,
+        )
+        if (error instanceof ApiError) reportedApiErrors.add(error)
       }
       throw error
     }
@@ -201,14 +203,14 @@ export default class ApiClient {
     path: string,
     authenticate: boolean,
     signal?: AbortSignal,
-    { reportNotFound, ...fetchOptions }: FetchJsonOptions = {},
+    { expectedStatus, ...fetchOptions }: FetchJsonOptions = {},
   ): Promise<T> {
     return this.fetch(
       path,
       authenticate,
       fetchOptions,
       signal,
-      reportNotFound,
+      expectedStatus,
     ).then((response) => response.json()) as Promise<T>
   }
 

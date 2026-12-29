@@ -7,6 +7,7 @@ import { act } from 'react'
 import SessionContext from 'auth/SessionContext'
 import { submitForm } from 'test-support/utils'
 import BibliographyEditor from 'bibliography/ui/BibliographyEditor'
+import type BibliographyService from 'bibliography/application/BibliographyService'
 import BibliographyEntry, {
   template,
 } from 'bibliography/domain/BibliographyEntry'
@@ -15,8 +16,10 @@ import { bibliographyEntryFactory } from 'test-support/bibliography-fixtures'
 const errorMessage = 'error'
 const createWaitFor = /family name/
 const resultId = 'RN1000'
-let result
-let bibliographyService
+let result: BibliographyEntry
+let bibliographyService: jest.Mocked<
+  Pick<BibliographyService, 'find' | 'create' | 'update'>
+>
 let session
 
 function TestMemoryRouter({ children }: React.PropsWithChildren): JSX.Element {
@@ -43,7 +46,7 @@ describe('Editing', () => {
 
   test('Queries the entry from API', async () => {
     await renderWithRouter(true, false, resultId)
-    expect(bibliographyService.find).toBeCalledWith('id')
+    expect(bibliographyService.find).toHaveBeenCalledWith('id', 'interactive')
   })
 
   test('Displays result on successful query', async () => {
@@ -52,10 +55,11 @@ describe('Editing', () => {
   })
 
   test('Posts on submit', async () => {
-    bibliographyService.update.mockReturnValueOnce(Promise.resolve())
+    bibliographyService.update.mockResolvedValueOnce(result)
     const { container } = await renderWithRouter(true, false, resultId)
     await submitForm(container)
     expect(bibliographyService.update).toHaveBeenCalledWith(result)
+    expect(bibliographyService.find).toHaveBeenCalledTimes(1)
   })
 
   test('Displays View button', async () => {
@@ -81,10 +85,11 @@ describe('Creating', () => {
   })
 
   test('Puts on submit', async () => {
-    bibliographyService.create.mockReturnValueOnce(Promise.resolve())
+    bibliographyService.create.mockResolvedValueOnce(template)
     const { container } = await renderWithRouter(true, true, createWaitFor)
     await submitForm(container)
     expect(bibliographyService.create).toHaveBeenCalledWith(template)
+    expect(bibliographyService.find).not.toHaveBeenCalled()
   })
 
   test('Does not display View button', async () => {
@@ -119,8 +124,8 @@ function commonTests(create, waitFor): void {
 
   test('Ignores the update result after unmount', async () => {
     let resolveUpdate: () => void = _.noop
-    const pending = new Promise<void>((resolve) => {
-      resolveUpdate = resolve
+    const pending = new Promise<BibliographyEntry>((resolve) => {
+      resolveUpdate = () => resolve(result)
     })
     bibliographyService.update.mockReturnValueOnce(pending)
     bibliographyService.create.mockReturnValueOnce(pending)
@@ -137,7 +142,7 @@ function commonTests(create, waitFor): void {
 
   test('Ignores an update failure after unmount', async () => {
     let rejectUpdate: (error: Error) => void = _.noop
-    const pending = new Promise<void>((resolve, reject) => {
+    const pending = new Promise<BibliographyEntry>((resolve, reject) => {
       rejectUpdate = reject
     })
     bibliographyService.update.mockReturnValueOnce(pending)

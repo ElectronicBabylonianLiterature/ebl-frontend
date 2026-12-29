@@ -25,22 +25,19 @@ function toCuneiform(result: readonly UnicodeAtf[]): string {
     .join('')
 }
 
-function convertLine(
+async function convertLine(
   signService: SignService,
   line: string,
   signal: AbortSignal,
   reportError: ReportError,
 ): Promise<string> {
-  return signService
-    .getUnicodeFromAtf(line, signal)
-    .then(toCuneiform)
-    .catch((error) => {
-      if (isCancellation(error, signal)) {
-        throw error
-      }
-      reportError(error)
-      return ''
-    })
+  try {
+    return toCuneiform(await signService.getUnicodeFromAtf(line, signal))
+  } catch (error) {
+    if (isCancellation(error, signal)) throw error
+    reportError(error)
+    return ''
+  }
 }
 
 function linesToConvert(lines: readonly string[]): LineToConvert[] {

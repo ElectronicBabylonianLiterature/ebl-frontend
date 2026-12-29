@@ -26,7 +26,7 @@ describe('HTTP Status Code Handling', () => {
     expect(errorReporter.captureException).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'ApiError',
-        message: 'Invalid token',
+        message: 'API request failed (HTTP 401)',
       }),
       expect.any(Object),
     )
@@ -71,7 +71,7 @@ describe('HTTP Status Code Handling', () => {
     await expect(
       apiClient.fetchJson(path, false, undefined, {
         cache: 'no-store',
-        reportNotFound: false,
+        expectedStatus: 404,
       }),
     ).rejects.toMatchObject({ status: 404 })
     expect(fetchMock).toHaveBeenCalledWith(

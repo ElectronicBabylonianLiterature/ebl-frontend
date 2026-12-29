@@ -54,7 +54,12 @@ const testData: TestData<SignRepository>[] = [
     [signName],
     apiClient.fetchJson,
     [{ number: '579', text: 'text' }],
-    [`/signs/${encodeURIComponent(signName)}/meszl-kap2`, true, undefined],
+    [
+      `/signs/${encodeURIComponent(signName)}/meszl-kap2`,
+      true,
+      undefined,
+      { expectedStatus: 404 },
+    ],
     Promise.resolve([{ number: '579', text: 'text' }]),
   ),
   new TestData(
@@ -62,7 +67,12 @@ const testData: TestData<SignRepository>[] = [
     [signName],
     apiClient.fetchJson,
     [{ number: '2. Anhang p1080 n35104', text: 'text' }],
-    [`/signs/${encodeURIComponent(signName)}/meszl-anhang2`, true, undefined],
+    [
+      `/signs/${encodeURIComponent(signName)}/meszl-anhang2`,
+      true,
+      undefined,
+      { expectedStatus: 404 },
+    ],
     Promise.resolve([{ number: '2. Anhang p1080 n35104', text: 'text' }]),
   ),
   new TestData(
@@ -103,7 +113,7 @@ const testData: TestData<SignRepository>[] = [
     ['kur', abortSignal],
     apiClient.fetchJson,
     [],
-    ['/signs/transliteration/kur', false, abortSignal],
+    ['/signs/transliteration/kur', false, abortSignal, { expectedStatus: 422 }],
     Promise.resolve([]),
   ),
 ]

@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import * as Sentry from '@sentry/react'
 import BibliographyService from 'bibliography/application/BibliographyService'
 import {
   createBibliographyRepositoryMock,
@@ -7,7 +8,10 @@ import {
 } from 'bibliography/application/BibliographyService.testSupport'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 import Reference from 'bibliography/domain/Reference'
-import { ApiError } from 'http/ApiClient'
+import BibliographyRepository from 'bibliography/infrastructure/BibliographyRepository'
+import SentryErrorReporter from 'common/errors/SentryErrorReporter'
+import ApiClient, { ApiError } from 'http/ApiClient'
+import { createApiClientTestContext } from 'http/ApiClient.testSupport'
 import { bibliographyEntryFactory } from 'test-support/bibliography-fixtures'
 import ReferenceInjector from 'transliteration/application/ReferenceInjector'
 import { BibliographyPart } from 'transliteration/domain/markup'
@@ -25,6 +29,36 @@ function citation(id: string): BibliographyPart {
     },
   }
 }
+
+test('reports one sanitized failure when both the HTTP client and reference injector see a failed batch', async () => {
+  const { auth } = createApiClientTestContext()
+  const client = new ApiClient(auth, new SentryErrorReporter())
+  const bibliography = new BibliographyService(
+    new BibliographyRepository(client),
+  )
+  const capture = jest.spyOn(Sentry, 'captureException').mockReturnValue('id')
+  const parts = [citation('outage')]
+  fetchMock.mockResponseOnce(JSON.stringify({ description: 'private text' }), {
+    status: 503,
+  })
+
+  try {
+    await expect(
+      new ReferenceInjector(bibliography).injectReferencesToMarkup(parts),
+    ).resolves.toEqual(parts)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(capture).toHaveBeenCalledTimes(1)
+    expect(capture).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'API request failed (HTTP 503)',
+        status: 503,
+        data: {},
+      }),
+    )
+  } finally {
+    capture.mockRestore()
+  }
+})
 
 test('keeps healthy citations readable during a partial bibliography outage', async () => {
   const repository = createBibliographyRepositoryMock()

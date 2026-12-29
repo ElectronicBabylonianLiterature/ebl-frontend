@@ -1,16 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { Form, Button } from 'react-bootstrap'
 import SignService from 'signs/application/SignService'
-import AbortableOperation from 'common/utils/AbortableOperation'
-import { isCancellation } from 'common/utils/abortError'
-import convertAtfLines from 'signs/ui/CuneiformConverter/convertAtfLines'
+import useCuneiformConversion from 'signs/ui/CuneiformConverter/useCuneiformConversion'
 import 'signs/ui/CuneiformConverter/CuneiformConverterForm.sass'
 import 'signs/ui/display/CuneiformFonts.css'
 import 'signs/ui/display/SignDisplay.css'
-
-function reportQueryError(error: unknown): void {
-  console.error('Query Error:', error)
-}
 
 function CuneiformConverterForm({
   signService,
@@ -18,37 +12,28 @@ function CuneiformConverterForm({
   signService: SignService
 }): JSX.Element {
   const [content, setContent] = useState('')
-  const [convertedContent, setConvertedContent] = useState('')
   const [selectedFont, setSelectedFont] = useState('Assurbanipal')
-  const conversionOperation = useRef(new AbortableOperation())
-  useEffect(() => () => conversionOperation.current.abort(), [])
+  const { convertedContent, notice, convert } = useCuneiformConversion(
+    signService,
+    content,
+  )
 
-  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleChange = (
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
     setContent(event.target.value)
   }
 
-  const handleConvert = () => {
-    const signal = conversionOperation.current.start()
-    convertAtfLines(signService, content, signal, reportQueryError)
-      .then((convertedText) => {
-        if (!signal.aborted) {
-          setConvertedContent(convertedText)
-        }
-      })
-      .catch((error) => {
-        if (!isCancellation(error, signal)) {
-          reportQueryError(error)
-        }
-      })
-  }
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = (
+    event: React.KeyboardEvent<HTMLTextAreaElement>,
+  ): void => {
     if (event.key === 'Enter' && event.shiftKey) {
       event.preventDefault()
-      handleConvert()
+      void convert()
     }
   }
-  const copyToClipboard = async () => {
+
+  const copyToClipboard = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(convertedContent)
     } catch (err) {
@@ -56,7 +41,9 @@ function CuneiformConverterForm({
     }
   }
 
-  const handleFontChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleFontChange = (
+    event: React.ChangeEvent<HTMLSelectElement>,
+  ): void => {
     setSelectedFont(event.target.value)
   }
 
@@ -96,7 +83,14 @@ function CuneiformConverterForm({
           <option value="UllikummiA">Hittite</option>
         </select>
       </Form.Group>
-      <Button onClick={handleConvert}>Convert</Button>
+      <Button onClick={convert}>Convert</Button>
+      <p
+        id="outputHelpBlock"
+        role="status"
+        className={notice ? 'mt-2' : 'd-inline m-0'}
+      >
+        {notice}
+      </p>
       <Form.Label htmlFor="outputText" className="mt-3">
         Converted Text
       </Form.Label>

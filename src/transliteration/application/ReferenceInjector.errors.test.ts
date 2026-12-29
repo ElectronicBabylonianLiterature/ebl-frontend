@@ -90,7 +90,7 @@ describe('ReferenceInjector errors', () => {
   })
 
   test.each([401, 403, 404, 500, 503])(
-    'forwards the original HTTP %s error to the default reporter for Sentry to filter',
+    'keeps HTTP %s failures of the whole bibliography batch visible in Sentry',
     async (status) => {
       const init = jest
         .spyOn(Sentry, 'init')
@@ -113,9 +113,8 @@ describe('ReferenceInjector errors', () => {
 
       expect(capture).toHaveBeenCalledTimes(1)
       expect(capture.mock.calls[0][0]).toBe(error)
-      expect(
-        beforeSend({ type: undefined }, { originalException: error }),
-      ).toBeNull()
+      const event = { type: undefined }
+      expect(beforeSend(event, { originalException: error })).toBe(event)
     },
   )
 

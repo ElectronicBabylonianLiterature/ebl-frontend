@@ -54,7 +54,7 @@ export class ApiFindspotRepository implements FindspotRepository {
         `/findspots/${findspotId}/map-location`,
         false,
         undefined,
-        { reportNotFound: false },
+        { expectedStatus: 404 },
       )
       return requireFindspotMapLocation(response, findspotId)
     } catch (error) {

@@ -79,7 +79,7 @@ describe('Security: API Client Authorization', () => {
       await apiClient.fetchJson('/test', true)
 
       expect(mockGetToken).toHaveBeenCalledTimes(2)
-      expect(mockErrorReporter.captureException).toHaveBeenCalledTimes(1)
+      expect(mockErrorReporter.captureException).not.toHaveBeenCalled()
     })
   })
 
