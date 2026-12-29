@@ -26,10 +26,12 @@ const changeKey = { key: 'y', code: 'KeyY', keyCode: 89 }
 const deleteKey = { key: 'Delete', code: 'Delete' }
 const escapeKey = { key: 'Escape', code: 'Escape', keyCode: 27 }
 
-async function openAnnotator(): Promise<{
+async function openAnnotator(initialSession = writer): Promise<{
   target: HTMLElement
   pause: () => void
   resume: () => void
+  resolve: (session: Session) => void
+  find: jest.SpiedFunction<FragmentService['find']>
   updateAnnotations: jest.SpiedFunction<FragmentService['updateAnnotations']>
 }> {
   const { signService, fragmentService } = getServices()
@@ -41,7 +43,7 @@ async function openAnnotator(): Promise<{
     { type: 'RECTANGLE', x: 40, y: 40, width: 20, height: 20 },
     annotations[0].data,
   )
-  jest.spyOn(fragmentService, 'find').mockResolvedValue(fragment)
+  const find = jest.spyOn(fragmentService, 'find').mockResolvedValue(fragment)
   jest.spyOn(fragmentService, 'findPhoto').mockResolvedValue(new Blob())
   jest.spyOn(fragmentService, 'findAnnotations').mockResolvedValue([annotation])
   jest.spyOn(signService, 'associateSigns').mockResolvedValue([])
@@ -49,7 +51,7 @@ async function openAnnotator(): Promise<{
     .spyOn(fragmentService, 'updateAnnotations')
     .mockResolvedValue([])
 
-  let session: Session = writer
+  let session: Session = initialSession
   const auth = driverAuthentication(() => session)
   const page = (): JSX.Element => (
     <MemoryRouter>
@@ -73,23 +75,45 @@ async function openAnnotator(): Promise<{
   )
   const { rerender } = render(page())
   const target = await screen.findByTestId('annotation__target')
+  const resolve = (nextSession: Session): void => {
+    session = nextSession
+    rerender(page())
+  }
   return {
     target,
+    find,
+    resolve,
     updateAnnotations,
     pause: (): void => {
-      session = renewingSession
-      rerender(page())
+      resolve(renewingSession)
       expect(screen.getByText(/Sign editing is paused/)).toBeVisible()
       expect(target).not.toBeVisible()
     },
     resume: (): void => {
-      session = writer
-      rerender(page())
+      resolve(initialSession)
       expect(screen.getByTestId('annotation__target')).toBe(target)
       expect(target).toBeVisible()
     },
   }
 }
+
+test('rechecks the fragment after renewal removes collection access', async () => {
+  const restrictedWriter = new MemorySession([
+    'read:fragments',
+    'annotate:fragments',
+    'read:CAIC-fragments',
+  ])
+  const { target, find, pause, resolve } = await openAnnotator(restrictedWriter)
+  pause()
+  expect(find).toHaveBeenCalledTimes(1)
+  find.mockRejectedValueOnce(new Error('Fragment unavailable'))
+  resolve(writer)
+
+  expect(target).not.toBeInTheDocument()
+  expect(await screen.findByText('Fragment unavailable')).toBeVisible()
+  expect(find).toHaveBeenCalledTimes(2)
+  expect(screen.queryByTestId('annotation__target')).not.toBeInTheDocument()
+})
 
 function pressDelete(target: HTMLElement = document.body): boolean {
   const allowed = fireEvent.keyDown(target, deleteKey)

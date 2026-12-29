@@ -26,11 +26,12 @@ function AnnotationPage({
   fragmentService,
   number,
 }: Props): JSX.Element {
-  const { subject, paused, restoring, hasAccess } = useAccessDuringRenewal(
-    (session) =>
-      session.isAllowedToReadFragments() &&
-      session.isAllowedToAnnotateFragments(),
-  )
+  const { subject, permissionKey, paused, restoring, hasAccess } =
+    useAccessDuringRenewal(
+      (session) =>
+        session.isAllowedToReadFragments() &&
+        session.isAllowedToAnnotateFragments(),
+    )
   return (
     <AppContent
       crumbs={[
@@ -50,7 +51,7 @@ function AnnotationPage({
       {restoring && <p>Waiting for access to Tag Signs to be restored.</p>}
       {hasAccess && (
         <fieldset
-          key={JSON.stringify(subject)}
+          key={JSON.stringify([subject, permissionKey])}
           disabled={paused}
           hidden={paused}
         >

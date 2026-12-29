@@ -11,6 +11,7 @@ interface RenewalAccess {
   auth: AuthenticationService
   authenticated: boolean
   subject: ReturnType<typeof getSessionIdentity>
+  permissionKey: string
   authorized: boolean
   paused: boolean
   restoring: boolean
@@ -25,18 +26,28 @@ export default function useAccessDuringRenewal(
   const subject = getSessionIdentity(auth)
   const authenticated = subject !== undefined
   const authorized = permission(session)
-  const [lastSubject, setLastSubject] = useState(
-    authorized ? subject : undefined,
-  )
+  const [lastAccess, setLastAccess] = useState({
+    subject: authorized ? subject : undefined,
+    permissionKey: session.permissionKey,
+  })
   const unresolved = authenticated && isSessionRenewalUnresolved(session)
-  const paused = unresolved && subject === lastSubject
+  const paused = unresolved && subject === lastAccess.subject
   const hasAccess = authorized || paused
   const activeSubject = hasAccess ? subject : undefined
-  if (lastSubject !== activeSubject) setLastSubject(activeSubject)
+  const permissionKey = paused
+    ? lastAccess.permissionKey
+    : session.permissionKey
+  if (
+    lastAccess.subject !== activeSubject ||
+    lastAccess.permissionKey !== permissionKey
+  ) {
+    setLastAccess({ subject: activeSubject, permissionKey })
+  }
   return {
     auth,
     authenticated,
     subject,
+    permissionKey,
     authorized,
     paused,
     restoring: unresolved && !hasAccess,
