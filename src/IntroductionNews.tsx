@@ -2,7 +2,7 @@ import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router-dom'
 import { Container } from 'react-bootstrap'
-import { newsletters } from 'about/ui/news'
+import { latestNewsletterPreview, newsletters } from 'about/ui/newsletters'
 
 const NEWSLETTER_FRONTMATTER_LINES = 4
 const NEWSLETTER_PREVIEW_LINES = 3
@@ -81,7 +81,7 @@ export default function NewsSection(): JSX.Element {
               </h3>
               <div className="introduction-news__featured-preview">
                 <ReactMarkdown components={newsletterPreviewMarkdownComponents}>
-                  {getNewsletterPreview(latestNewsletter.content)}
+                  {latestNewsletterPreview}
                 </ReactMarkdown>
               </div>
               <div className="introduction-news__featured-cta">

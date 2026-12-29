@@ -1,17 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { immerable } from 'immer'
 import { ChapterDisplay } from 'corpus/domain/chapter'
 import WordService from 'dictionary/application/WordService'
 import WordDownloadButton from 'common/ui/WordDownloadButton'
 import Download from 'common/ui/Download'
-import { wordExport } from 'corpus/ui/WordExport'
-import { Document } from 'docx'
 import TextService from 'corpus/application/TextService'
-import { RowsContextService, useRowsContext } from 'corpus/ui/RowsContext'
-import {
-  TranslationContextService,
-  useTranslationContext,
-} from 'corpus/ui/TranslationContext'
+import { useRowsContext } from 'corpus/ui/RowsContext'
+import { useTranslationContext } from 'corpus/ui/TranslationContext'
 
 type DowndloadChapterProps = {
   chapter: ChapterDisplay
@@ -32,17 +26,16 @@ export default function DownloadChapter({
   const translationContext = useTranslationContext()
   const wordDownloadButton = (
     <WordDownloadButton
-      context={
-        new CorpusWordExportContext(
-          chapter,
-          wordService,
-          textService,
-          rowsContext,
-          translationContext,
-        )
-      }
       baseFileName={baseFileName}
-      getWordDoc={getWordDoc}
+      loadWordExport={async () => {
+        const { wordExport } = await import('corpus/ui/WordExport')
+        return (container) =>
+          wordExport(
+            chapter,
+            { wordService, textService, rowsContext, translationContext },
+            container,
+          )
+      }}
       key="wordDownload"
     >
       Download as Word
@@ -77,36 +70,4 @@ export default function DownloadChapter({
       jsonUrl={json}
     />
   )
-}
-
-export class CorpusWordExportContext {
-  readonly [immerable] = true
-
-  constructor(
-    readonly chapter: ChapterDisplay,
-    readonly wordService: WordService,
-    readonly textService: TextService,
-    readonly rowsContext: RowsContextService,
-    readonly translationContext: TranslationContextService,
-  ) {}
-}
-
-function getWordDoc(
-  this: CorpusWordExportContext,
-  jQueryRef: JQuery,
-): Promise<Document> {
-  return new Promise((resolve) => {
-    resolve(
-      wordExport(
-        this.chapter,
-        {
-          wordService: this.wordService,
-          textService: this.textService,
-          rowsContext: this.rowsContext,
-          translationContext: this.translationContext,
-        },
-        jQueryRef,
-      ),
-    )
-  })
 }

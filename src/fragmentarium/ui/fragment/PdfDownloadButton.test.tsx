@@ -48,6 +48,18 @@ it('Saves the generated document', async () => {
   expect(save).toHaveBeenCalledWith(`${fragment.number}.pdf`)
 })
 
+it('skips generation if unmounted while loading the PDF module', async () => {
+  const { unmount } = render(
+    <PdfDownloadButton fragment={fragment} wordService={wordService}>
+      {children}
+    </PdfDownloadButton>,
+  )
+  fireEvent.click(screen.getByText('Download as PDF'))
+  unmount()
+  await import('fragmentarium/ui/fragment/PdfExport')
+  expect(pdfExportMock).not.toHaveBeenCalled()
+})
+
 it('Does not save the document when the component unmounts first', async () => {
   let resolveExport: (doc: unknown) => void = () => undefined
   pdfExportMock.mockReturnValue(
@@ -61,9 +73,9 @@ it('Does not save the document when the component unmounts first', async () => {
     </PdfDownloadButton>,
   )
   fireEvent.click(screen.getByText('Download as PDF'))
+  await waitFor(() => expect(pdfExportMock).toHaveBeenCalled())
   unmount()
   resolveExport({ save })
-  await waitFor(() => expect(pdfExportMock).toHaveBeenCalled())
 
   expect(save).not.toHaveBeenCalled()
 })
@@ -80,6 +92,7 @@ it('Ignores a generation failure after the component unmounts', async () => {
     </PdfDownloadButton>,
   )
   fireEvent.click(screen.getByText('Download as PDF'))
+  await waitFor(() => expect(pdfExportMock).toHaveBeenCalled())
   unmount()
   rejectExport(new Error('Generation failed'))
 

@@ -5,8 +5,14 @@ import withData from 'http/withData'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import DossiersService from 'dossiers/application/DossiersService'
 import { QueryResult } from 'query/QueryResult'
-import { FragmentLines } from 'fragmentarium/ui/search/FragmentariumSearchResultComponents'
+import { LoadingStatus } from 'common/ui/Spinner'
 import { CompactFragmentCard } from 'fragmentarium/ui/front-page/LatestTransliterationCard'
+
+const FragmentLines = React.lazy(async () => {
+  const { FragmentLines } =
+    await import('fragmentarium/ui/search/FragmentariumSearchResultComponents')
+  return { default: FragmentLines }
+})
 
 export const LATEST_PREVIEW_COUNT = 5
 
@@ -104,11 +110,17 @@ export default withData<
       )
     }
     return (
-      <LatestTransliterationsAll
-        data={data}
-        fragmentService={fragmentService}
-        dossiersService={dossiersService}
-      />
+      <React.Suspense
+        fallback={
+          <LoadingStatus>Loading latest transliterations…</LoadingStatus>
+        }
+      >
+        <LatestTransliterationsAll
+          data={data}
+          fragmentService={fragmentService}
+          dossiersService={dossiersService}
+        />
+      </React.Suspense>
     )
   },
   (props) => props.fragmentService.queryLatest(),

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import App from 'App'
 
 import ApiClient from 'http/ApiClient'
@@ -198,17 +198,6 @@ export default function InjectedApp({
     () => new FindspotService(findspotRepository),
     [findspotRepository],
   )
-  useEffect(() => {
-    fragmentService.fetchProvenances().catch((error) => {
-      errorReporter.captureException(error)
-    })
-    textService.list().catch((error) => {
-      errorReporter.captureException(error)
-    })
-    fragmentService.fetchGenres().catch((error) => {
-      errorReporter.captureException(error)
-    })
-  }, [fragmentService, textService, errorReporter])
   return (
     <MediaGalleryProvider
       scope={`${authenticationService.isAuthenticated()}:${resolveAuthenticatedIdentity(authenticationService) ?? ''}`}

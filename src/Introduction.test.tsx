@@ -1,4 +1,19 @@
 import { getNewsletterPreview } from 'IntroductionNews'
+import { latestNewsletterPreview, newsletters } from 'about/ui/newsletters'
+
+test('the homepage excerpt matches the latest published issue', async () => {
+  const latest = await newsletters[0].load()
+  expect(latestNewsletterPreview).toBe(getNewsletterPreview(latest.default))
+})
+
+test('each archive entry loads its matching newsletter', async () => {
+  for (const issue of newsletters) {
+    const body = await issue.load()
+    expect(body.default).toMatch(
+      new RegExp(`Newsletter #?${issue.number}\\b`, 'i'),
+    )
+  }
+})
 
 describe('getNewsletterPreview', () => {
   test('keeps markdown links intact in preview lines', () => {

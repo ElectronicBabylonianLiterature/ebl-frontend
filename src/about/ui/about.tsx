@@ -15,18 +15,9 @@ import AboutNews from 'about/ui/news'
 import AboutArchaeology from 'about/ui/archaeology'
 import _ from 'lodash'
 import useScrollToHash from 'common/hooks/useScrollToHash'
+import type { TabId } from 'about/ui/tabIds'
 
-export const tabIds = [
-  'project',
-  'library',
-  'corpus',
-  'signs',
-  'akkadian-dictionary',
-  'bibliography',
-  'news',
-  'archaeology',
-] as const
-export type TabId = (typeof tabIds)[number]
+export { tabIds, type TabId } from 'about/ui/tabIds'
 
 type TabConfig = {
   id: TabId

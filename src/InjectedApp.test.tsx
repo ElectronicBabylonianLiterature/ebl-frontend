@@ -1,14 +1,13 @@
 import React from 'react'
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { eblNameProperty } from 'auth/Auth'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import TextService from 'corpus/application/TextService'
 import {
   cacheScopeResolverOf,
   mockAuthService,
-  mockErrorReporter,
   renderInjectedApp,
-  stubPrefetches,
+  resetAppMocks,
 } from 'injectedApp.testSupport'
 
 jest.mock('App', () => {
@@ -41,7 +40,7 @@ function getCacheScopeResolverFromFragmentServiceConstructor(): () => string {
   return cacheScopeResolverOf(FragmentService, 4)
 }
 
-beforeEach(stubPrefetches)
+beforeEach(resetAppMocks)
 
 describe('InjectedApp', () => {
   test('renders App component', () => {
@@ -49,64 +48,16 @@ describe('InjectedApp', () => {
     expect(screen.getByTestId('app')).toBeInTheDocument()
   })
 
-  test('prefetches provenances on mount', async () => {
+  test('leaves reference data to the pages that request it', () => {
     renderInjectedApp()
-    await waitFor(() => {
-      expect(FragmentService.prototype.fetchProvenances).toHaveBeenCalled()
-    })
-  })
-
-  test('prefetches text list on mount', async () => {
-    renderInjectedApp()
-    await waitFor(() => {
-      expect(TextService.prototype.list).toHaveBeenCalled()
-    })
-  })
-
-  test('prefetches genres on mount', async () => {
-    renderInjectedApp()
-    await waitFor(() => {
-      expect(FragmentService.prototype.fetchGenres).toHaveBeenCalled()
-    })
-  })
-
-  test('reports provenance prefetch error to errorReporter', async () => {
-    const error = new Error('provenance error')
-    FragmentService.prototype.fetchProvenances = jest
-      .fn()
-      .mockReturnValue(Promise.reject(error))
-
-    renderInjectedApp()
-
-    await waitFor(() => {
-      expect(mockErrorReporter.captureException).toHaveBeenCalledWith(error)
-    })
-  })
-
-  test('reports text list prefetch error to errorReporter', async () => {
-    const error = new Error('list error')
-    TextService.prototype.list = jest
-      .fn()
-      .mockReturnValue(Promise.reject(error))
-
-    renderInjectedApp()
-
-    await waitFor(() => {
-      expect(mockErrorReporter.captureException).toHaveBeenCalledWith(error)
-    })
-  })
-
-  test('reports genres prefetch error to errorReporter', async () => {
-    const error = new Error('genres error')
-    FragmentService.prototype.fetchGenres = jest
-      .fn()
-      .mockReturnValue(Promise.reject(error))
-
-    renderInjectedApp()
-
-    await waitFor(() => {
-      expect(mockErrorReporter.captureException).toHaveBeenCalledWith(error)
-    })
+    const [fragments] = (
+      FragmentService as jest.MockedClass<typeof FragmentService>
+    ).mock.instances
+    const [texts] = (TextService as jest.MockedClass<typeof TextService>).mock
+      .instances
+    expect(fragments.fetchProvenances).not.toHaveBeenCalled()
+    expect(texts.list).not.toHaveBeenCalled()
+    expect(fragments.fetchGenres).not.toHaveBeenCalled()
   })
 
   test('uses guest cache scope when user is not authenticated', () => {

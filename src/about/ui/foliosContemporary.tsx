@@ -37,6 +37,7 @@ export const contemporaryFolios: FolioEntry[] = [
           side="Left"
           width="300px"
           src={parpola}
+          lazySize={{ width: 1169, height: 342 }}
           alt="Parpola’s transliteration and identification of Rm.468"
         >
           Parpola’s transliteration and identification of{' '}
@@ -55,6 +56,7 @@ export const contemporaryFolios: FolioEntry[] = [
           side="Right"
           width="400px"
           src={finkeljoins}
+          lazySize={{ width: 998, height: 257 }}
           alt="List of “joins” in a notebook by I. L. Finkel"
         >
           List of “joins” in a notebook by I. L. Finkel
@@ -114,6 +116,7 @@ export const contemporaryFolios: FolioEntry[] = [
           side="Left"
           width="300px"
           src={georgetransliteration}
+          lazySize={{ width: 1845, height: 633 }}
           alt="Transliteration by A. R. George"
         >
           Transliteration by A. R. George

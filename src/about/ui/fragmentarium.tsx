@@ -169,6 +169,7 @@ export default function AboutFragmentarium(
         side="Right"
         width="250px"
         src={fragmentstorevise}
+        lazySize={{ width: 1692, height: 2620 }}
         alt="List of fragments to revise"
       >
         List of texts to revise, eBL team

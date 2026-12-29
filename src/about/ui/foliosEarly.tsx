@@ -1,6 +1,6 @@
 import React from 'react'
+import illustratedFolio from 'about/ui/illustratedFolio'
 import AboutFigure from 'about/ui/AboutFigure'
-import { MarkdownParagraph } from 'common/ui/Markdown'
 import MarkupParagraph from 'about/ui/MarkupParagraph'
 import { FolioEntry } from 'about/ui/FolioEntry'
 import bezold from 'about/ui/static/bezold.jpg'
@@ -23,6 +23,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Left"
           width="400px"
           src={smithdt1}
+          lazySize={{ width: 1092, height: 571 }}
           alt="G. Smith’s draft copy of DT.1"
         >
           G. Smith’s draft copy of DT.1
@@ -52,6 +53,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Right"
           width="250px"
           src={strassmaier}
+          lazySize={{ width: 1396, height: 2090 }}
           alt="Johann Strassmaier, S.J. (courtesy of W. R. Mayer)"
         >
           Johann Strassmaier, S.J. (courtesy of W. R. Mayer)
@@ -64,6 +66,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Left"
           width="300px"
           src={strassmaiercopies}
+          lazySize={{ width: 3846, height: 2342 }}
           alt="Collection of Strassmaier’s copies at the Pontifical Biblical Institute"
         >
           Collection of Strassmaier’s copies at the Pontifical Biblical
@@ -83,27 +86,27 @@ export const earlyFolios: FolioEntry[] = [
       </>
     ),
   },
-  {
+  illustratedFolio({
     initials: 'CB',
     title: 'Carl Bezold (18 May 1859 – 21 November 1922)',
-    content: (markupService) => (
-      <>
-        <AboutFigure
-          side="Right"
-          width="200px"
-          src={bezold}
-          alt="Carte de visite of Bezold at the British Museum (courtesy J. Taylor)"
-        >
-          Carte de visite of Bezold at the British Museum (courtesy J. Taylor)
-        </AboutFigure>
-        <MarkdownParagraph text="Carl Bezold, Professor of Assyriology in Heidelberg, completed at the end of the 19th century the daunting task of cataloguing all fragments of the Kuyunjik collection. His magnum opus *Catalogue of the Cuneiform Tablets in the Kouyunjik Collection of the British Museum*, published between 1889 and 1899, has been the foundation of all research on the Library of Assurbanipal since its publication, and is still today useful. As preparation for that work, Bezold inscribed thousands of pages, sometimes with simple stenographic notes with general information, sometimes with full copies of the fragments he catalogued." />
-        <MarkupParagraph
-          markupService={markupService}
-          text="Around 1,000 copies from Bezold’s Nachlass are now kept in the Heidelberg Universitätsbibliothek. They were kindly digitized at the request of the electronic Babylonian Literature project in 2018, thanks to the help of Clemens Rohfleisch. The copies and notes were catalogued by the electronic Babylonian Literature staff. The Nachlass Bezold, which had previously been almost entirely inaccessible to research (@bib{RN51@43–44}), is now made available on the eBL website."
-        />
-      </>
-    ),
-  },
+    figure: {
+      side: 'Right',
+      width: '200px',
+      src: bezold,
+      lazySize: { width: 269, height: 435 },
+      alt: 'Carte de visite of Bezold at the British Museum (courtesy J. Taylor)',
+    },
+    paragraphs: [
+      {
+        markdown:
+          'Carl Bezold, Professor of Assyriology in Heidelberg, completed at the end of the 19th century the daunting task of cataloguing all fragments of the Kuyunjik collection. His magnum opus *Catalogue of the Cuneiform Tablets in the Kouyunjik Collection of the British Museum*, published between 1889 and 1899, has been the foundation of all research on the Library of Assurbanipal since its publication, and is still today useful. As preparation for that work, Bezold inscribed thousands of pages, sometimes with simple stenographic notes with general information, sometimes with full copies of the fragments he catalogued.',
+      },
+      {
+        markup:
+          'Around 1,000 copies from Bezold’s Nachlass are now kept in the Heidelberg Universitätsbibliothek. They were kindly digitized at the request of the electronic Babylonian Literature project in 2018, thanks to the help of Clemens Rohfleisch. The copies and notes were catalogued by the electronic Babylonian Literature staff. The Nachlass Bezold, which had previously been almost entirely inaccessible to research (@bib{RN51@43–44}), is now made available on the eBL website.',
+      },
+    ],
+  }),
   {
     initials: 'FWG',
     title: 'Friedrich W. Geers (24 January 1885 – 29 January 1955)',
@@ -113,6 +116,7 @@ export const earlyFolios: FolioEntry[] = [
           side="Left"
           width="400px"
           src={geers}
+          lazySize={{ width: 4105, height: 2955 }}
           alt="Collection of Geers’s copies once at the Oriental Institute"
         >
           Collection of Geers’s copies once at the Oriental Institute

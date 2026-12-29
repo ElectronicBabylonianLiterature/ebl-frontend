@@ -3,6 +3,8 @@
 
 +ebl-sidebar-page-shell('about')
 
+$figure-gap: 1.5rem
+
 .about-content
   &__body
     figure
@@ -40,13 +42,17 @@
 
     .Introduction__photoRight
       float: right
-      margin-left: 1.5rem
+      margin-left: $figure-gap
       max-width: 450px
 
     .Introduction__photoLeft
       float: left
-      margin-right: 1.5rem
+      margin-right: $figure-gap
       max-width: 450px
+
+    @media (min-width: $ebl-breakpoint-md)
+      .timeline-content__body figure
+        width: calc(100% - #{$figure-gap})
 
     .Introduction__150px, .Introduction__200px, .Introduction__250px,
     .Introduction__300px, .Introduction__350px, .Introduction__400px,

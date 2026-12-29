@@ -58,8 +58,9 @@ const scenarios = reads.map(([name, run, response, expected]) => ({
 }))
 
 test.each(scenarios)(
-  '$name starts its request before provenance preload settles',
+  '$name starts in parallel and retries after a failed provenance preload',
   async ({ run, client, response, expected }) => {
+    const service = createService()
     const preload = deferred<void>()
     const error = new Error('provenances unavailable')
     fragmentServiceMock.fetchProvenances.mockReturnValueOnce(
@@ -69,14 +70,51 @@ test.each(scenarios)(
     )
     client.mockResolvedValueOnce(response)
 
-    const request = run(createService())
+    const request = run(service)
     await Promise.resolve()
 
     expect(client).toHaveBeenCalledTimes(1)
     preload.resolve()
-    await expect(request).resolves.toEqual(expected)
+    await expect(request).rejects.toBe(error)
     expect(SentryErrorReporter.prototype.captureException).toHaveBeenCalledWith(
       error,
     )
+
+    fragmentServiceMock.fetchProvenances.mockResolvedValueOnce([])
+    client.mockResolvedValueOnce(response)
+    await expect(run(service)).resolves.toEqual(expected)
+    expect(fragmentServiceMock.fetchProvenances).toHaveBeenCalledTimes(2)
+    expect(client).toHaveBeenCalledTimes(2)
   },
 )
+
+test('concurrent chapter readers share a failed preload and cache only the retry', async () => {
+  const service = createService()
+  const read = () => service.findChapterDisplay(chapterId)
+  const stale = deferred<typeof chapterDisplayDto>()
+  const error = new Error('provenances unavailable')
+  fragmentServiceMock.fetchProvenances
+    .mockRejectedValueOnce(error)
+    .mockResolvedValueOnce([])
+  apiClient.fetchJson
+    .mockReturnValueOnce(stale.promise)
+    .mockResolvedValueOnce(chapterDisplayDto)
+
+  await Promise.all([
+    expect(read()).rejects.toBe(error),
+    expect(read()).rejects.toBe(error),
+  ])
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(1)
+  expect(SentryErrorReporter.prototype.captureException).toHaveBeenCalledTimes(
+    1,
+  )
+
+  const [first, second] = await Promise.all([read(), read()])
+  expect(first).toEqual(chapterDisplay)
+  expect(second).toBe(first)
+  stale.resolve({ ...chapterDisplayDto, textName: 'stale' })
+  await stale.promise
+  await expect(read()).resolves.toBe(first)
+  expect(apiClient.fetchJson).toHaveBeenCalledTimes(2)
+  expect(fragmentServiceMock.fetchProvenances).toHaveBeenCalledTimes(2)
+})

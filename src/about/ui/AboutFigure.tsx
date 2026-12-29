@@ -8,6 +8,7 @@ export default function AboutFigure({
   src,
   alt,
   href,
+  lazySize,
   children,
 }: {
   side: FigureSide
@@ -15,9 +16,19 @@ export default function AboutFigure({
   src: string
   alt: string
   href?: string
+  lazySize?: { width: number; height: number }
   children: React.ReactNode
 }): JSX.Element {
-  const image = <img className={`Introduction__${width}`} src={src} alt={alt} />
+  const image = (
+    <img
+      loading={lazySize && 'lazy'}
+      width={lazySize?.width}
+      height={lazySize?.height}
+      className={`Introduction__${width}`}
+      src={src}
+      alt={alt}
+    />
+  )
   return (
     <figure className={`Introduction__photo${side}`}>
       {href ? <a href={href}>{image}</a> : image}

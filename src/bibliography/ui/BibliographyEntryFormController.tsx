@@ -1,12 +1,21 @@
 import React, { Component } from 'react'
 
-import BibliographyEntryForm from 'bibliography/ui/BibliographyEntryForm'
-import Spinner from 'common/ui/Spinner'
+import Spinner, { LoadingStatus } from 'common/ui/Spinner'
 import ErrorAlert from 'common/errors/ErrorAlert'
 import SessionContext from 'auth/SessionContext'
 import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
+import type EntryForm from 'bibliography/ui/BibliographyEntryForm'
 import SupersedableOperation from 'common/utils/SupersedableOperation'
 import applyWhenCurrent from 'common/utils/applyWhenCurrent'
+import unavailableRoute from 'router/unavailableRoute'
+
+type FormComponent = React.ComponentType<React.ComponentProps<typeof EntryForm>>
+
+const BibliographyEntryForm = React.lazy<FormComponent>(() =>
+  import('bibliography/ui/BibliographyEntryForm').catch(() =>
+    unavailableRoute('bibliography form', 'div'),
+  ),
+)
 
 interface Props {
   entry: BibliographyEntry
@@ -53,11 +62,15 @@ export default class BibliographyEntryFormController extends Component<
   render(): JSX.Element {
     return (
       <>
-        <BibliographyEntryForm
-          value={this.props.entry}
-          onSubmit={this.handleSubmit}
-          disabled={this.disabled}
-        />
+        <React.Suspense
+          fallback={<LoadingStatus>Loading bibliography form…</LoadingStatus>}
+        >
+          <BibliographyEntryForm
+            value={this.props.entry}
+            onSubmit={this.handleSubmit}
+            disabled={this.disabled}
+          />
+        </React.Suspense>
         <Spinner loading={this.state.saving}>Saving...</Spinner>
         <ErrorAlert error={this.state.error} />
       </>

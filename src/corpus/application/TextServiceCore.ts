@@ -36,10 +36,12 @@ export class TextServiceCore {
   protected loadProvenances(): Promise<void> {
     return Promise.resolve(this.fragmentService.fetchProvenances())
       .then(() => undefined)
-      .catch((error) => {
+      .catch((error: Error) => {
         this.errorReporter.captureException(error)
+        throw error
       })
   }
+
   protected readonly referenceInjector: ReferenceInjector
 
   private readonly errorReporter = new SentryErrorReporter()

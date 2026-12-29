@@ -16,6 +16,7 @@ const { apiClient, fragmentServiceMock, textService, createService } =
   createTextServiceTestContext()
 
 beforeEach(() => {
+  jest.clearAllMocks()
   fragmentServiceMock.fetchProvenances.mockReturnValue(Promise.resolve([]))
 })
 
@@ -33,7 +34,7 @@ test('listAllChapters', async () => {
 })
 
 describe('findManuscripts provenance preload', () => {
-  test('reports provenance preload errors and still returns manuscripts', async () => {
+  test('reports provenance preload errors and rejects the manuscript read', async () => {
     const service = createService()
     const provenanceError = new Error('provenance request failed')
 
@@ -42,8 +43,8 @@ describe('findManuscripts provenance preload', () => {
     )
     apiClient.fetchJson.mockResolvedValueOnce(chapterDto.manuscripts)
 
-    await expect(service.findManuscripts(chapterId)).resolves.toEqual(
-      chapter.manuscripts,
+    await expect(service.findManuscripts(chapterId)).rejects.toBe(
+      provenanceError,
     )
 
     const captureException = SentryErrorReporter.prototype
@@ -72,8 +73,8 @@ describe('findManuscripts provenance preload', () => {
     )
     apiClient.fetchJson.mockResolvedValueOnce(chapterDto.manuscripts)
 
-    await expect(service.findManuscripts(chapterId)).resolves.toEqual(
-      chapter.manuscripts,
+    await expect(service.findManuscripts(chapterId)).rejects.toBe(
+      provenanceError,
     )
     await expect(service.findManuscripts(chapterId)).resolves.toEqual(
       chapter.manuscripts,

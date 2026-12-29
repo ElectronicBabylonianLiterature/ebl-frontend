@@ -11,7 +11,7 @@ import {
   mockAuthService,
   mockErrorReporter,
   renderInjectedApp,
-  stubPrefetches,
+  resetAppMocks,
 } from 'injectedApp.testSupport'
 
 jest.mock('App', () => {
@@ -51,7 +51,7 @@ jest.mock('fragmentarium/infrastructure/FindspotRepository')
 jest.mock('dossiers/application/DossiersService')
 jest.mock('dossiers/infrastructure/DossiersRepository')
 
-beforeEach(stubPrefetches)
+beforeEach(resetAppMocks)
 
 describe('every cache-scoped service resolves the same scope', () => {
   const services: ReadonlyArray<[string, object, number]> = [

@@ -26,7 +26,7 @@
   "scripts": {
     "start": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:ci-stable": "vite build",
+    "build:ci-stable": "vite build --manifest && node scripts/checkBundleSizes.js",
     "test": "NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --runInBand",
     "test:ci": "CI=true NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --runInBand --coverage --detectOpenHandles --watch=false",
     "test:ci:workers": "CI=true NODE_OPTIONS=--max_old_space_size=1536 node config/jest-runner.cjs --maxWorkers=2 --coverage --watch=false",
@@ -85,7 +85,6 @@
     "file-saver": "^2.0.5",
     "history": "^5.0.0",
     "html-to-react": "^1.3.4",
-    "iconv-lite": "^0.6.2",
     "immer": "^10.0.0",
     "jquery": "^3.5.1",
     "jspdf": "^4.2.1",
