@@ -61,7 +61,7 @@ export default function MediaViewer({
       ? 'original'
       : null
   const revision =
-    representation === 'original'
+    representation === 'original' || original.annotationReady
       ? (original.revision ?? media.representations.tiles?.revision)
       : media.representations.tiles?.revision
   return (
