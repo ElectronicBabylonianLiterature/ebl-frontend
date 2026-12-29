@@ -1,37 +1,74 @@
 import SignService from 'signs/application/SignService'
 import React, { useState } from 'react'
+import { MediaScopeContext } from 'auth/MediaScopeContext'
+import { SignImageAccess } from 'signs/ui/display/signImageAccess'
 import withData, { WithoutData } from 'http/withData'
 import { Col, Row } from 'react-bootstrap'
 
 import _ from 'lodash'
-import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
+import PagedSignImages from 'signs/ui/display/PagedSignImages'
+import {
+  CroppedAnnotation,
+  SignImagePage,
+} from 'signs/domain/CroppedAnnotation'
 import 'signs/ui/display/SignImages.css'
 import PeriodAccordion from 'signs/ui/display/PeriodAccordion'
 import { sortScriptsByPeriod } from 'signs/ui/display/signImageGrouping'
 
 type Props = {
   signName: string
-  data: CroppedAnnotation[]
+  data: SignImagePage
   signService: SignService
 }
 
-export default withData<
+export default function SignImages(props: WithoutData<Props>): JSX.Element {
+  const scope = React.useContext(MediaScopeContext)
+  return (
+    <ScopedImages key={JSON.stringify([props.signName, scope])} {...props} />
+  )
+}
+
+function ScopedImages(props: WithoutData<Props>): JSX.Element {
+  const [denied, setDenied] = useState(false)
+  const deny = React.useCallback(() => setDenied(true), [])
+  return denied ? (
+    <div role="alert">
+      Sign image access changed.{' '}
+      <button onClick={() => setDenied(false)}>Retry sign images</button>
+    </div>
+  ) : (
+    <SignImageAccess.Provider value={deny}>
+      <LoadedImages {...props} />
+    </SignImageAccess.Provider>
+  )
+}
+
+const LoadedImages = withData<
   WithoutData<Props>,
   { signName: string; signService: SignService },
-  CroppedAnnotation[]
+  SignImagePage
 >(
-  ({ data, signService, signName }) =>
-    data.length ? (
-      <SignImagePagination
-        croppedAnnotations={data}
-        signService={signService}
-        signName={signName}
-      />
-    ) : (
-      <p className="SignPage__note">No sign images available yet.</p>
-    ),
+  ({ data, signService, signName }) => (
+    <PagedSignImages first={data} key={signName} itemName="sign image">
+      {(items) =>
+        items.length ? (
+          <SignImagePagination
+            croppedAnnotations={items}
+            signService={signService}
+            signName={signName}
+          />
+        ) : (
+          <p className="SignPage__note">No sign images available yet.</p>
+        )
+      }
+    </PagedSignImages>
+  ),
   (props, signal) =>
     props.signService.getCentroidImages(props.signName, signal),
+  {
+    watch: ({ signName, signService }) => [signName, signService],
+    retry: true,
+  },
 )
 
 function SignImagePagination({
@@ -42,15 +79,16 @@ function SignImagePagination({
   croppedAnnotations: CroppedAnnotation[]
   signService: SignService
   signName: string
-}) {
-  const scripts = _.groupBy(
-    croppedAnnotations,
-    (croppedAnnotation) => croppedAnnotation.script,
+}): JSX.Element {
+  const scriptsSorted = React.useMemo(
+    () =>
+      sortScriptsByPeriod(
+        _.groupBy(croppedAnnotations, (annotation) => annotation.script),
+      ),
+    [croppedAnnotations],
   )
 
   const [activePeriod, setActivePeriod] = useState<string | null>(null)
-
-  const scriptsSorted = sortScriptsByPeriod(scripts)
 
   return (
     <div className="sign-images">

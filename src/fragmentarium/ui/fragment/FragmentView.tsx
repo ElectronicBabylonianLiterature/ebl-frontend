@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useContext } from 'react'
+import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
 
 import AppContent from 'common/ui/AppContent'
 import CuneiformFragment from 'fragmentarium/ui/fragment/CuneiformFragment'
@@ -82,7 +83,9 @@ function FragmentView({
   folioNumber,
   tab,
   activeLine,
+  session,
 }: Props): JSX.Element {
+  const media = useContext(MediaGalleryContext)
   const activeFolio = createActiveFolio(folioName, folioNumber)
   const number = fragment.number
   return (
@@ -102,7 +105,14 @@ function FragmentView({
             wordService={wordService}
             fragmentService={fragmentService}
           />
-          <TagSignsButton number={number} disabled={!fragment.hasPhoto} />
+          <TagSignsButton
+            number={number}
+            disabled={
+              !media ||
+              !fragment.mediaSummary?.types.includes('PHOTO') ||
+              !session.isAllowedToAnnotateFragments()
+            }
+          />
           <SubmitCorrectionsButton id={`fragment ${number}`} />
         </ButtonGroup>
       }

@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { Button } from 'react-bootstrap'
+import MediaGalleryLoader from 'fragmentarium/ui/images/MediaGalleryLoader'
 import type { Fragment } from 'fragmentarium/domain/fragment'
 import type { MediaResource } from 'fragmentarium/domain/media'
 import type { MediaGalleryServices } from 'fragmentarium/application/MediaGalleryContext'
@@ -14,19 +15,33 @@ import 'fragmentarium/ui/images/MediaGallery.css'
 
 const pageSize = 12
 
-export default function MediaGallery({
-  fragment,
-  media,
-  services,
-  legacyPhoto,
-}: {
+interface GalleryProps {
   fragment: Fragment
   media: readonly MediaResource[]
   services: MediaGalleryServices
   legacyPhoto?: React.ReactNode
-}): JSX.Element {
+}
+
+interface GalleryContentsProps extends GalleryProps {
+  preferredId?: string
+  missingTile?: boolean
+  onRefresh: (mediaId: string, missingTile?: boolean) => void
+}
+
+function GalleryContents({
+  fragment,
+  media,
+  services,
+  legacyPhoto,
+  preferredId,
+  missingTile,
+  onRefresh,
+}: GalleryContentsProps): JSX.Element {
   const orderedMedia = sortMedia(media)
-  const initial = selectInitialMedia(orderedMedia)
+  const initial =
+    (preferredId && selectMediaById(orderedMedia, preferredId)) ||
+    selectInitialMedia(orderedMedia)
+
   const [selectedId, setSelectedId] = useState(initial?.id ?? '')
   const selected =
     selectedId === 'legacy'
@@ -103,12 +118,50 @@ export default function MediaGallery({
       {selectedId === 'legacy' && legacyPhoto}
       {selected && (
         <MediaViewer
-          key={selected.id}
+          key={JSON.stringify([
+            selected.id,
+            selected.representations.tiles?.revision,
+            selected.representations.original.revision,
+          ])}
+          missingTile={missingTile && selected.id === preferredId}
+          onRefresh={onRefresh}
           fragment={fragment}
           media={selected}
           binaryLoader={services.binaryLoader}
         />
       )}
     </section>
+  )
+}
+
+export default function MediaGallery(props: GalleryProps): JSX.Element {
+  const [refresh, setRefresh] = useState({
+    attempt: 0,
+    preferredId: '',
+    missingTile: false,
+  })
+  const onRefresh = useCallback(
+    (preferredId: string, missingTile = false): void =>
+      setRefresh(({ attempt }) => ({
+        attempt: attempt + 1,
+        preferredId,
+        missingTile,
+      })),
+    [],
+  )
+  return refresh.attempt ? (
+    <MediaGalleryLoader key={refresh.attempt} {...props}>
+      {(media) => (
+        <GalleryContents
+          {...props}
+          media={media}
+          preferredId={refresh.preferredId}
+          missingTile={refresh.missingTile}
+          onRefresh={onRefresh}
+        />
+      )}
+    </MediaGalleryLoader>
+  ) : (
+    <GalleryContents {...props} onRefresh={onRefresh} />
   )
 }

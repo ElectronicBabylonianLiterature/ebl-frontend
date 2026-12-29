@@ -1,13 +1,8 @@
-input[type='range'][orient='vertical'] {
-  writing-mode: vertical-lr;
-  direction: rtl;
-  width: 8px;
-  height: 175px;
-  padding: 0 5px;
+.annotation-readings {
+  max-height: 65vh;
+  overflow: auto;
 }
 
-.annotation-tool .react-transform-wrapper,
-.annotation-tool .react-transform-component {
-  width: 100%;
-  max-width: 100%;
+.annotation-tool .photo-container .react-transform-component {
+  overflow: visible;
 }

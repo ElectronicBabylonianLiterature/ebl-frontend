@@ -34,13 +34,24 @@ export interface RasterMediaRepresentation {
 }
 
 export interface OriginalMediaRepresentation {
+  readonly revision?: string
+  readonly annotationReady?: boolean
   readonly url: string
   readonly mimeType: OriginalMediaMimeType
   readonly width?: number
   readonly height?: number
 }
 
+export interface MediaTileSet {
+  readonly revision?: string
+  readonly width: number
+  readonly height: number
+  readonly tileSize: number
+  readonly maxDivisor: number
+}
+
 export interface MediaRepresentations {
+  readonly tiles?: MediaTileSet
   readonly original: OriginalMediaRepresentation
   readonly display?: RasterMediaRepresentation
   readonly thumbnails: Readonly<
@@ -113,4 +124,54 @@ export function isOriginalMediaMimeType(
 
 export function isSvgAllowedAsOriginal(mediaType: MediaType): boolean {
   return mediaType === 'COPY'
+}
+
+const MAX_INLINE_ORIGINAL_PIXELS = 40_000_000
+
+export function originalRasterPixels({
+  mimeType,
+  width,
+  height,
+}: OriginalMediaRepresentation): number | undefined {
+  return isRasterMediaMimeType(mimeType) &&
+    width !== undefined &&
+    height !== undefined
+    ? width * height
+    : undefined
+}
+
+export function canPreviewOriginalInline(
+  original: OriginalMediaRepresentation,
+): boolean {
+  const pixels = originalRasterPixels(original)
+  return pixels !== undefined && pixels <= MAX_INLINE_ORIGINAL_PIXELS
+}
+
+export function uprightSize(
+  width: number,
+  height: number,
+  {
+    width: displayWidth,
+    height: displayHeight,
+  }: Pick<RasterMediaRepresentation, 'width' | 'height'> = {},
+): { width: number; height: number } {
+  return displayWidth &&
+    displayHeight &&
+    displayWidth !== displayHeight &&
+    displayWidth > displayHeight !== width > height
+    ? { width: height, height: width }
+    : { width, height }
+}
+
+export function nativePreviewWidth(
+  representations?: MediaRepresentations,
+): number | undefined {
+  const original = representations?.original
+  return (
+    representations?.tiles?.width ??
+    (original?.width && original.height && canPreviewOriginalInline(original)
+      ? uprightSize(original.width, original.height, representations?.display)
+          .width
+      : undefined)
+  )
 }

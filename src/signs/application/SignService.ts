@@ -1,3 +1,4 @@
+import type { SignResults } from 'signs/application/associateSigns'
 import Sign, {
   MesZlKap2Entry,
   OrderedSign,
@@ -7,7 +8,7 @@ import Sign, {
 import SignRepository from 'signs/infrastructure/SignRepository'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
 
-import { CroppedAnnotation } from 'signs/domain/CroppedAnnotation'
+import { SignImagePage } from 'signs/domain/CroppedAnnotation'
 
 export default class SignService {
   private readonly signsRepository: SignRepository
@@ -19,7 +20,7 @@ export default class SignService {
   getCentroidImages(
     signName: string,
     signal?: AbortSignal,
-  ): Promise<CroppedAnnotation[]> {
+  ): Promise<SignImagePage> {
     return this.signsRepository.getCentroidImages(signName, signal)
   }
 
@@ -27,15 +28,22 @@ export default class SignService {
     signName: string,
     clusterId: string,
     script: string,
-  ): Promise<CroppedAnnotation[]> {
-    return this.signsRepository.getClusterVariants(signName, clusterId, script)
+    signal?: AbortSignal,
+  ): Promise<SignImagePage> {
+    return this.signsRepository.getClusterVariants(
+      signName,
+      clusterId,
+      script,
+      signal,
+    )
   }
 
   associateSigns(
     tokens: ReadonlyArray<ReadonlyArray<AnnotationToken>>,
     signal?: AbortSignal,
+    results?: SignResults,
   ): Promise<ReadonlyArray<ReadonlyArray<AnnotationToken>>> {
-    return this.signsRepository.associateSigns(tokens, signal)
+    return this.signsRepository.associateSigns(tokens, signal, results)
   }
 
   search(signQuery: SignQuery, signal?: AbortSignal): Promise<Sign[]> {

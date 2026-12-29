@@ -86,3 +86,22 @@ test('does not start a request after cancellation', async () => {
   ).rejects.toHaveProperty('name', 'AbortError')
   expect(fetchBlob).not.toHaveBeenCalled()
 })
+
+test('scopes detail tiles to the selected fragment and rejects invalid coordinates', async () => {
+  const request = {
+    fragmentNumber: 'K.1/2',
+    mediaId,
+    representation: { divisor: 2, x: 3, y: 7 },
+  }
+  fetchBlob.mockResolvedValue(new Blob(['tile'], { type: 'image/png' }))
+  await loader.fetch(request)
+  expect(fetchBlob).toHaveBeenCalledWith(
+    `/media/${mediaId}/tiles/2/3/7?fragment=K.1%2F2`,
+    false,
+    undefined,
+  )
+  await expect(
+    loader.fetch({ ...request, representation: { divisor: 1, x: -1, y: 0 } }),
+  ).rejects.toThrow('Invalid image tile')
+  expect(fetchBlob).toHaveBeenCalledTimes(1)
+})

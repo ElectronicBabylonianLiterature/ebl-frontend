@@ -1,7 +1,7 @@
 import { renderHook, RenderHookResult } from '@testing-library/react'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import Annotation from 'fragmentarium/domain/annotation'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
-import { Fragment } from 'fragmentarium/domain/fragment'
 import useFragmentAnnotationState from 'fragmentarium/ui/image-annotation/annotation-tool/useFragmentAnnotationState'
 import {
   AnnotationFragmentService,
@@ -24,7 +24,15 @@ export const tinyGeometry = {
   type: 'RECTANGLE',
 }
 
-const fragment = { number: 'K.1' } as Fragment
+export const initial = {
+  fragmentNumber: 'K.1',
+  mediaId: 'photo',
+  revision: 'one',
+  textRevision: 'a'.repeat(64),
+  annotationRevision: 0,
+  annotations: existingAnnotations,
+}
+export const invalidate = jest.fn()
 const tokens = [[AnnotationToken.blank()]]
 
 export const fragmentService: jest.Mocked<AnnotationFragmentService> = {
@@ -34,19 +42,29 @@ export const fragmentService: jest.Mocked<AnnotationFragmentService> = {
 
 export function setUp(
   initialAnnotations: readonly Annotation[] = existingAnnotations,
+  size = { width: 1000, height: 1000 },
 ): RenderHookResult<FragmentAnnotationState, unknown> {
-  return renderHook(() =>
-    useFragmentAnnotationState({
-      tokens,
-      fragment,
-      initialAnnotations,
-      fragmentService,
-    }),
+  return renderHook(
+    () =>
+      useFragmentAnnotationState({
+        size,
+        tokens,
+        initial: { ...initial, annotations: initialAnnotations },
+        invalidate,
+        fragmentService,
+      }),
+    { wrapper: AnnotationSession },
   )
 }
 
 export function resetAnnotationState(): void {
   jest.clearAllMocks()
-  fragmentService.updateAnnotations.mockResolvedValue([])
-  fragmentService.generateAnnotations.mockResolvedValue([])
+  fragmentService.updateAnnotations.mockImplementation(async (set) => ({
+    ...set,
+    annotationRevision: set.annotationRevision + 1,
+  }))
+  fragmentService.generateAnnotations.mockResolvedValue({
+    ...initial,
+    annotations: [],
+  })
 }

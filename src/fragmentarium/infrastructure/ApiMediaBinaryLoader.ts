@@ -24,7 +24,12 @@ export default class ApiMediaBinaryLoader implements MediaBinaryLoader {
         request.representation === 'original'
           ? isOriginalMediaMimeType(blob.type)
           : isRasterMediaMimeType(blob.type)
-      if (!supported || blob.size === 0) {
+      if (
+        !supported ||
+        (typeof request.representation === 'object' &&
+          blob.type !== 'image/png') ||
+        blob.size === 0
+      ) {
         throw new Error(
           'The image response is empty or has an unsupported format.',
         )

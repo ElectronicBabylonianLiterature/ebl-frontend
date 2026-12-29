@@ -8,6 +8,7 @@ export interface MediaRepresentationDto {
 }
 
 export interface MediaRepresentationsDto {
+  readonly tiles?: unknown
   readonly original?: unknown
   readonly display?: unknown
   readonly thumbnails?: unknown

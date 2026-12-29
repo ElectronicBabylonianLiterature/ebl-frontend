@@ -21,3 +21,8 @@ export interface CroppedAnnotation {
   annotationId: string
   pcaClustering?: PcaClustering
 }
+
+export interface SignImagePage {
+  items: CroppedAnnotation[]
+  more?: (signal: AbortSignal) => Promise<SignImagePage>
+}

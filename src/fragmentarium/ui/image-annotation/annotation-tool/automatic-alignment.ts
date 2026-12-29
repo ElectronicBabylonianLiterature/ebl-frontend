@@ -27,53 +27,59 @@ function getNeighbouringAnnotations(
   })
 }
 
+function tokensAfter(
+  rows: readonly (readonly AnnotationToken[])[],
+  annotation: Annotation,
+): AnnotationToken[] {
+  for (const row of rows) {
+    const index = row.findIndex(
+      (token) => token.enabled && _.isEqual(annotation.data.path, token.path),
+    )
+    if (index >= 0) return row.slice(index + 1).filter((token) => token.enabled)
+  }
+  return []
+}
+
 export default function automaticAlignment(
   tokens: readonly (readonly AnnotationToken[])[],
   annotation: Annotation,
   annotations: readonly Annotation[],
 ): readonly Annotation[] {
-  const enabledTokens = tokens.map((tokensRow) =>
-    tokensRow.filter((tokenSecond) => tokenSecond.enabled),
-  )
-
-  const neighbouringTokens: AnnotationToken[] = []
-
-  for (const row of enabledTokens) {
-    let isAnnotationFound = false
-    for (const columnElement of row) {
-      if (isAnnotationFound) {
-        neighbouringTokens.push(columnElement)
-      } else if (_.isEqual(annotation.data.path, columnElement.path)) {
-        isAnnotationFound = true
-      }
-    }
-    if (isAnnotationFound) {
-      break
-    }
-  }
+  const neighbouringTokens = tokensAfter(tokens, annotation)
   const neighbouringAnnotations = getNeighbouringAnnotations(
     getCenterPoint(annotation.geometry),
     annotations,
   )
 
-  const mergedAnnotations = neighbouringAnnotations
-    .filter((annotation, index) => index < neighbouringTokens.length)
-    .map((annotation, index) => {
-      const token = neighbouringTokens[index]
-      return new Annotation(annotation.geometry, {
-        id: annotation.data.id,
-        value: token.value,
-        type: token.type,
-        path: token.path,
-        signName: token.sign?.name || '',
-      })
-    })
-
-  let filteredAnnotations = annotations
-  for (const mergedAnnotation of mergedAnnotations) {
-    filteredAnnotations = filteredAnnotations.filter(
-      (annotation) => annotation.data.id !== mergedAnnotation.data.id,
-    )
+  neighbouringAnnotations.sort(
+    (a, b) =>
+      a.geometry.x - b.geometry.x ||
+      a.geometry.y - b.geometry.y ||
+      (a.data.id ?? '').localeCompare(b.data.id ?? ''),
+  )
+  const assignments = new Map(
+    neighbouringAnnotations
+      .slice(0, neighbouringTokens.length)
+      .map((box, index) => [box, neighbouringTokens[index]] as const),
+  )
+  const pathsOutsideAlignment = new Set(
+    annotations
+      .filter((box) => !assignments.has(box) && box.data.path.length)
+      .map((box) => box.data.path.join(',')),
+  )
+  for (const token of assignments.values()) {
+    if (pathsOutsideAlignment.has(token.path.join(','))) return annotations
   }
-  return [...filteredAnnotations, ...mergedAnnotations]
+  return annotations.map((box) => {
+    const token = assignments.get(box)
+    return token
+      ? new Annotation(box.geometry, {
+          id: box.data.id,
+          value: token.value,
+          type: token.type,
+          path: token.path,
+          signName: token.sign?.name || '',
+        })
+      : box
+  })
 }

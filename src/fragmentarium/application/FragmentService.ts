@@ -1,5 +1,8 @@
 import DictionaryWord from 'dictionary/domain/Word'
-import Annotation from 'fragmentarium/domain/annotation'
+import {
+  AnnotationBinding,
+  AnnotationSet,
+} from 'fragmentarium/domain/annotation'
 import Folio from 'fragmentarium/domain/Folio'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import _ from 'lodash'
@@ -162,14 +165,17 @@ export class FragmentService extends FragmentServiceBase {
   }
 
   findAnnotations(
-    number: string,
+    binding: AnnotationBinding,
     signal?: AbortSignal,
-  ): Promise<readonly Annotation[]> {
-    return this.fragmentRepository.findAnnotations(number, false, signal)
+  ): Promise<AnnotationSet> {
+    return this.fragmentRepository.findAnnotations(binding, false, signal)
   }
 
-  generateAnnotations(number: string): Promise<readonly Annotation[]> {
-    return this.fragmentRepository.findAnnotations(number, true)
+  generateAnnotations(
+    binding: AnnotationBinding,
+    signal?: AbortSignal,
+  ): Promise<AnnotationSet> {
+    return this.fragmentRepository.findAnnotations(binding, true, signal)
   }
 
   createLemmatization(text: Text): Promise<Lemmatization> {

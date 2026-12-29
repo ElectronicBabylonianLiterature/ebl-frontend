@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, RenderResult, screen } from '@testing-library/react'
 import SignService from 'signs/application/SignService'
 import SignImages from 'signs/ui/display/SignImages'
 import { MemoryRouter } from 'react-router-dom'
@@ -64,8 +64,8 @@ export const croppedAnnotations: CroppedAnnotation[] = [
   },
 ]
 
-export function renderSignImages(): void {
-  render(
+export function renderSignImages(): RenderResult {
+  return render(
     <MemoryRouter>
       <SignImages signName={signName} signService={signService} />
     </MemoryRouter>,
@@ -81,7 +81,7 @@ export async function setUpSignImages(
   centroidImages: CroppedAnnotation[],
 ): Promise<void> {
   mockedSignService.getCentroidImages.mockReturnValue(
-    Promise.resolve(centroidImages),
+    Promise.resolve({ items: centroidImages }),
   )
   render(
     <MemoryRouter>

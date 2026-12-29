@@ -1,4 +1,4 @@
-import React, { ReactElement, useState } from 'react'
+import React, { ReactElement, useState, useMemo } from 'react'
 import { Card, Col, Row } from 'react-bootstrap'
 import Annotation, { RawAnnotation } from 'fragmentarium/domain/annotation'
 import { AnnotationToken } from 'fragmentarium/domain/annotation-token'
@@ -28,12 +28,17 @@ export default function Editor({
     string | null
   >(null)
 
+  const selectedPaths = useMemo(
+    () => new Set(annotations.map(({ data }) => data.path.join(','))),
+    [annotations],
+  )
+
   return (
-    <Row className="mt-5 pt-4">
+    <Row className="annotation-readings">
       <Card>
         <Card.Body>
           <Row>
-            <Col xs={1}>
+            <Col xs="auto">
               <SubmitAnnotationButton
                 disabled={disabled}
                 isHoveringOverAnnotation={
@@ -47,7 +52,7 @@ export default function Editor({
                 handleSelection={handleSelection}
               />
             </Col>
-            <Col xs={1}>
+            <Col xs="auto">
               <SubmitAnnotationButton
                 disabled={disabled}
                 isHoveringOverAnnotation={
@@ -61,7 +66,7 @@ export default function Editor({
                 handleSelection={handleSelection}
               />
             </Col>
-            <Col xs={1}>
+            <Col xs="auto">
               <SubmitAnnotationButton
                 disabled={disabled}
                 isHoveringOverAnnotation={
@@ -76,7 +81,7 @@ export default function Editor({
               />
             </Col>
 
-            <Col xs={{ span: 4, offset: 4 }}>
+            <Col className="text-end">
               {signOfHoveringButton && <div>{signOfHoveringButton}</div>}
             </Col>
           </Row>
@@ -93,7 +98,7 @@ export default function Editor({
                       )}
                       setSignOfHoveringButton={setSignOfHoveringButton}
                       handleSelection={handleSelection}
-                      alreadySelected={token.isPathInAnnotations(annotations)}
+                      alreadySelected={selectedPaths.has(token.path.join(','))}
                       token={token}
                       annotation={annotation}
                       onClick={onChange}

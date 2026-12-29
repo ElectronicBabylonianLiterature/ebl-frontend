@@ -10,10 +10,14 @@ import {
   AnnotationRepository,
   FragmentRepository,
 } from 'fragmentarium/application/FragmentService'
-import Annotation, {
-  AnnotationData,
-  Geometry,
+import {
+  AnnotationBinding,
+  AnnotationSet,
 } from 'fragmentarium/domain/annotation'
+import {
+  AnnotationSetDto,
+  readAnnotationSet,
+} from 'fragmentarium/infrastructure/annotationSet'
 import { FragmentInfoRepository } from 'fragmentarium/application/FragmentSearchService'
 import { FolioPagerData } from 'fragmentarium/domain/pager'
 import Word from 'dictionary/domain/Word'
@@ -149,26 +153,19 @@ class ApiFragmentRepository
   }
 
   findAnnotations(
-    number: string,
+    binding: AnnotationBinding,
     generateAnnotations = false,
     signal?: AbortSignal,
-  ): Promise<readonly Annotation[]> {
+  ): Promise<AnnotationSet> {
+    const { fragmentNumber, mediaId, revision } = binding
+    const query = stringify({ mediaId, revision, generateAnnotations })
     return this.apiClient
-      .fetchJson<{
-        annotations: { geometry: Geometry; data: AnnotationData }[]
-      }>(
-        `${createFragmentPath(
-          number,
-        )}/annotations?generateAnnotations=${generateAnnotations}`,
+      .fetchJson<AnnotationSetDto>(
+        `${createFragmentPath(fragmentNumber)}/annotations?${query}`,
         false,
         signal,
       )
-      .then(({ annotations }) =>
-        annotations.map(
-          ({ geometry, data }) =>
-            new Annotation({ ...geometry, type: 'RECTANGLE' }, data),
-        ),
-      )
+      .then((dto) => readAnnotationSet(dto, binding))
   }
 
   query(fragmentQuery: FragmentQuery): Promise<QueryResult> {

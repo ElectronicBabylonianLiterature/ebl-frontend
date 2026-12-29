@@ -1,7 +1,6 @@
 import { act, renderHook, RenderHookResult } from '@testing-library/react'
-import Annotation from 'fragmentarium/domain/annotation'
+import AnnotationSession from 'fragmentarium/ui/image-annotation/annotation-tool/AnnotationSession.testSupport'
 import useAnnotationKeyboardShortcuts from 'fragmentarium/ui/image-annotation/annotation-tool/useAnnotationKeyboardShortcuts'
-import { annotations as annotationFixtures } from 'test-support/test-annotation'
 
 const buttonY = 89
 const buttonEscape = 27
@@ -12,18 +11,10 @@ type Shortcuts = ReturnType<typeof useAnnotationKeyboardShortcuts>
 
 const reset = jest.fn()
 
-function setUp(
-  annotations: readonly Annotation[] = [],
-  savedAnnotations: readonly Annotation[] = [],
-): RenderHookResult<Shortcuts, unknown> {
-  return renderHook(() =>
-    useAnnotationKeyboardShortcuts({
-      reset,
-      annotations,
-      savedAnnotations,
-      fragmentNumber: 'K.1',
-    }),
-  )
+function setUp(): RenderHookResult<Shortcuts, unknown> {
+  return renderHook(() => useAnnotationKeyboardShortcuts({ reset }), {
+    wrapper: AnnotationSession,
+  })
 }
 
 function press(keyCode: number, type: 'keydown' | 'keyup'): void {
@@ -41,6 +32,38 @@ describe('key presses', () => {
     press(buttonEscape, 'keydown')
 
     expect(reset).toHaveBeenCalled()
+  })
+
+  it.each([
+    { repeat: true },
+    { isComposing: true },
+    { ctrlKey: true },
+    { metaKey: true },
+    { altKey: true },
+  ])('ignores a modified or repeated Escape (%p)', (options) => {
+    setUp()
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { keyCode: buttonEscape, ...options }),
+    )
+    expect(reset).not.toHaveBeenCalled()
+  })
+
+  it('leaves Escape in input fields to the editor', () => {
+    setUp()
+    const field = document.body.appendChild(document.createElement('input'))
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, keyCode: buttonEscape }),
+    )
+    field.remove()
+    expect(reset).not.toHaveBeenCalled()
+  })
+
+  it('does not activate shortcuts without annotation access', () => {
+    const { result } = renderHook(() =>
+      useAnnotationKeyboardShortcuts({ reset }),
+    )
+    press(buttonY, 'keydown')
+    expect(result.current.isChangeExistingModeButtonPressed).toBe(false)
   })
 
   it('enters change-existing mode while Y is held', () => {
@@ -81,28 +104,5 @@ describe('key presses', () => {
     press(buttonEscape, 'keydown')
 
     expect(reset).not.toHaveBeenCalled()
-  })
-})
-
-describe('leaving the page', () => {
-  function dispatchBeforeUnload(): boolean {
-    const event = new Event('beforeunload', { cancelable: true })
-    act(() => {
-      window.dispatchEvent(event)
-    })
-    return event.defaultPrevented
-  }
-
-  it('blocks leaving while there are unsaved annotations', () => {
-    setUp(annotationFixtures, [])
-
-    expect(dispatchBeforeUnload()).toBe(true)
-  })
-
-  it('allows leaving once every annotation is saved', () => {
-    const annotations = annotationFixtures
-    setUp(annotations, annotations)
-
-    expect(dispatchBeforeUnload()).toBe(false)
   })
 })

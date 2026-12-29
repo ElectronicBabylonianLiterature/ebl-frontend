@@ -1,3 +1,4 @@
+import { galleryServices } from 'fragmentarium/ui/images/gallery.testSupport'
 import { screen, waitFor } from '@testing-library/react'
 import { waitForSpinnerToBeRemoved } from 'test-support/waitForSpinnerToBeRemoved'
 import { referenceFactory } from 'test-support/bibliography-fixtures'
@@ -64,9 +65,9 @@ describe('Fragment is loaded', () => {
     expect(screen.getByLabelText('Next')).toBeVisible()
   })
 
-  it('Shows annotate button', async () => {
+  it('disables tagging for a legacy photo without media access', async () => {
     await renderAndWaitForLoadedFragment()
-    expect(screen.getByText('Tag signs')).not.toHaveAttribute('aria-disabled')
+    expect(screen.getByText('Tag signs')).toBeDisabled()
   })
 
   it('Selects active folio', async () => {
@@ -107,4 +108,31 @@ describe('Fragment without an image is loaded', () => {
     await renderAndWaitForFragment()
     expect(screen.getByText('Tag signs')).toBeDisabled()
   })
+})
+
+it('allows authorized tagging for a media-only PHOTO', async () => {
+  const harness = createFragmentViewHarness([
+    'annotate:fragments',
+    'read:fragments',
+  ])
+  const fragment = fragmentFactory.build(
+    {
+      number: fragmentNumber,
+      hasPhoto: false,
+      mediaSummary: { count: 1, types: ['PHOTO'] },
+    },
+    { associations: { folios: [], references: [] } },
+  )
+  harness.fragmentService.find.mockResolvedValue(fragment)
+  harness.renderFragmentView(
+    fragmentNumber,
+    null,
+    null,
+    null,
+    galleryServices(),
+  )
+  expect(
+    await screen.findByRole('link', { name: 'Tag signs' }),
+  ).toHaveAttribute('href', expect.stringContaining('/annotate'))
+  expect(harness.fragmentService.findPhoto).not.toHaveBeenCalled()
 })

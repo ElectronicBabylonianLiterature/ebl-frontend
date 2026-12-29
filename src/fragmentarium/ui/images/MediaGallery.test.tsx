@@ -3,6 +3,8 @@ import ResizeObserver from 'resize-observer-polyfill'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { saveAs } from 'file-saver'
+import { ApiError } from 'http/ApiClient'
+import type { MediaResource } from 'fragmentarium/domain/media'
 import MediaGallery from 'fragmentarium/ui/images/MediaGallery'
 import { fragmentFactory } from 'test-support/fragment-fixtures'
 import {
@@ -71,10 +73,70 @@ test('selects another image and releases previous object URLs', async () => {
   expect(URL.revokeObjectURL).toHaveBeenCalled()
 })
 
+function displayPhoto(
+  revision: string,
+  annotationReady: boolean,
+): MediaResource {
+  const { original, display } = mediaFixture().representations
+  return mediaFixture({
+    attribution: `Credit for ${revision}`,
+    representations: {
+      original: { ...original, revision, annotationReady },
+      display,
+      thumbnails: {},
+    },
+  })
+}
+
+test('refreshes a replaced non-tiled photo before showing its new display and credit', async () => {
+  const services = galleryServices([displayPhoto('new', true)])
+  services.binaryLoader.fetch.mockRejectedValueOnce(
+    new ApiError('Replaced', {}, 409),
+  )
+  render(
+    <MediaGallery
+      fragment={fragment}
+      services={services}
+      media={[displayPhoto('old', true)]}
+    />,
+  )
+  expect(await screen.findByText(/photograph has changed/)).toBeVisible()
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(services.binaryLoader.fetch).toHaveBeenCalledWith(
+    expect.objectContaining({ representation: 'display', revision: 'old' }),
+    expect.any(AbortSignal),
+  )
+
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
+  expect(screen.getByText('Credit for new')).toBeVisible()
+  expect(screen.queryByText('Credit for old')).not.toBeInTheDocument()
+  expect(services.binaryLoader.fetch).toHaveBeenLastCalledWith(
+    expect.objectContaining({ representation: 'display', revision: 'new' }),
+    expect.any(AbortSignal),
+  )
+})
+
+test('keeps an unverified display available without binding the original revision', async () => {
+  const media = [displayPhoto('unverified', false)]
+  const services = galleryServices(media)
+  render(<MediaGallery fragment={fragment} media={media} services={services} />)
+  expect(await screen.findByAltText('Fragment K.1')).toBeVisible()
+  expect(services.binaryLoader.fetch).toHaveBeenCalledWith(
+    expect.objectContaining({ representation: 'display', revision: undefined }),
+    expect.any(AbortSignal),
+  )
+})
+
 test('loads a nonprimary original-only item without fetching thumbnails', async () => {
   const item = mediaFixture({
     representations: {
-      original: { url: '/media/original', mimeType: 'image/png' },
+      original: {
+        url: '/media/original',
+        mimeType: 'image/png',
+        width: 640,
+        height: 480,
+      },
       thumbnails: {},
     },
   })

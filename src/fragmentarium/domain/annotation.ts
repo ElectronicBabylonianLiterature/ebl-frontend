@@ -1,5 +1,17 @@
 import { immerable } from 'immer'
 
+export interface AnnotationBinding {
+  readonly fragmentNumber: string
+  readonly mediaId: string
+  readonly revision: string
+}
+
+export interface AnnotationSet extends AnnotationBinding {
+  readonly textRevision: string
+  readonly annotationRevision: number
+  readonly annotations: readonly Annotation[]
+}
+
 export interface Geometry {
   readonly x: number
   readonly y: number
