@@ -1,5 +1,6 @@
 import React from 'react'
 import { screen, waitFor } from '@testing-library/react'
+import { useLocation } from 'react-router-dom'
 import LocationDisplay from 'test-support/LocationDisplay'
 import {
   buildQueryResult,
@@ -8,6 +9,15 @@ import {
 
 describe('FragmentariumSearchResult out-of-range pages', () => {
   it('renders neither results info nor pagination while redirecting an out-of-range page', async () => {
+    const visits = jest.fn()
+    function TrackedLocation(): JSX.Element {
+      const location = useLocation()
+      React.useEffect(() => {
+        visits(location.search)
+      }, [location])
+      return <LocationDisplay />
+    }
+
     const view = renderSearchResult({
       search: '?number=K.1&paginationIndex=99',
       queryResult: buildQueryResult({
@@ -16,7 +26,7 @@ describe('FragmentariumSearchResult out-of-range pages', () => {
         totalDocuments: 237,
       }),
       pagination: { pageIndex: 99, pageSize: 50 },
-      leadingContent: <LocationDisplay />,
+      leadingContent: <TrackedLocation />,
     })
 
     await waitFor(() => {
@@ -25,6 +35,11 @@ describe('FragmentariumSearchResult out-of-range pages', () => {
       )
     })
 
+    view.renderView()
+    expect(visits.mock.calls).toEqual([
+      ['?number=K.1&paginationIndex=99'],
+      ['?number=K.1&paginationIndex=4'],
+    ])
     expect(view.query).toHaveBeenCalledTimes(1)
     expect(
       screen.queryByText('No results on this page'),

@@ -1,4 +1,6 @@
+import ApiFragmentRepository from 'fragmentarium/infrastructure/FragmentRepository'
 import { ApiError } from 'http/ApiClient'
+import { createApiClientTestContext } from 'http/ApiClient.testSupport'
 import isRetryableSearchError from 'http/isRetryableSearchError'
 
 it.each([408, 409, 429, 500, 503, 599])(
@@ -21,7 +23,17 @@ it('does not retry an API error without an HTTP status', () => {
   expect(isRetryableSearchError(new ApiError('Failure', {}))).toBe(false)
 })
 
-it('distinguishes fetch failures from invalid response data', () => {
-  expect(isRetryableSearchError(new TypeError('Failed to fetch'))).toBe(true)
+it('distinguishes fetch failures from invalid response data', async () => {
+  const { apiClient } = createApiClientTestContext()
+  const repository = new ApiFragmentRepository(apiClient)
+  fetchMock.mockRejectOnce(new TypeError('Failed to fetch'))
+  fetchMock.mockResponseOnce(JSON.stringify({ items: null }))
+
+  await expect(
+    repository.query({}).catch(isRetryableSearchError),
+  ).resolves.toBe(true)
+  await expect(
+    repository.query({}).catch(isRetryableSearchError),
+  ).resolves.toBe(false)
   expect(isRetryableSearchError(new SyntaxError('Invalid JSON'))).toBe(false)
 })

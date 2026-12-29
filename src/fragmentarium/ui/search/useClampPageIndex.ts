@@ -10,28 +10,20 @@ export default function useClampPageIndex(
 ): boolean {
   const location = useLocation()
   const history = useHistory()
+  const outOfRange = lastPageIndex !== null && pageIndex > lastPageIndex
+  const search = outOfRange
+    ? `?${updatePaginationSearchParam(location.search, paginationURLParam, lastPageIndex)}`
+    : location.search
 
   React.useEffect(() => {
-    if (lastPageIndex !== null && pageIndex > lastPageIndex) {
+    if (search !== location.search) {
       history.replace({
         pathname: location.pathname,
-        search: updatePaginationSearchParam(
-          location.search,
-          paginationURLParam,
-          lastPageIndex,
-        ),
+        search,
         hash: location.hash,
       })
     }
-  }, [
-    history,
-    lastPageIndex,
-    location.hash,
-    location.pathname,
-    location.search,
-    pageIndex,
-    paginationURLParam,
-  ])
+  }, [history, location, search])
 
-  return lastPageIndex !== null && pageIndex > lastPageIndex
+  return outOfRange
 }

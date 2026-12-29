@@ -13,6 +13,7 @@ import {
   waitForLoadedEditLite,
   writerSession,
 } from 'corpus/ui/edit-lite/ChapterEditLiteView.testSupport'
+import EditLiteManuscriptsTab from 'corpus/ui/edit-lite/EditLiteManuscriptsTab'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { bibliographyEntryFactory } from 'test-support/bibliography-fixtures'
 import { ChapterId } from 'transliteration/domain/chapter-id'
@@ -151,4 +152,26 @@ test('keeps the uncertain fragments and the search when the route renders again'
   expect(lastProps().searchBibliography).toBe(firstProps.searchBibliography)
   expect(lastProps().id).not.toBe(firstProps.id)
   expect(textService.find).toHaveBeenCalledTimes(1)
+})
+
+test('keeps the editor for the same version and remounts it for a saved version', () => {
+  const tab = (version: number): JSX.Element => (
+    <EditLiteManuscriptsTab
+      id={{ ...editLiteChapterId }}
+      text={text}
+      version={version}
+      savedUncertainFragments={null}
+      textService={textService}
+      fragmentService={fragmentService}
+      bibliographyService={bibliographyService}
+    />
+  )
+  const view = render(tab(0))
+  const original = screen.getByText('Manuscripts of I')
+
+  view.rerender(tab(0))
+  expect(screen.getByText('Manuscripts of I')).toBe(original)
+
+  view.rerender(tab(1))
+  expect(screen.getByText('Manuscripts of I')).not.toBe(original)
 })

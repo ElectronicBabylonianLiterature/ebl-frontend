@@ -3,6 +3,7 @@ import WordService from 'dictionary/application/WordService'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from 'http/ApiClient'
+import FetchError from 'http/FetchError'
 import {
   renderFragmentLemmaLines,
   word,
@@ -34,7 +35,7 @@ describe('Library example retry', () => {
 
   it('focuses a permanent error after retry without offering another request', async () => {
     fragmentService.query
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new FetchError('Failed to fetch'))
       .mockRejectedValueOnce(new ApiError('Access denied', {}, 403))
     renderFragmentLemmaLines(fragmentService, wordService)
 
