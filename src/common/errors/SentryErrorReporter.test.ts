@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/react'
 import _ from 'lodash'
 import SentryErrorReporter from 'common/errors/SentryErrorReporter'
+import { createApiClientTestContext, path } from 'http/ApiClient.testSupport'
 import Chance from 'chance'
 
 const chance = new Chance('SentryErrorReporter')
@@ -41,6 +42,25 @@ test('Initialization', () => {
     beforeSend: expect.any(Function),
     beforeBreadcrumb: expect.any(Function),
   })
+})
+
+test('keeps the sanitized report when the original API failure also reaches a global handler', async () => {
+  init.mockImplementationOnce(_.noop)
+  SentryErrorReporter.init(dsn, environment)
+  const beforeSend = init.mock.calls[0][0]?.beforeSend
+  if (!beforeSend) throw new Error('beforeSend was not configured')
+  const { apiClient, errorReporter } = createApiClientTestContext()
+  fetchMock.mockResponseOnce(JSON.stringify({ description: 'private' }), {
+    status: 503,
+  })
+  const original = await apiClient
+    .fetchJson(path, false)
+    .catch((failure: Error) => failure)
+  expect(original).toMatchObject({ message: 'private', status: 503 })
+  const [[reported]] = errorReporter.captureException.mock.calls
+  const event = { type: undefined }
+  expect(beforeSend(event, { originalException: reported })).toBe(event)
+  expect(beforeSend(event, { originalException: original })).toBeNull()
 })
 
 test('Error reporting', () => {

@@ -97,6 +97,12 @@ export function apiFailureMessage(status?: number): string {
   return status ? `API request failed (HTTP ${status})` : 'API request failed'
 }
 
+const reportedApiErrors = new WeakSet<ApiError>()
+
+export function isReportedApiError(error: unknown): boolean {
+  return error instanceof ApiError && reportedApiErrors.has(error)
+}
+
 function reportableError(error: Error): Error {
   return error instanceof ApiError
     ? new ApiError(apiFailureMessage(error.status), {}, error.status)
@@ -172,7 +178,7 @@ export default class ApiClient {
         throw error
       }
       const capturedError = error as Error & { __captured?: boolean }
-      if (!capturedError.__captured) {
+      if (!capturedError.__captured && !isReportedApiError(error)) {
         const errorInfo: Record<string, unknown> = {
           endpoint: reportingUrl(path),
           method: options.method ?? 'GET',
@@ -187,6 +193,7 @@ export default class ApiClient {
           reportableError(capturedError),
           errorInfo,
         )
+        if (error instanceof ApiError) reportedApiErrors.add(error)
       }
       throw error
     }

@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/react'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import reportingUrl, { redactTransliteration } from 'common/errors/reportingUrl'
-import { ApiError, apiFailureMessage } from 'http/ApiClient'
+import { ApiError, apiFailureMessage, isReportedApiError } from 'http/ApiClient'
 
 type ReportEvent = Parameters<
   NonNullable<Sentry.BrowserOptions['beforeSend']>
@@ -57,7 +57,7 @@ class SentryErrorReporter implements ErrorReporter {
       beforeBreadcrumb,
       beforeSend(event, hint) {
         const original = hint?.originalException
-        if (isAbortError(original)) return null
+        if (isAbortError(original) || isReportedApiError(original)) return null
 
         redactRequest(event.request)
         redactApiFailure(event, original)
@@ -82,6 +82,7 @@ class SentryErrorReporter implements ErrorReporter {
   }
 
   captureException(error: Error, errorInfo = {}): void {
+    if (isReportedApiError(error)) return
     Sentry.withScope((scope) => {
       Object.keys(errorInfo).forEach((key) => {
         scope.setExtra(key, errorInfo[key])
