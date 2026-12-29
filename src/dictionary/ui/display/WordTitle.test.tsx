@@ -64,3 +64,21 @@ test('shows an attested lemma without an asterisk', () => {
 
   expect(screen.getByText(/^parāsu I$/)).toBeInTheDocument()
 })
+
+test('shows a ghost word in grey with a badge', () => {
+  const word = wordFactory.build({
+    lemma: ['gumālu'],
+    homonym: 'II',
+    isGhostWord: true,
+  })
+  render(<WordTitle word={word} />)
+
+  expect(screen.getByText(/gumālu II/)).toHaveClass('word-entry__ghost-form')
+  expect(screen.getByText('ghost word')).toBeInTheDocument()
+})
+
+test('shows a real word without the badge', () => {
+  render(<WordTitle word={wordFactory.build({ isGhostWord: undefined })} />)
+
+  expect(screen.queryByText('ghost word')).not.toBeInTheDocument()
+})

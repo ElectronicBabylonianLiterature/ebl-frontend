@@ -6,6 +6,7 @@ import transcriptionsToPhoneticSegments from 'akkadian/application/phonetics/seg
 import { Ipa } from 'akkadian/ui/akkadianWordAnalysis'
 import WordPronunciation from 'dictionary/ui/display/WordPronunciation'
 import GagPatternLabel from 'dictionary/ui/display/GagPatternLabel'
+import 'dictionary/ui/display/wordEntry.sass'
 
 function wordIpa(word: Word): JSX.Element {
   try {
@@ -25,10 +26,17 @@ export default function WordTitle({ word }: { word: Word }): JSX.Element {
     <>
       <Row>
         <Col>
-          <strong>
+          <strong
+            className={word.isGhostWord ? 'word-entry__ghost-form' : undefined}
+          >
             {word.attested === false && '*'}
             {word.lemma.join(' ')} {word.homonym}
           </strong>
+          {word.isGhostWord && (
+            <span className="word-entry__tag word-entry__tag--ghost">
+              ghost word
+            </span>
+          )}
           {word.guideWord.length > 0 && (
             <>
               , &ldquo;

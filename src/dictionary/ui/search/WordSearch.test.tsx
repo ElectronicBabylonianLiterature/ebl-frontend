@@ -67,6 +67,9 @@ it('shows a new word, its base word and its label', async () => {
   expect(item()).toHaveTextContent(
     '*adrūtu I“darkness”nounpars + -ūt?newghost word',
   )
+  expect(screen.getByRole('link', { name: '*adrūtu' })).toHaveClass(
+    'word-result__lemma--ghost',
+  )
   expect(item()).toHaveTextContent('from adru IeBL1 reference')
 })
 

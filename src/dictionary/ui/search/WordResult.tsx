@@ -72,7 +72,10 @@ function Heading({ word }: { word: WordSummary }): JSX.Element {
   return (
     <div className="word-result__heading">
       <dfn>
-        <Link to={wordUrl(word._id)} className="word-result__lemma">
+        <Link
+          to={wordUrl(word._id)}
+          className={`word-result__lemma${word.isGhostWord ? ' word-result__lemma--ghost' : ''}`}
+        >
           {word.attested === false && '*'}
           {word.lemma.join(' ')}
         </Link>{' '}
