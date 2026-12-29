@@ -135,7 +135,7 @@ describe('summary contract guardrail', () => {
 
     expect(screen.getAllByText(/^Summary\.\d+$/)).toHaveLength(50)
     expect(fragmentService.find).not.toHaveBeenCalled()
-    expect(fragmentService.findThumbnail).not.toHaveBeenCalled()
+    expect(screen.queryByAltText(/^Preview of /)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Spinner')).not.toBeInTheDocument()
   })
 

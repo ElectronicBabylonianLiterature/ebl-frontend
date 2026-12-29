@@ -1,66 +1,68 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import SummaryThumbnail from 'fragmentarium/ui/search/SummaryThumbnail'
+import mockObjectUrl from 'test-support/mockObjectUrl'
 
 const fragmentNumber = 'K.1'
+const preview = `Preview of ${fragmentNumber}`
+const image = new Blob(['image'], { type: 'image/jpeg' })
+const objectUrl = 'blob:summary'
+mockObjectUrl(objectUrl)
 
-function renderThumbnail(thumbnailPath: string | null, linked = true): void {
-  render(
-    <MemoryRouter>
-      <SummaryThumbnail
-        fragmentNumber={fragmentNumber}
-        thumbnailPath={thumbnailPath}
-        linked={linked}
-      />
-    </MemoryRouter>,
+function thumbnail(data: Blob | null = image, linked = true): JSX.Element {
+  return (
+    <SummaryThumbnail
+      fragmentNumber={fragmentNumber}
+      image={data}
+      linked={linked}
+    />
   )
 }
 
-test('renders nothing when no thumbnail path is provided', () => {
-  renderThumbnail(null)
+test('renders nothing until a thumbnail blob is available', () => {
+  render(thumbnail(null))
 
-  expect(
-    screen.queryByAltText(`Preview of ${fragmentNumber}`),
-  ).not.toBeInTheDocument()
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  expect(URL.createObjectURL).not.toHaveBeenCalled()
 })
 
-test('resolves an API-relative thumbnail path against the API base URL', () => {
-  renderThumbnail(`/fragments/${fragmentNumber}/thumbnail/small`)
+test('renders the object URL created from the authorized thumbnail', () => {
+  render(thumbnail())
 
-  expect(screen.getByAltText(`Preview of ${fragmentNumber}`)).toHaveAttribute(
-    'src',
-    `http://example.com/fragments/${fragmentNumber}/thumbnail/small`,
-  )
+  expect(URL.createObjectURL).toHaveBeenCalledWith(image)
+  expect(screen.getByAltText(preview)).toHaveAttribute('src', objectUrl)
 })
 
-test('leaves an absolute thumbnail URL unchanged', () => {
-  const thumbnailUrl = 'https://images.example.org/K.1/small.jpg'
-  renderThumbnail(thumbnailUrl)
+test('leaves the card empty when object URL creation fails', () => {
+  jest.spyOn(URL, 'createObjectURL').mockImplementationOnce(() => {
+    throw new Error('URL unavailable')
+  })
+  render(thumbnail())
 
-  expect(screen.getByAltText(`Preview of ${fragmentNumber}`)).toHaveAttribute(
-    'src',
-    thumbnailUrl,
-  )
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
 })
 
-test('hides the image after it fails to load', () => {
-  renderThumbnail(`/fragments/${fragmentNumber}/thumbnail/small`)
+test('hides a broken image and link until a replacement blob arrives', () => {
+  const { rerender } = render(thumbnail())
 
-  fireEvent.error(screen.getByAltText(`Preview of ${fragmentNumber}`))
+  fireEvent.error(screen.getByAltText(preview))
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
 
-  expect(
-    screen.queryByAltText(`Preview of ${fragmentNumber}`),
-  ).not.toBeInTheDocument()
+  const replacement = 'blob:replacement'
+  jest.spyOn(URL, 'createObjectURL').mockReturnValueOnce(replacement)
+  rerender(thumbnail(new Blob(['replacement'], { type: 'image/jpeg' })))
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith(objectUrl)
+  expect(screen.getByAltText(preview)).toHaveAttribute('src', replacement)
 })
 
 describe('thumbnail navigation parity with the hydrated card', () => {
-  const thumbnailPath = `/fragments/${fragmentNumber}/thumbnail/small`
-
   it('links to the fragment in a new tab', () => {
-    renderThumbnail(thumbnailPath)
+    render(thumbnail())
 
-    const link = screen.getByRole('link')
+    const link = screen.getByRole('link', { name: preview })
 
     expect(link).toHaveAttribute('href', `/library/${fragmentNumber}`)
     expect(link).toHaveAttribute('target', '_blank')
@@ -68,53 +70,38 @@ describe('thumbnail navigation parity with the hydrated card', () => {
   })
 
   it('wraps the resolved image in the fragment link', () => {
-    renderThumbnail(thumbnailPath)
+    render(thumbnail())
 
-    expect(screen.getByRole('link')).toContainElement(
-      screen.getByAltText(`Preview of ${fragmentNumber}`),
-    )
-    expect(screen.getByAltText(`Preview of ${fragmentNumber}`)).toHaveAttribute(
-      'src',
-      `http://example.com${thumbnailPath}`,
-    )
+    const link = screen.getByRole('link')
+    expect(link).toContainElement(screen.getByAltText(preview))
   })
 
   it('lazy-loads the image', () => {
-    renderThumbnail(thumbnailPath)
+    render(thumbnail())
 
-    expect(screen.getByAltText(`Preview of ${fragmentNumber}`)).toHaveAttribute(
-      'loading',
-      'lazy',
-    )
+    const thumbnailImage = screen.getByAltText(preview)
+    expect(thumbnailImage).toHaveAttribute('loading', 'lazy')
+    expect(thumbnailImage).toHaveAttribute('decoding', 'async')
+    expect(thumbnailImage).toHaveClass('img-fluid')
   })
 
   it('renders no anchor when linking is disabled', () => {
-    renderThumbnail(thumbnailPath, false)
+    render(thumbnail(image, false))
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    expect(
-      screen.getByAltText(`Preview of ${fragmentNumber}`),
-    ).toBeInTheDocument()
+    expect(screen.getByAltText(preview)).toBeVisible()
   })
 })
 
-test('links authenticated binary thumbnails by default', async () => {
-  jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:summary')
-  const revokeObjectUrl = jest.spyOn(URL, 'revokeObjectURL')
+test('links authenticated binary thumbnails by default', () => {
   const { unmount } = render(
-    <SummaryThumbnail
-      fragmentNumber={fragmentNumber}
-      thumbnailPath={null}
-      image={new Blob(['image'], { type: 'image/jpeg' })}
-    />,
+    <SummaryThumbnail fragmentNumber={fragmentNumber} image={image} />,
   )
-  expect(
-    await screen.findByAltText(`Preview of ${fragmentNumber}`),
-  ).toHaveAttribute('src', 'blob:summary')
+  expect(screen.getByAltText(preview)).toHaveAttribute('src', objectUrl)
   expect(screen.getByRole('link')).toHaveAttribute(
     'href',
     `/library/${fragmentNumber}`,
   )
   unmount()
-  expect(revokeObjectUrl).toHaveBeenCalledWith('blob:summary')
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith(objectUrl)
 })

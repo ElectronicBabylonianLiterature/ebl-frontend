@@ -1,6 +1,10 @@
 import React from 'react'
+import {
+  MediaGalleryContext,
+  MediaGalleryServices,
+} from 'fragmentarium/application/MediaGalleryContext'
 import { MemoryRouter } from 'react-router-dom'
-import { render } from '@testing-library/react'
+import { render, RenderResult } from '@testing-library/react'
 import SessionContext from 'auth/SessionContext'
 import FragmentView from 'fragmentarium/ui/fragment/FragmentView'
 import Lemmatization from 'transliteration/domain/Lemmatization'
@@ -92,26 +96,29 @@ export function createFragmentViewHarness(
     folioName: string | null,
     folioNumber: string | null,
     tab: string | null,
-  ) {
+    media: MediaGalleryServices | null = null,
+  ): RenderResult {
     return render(
       <HelmetProvider context={helmetContext}>
         <MemoryRouter>
           <SessionContext.Provider value={session}>
             <DictionaryContext.Provider value={wordService}>
-              <FragmentView
-                number={number}
-                folioName={folioName}
-                folioNumber={folioNumber}
-                tab={tab}
-                fragmentService={fragmentService}
-                fragmentSearchService={fragmentSearchService}
-                wordService={wordService}
-                findspotService={findspotService}
-                afoRegisterService={afoRegisterService}
-                dossiersService={dossiersService}
-                activeLine=""
-                session={session}
-              />
+              <MediaGalleryContext.Provider value={media}>
+                <FragmentView
+                  number={number}
+                  folioName={folioName}
+                  folioNumber={folioNumber}
+                  tab={tab}
+                  fragmentService={fragmentService}
+                  fragmentSearchService={fragmentSearchService}
+                  wordService={wordService}
+                  findspotService={findspotService}
+                  afoRegisterService={afoRegisterService}
+                  dossiersService={dossiersService}
+                  activeLine=""
+                  session={session}
+                />
+              </MediaGalleryContext.Provider>
             </DictionaryContext.Provider>
           </SessionContext.Provider>
         </MemoryRouter>

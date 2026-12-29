@@ -20,13 +20,10 @@ import { ProvenanceRecord } from 'fragmentarium/domain/Provenance'
 import {
   CorpusAttestations,
   FragmentStatistics,
-  ThumbnailBlob,
-  ThumbnailSize,
 } from 'fragmentarium/application/fragmentServicePorts'
 import {
   latestQueryCacheKey,
   queryKey,
-  thumbnailKey,
 } from 'fragmentarium/application/fragmentCacheKeys'
 import {
   fetchProvenance,
@@ -123,17 +120,6 @@ export class FragmentService extends FragmentServiceBase {
     } else {
       throw Error(`Fragment ${fragment.number} doesn't have a Photo`)
     }
-  }
-
-  findThumbnail(
-    fragment: Fragment,
-    size: ThumbnailSize,
-  ): Promise<ThumbnailBlob> {
-    return this.cache.thumbnail(thumbnailKey(fragment.number, size), () =>
-      this.thumbnailFetchLimiter.run(() =>
-        this.imageRepository.findThumbnail(fragment.number, size),
-      ),
-    )
   }
 
   folioPager(

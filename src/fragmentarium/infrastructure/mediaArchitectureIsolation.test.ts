@@ -46,6 +46,7 @@ describe('media architecture isolation: real source tree', () => {
       'fragmentarium/infrastructure/ApiMediaRepository.ts',
       'fragmentarium/infrastructure/fragmentFactories.ts',
       'fragmentarium/infrastructure/querySummaryFragment.ts',
+      'fragmentarium/ui/fragment/FragmentView.tsx',
       'fragmentarium/ui/search/FragmentCardThumbnail.tsx',
       'fragmentarium/ui/images/FragmentMediaGallery.tsx',
       'fragmentarium/ui/images/Images.tsx',

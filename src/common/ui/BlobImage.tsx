@@ -36,32 +36,3 @@ export default function BlobImage({
     image
   )
 }
-
-export function ThumbnailImage({
-  photo,
-  url,
-  alt,
-  loading = 'lazy',
-  decoding = 'async',
-}: {
-  photo: Blob
-  url?: string
-  alt?: string
-  loading?: 'lazy' | 'eager'
-  decoding?: 'async' | 'auto' | 'sync'
-}): JSX.Element {
-  const objectUrl = useObjectUrl(photo)
-  if (!objectUrl) {
-    return <></>
-  }
-  const image = (
-    <Image
-      src={objectUrl}
-      alt={alt}
-      fluid
-      loading={loading}
-      decoding={decoding}
-    />
-  )
-  return url ? <ExternalLink href={url}>{image}</ExternalLink> : image
-}

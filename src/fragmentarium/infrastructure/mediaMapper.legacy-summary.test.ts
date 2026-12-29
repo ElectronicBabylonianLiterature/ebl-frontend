@@ -1,61 +1,54 @@
-import { normalizeLegacyMediaSummary } from 'fragmentarium/infrastructure/mediaMapper'
+import {
+  createSummaryItemDto,
+  fragmentRepository,
+  mockQueryItems,
+} from 'fragmentarium/infrastructure/fragmentRepository.testSupport'
+import { mediaFixture } from 'fragmentarium/ui/images/gallery.testSupport'
 
-describe('legacy media summary normalization', () => {
-  test('normalizes a legacy photo with a thumbnail path', () => {
-    expect(
-      normalizeLegacyMediaSummary(true, '/fragments/K.1/thumbnail/small'),
-    ).toEqual({
-      mediaSummary: {
-        count: 1,
-        types: ['PHOTO'],
-      },
-      legacyThumbnailPath: '/fragments/K.1/thumbnail/small',
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: false,
-    })
-  })
+const museumNumber = { prefix: 'K', number: '1', suffix: '' }
+const legacyPath = '/fragments/K.1/thumbnail/small'
 
-  test('normalizes a legacy photo without a thumbnail path', () => {
-    expect(normalizeLegacyMediaSummary(true)).toEqual({
-      mediaSummary: {
-        count: 1,
-        types: ['PHOTO'],
-      },
-      legacyThumbnailPath: null,
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: false,
-    })
-  })
+test.each([
+  { hasPhoto: true, thumbnailPath: legacyPath },
+  { hasPhoto: true, thumbnailPath: null },
+  { hasPhoto: true, thumbnailPath: undefined },
+  { hasPhoto: false, thumbnailPath: legacyPath },
+  { hasPhoto: false, thumbnailPath: null },
+  { hasPhoto: false, thumbnailPath: undefined },
+])('does not infer authorized media from legacy fields %p', async (fields) => {
+  const row = createSummaryItemDto({ museumNumber, ...fields })
+  if (fields.thumbnailPath === undefined) delete row.thumbnailPath
+  mockQueryItems([row])
 
-  test('normalizes a legacy photo with an explicit null thumbnail path', () => {
-    expect(normalizeLegacyMediaSummary(true, null)).toEqual({
-      mediaSummary: {
-        count: 1,
-        types: ['PHOTO'],
-      },
-      legacyThumbnailPath: null,
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: false,
-    })
-  })
-
-  test('treats thumbnailPath as an unconditional route hint, not gated by hasPhoto', () => {
-    expect(
-      normalizeLegacyMediaSummary(false, '/fragments/K.1/thumbnail/small'),
-    ).toEqual({
-      mediaSummary: null,
-      legacyThumbnailPath: '/fragments/K.1/thumbnail/small',
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: false,
-    })
-  })
-
-  test('returns null values for legacy no-photo input without a path', () => {
-    expect(normalizeLegacyMediaSummary(false)).toEqual({
-      mediaSummary: null,
-      legacyThumbnailPath: null,
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: false,
-    })
-  })
+  const { items } = await fragmentRepository.query({ number: 'K.1' })
+  expect(items[0].fragment?.hasPhoto).toBe(fields.hasPhoto)
+  expect(items[0].fragment?.mediaSummary).toBeUndefined()
 })
+
+test.each([true, false])(
+  'keeps the authorized fallback over a legacy path when hasPhoto is %s',
+  async (hasPhoto: boolean): Promise<void> => {
+    const { id, representations } = mediaFixture()
+    const thumbnail = representations.thumbnails.small
+    mockQueryItems([
+      createSummaryItemDto({
+        museumNumber,
+        hasPhoto,
+        thumbnailPath: legacyPath,
+        mediaSummary: {
+          count: 2,
+          types: ['PHOTO'],
+          primary: { id: 'primary', type: 'PHOTO' },
+          thumbnailMediaId: id,
+          thumbnail,
+        },
+      }),
+    ])
+
+    const { items } = await fragmentRepository.query({ number: 'K.1' })
+    expect(items[0].fragment?.mediaSummary?.fallbackThumbnail).toEqual({
+      id,
+      thumbnail,
+    })
+  },
+)

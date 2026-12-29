@@ -94,7 +94,6 @@ export function createFragmentariumSearchHarness(
   fragmentService.fetchPeriods.mockResolvedValue([])
   fragmentService.fetchGenres.mockResolvedValue([])
   fragmentService.fetchProvenances.mockResolvedValue([])
-  fragmentService.findThumbnail.mockResolvedValue({ blob: null })
   dossiersService.fetchFilteredDossiers.mockResolvedValue([])
   dossiersService.queryByIds.mockResolvedValue([])
   wordService.findAll.mockResolvedValue([])

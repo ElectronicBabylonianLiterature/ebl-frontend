@@ -1,52 +1,50 @@
 import {
-  normalizeCompatibleMediaSummary,
   normalizeFragmentMediaResponse,
+  normalizeMediaSummary,
 } from 'fragmentarium/infrastructure/mediaMapper'
 
-describe('unrecognized media type diagnostics', () => {
-  test('preserves recognized summary types and reports a dropped type', () => {
+const thumbnail = {
+  url: '/media/photo-id/thumbnail/small?fragment=K.1',
+  mimeType: 'image/jpeg',
+}
+
+describe('unrecognized media types', () => {
+  test('keeps a known primary with its thumbnail', (): void => {
+    const primary = { id: 'photo-id', type: 'PHOTO', thumbnail }
+
     expect(
-      normalizeCompatibleMediaSummary({
-        mediaSummary: {
-          count: 2,
-          types: ['PHOTO', 'LINE_DRAWING'],
-        },
-      }),
-    ).toEqual({
-      mediaSummary: {
+      normalizeMediaSummary({
         count: 2,
-        types: ['PHOTO'],
-      },
-      legacyThumbnailPath: null,
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: true,
-    })
+        types: ['LINE_DRAWING', 'PHOTO'],
+        primary,
+      }),
+    ).toEqual({ count: 2, types: ['PHOTO'], primary })
   })
 
-  test('preserves a valid summary and reports a dropped primary', () => {
+  test('keeps a photo fallback for an unknown primary', (): void => {
     expect(
-      normalizeCompatibleMediaSummary({
-        mediaSummary: {
-          count: 1,
-          types: ['PHOTO'],
-          primary: {
-            id: 'line-drawing-id',
-            type: 'LINE_DRAWING',
+      normalizeMediaSummary({
+        count: 2,
+        types: ['PHOTO', 'LINE_DRAWING'],
+        primary: {
+          id: 'drawing-id',
+          type: 'LINE_DRAWING',
+          thumbnail: {
+            url: '/media/drawing-id/thumbnail/small?fragment=K.1',
+            mimeType: 'image/png',
           },
         },
+        thumbnailMediaId: 'photo-id',
+        thumbnail,
       }),
     ).toEqual({
-      mediaSummary: {
-        count: 1,
-        types: ['PHOTO'],
-      },
-      legacyThumbnailPath: null,
-      newSummaryIsMalformed: false,
-      hasUnrecognizedMedia: true,
+      count: 2,
+      types: ['PHOTO'],
+      fallbackThumbnail: { id: 'photo-id', thumbnail },
     })
   })
 
-  test('preserves recognized resources and reports a dropped resource', () => {
+  test('preserves recognized resources when a future type is present', () => {
     expect(
       normalizeFragmentMediaResponse({
         media: [
@@ -93,7 +91,7 @@ describe('unrecognized media type diagnostics', () => {
           },
         },
       ],
-      hasUnrecognizedMedia: true,
+      hasInvalidMedia: false,
     })
   })
 })

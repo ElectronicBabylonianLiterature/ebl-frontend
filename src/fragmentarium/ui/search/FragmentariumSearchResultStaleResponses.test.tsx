@@ -9,7 +9,6 @@ describe('FragmentariumSearchResult stale responses', () => {
   it('does not correct the next query using a stale earlier total', async () => {
     const fragmentService: jest.Mocked<SearchResultFragmentService> = {
       find: jest.fn(),
-      findThumbnail: jest.fn(),
       query: jest
         .fn()
         .mockResolvedValueOnce({
@@ -46,7 +45,6 @@ describe('FragmentariumSearchResult stale responses', () => {
     let resolveSecond: (value: QueryResult) => void = () => undefined
     const fragmentService: jest.Mocked<SearchResultFragmentService> = {
       find: jest.fn(),
-      findThumbnail: jest.fn(),
       query: jest
         .fn()
         .mockReturnValueOnce(

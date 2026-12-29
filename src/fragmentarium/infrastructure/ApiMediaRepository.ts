@@ -26,11 +26,9 @@ export default class ApiMediaRepository implements MediaRepository {
           'The media response could not be read.',
         )
       }
-      const { media } = normalizeFragmentMediaResponse(response)
-      if (
-        media.length !== response.media.length ||
-        new Set(media.map(({ id }) => id)).size !== media.length
-      ) {
+      const { media, hasInvalidMedia } =
+        normalizeFragmentMediaResponse(response)
+      if (hasInvalidMedia || (!media.length && response.media.length)) {
         throw new UnsupportedMediaResponseError(
           'The media response contains unsupported images.',
         )

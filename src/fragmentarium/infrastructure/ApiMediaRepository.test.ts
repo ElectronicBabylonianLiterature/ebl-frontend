@@ -26,7 +26,7 @@ test('supports empty media before migration', async () => {
   await expect(repository.findByFragment('K.1')).resolves.toEqual([])
 })
 
-test('allows legacy fallback when the new endpoint is not deployed', async () => {
+test('returns no images when the endpoint is unavailable', async () => {
   fetchJson.mockRejectedValue(new ApiError('Not found', {}, 404))
   await expect(repository.findByFragment('K.1')).resolves.toEqual([])
 })
@@ -50,8 +50,24 @@ test.each([null, [], {}, { media: null }])(
   },
 )
 
+test('keeps known images alongside unsupported media types', async () => {
+  const photo = mediaFixture()
+  fetchJson.mockResolvedValue({
+    media: [{ id: 'future', type: 'FUTURE_TYPE' }, photo],
+  })
+  await expect(repository.findByFragment('K.1')).resolves.toEqual([photo])
+})
+
 test.each([
   [mediaFixture(), { ...mediaFixture(), type: 'FUTURE_TYPE' }],
+  [{ id: 'future', type: 'FUTURE_TYPE' }],
+  [mediaFixture(), null],
+  [mediaFixture(), { id: 'broken', type: ' ' }],
+  [
+    mediaFixture(),
+    { id: 'broken', type: 'PHOTO' },
+    { id: 'future', type: 'FUTURE_TYPE' },
+  ],
   [{ ...mediaFixture(), representations: {} }],
   [mediaFixture(), mediaFixture()],
 ])(

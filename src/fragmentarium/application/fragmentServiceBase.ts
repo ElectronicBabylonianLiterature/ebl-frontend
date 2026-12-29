@@ -27,16 +27,12 @@ import {
 import { injectReferences } from 'fragmentarium/application/fragmentReferences'
 
 const fragmentFetchConcurrencyLimit = 6
-const thumbnailFetchConcurrencyLimit = 8
 
 export class FragmentServiceBase {
   protected readonly referenceInjector: ReferenceInjector
   protected readonly cache: FragmentCache
   protected readonly fragmentFetchLimiter = new ConcurrencyLimiter(
     fragmentFetchConcurrencyLimit,
-  )
-  protected readonly thumbnailFetchLimiter = new ConcurrencyLimiter(
-    thumbnailFetchConcurrencyLimit,
   )
   protected readonly fragmentRequests = new SharedAbortableRequests<Fragment>()
 

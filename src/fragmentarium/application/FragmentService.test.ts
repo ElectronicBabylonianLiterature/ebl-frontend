@@ -33,6 +33,7 @@ jest.mock('fragmentarium/application/LemmatizationFactory')
 
 const folio = new Folio({ name: 'AKG', number: '375' })
 const fileName = 'Babel_Project_01_cropped.svg'
+const photoSignal = new AbortController().signal
 const word: Word = wordFactory.build()
 const lemmaSuggestions = new Map([['foo', new LemmaOption(word)]])
 
@@ -59,11 +60,11 @@ const testData: TestData<FragmentService>[] = [
     undefined,
   ]),
   new TestData(
-    'findThumbnail',
-    [fragment, 'small'],
-    imageRepository.findThumbnail,
+    'findPhoto',
+    [fragment, photoSignal],
+    imageRepository.findPhoto,
     resultStub,
-    [fragment.number, 'small'],
+    [fragment.number, photoSignal],
     Promise.resolve(resultStub),
   ),
   new TestData(

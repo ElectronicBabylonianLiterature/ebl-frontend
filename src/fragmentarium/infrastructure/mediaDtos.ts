@@ -23,6 +23,8 @@ export interface MediaSummaryDto {
   readonly count?: unknown
   readonly types?: unknown
   readonly primary?: unknown
+  readonly thumbnail?: unknown
+  readonly thumbnailMediaId?: unknown
 }
 
 export interface MediaReferenceDto {
@@ -44,12 +46,6 @@ export interface MediaResourceDto {
 
 export interface FragmentMediaResponseDto {
   readonly media?: unknown
-}
-
-export interface MediaSummaryCompatibilityDto {
-  readonly mediaSummary?: unknown
-  readonly hasPhoto?: unknown
-  readonly thumbnailPath?: unknown
 }
 
 export type ThumbnailDtoMap = Readonly<

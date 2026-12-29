@@ -4,7 +4,6 @@ import { QueryResult } from 'query/QueryResult'
 import {
   createScopedService,
   fragmentRepository,
-  imageRepository,
   number,
   query,
   setupCacheTest,
@@ -59,43 +58,26 @@ describe('cache scope changes', () => {
     expect(fragmentRepository.find).toHaveBeenCalledTimes(1)
   })
 
-  test('clears cached thumbnail values across auth transitions', async () => {
+  test('isolates completed search results across users and logout', async (): Promise<void> => {
     let cacheScope = 'guest'
     const scopedService = createScopedService(() => cacheScope)
-    const guestThumbnail = { blob: new Blob(['guest']) }
-    const userAThumbnail = { blob: new Blob(['user-a']) }
-    const userBThumbnail = { blob: new Blob(['user-b']) }
-    const guestThumbnailAfterLogout = { blob: new Blob(['guest-after']) }
+    const userA = { ...queryResult }
+    const userB = { ...updatedQueryResult }
+    fragmentRepository.query
+      .mockResolvedValueOnce(queryResult)
+      .mockResolvedValueOnce(userA)
+      .mockResolvedValueOnce(userB)
+      .mockResolvedValueOnce(updatedQueryResult)
 
-    imageRepository.findThumbnail
-      .mockReturnValueOnce(Promise.resolve(guestThumbnail))
-      .mockReturnValueOnce(Promise.resolve(userAThumbnail))
-      .mockReturnValueOnce(Promise.resolve(userBThumbnail))
-      .mockReturnValueOnce(Promise.resolve(guestThumbnailAfterLogout))
-
-    await expect(
-      scopedService.findThumbnail(cachedFragment, 'small'),
-    ).resolves.toBe(guestThumbnail)
-    await expect(
-      scopedService.findThumbnail(cachedFragment, 'small'),
-    ).resolves.toBe(guestThumbnail)
-
+    await expect(scopedService.query(query)).resolves.toBe(queryResult)
+    await expect(scopedService.query(query)).resolves.toBe(queryResult)
     cacheScope = 'authenticated:user-a'
-    await expect(
-      scopedService.findThumbnail(cachedFragment, 'small'),
-    ).resolves.toBe(userAThumbnail)
-
+    await expect(scopedService.query(query)).resolves.toBe(userA)
     cacheScope = 'authenticated:user-b'
-    await expect(
-      scopedService.findThumbnail(cachedFragment, 'small'),
-    ).resolves.toBe(userBThumbnail)
-
+    await expect(scopedService.query(query)).resolves.toBe(userB)
     cacheScope = 'guest'
-    await expect(
-      scopedService.findThumbnail(cachedFragment, 'small'),
-    ).resolves.toBe(guestThumbnailAfterLogout)
-
-    expect(imageRepository.findThumbnail).toHaveBeenCalledTimes(4)
+    await expect(scopedService.query(query)).resolves.toBe(updatedQueryResult)
+    expect(fragmentRepository.query).toHaveBeenCalledTimes(4)
   })
 
   test('clears cached provenance values across auth transitions', async () => {

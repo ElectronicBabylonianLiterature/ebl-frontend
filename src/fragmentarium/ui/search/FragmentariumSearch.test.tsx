@@ -145,7 +145,7 @@ test('keeps one bounded query and zero card hydration calls for 50 summaries', a
     count: 'exact',
   })
   expect(harness.fragmentService.find).not.toHaveBeenCalled()
-  expect(harness.fragmentService.findThumbnail).not.toHaveBeenCalled()
+  expect(screen.queryByAltText(/^Preview of /)).not.toBeInTheDocument()
   expect(harness.bibliographyService.find).not.toHaveBeenCalled()
   expect(harness.bibliographyService.findManyById).not.toHaveBeenCalled()
   expect(screen.getAllByText(/Borger, 1957/).length).toBeGreaterThan(0)

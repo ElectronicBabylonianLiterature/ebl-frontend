@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useContext, useId } from 'react'
+import { MediaGalleryContext } from 'fragmentarium/application/MediaGalleryContext'
 
 import AppContent from 'common/ui/AppContent'
 import CuneiformFragment from 'fragmentarium/ui/fragment/CuneiformFragment'
@@ -7,7 +8,7 @@ import withData from 'http/withData'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import Folio from 'fragmentarium/domain/Folio'
 import { Link } from 'react-router-dom'
-import { Button, ButtonGroup } from 'react-bootstrap'
+import { Button, ButtonGroup, OverlayTrigger, Tooltip } from 'react-bootstrap'
 import {
   createFragmentCanonicalUrl,
   createFragmentUrl,
@@ -24,18 +25,46 @@ import { FindspotService } from 'fragmentarium/application/FindspotService'
 import AfoRegisterService from 'afo-register/application/AfoRegisterService'
 import DossiersService from 'dossiers/application/DossiersService'
 
+function tagSignsDisabledReason(
+  session: Session,
+  mediaAvailable: boolean,
+  summary: Fragment['mediaSummary'],
+): string | undefined {
+  if (
+    !session.isAllowedToReadFragments() ||
+    !session.isAllowedToAnnotateFragments()
+  ) {
+    return 'Tagging signs requires permission to read and annotate fragments.'
+  }
+  if (!mediaAvailable) return 'The media gallery is unavailable.'
+  if (!summary?.count || !summary.types.includes('PHOTO')) {
+    return 'No photograph is available for tagging.'
+  }
+}
+
 function TagSignsButton({
-  number,
-  disabled,
-}: {
-  number: string
-  disabled?: boolean
-}): JSX.Element {
-  const url = `${createFragmentUrl(number)}/annotate`
-  return disabled ? (
-    <Button variant="outline-primary" disabled>
-      Tag signs
-    </Button>
+  fragment,
+  session,
+}: Pick<Props, 'fragment' | 'session'>): JSX.Element {
+  const media = useContext(MediaGalleryContext)
+  const tooltipId = useId()
+  const reason = tagSignsDisabledReason(
+    session,
+    Boolean(media),
+    fragment.mediaSummary,
+  )
+  const url = `${createFragmentUrl(fragment.number)}/annotate`
+  return reason ? (
+    <OverlayTrigger
+      placement="top"
+      overlay={<Tooltip id={tooltipId}>{reason}</Tooltip>}
+    >
+      <ButtonGroup tabIndex={0} aria-label="Why Tag signs is unavailable">
+        <Button variant="outline-primary" disabled title={reason}>
+          Tag signs
+        </Button>
+      </ButtonGroup>
+    </OverlayTrigger>
   ) : (
     <Link to={url} className="btn btn-outline-primary">
       Tag signs
@@ -82,6 +111,7 @@ function FragmentView({
   folioNumber,
   tab,
   activeLine,
+  session,
 }: Props): JSX.Element {
   const activeFolio = createActiveFolio(folioName, folioNumber)
   const number = fragment.number
@@ -102,7 +132,7 @@ function FragmentView({
             wordService={wordService}
             fragmentService={fragmentService}
           />
-          <TagSignsButton number={number} disabled={!fragment.hasPhoto} />
+          <TagSignsButton fragment={fragment} session={session} />
           <SubmitCorrectionsButton id={`fragment ${number}`} />
         </ButtonGroup>
       }

@@ -1,6 +1,5 @@
 import { stringify } from 'common/utils/queryString'
 import { FragmentQuery } from 'query/FragmentQuery'
-import { ThumbnailSize } from 'fragmentarium/application/fragmentServicePorts'
 
 export const latestQueryCacheKey = 'latest:'
 export const provenanceCacheKey = 'provenance:'
@@ -21,10 +20,6 @@ export function fragmentKey(
 
 export function queryKey(fragmentQuery: FragmentQuery): string {
   return `query:${stringify(fragmentQuery)}`
-}
-
-export function thumbnailKey(number: string, size: ThumbnailSize): string {
-  return `${number.length}:${number}:${size}`
 }
 
 export function deleteByPrefix<CacheValue>(

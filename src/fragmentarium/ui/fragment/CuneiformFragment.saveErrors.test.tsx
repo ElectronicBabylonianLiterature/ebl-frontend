@@ -43,12 +43,16 @@ it('Hides and shows the image column', async () => {
 
   fireEvent.click(toggleButton)
 
-  await waitFor(() => expect(screen.queryAllByText('Photo')).toHaveLength(0))
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('tab', { name: 'Images' }),
+    ).not.toBeInTheDocument(),
+  )
 
   fireEvent.click(screen.getByRole('button', { name: /Show Image Column/ }))
 
   await waitFor(() =>
-    expect(screen.getAllByText('Photo').length).toBeGreaterThan(0),
+    expect(screen.getByRole('tab', { name: 'Images' })).toBeVisible(),
   )
 })
 
