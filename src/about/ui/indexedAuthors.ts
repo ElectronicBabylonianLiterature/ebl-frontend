@@ -83,6 +83,7 @@ export const indexedAuthors: readonly string[] = [
   'Meinhold, Wiebke',
   'Metzler, Kai A.',
   'Michalowski, Piotr',
+  'Michel, Cécile',
   'Militarev, Alexander',
   'Mitto, Tonio',
   'Monerie, Julien',
