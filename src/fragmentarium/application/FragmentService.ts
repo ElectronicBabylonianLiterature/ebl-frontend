@@ -34,7 +34,6 @@ import {
   fetchProvenances,
 } from 'fragmentarium/application/fragmentProvenance'
 import { FragmentServiceBase } from 'fragmentarium/application/fragmentServiceBase'
-import { prefetchFrom } from 'fragmentarium/application/fragmentPrefetch'
 import findAbortableFragment from 'fragmentarium/application/findAbortableFragment'
 import findFragmentExistence from 'fragmentarium/application/fragmentExistence'
 
@@ -193,18 +192,14 @@ export class FragmentService extends FragmentServiceBase {
   }
 
   query(fragmentQuery: FragmentQuery): Promise<QueryResult> {
-    return this.prefetchFrom(
-      this.cache.queryResult(queryKey(fragmentQuery), () =>
-        this.fragmentRepository.query(fragmentQuery),
-      ),
+    return this.cache.queryResult(queryKey(fragmentQuery), () =>
+      this.fragmentRepository.query(fragmentQuery),
     )
   }
 
   queryLatest(): Promise<QueryResult> {
-    return this.prefetchFrom(
-      this.cache.queryResult(latestQueryCacheKey, () =>
-        this.fragmentRepository.queryLatest(),
-      ),
+    return this.cache.queryResult(latestQueryCacheKey, () =>
+      this.fragmentRepository.queryLatest(),
     )
   }
 
@@ -218,12 +213,6 @@ export class FragmentService extends FragmentServiceBase {
 
   collectLemmaSuggestions(number: string): Promise<LemmaSuggestions> {
     return this.fragmentRepository.collectLemmaSuggestions(number)
-  }
-
-  private prefetchFrom(
-    queryResultRequest: Promise<QueryResult>,
-  ): Promise<QueryResult> {
-    return prefetchFrom(this.cache, queryResultRequest)
   }
 }
 

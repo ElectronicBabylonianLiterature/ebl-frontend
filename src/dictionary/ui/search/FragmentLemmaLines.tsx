@@ -1,5 +1,7 @@
 import React from 'react'
 import withData from 'http/withData'
+import isRetryableSearchError from 'http/isRetryableSearchError'
+import { RetryFocus, useRetryFocus, useRetrySummary } from 'http/useRetryFocus'
 import { QueryItem, QueryResult } from 'query/QueryResult'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import FragmentService from 'fragmentarium/application/FragmentService'
@@ -139,15 +141,23 @@ function FragmentLemmaLines({
   )
 }
 
-export default withData<
-  {
-    lemmaId: string
-    fragmentService: FragmentService
-  },
+type ExamplesProps = {
+  lemmaId: string
+  fragmentService: FragmentService
+}
+
+const LibraryExamples = withData<
+  ExamplesProps & { retryFocus: RetryFocus },
   unknown,
   QueryResult
 >(
-  ({ data: queryResult, fragmentService, lemmaId }): JSX.Element => {
+  ({
+    data: queryResult,
+    fragmentService,
+    lemmaId,
+    retryFocus,
+  }): JSX.Element => {
+    const summary = useRetrySummary<HTMLParagraphElement>(retryFocus)
     const hasMatchCount = typeof queryResult.matchCountTotal === 'number'
     const total = hasMatchCount
       ? queryResult.matchCountTotal.toLocaleString()
@@ -158,7 +168,7 @@ export default withData<
 
     return (
       <>
-        <p>
+        <p {...summary}>
           {hasMatchCount ? (
             <>
               {queryResult.isMatchCountTotalExact === false && 'About '}
@@ -203,4 +213,17 @@ export default withData<
       limit: FRAGMENT_EXAMPLE_LIMIT,
       count: 'exact',
     }),
+  {
+    retry: isRetryableSearchError,
+    retryFocus: ({ retryFocus }) => retryFocus,
+  },
 )
+
+export default function FragmentLemmaExamples(
+  props: ExamplesProps,
+): JSX.Element {
+  const retryFocus = useRetryFocus(props.lemmaId)
+  return (
+    <LibraryExamples key={props.lemmaId} {...props} retryFocus={retryFocus} />
+  )
+}

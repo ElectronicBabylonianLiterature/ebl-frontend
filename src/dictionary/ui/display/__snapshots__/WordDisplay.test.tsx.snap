@@ -904,7 +904,9 @@ exports[`Fetch word correctly displays word parts 1`] = `
             </h3>
           </div>
         </div>
-        <p>
+        <p
+          tabindex="-1"
+        >
           2
            matches 
           <a

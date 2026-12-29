@@ -2,7 +2,9 @@
 
 exports[`Show Library entries shows the matching Library line 1`] = `
 <div>
-  <p>
+  <p
+    tabindex="-1"
+  >
     1
      matches 
     <a

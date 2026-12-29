@@ -3,6 +3,9 @@ import _ from 'lodash'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import withData from 'http/withData'
 import { QueryItem, QueryResult } from 'query/QueryResult'
+import isRetryableSearchError from 'http/isRetryableSearchError'
+import { RetryFocus, useRetryFocus, useRetrySummary } from 'http/useRetryFocus'
+import useClampPageIndex from 'fragmentarium/ui/search/useClampPageIndex'
 import getLibraryCountUnit from 'fragmentarium/ui/search/getLibraryCountUnit'
 import { matchingLineTotal } from 'query/matchingLineTotals'
 import { Col, Row } from 'react-bootstrap'
@@ -20,6 +23,7 @@ import PaginationItems, {
 } from 'fragmentarium/ui/search/PaginationItems'
 import {
   createPagedFragmentQuery,
+  fragmentPageKey,
   hasNextPageAfter,
   getLastPageIndex,
   isLineQuery,
@@ -27,7 +31,6 @@ import {
   RESULT_PAGE_SIZES,
   SearchPagination,
 } from 'fragmentarium/ui/search/pagination'
-import useClampPageIndex from 'fragmentarium/ui/search/useClampPageIndex'
 
 function ResultPages({
   fragments,
@@ -107,13 +110,16 @@ type SearchResultProps = {
   pagination: SearchPagination
 }
 
-const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
+type PageProps = SearchResultProps & { retryFocus: RetryFocus }
+
+const PagedSearchResult = withData<PageProps, unknown, QueryResult>(
   ({
     data,
     fragmentService,
     dossiersService,
     fragmentQuery,
     pagination: { pageIndex, pageSize },
+    retryFocus,
   }): JSX.Element => {
     const visibleItems = data.items.slice(0, pageSize).map((item) => ({
       ...item,
@@ -124,6 +130,12 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
       pageIndex,
       lastPageIndex,
       paginationURLParam,
+    )
+    const summary = useRetrySummary<HTMLDivElement>(
+      retryFocus,
+      isOutOfRange && lastPageIndex !== null
+        ? fragmentPageKey(fragmentQuery, { pageIndex: lastPageIndex, pageSize })
+        : null,
     )
 
     if (isOutOfRange) {
@@ -175,7 +187,10 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
     return (
       <>
         <Row>
-          <Col className="justify-content-center fragment-result__match-info">
+          <Col
+            {...summary}
+            className="fragment-result__match-info justify-content-center"
+          >
             {resultInfo}
             {showNumberSuggestion && (
               <>
@@ -219,15 +234,16 @@ const PagedSearchResult = withData<SearchResultProps, unknown, QueryResult>(
   ({ fragmentService, fragmentQuery, pagination }) =>
     fragmentService.query(createPagedFragmentQuery(fragmentQuery, pagination)),
   {
-    watch: ({ fragmentQuery, pagination }) => [
-      stringify(createPagedFragmentQuery(fragmentQuery, pagination)),
-    ],
+    retry: isRetryableSearchError,
+    retryFocus: ({ retryFocus }) => retryFocus,
   },
 )
 
 export function SearchResult(props: SearchResultProps): JSX.Element {
-  const requestKey = stringify(
-    createPagedFragmentQuery(props.fragmentQuery, props.pagination),
+  const focus = useRetryFocus(
+    fragmentPageKey(props.fragmentQuery, props.pagination),
   )
-  return <PagedSearchResult key={requestKey} {...props} />
+  return (
+    <PagedSearchResult key={focus.requestKey} retryFocus={focus} {...props} />
+  )
 }

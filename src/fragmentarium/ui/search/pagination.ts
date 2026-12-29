@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { parse } from 'common/utils/queryString'
+import { parse, stringify } from 'common/utils/queryString'
 import isNonNegativeInteger from 'common/utils/isNonNegativeInteger'
 import { FragmentQuery, FragmentSearchCriteria } from 'query/FragmentQuery'
 
@@ -146,6 +146,13 @@ export function createPagedFragmentQuery(
     ...createPageRequest(pagination),
     count: 'exact',
   }
+}
+
+export function fragmentPageKey(
+  criteria: FragmentSearchCriteria,
+  pagination: SearchPagination,
+): string {
+  return stringify(createPagedFragmentQuery(criteria, pagination))
 }
 
 export function hasNextPageAfter(

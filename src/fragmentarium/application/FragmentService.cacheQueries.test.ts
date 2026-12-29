@@ -2,7 +2,11 @@ import { FragmentQuery } from 'query/FragmentQuery'
 import FragmentService from 'fragmentarium/application/FragmentService'
 import { Fragment } from 'fragmentarium/domain/fragment'
 import { QueryResult } from 'query/QueryResult'
+import { fragmentFactory } from 'test-support/fragment-fixtures'
+import { deferred } from 'test-support/concurrencyLimiterHelpers'
 import {
+  createScopedService,
+  edition,
   fragmentRepository,
   number,
   query,
@@ -22,6 +26,85 @@ beforeEach(() => {
 })
 
 describe('query result caching', () => {
+  const page = { ...query, limit: 10, offset: 0 }
+  test.each<[string, FragmentQuery]>([
+    ['Library page', page],
+    [
+      'Dictionary examples',
+      { lemmas: query.lemmas, limit: 10, count: 'exact' },
+    ],
+  ])('revalidates %s and shares concurrent requests', async (_, request) => {
+    fragmentRepository.query
+      .mockResolvedValueOnce(queryResult)
+      .mockResolvedValueOnce(updatedQueryResult)
+
+    const first = service.query(request)
+    const concurrent = service.query(request)
+    await expect(first).resolves.toEqual(queryResult)
+    await expect(concurrent).resolves.toEqual(queryResult)
+    await expect(service.query(request)).resolves.toEqual(updatedQueryResult)
+    expect(fragmentRepository.query).toHaveBeenCalledTimes(2)
+  })
+
+  test('drops stale expanded text when a fresh page includes that fragment', async () => {
+    fragmentRepository.find.mockResolvedValue(cachedFragment)
+    fragmentRepository.query.mockResolvedValue(queryResult)
+    await service.find(number)
+    await service.query(page)
+    await service.find(number)
+    expect(fragmentRepository.find).toHaveBeenCalledTimes(2)
+  })
+
+  test('rechecks removed fragments after an unrelated edit and keeps the edit cached', async () => {
+    const edited = fragmentFactory.build({ number: 'K.2' })
+    fragmentRepository.updateEdition.mockResolvedValueOnce(edited)
+    fragmentRepository.query
+      .mockResolvedValueOnce(queryResult)
+      .mockResolvedValueOnce(updatedQueryResult)
+    fragmentRepository.find
+      .mockResolvedValueOnce(cachedFragment)
+      .mockRejectedValueOnce(new Error('access denied'))
+
+    await service.query(page)
+    await service.find(number)
+    await service.updateEdition(edited.number, edition)
+    await service.find(number)
+    await service.query({ ...reorderedQuery, limit: 10, offset: 0 })
+
+    await expect(service.find(edited.number)).resolves.toMatchObject({
+      number: edited.number,
+    })
+    await expect(service.find(number)).rejects.toThrow('access denied')
+    expect(fragmentRepository.find).toHaveBeenCalledTimes(2)
+  })
+
+  test('a page that resolves after an edit cannot evict the updated fragment', async () => {
+    const pending = deferred<QueryResult>()
+    fragmentRepository.query.mockReturnValueOnce(pending.promise)
+    fragmentRepository.updateEdition.mockResolvedValueOnce(cachedFragment)
+    const request = service.query(page)
+    const edited = await service.updateEdition(number, edition)
+    pending.resolve(queryResult)
+    await request
+    await expect(service.find(number)).resolves.toBe(edited)
+    expect(fragmentRepository.find).not.toHaveBeenCalled()
+  })
+
+  test('forgets previous page membership when the cache scope changes', async () => {
+    let scope = 'guest'
+    const scoped = createScopedService(() => scope)
+    fragmentRepository.query
+      .mockResolvedValueOnce(queryResult)
+      .mockResolvedValueOnce(updatedQueryResult)
+    fragmentRepository.find.mockResolvedValue(cachedFragment)
+    await scoped.query(page)
+    scope = 'authenticated:user'
+    await scoped.find(number)
+    await scoped.query(page)
+    await scoped.find(number)
+    expect(fragmentRepository.find).toHaveBeenCalledTimes(1)
+  })
+
   test('caches completed query results', async () => {
     fragmentRepository.query.mockReturnValue(Promise.resolve(queryResult))
 
@@ -133,16 +216,19 @@ describe('query result caching', () => {
     expect(fragmentRepository.query).toHaveBeenCalledTimes(1)
   })
 
-  test('re-requests after an in-flight query has failed', async () => {
-    const failure = new Error('network down')
+  test.each([query, page])(
+    're-requests after an in-flight query has failed: %p',
+    async (request) => {
+      const failure = new Error('network down')
 
-    fragmentRepository.query
-      .mockReturnValueOnce(Promise.reject(failure))
-      .mockReturnValueOnce(Promise.resolve(updatedQueryResult))
+      fragmentRepository.query
+        .mockRejectedValueOnce(failure)
+        .mockResolvedValueOnce(updatedQueryResult)
 
-    await expect(service.query(query)).rejects.toThrow(failure)
-    await expect(service.query(query)).resolves.toEqual(updatedQueryResult)
+      await expect(service.query(request)).rejects.toThrow(failure)
+      await expect(service.query(request)).resolves.toEqual(updatedQueryResult)
 
-    expect(fragmentRepository.query).toHaveBeenCalledTimes(2)
-  })
+      expect(fragmentRepository.query).toHaveBeenCalledTimes(2)
+    },
+  )
 })

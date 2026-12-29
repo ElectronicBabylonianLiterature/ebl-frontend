@@ -3,6 +3,7 @@ import { AuthenticationService } from 'auth/Auth'
 import { ErrorReporter } from 'ErrorReporterContext'
 import { isAbortError } from 'common/utils/abortError'
 import captureStackTrace from 'common/utils/captureStackTrace'
+import FetchError from 'http/FetchError'
 import type { FetchJsonOptions } from 'http/JsonApiClient'
 
 export type AccessTokenProvider = Pick<
@@ -170,7 +171,7 @@ export default class ApiClient {
         ...options,
         headers,
         ...(signal ? { signal } : {}),
-      })
+      }).catch(FetchError.rethrow)
       if (response.ok) {
         return response
       }
