@@ -25,6 +25,13 @@ export default function AboutLexicographicalIndex(): JSX.Element {
         contributions to the lexicon, not every occurrence of a word. It does not replace the
         publications it cites, but is meant to lead the reader to them."
       />
+      <h4>Coverage and plans</h4>
+      <MarkdownParagraph
+        text="The index is far from complete. The works indexed so far probably represent no
+        more than five to ten percent of what Assyriology has published in the last two hundred
+        years. Plans are in place to index the entire literature, and to extend the index beyond
+        Akkadian words to other items, such as Sumerian words, realia, and cuneiform signs."
+      />
       <h4>How it was compiled</h4>
       <MarkdownParagraph
         text="The index is compiled author by author: the works of each scholar are collected as
