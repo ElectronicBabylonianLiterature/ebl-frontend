@@ -14,7 +14,7 @@ export default function AboutLexicographicalIndex(): JSX.Element {
         text={`Much of what is known about the Akkadian lexicon is scattered over text
         editions, articles, reviews, and footnotes, and is not found in the dictionaries. The
         *${lexicographicalIndexTitle}* collects these discussions and books them under the word
-        they concern. As of December 2026 it contains around 161,500 entries from almost 8,500
+        they concern. As of December 2026 it contains around 163,000 entries from over 8,500
         books and articles, on some 13,000 words.`}
       />
       <MarkdownParagraph
@@ -26,7 +26,7 @@ export default function AboutLexicographicalIndex(): JSX.Element {
       />
       <MarkdownParagraph
         text="The index is far from complete. As a very rough estimate, Assyriology has produced
-        some 150,000 publications in the last two hundred years; the almost 8,500 works
+        some 150,000 publications in the last two hundred years; the more than 8,500 works
         indexed so far would thus represent only about six percent of them. Plans are in place
         to index the entire literature, and to extend the index beyond Akkadian words to other
         items, such as Sumerian words, realia, and cuneiform signs."
