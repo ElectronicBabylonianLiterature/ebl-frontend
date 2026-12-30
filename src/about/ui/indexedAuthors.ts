@@ -1,4 +1,5 @@
 export const indexedAuthors: readonly string[] = [
+  'Abusch, Tzvi',
   'Ambos, Claus',
   'Arbøll, Troels Pank',
   'Arkhipov, Ilya',
@@ -144,6 +145,7 @@ export const indexedAuthors: readonly string[] = [
   'Winitzer, Abraham',
   'Wunsch, Cornelia',
   'Zadok, Ran',
+  'Zawadzki, Stefan',
   'Zgoll, Annette',
   'Ziegler, Nele',
 ]
