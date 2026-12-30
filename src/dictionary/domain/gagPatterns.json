@@ -1,0 +1,674 @@
+{
+ "pars": {
+  "reference": "GAG § 55 b, no. 1 a",
+  "functions": "I concrete nouns; II rarely for objects and abstracts; III see paras, paris and parus (§ 12 b) [paras: I uncertain; III (α) triconsonantal adjectives of dimension, with ending mostly parsum (§ 12 b); (β) from roots I-w, I-y and med. ī also other adjectives]"
+ },
+ "parsat": {
+  "reference": "GAG § 55 b, no. 1 b",
+  "functions": "I concrete nouns"
+ },
+ "pirs": {
+  "reference": "GAG § 55 c, no. 2 a",
+  "functions": "I concrete nouns; II nomina actionis of verbs proper, at times passing into concrete meanings"
+ },
+ "pirist": {
+  "reference": "GAG § 55 c, no. 2 b",
+  "functions": "I concrete nouns; II as pirs II, but often with a different nuance of meaning [pirs: II nomina actionis of verbs proper, at times passing into concrete meanings]"
+ },
+ "pirsat": {
+  "reference": "GAG § 55 c, no. 2 c",
+  "functions": "I concrete nouns; II as pirist, very rare except for med. gem. roots; III see parist [pirist: I concrete nouns; II as pirs II, but often with a different nuance of meaning] [parist: II occasionally fem. of pars; III fem. of paris, often substantivized (§ 60 a)]"
+ },
+ "purs": {
+  "reference": "GAG § 55 d, no. 3 a",
+  "functions": "I concrete nouns; II abstracts of adjectives"
+ },
+ "purust": {
+  "reference": "GAG § 55 d, no. 3 b",
+  "functions": "I concrete nouns; II (α) as purs II; (β) from verbs, similar to pirist [purs: II abstracts of adjectives]"
+ },
+ "pursat": {
+  "reference": "GAG § 55 d, no. 3 c",
+  "functions": "I rare; II with med. gem. roots (§ 101)"
+ },
+ "paras": {
+  "reference": "GAG § 55 e, no. 4 a",
+  "functions": "I uncertain; III (α) triconsonantal adjectives of dimension, with ending mostly parsum (§ 12 b); (β) from roots I-w, I-y and med. ī also other adjectives"
+ },
+ "parast": {
+  "reference": "GAG § 55 e, no. 4 b",
+  "functions": "two entries in GAG: § 55 b no. 1 c, fem. of pars: I concrete nouns; II as pars II; and § 55 e no. 4 b: III fem. of paras III (§ 60 a) [pars: I concrete nouns; II rarely for objects and abstracts; III see paras, paris and parus (§ 12 b)] [paras: III (α) triconsonantal adjectives of dimension, with ending mostly parsum (§ 12 b); (β) from roots I-w, I-y and med. ī also other adjectives]"
+ },
+ "paris": {
+  "reference": "GAG § 55 f, no. 5 a",
+  "functions": "III the normal form of the adjective and verbal adjective of the G stem (with ending mostly parsum, § 12 b)"
+ },
+ "parist": {
+  "reference": "GAG § 55 f, no. 5 b",
+  "functions": "II occasionally fem. of pars; III fem. of paris, often substantivized (§ 60 a) [pars: I concrete nouns; II rarely for objects and abstracts; III see paras, paris and parus (§ 12 b)] [paris: III the normal form of the adjective and verbal adjective of the G stem (with ending mostly parsum, § 12 b)]"
+ },
+ "parus": {
+  "reference": "GAG § 55 g, no. 6 a",
+  "functions": "III adjectives, mostly for colours, diseases, distances, ordinal numbers (with ending parsum, § 12 b)"
+ },
+ "parust": {
+  "reference": "GAG § 55 g, no. 6 b",
+  "functions": "III fem. of parus, also substantivized (§ 60 a) [parus: III adjectives, mostly for colours, diseases, distances, ordinal numbers (with ending parsum, § 12 b)]"
+ },
+ "piras": {
+  "reference": "GAG § 55 g, no. 7 a",
+  "functions": "I concrete nouns"
+ },
+ "pirast": {
+  "reference": "GAG § 55 g, no. 7 b",
+  "functions": "II Late Babylonian variant of pirist [pirist: I concrete nouns; II as pirs II, but often with a different nuance of meaning]"
+ },
+ "puras": {
+  "reference": "GAG § 55 g, no. 8",
+  "functions": "I concrete nouns"
+ },
+ "parās": {
+  "reference": "GAG § 55 h, no. 9 a",
+  "functions": "I concrete nouns; II infinitive of the G stem (§ 87 k)"
+ },
+ "parāst": {
+  "reference": "GAG § 55 h, no. 9 b",
+  "functions": "I concrete nouns; II various deverbal abstracts"
+ },
+ "parīs": {
+  "reference": "GAG § 55 i, no. 10",
+  "functions": "II substantivized verbal adjectives of the type paris"
+ },
+ "parīst": {
+  "reference": "GAG § 55 i, no. 10 b",
+  "functions": "II fem. of parīs [parīs: II substantivized verbal adjectives of the type paris]"
+ },
+ "parūs": {
+  "reference": "GAG § 55 i, no. 11",
+  "functions": "I concrete nouns; II a rare substitute (mostly med. gem.) for pirs; III only poetic passive participles of the G stem [pirs: I concrete nouns; II nomina actionis of verbs proper, at times passing into concrete meanings]"
+ },
+ "parūst": {
+  "reference": "GAG § 55 i, no. 11 b",
+  "functions": "fem. of parūs, in each of its classes I, II and III [parūs: I concrete nouns; II a rare substitute (mostly med. gem.) for pirs; III only poetic passive participles of the G stem]"
+ },
+ "pirās": {
+  "reference": "GAG § 55 j, no. 12",
+  "functions": "I concrete nouns"
+ },
+ "pirāst": {
+  "reference": "GAG § 55 j, no. 12 b",
+  "functions": "I concrete nouns"
+ },
+ "pirīs": {
+  "reference": "GAG § 55 j, no. 13",
+  "functions": "I occasionally; II Assyrian form of parīs II [parīs: II substantivized verbal adjectives of the type paris]"
+ },
+ "pirūs": {
+  "reference": "GAG § 55 j, no. 14",
+  "functions": "I occasionally"
+ },
+ "pirūst": {
+  "reference": "GAG § 55 j, no. 14 b",
+  "functions": "I occasionally"
+ },
+ "purās": {
+  "reference": "GAG § 55 k, no. 15 a",
+  "functions": "I concrete nouns; II (α) substantivized adjectives proper; (β) deverbal concretizations; (γ) words for “prayer” and the like"
+ },
+ "purāst": {
+  "reference": "GAG § 55 k, no. 15 b",
+  "functions": "I perhaps; II fem. of purās II α [purās: II (α) substantivized adjectives proper; (β) deverbal concretizations; (γ) words for “prayer” and the like]"
+ },
+ "purīs": {
+  "reference": "GAG § 55 k, no. 16 a",
+  "functions": "I nouns of diminutive or pejorative meaning"
+ },
+ "purīst": {
+  "reference": "GAG § 55 k, no. 16 b",
+  "functions": "II meaning similar to purīs, among others for diseases"
+ },
+ "purūs": {
+  "reference": "GAG § 55 l, no. 17 a",
+  "functions": "I concrete nouns; II deverbal names of objects"
+ },
+ "purūst": {
+  "reference": "GAG § 55 l, no. 17 b",
+  "functions": "II meaning as purūs II [purūs: II deverbal names of objects]"
+ },
+ "pāris": {
+  "reference": "GAG § 55 l, no. 18 a",
+  "functions": "I rare; III participles of the G stem"
+ },
+ "pārist": {
+  "reference": "GAG § 55 l, no. 18 b",
+  "functions": "III fem. of pāris [pāris: I rare; III participles of the G stem]"
+ },
+ "parras": {
+  "reference": "GAG § 55 m, no. 19 a",
+  "functions": "I occasionally; III (α) adjectives of habit or (β) of intensity"
+ },
+ "parrast": {
+  "reference": "GAG § 55 m, no. 19 b",
+  "functions": "III fem. of parras III [parras: III (α) adjectives of habit or (β) of intensity]"
+ },
+ "parris": {
+  "reference": "GAG § 55 m, no. 20 a",
+  "functions": "I concrete nouns; II substantivized participles of the G stem; III adjectives of habit, mostly of verbs with i-vowel (§ 87 c)"
+ },
+ "parrist": {
+  "reference": "GAG § 55 m, no. 20 b",
+  "functions": "II fem. of parris II; III fem. of parris III [parris: II substantivized participles of the G stem] [parris: III adjectives of habit, mostly of verbs with i-vowel (§ 87 c)]"
+ },
+ "parrus": {
+  "reference": "GAG § 55 n, no. 21",
+  "functions": "Assyrian form of purrus [purrus: II infinitive of the D stem; III verbal adjectives of the D stem, often with a meaning intensified against the simple adjective]"
+ },
+ "purrus": {
+  "reference": "GAG § 55 n, no. 22 a",
+  "functions": "II infinitive of the D stem; III verbal adjectives of the D stem, often with a meaning intensified against the simple adjective"
+ },
+ "purrust": {
+  "reference": "GAG § 55 n, no. 22 b",
+  "functions": "II nomina actionis of the D stem; III fem. of purrus III [purrus: III verbal adjectives of the D stem, often with a meaning intensified against the simple adjective]"
+ },
+ "parrāst": {
+  "reference": "GAG § 55 o, no. 23 b",
+  "functions": "II fem. of parrās II; III fem. of parrās III [parrās: II substantivization of parras III α, chiefly for professions] [parrās: III probably only from hollow roots (§ 104), instead of parras]"
+ },
+ "parrās": {
+  "reference": "GAG § 55 o, no. 23 a",
+  "functions": "II substantivization of parras III α, chiefly for professions; III probably only from hollow roots (§ 104), instead of parras [parras: I occasionally; III (α) adjectives of habit or (β) of intensity]"
+ },
+ "parrīs": {
+  "reference": "GAG § 55 o, no. 24",
+  "functions": "I concrete nouns"
+ },
+ "parrūs": {
+  "reference": "GAG § 55 o, no. 25",
+  "functions": "II occasionally instead of parrās II [parrās: II substantivization of parras III α, chiefly for professions]"
+ },
+ "pirrūs": {
+  "reference": "GAG § 55 o, no. 26",
+  "functions": "I concrete nouns; II deverbal names of objects"
+ },
+ "purrēs": {
+  "reference": "GAG § 55 o, no. 26 A",
+  "functions": "II (rare)"
+ },
+ "parass": {
+  "reference": "GAG § 55 p, no. 27 a",
+  "functions": "I concrete nouns"
+ },
+ "parassat": {
+  "reference": "GAG § 55 p, no. 27 b",
+  "functions": "II abstracts and nomina actionis"
+ },
+ "paruss": {
+  "reference": "GAG § 55 p, no. 28 a",
+  "functions": "I mostly from roots I-ʾ, instead of puruss; III intensive adjectives with a numinous content [puruss: I very frequent]"
+ },
+ "parussat": {
+  "reference": "GAG § 55 p, no. 28 b",
+  "functions": "II single deverbal legal terms (I-ʾ); III fem. of paruss III, also substantivized [paruss: III intensive adjectives with a numinous content]"
+ },
+ "pirass": {
+  "reference": "GAG § 55 q, no. 29",
+  "functions": "I concrete nouns"
+ },
+ "piriss": {
+  "reference": "GAG § 55 q, no. 30",
+  "functions": "I concrete nouns; II a rare substitute for pirs [pirs: I concrete nouns; II nomina actionis of verbs proper, at times passing into concrete meanings]"
+ },
+ "purass": {
+  "reference": "GAG § 55 q, no. 31 a",
+  "functions": "I concrete nouns; II occasionally for notions of want; III occasionally beside paruss III [paruss: III intensive adjectives with a numinous content]"
+ },
+ "purassat": {
+  "reference": "GAG § 55 q, no. 31 b",
+  "functions": "III fem. of purass III, substantivized [purass: III occasionally beside paruss III]"
+ },
+ "puruss": {
+  "reference": "GAG § 55 q, no. 32 a",
+  "functions": "I very frequent"
+ },
+ "purussat": {
+  "reference": "GAG § 55 q, no. 32 b",
+  "functions": "I concrete nouns; II see parussat [parussat: II single deverbal legal terms (I-ʾ); III fem. of paruss III, also substantivized]"
+ },
+ "pirrussat": {
+  "reference": "GAG § 55 q, no. 33",
+  "functions": "II (rare)"
+ },
+ "pararās": {
+  "reference": "GAG § 55 r, no. 34",
+  "functions": "II abstracts and nomina actionis"
+ },
+ "paruriss": {
+  "reference": "GAG § 55 r, no. 35 a",
+  "functions": "I concrete nouns"
+ },
+ "parurist": {
+  "reference": "GAG § 55 r, no. 35 b",
+  "functions": "I fem. of paruriss [paruriss: I concrete nouns]"
+ },
+ "purarīs": {
+  "reference": "GAG § 55 r, no. 36 a",
+  "functions": "II animals"
+ },
+ "purarist": {
+  "reference": "GAG § 55 r, no. 36 b",
+  "functions": "II abstracts and nomina actionis"
+ },
+ "parsās": {
+  "reference": "GAG § 55 r, no. 37",
+  "functions": "II (rare)"
+ },
+ "parsīs": {
+  "reference": "GAG § 55 r, no. 38",
+  "functions": "II (plural)"
+ },
+ "pursās": {
+  "reference": "GAG § 55 r, no. 39",
+  "functions": "I concrete nouns"
+ },
+ "parassūs": {
+  "reference": "GAG § 55 r, no. 40",
+  "functions": "I concrete nouns"
+ },
+ "purusiss": {
+  "reference": "GAG § 55 r, no. 41",
+  "functions": "I concrete nouns"
+ },
+ "apras": {
+  "reference": "GAG § 56 a, no. 1",
+  "functions": "I occasionally"
+ },
+ "ipris": {
+  "reference": "GAG § 56 a, no. 2 a",
+  "functions": "II substitute form for pirs II (§ 55 c) [pirs: II nomina actionis of verbs proper, at times passing into concrete meanings]"
+ },
+ "iprist": {
+  "reference": "GAG § 56 a, no. 2 b",
+  "functions": "II as ipris [ipris: II substitute form for pirs II (§ 55 c)]"
+ },
+ "anpurās": {
+  "reference": "GAG § 56 a, no. 3",
+  "functions": "I only with med. gem. roots (§ 101)"
+ },
+ "itaprus": {
+  "reference": "GAG § 56 a, no. 4",
+  "functions": "II infinitive of the Ntn stem"
+ },
+ "mapras": {
+  "reference": "GAG § 56 b, no. 5 a",
+  "functions": "II nomina loci et temporis, but with frequent words all kinds of nuances"
+ },
+ "maprās": {
+  "reference": "GAG § 56 b, no. 5 a",
+  "functions": "II nomina loci et temporis, but with frequent words all kinds of nuances (as mapras) [mapras: II nomina loci et temporis, but with frequent words all kinds of nuances]"
+ },
+ "maprast": {
+  "reference": "GAG § 56 c, no. 5 b",
+  "functions": "II as mapras, but also many nomina instrumenti and the like [mapras: II nomina loci et temporis, but with frequent words all kinds of nuances]"
+ },
+ "mapris": {
+  "reference": "GAG § 56 c, no. 5",
+  "functions": "Assyrian phonetic variant of mapras/maprast [mapras: II nomina loci et temporis, but with frequent words all kinds of nuances]"
+ },
+ "maprist": {
+  "reference": "GAG § 56 c, no. 5",
+  "functions": "Assyrian phonetic variant of mapras/maprast [mapras: II nomina loci et temporis, but with frequent words all kinds of nuances]"
+ },
+ "maprūs": {
+  "reference": "GAG § 56 d, no. 6 a",
+  "functions": "II only occasionally a substantivized passive participle"
+ },
+ "mupras": {
+  "reference": "GAG § 56 d, no. 7 a",
+  "functions": "II (α) times of day; (β) words for extents; III irregularly formed participles of the G stem"
+ },
+ "muprast": {
+  "reference": "GAG § 56 d, no. 7 b",
+  "functions": "II as mupras II α, times of day; III fem. of mupras III [mupras: II (α) times of day; (β) words for extents] [mupras: III irregularly formed participles of the G stem]"
+ },
+ "mupris": {
+  "reference": "GAG § 56 d, no. 8",
+  "functions": "Assyrian instead of mupras III [mupras: III irregularly formed participles of the G stem]"
+ },
+ "muparris": {
+  "reference": "GAG § 56 e, no. 9 a",
+  "functions": "III participles of the D stem"
+ },
+ "muparrist": {
+  "reference": "GAG § 56 e, no. 9 b",
+  "functions": "III fem. of muparris, also substantivized, above all for later names of tools [muparris: III participles of the D stem]"
+ },
+ "mupparis": {
+  "reference": "GAG § 56 e, no. 10 a",
+  "functions": "III participles of the N stem"
+ },
+ "mušapris": {
+  "reference": "GAG § 56 f, no. 11 a",
+  "functions": "III participles of the Š stem"
+ },
+ "mušaprist": {
+  "reference": "GAG § 56 f, no. 11 b",
+  "functions": "III fem. of mušapris, at times substantivized [mušapris: III participles of the Š stem]"
+ },
+ "mušparris": {
+  "reference": "GAG § 56 f, no. 12 A",
+  "functions": "III participles of the ŠD stem"
+ },
+ "muštapris": {
+  "reference": "GAG § 56 f, no. 13 a",
+  "functions": "III participles of the Št and Štn stems"
+ },
+ "muptaris": {
+  "reference": "GAG § 56 g, no. 14 a",
+  "functions": "III participles of the Gt stem"
+ },
+ "muptarris": {
+  "reference": "GAG § 56 g, no. 15 a",
+  "functions": "III participles of the Gtn, Dt and Dtn stems"
+ },
+ "muptarrist": {
+  "reference": "GAG § 56 g, no. 15 b",
+  "functions": "III fem. of muptarris, also substantivized [muptarris: III participles of the Gtn, Dt and Dtn stems]"
+ },
+ "muttapris": {
+  "reference": "GAG § 56 g, no. 16 a",
+  "functions": "III participles of the Ntn stem"
+ },
+ "naprās": {
+  "reference": "GAG § 56 h, no. 17 a",
+  "functions": "II very rare in Babylonian (mostly poetic) instead of naprus [naprus: II infinitive of the N stem; III verbal adjective of the N stem (ingressive-stative)]"
+ },
+ "naprast": {
+  "reference": "GAG § 56 h, no. 17 b",
+  "functions": "II probably in naplastum"
+ },
+ "naprus": {
+  "reference": "GAG § 56 h, no. 18 a",
+  "functions": "II infinitive of the N stem; III verbal adjective of the N stem (ingressive-stative)"
+ },
+ "naprust": {
+  "reference": "GAG § 56 h, no. 18 b",
+  "functions": "II rarely for nomina actionis of the N stem; III fem. of naprus III, substantivized in Assyrian nāmurtu [naprus: III verbal adjective of the N stem (ingressive-stative)]"
+ },
+ "naparrus": {
+  "reference": "GAG § 56 h, no. 19",
+  "functions": "II a rare infinitive form of certain N stems of med. gem. verbs"
+ },
+ "šaprās": {
+  "reference": "GAG § 56 i, no. 20",
+  "functions": "II only poetic nomina actionis of the Š stem; III quite occasionally, poetic"
+ },
+ "šaprus": {
+  "reference": "GAG § 56 i, no. 21 a",
+  "functions": "II and III Assyrian for Babylonian šuprus; III occasionally poetic in Babylonian"
+ },
+ "šaprust": {
+  "reference": "GAG § 56 i, no. 21 b",
+  "functions": "II nomina actionis of the Š stem (§ 89), also Babylonian beside šuprust [šuprust: II nomina actionis of the Š stem; III fem. of šuprus/šaprus III]"
+ },
+ "šaparus": {
+  "reference": "GAG § 56 i, no. 22 a",
+  "functions": "III only occasional poetic intensive adjectives"
+ },
+ "šaparust": {
+  "reference": "GAG § 56 i, no. 22 b",
+  "functions": "III fem. of šaparus [šaparus: III only occasional poetic intensive adjectives]"
+ },
+ "šuprus": {
+  "reference": "GAG § 56 j, no. 23 a",
+  "functions": "II infinitive of the Š stem; III verbal adjectives of the Š stem, often with intensified meaning"
+ },
+ "šuprust": {
+  "reference": "GAG § 56 j, no. 23 b",
+  "functions": "II nomina actionis of the Š stem; III fem. of šuprus/šaprus III [šuprus: III verbal adjectives of the Š stem, often with intensified meaning]"
+ },
+ "šutaprus": {
+  "reference": "GAG § 56 j, no. 24 a",
+  "functions": "II infinitive of the Št and Štn stems; III verbal adjectives of the Št stem"
+ },
+ "šutaprust": {
+  "reference": "GAG § 56 j, no. 24 b",
+  "functions": "II nomina actionis of the Št stem"
+ },
+ "tapras": {
+  "reference": "GAG § 56 k, no. 25 a",
+  "functions": "II (α) nomina loci from adjectival roots; (β) likewise names of animals"
+ },
+ "taprast": {
+  "reference": "GAG § 56 k, no. 25 b",
+  "functions": "II single nomina actionis of the G stem"
+ },
+ "taprās": {
+  "reference": "GAG § 56 k, no. 26 a",
+  "functions": "II nomina actionis of the reciprocal Gt stem; III occasional intensive adjectives and (substantivized) nomina agentis"
+ },
+ "taprāst": {
+  "reference": "GAG § 56 k, no. 26 b",
+  "functions": "II perhaps poetic; III fem. of taprās III [taprās: III occasional intensive adjectives and (substantivized) nomina agentis]"
+ },
+ "taprīs": {
+  "reference": "GAG § 56 l, no. 27 a",
+  "functions": "II (α) nomina actionis of the D stem, meanings mostly concretized; (β) … names of persons"
+ },
+ "taprīst": {
+  "reference": "GAG § 56 l, no. 27 b",
+  "functions": "II nomina actionis of the D stem, concretized meanings only occasionally"
+ },
+ "taprus": {
+  "reference": "GAG § 56 m, no. 28 a",
+  "functions": "II single verbal abstracts of the G stem"
+ },
+ "taprūs": {
+  "reference": "Mayer, Or NS 84 (2015) 188, on GAG § 56 m",
+  "functions": "II verbal abstracts of the G stem, with long ū (e.g. tapšūru; I-w roots: tatūru)"
+ },
+ "taprust": {
+  "reference": "GAG § 56 m, no. 28 b",
+  "functions": "II (α) verbal abstracts of the G stem; (β) nomina actionis of the reciprocal Gt stem"
+ },
+ "pitrās": {
+  "reference": "GAG § 56 n, no. 29 a",
+  "functions": "III adjectives stressing the entirety of a notion"
+ },
+ "pitrāst": {
+  "reference": "GAG § 56 n, no. 29 b",
+  "functions": "III fem. of pitrās III [pitrās: III adjectives stressing the entirety of a notion]"
+ },
+ "pitrus": {
+  "reference": "GAG § 56 n, no. 30 a",
+  "functions": "I concrete nouns (pitrūs?); II infinitive of the Gt stem; III (α) verbal adjectives of the reciprocal Gt stem; (β) adjectives intensifying the notion"
+ },
+ "pitrust": {
+  "reference": "GAG § 56 n, no. 30 b",
+  "functions": "II nomina actionis of the reciprocal Gt stem; III fem. of pitrus III [pitrus: III (α) verbal adjectives of the reciprocal Gt stem; (β) adjectives intensifying the notion]"
+ },
+ "pitarrus": {
+  "reference": "GAG § 56 n, no. 31",
+  "functions": "II infinitive of the Gtn stem (§ 91)"
+ },
+ "putarrus": {
+  "reference": "GAG § 56 n, no. 32",
+  "functions": "II infinitive of the Dt (§ 93 a) and Dtn stems (§ 91)"
+ },
+ "taptars": {
+  "reference": "Streck, OBO 256 (2012) 353–357; Mayer, Or NS 84 (2015) 188, addition to GAG § 56 n",
+  "functions": "II nomina actionis of the Gt stem"
+ },
+ "purusā'": {
+  "reference": "GAG § 56 o, no. 33",
+  "functions": "II form for distributive numbers (§ 71 d)"
+ },
+ "purussā'": {
+  "reference": "GAG § 56 o, no. 34",
+  "functions": "II (α) from verbal roots, nomina actionis for planned and similar activities; (β) from adjectival roots, the regular etc. entering into a state"
+ },
+ "parrāsī": {
+  "reference": "GAG § 56 o, no. 35 a",
+  "functions": "III single adjectives of habit (cf. parras § 55 m)"
+ },
+ "parrāsīt": {
+  "reference": "GAG § 56 o, no. 35 c",
+  "functions": "fem. of parrāsī [parrāsī: III single adjectives of habit (cf. parras § 55 m)]"
+ },
+ "parrusī": {
+  "reference": "GAG § 56 o, no. 36 a",
+  "functions": "III adjectives for bad habits; masculine not attested"
+ },
+ "parrusīt": {
+  "reference": "GAG § 56 o, no. 36 b",
+  "functions": "III fem. of parrusī [parrusī: III adjectives for bad habits; masculine not attested]"
+ },
+ "paspas": {
+  "reference": "GAG § 57 a, no. 1 a",
+  "functions": "I concrete nouns"
+ },
+ "paspast": {
+  "reference": "GAG § 57 a, no. 1 b",
+  "functions": "I concrete nouns"
+ },
+ "pispis": {
+  "reference": "GAG § 57 a, no. 2 a",
+  "functions": "I concrete nouns; II formed from the base of roots I-w (§ 103 b)"
+ },
+ "pispist": {
+  "reference": "GAG § 57 a, no. 2 b",
+  "functions": "I concrete nouns"
+ },
+ "puspus": {
+  "reference": "GAG § 57 a, no. 3 a",
+  "functions": "I concrete nouns"
+ },
+ "puspust": {
+  "reference": "GAG § 57 a, no. 3 b",
+  "functions": "I concrete nouns"
+ },
+ "paspass": {
+  "reference": "GAG § 57 a, no. 4 a",
+  "functions": "I concrete nouns; III single intensive adjectives from med. gem. roots"
+ },
+ "paspassat": {
+  "reference": "GAG § 57 a, no. 4 b",
+  "functions": "I concrete nouns; III fem. of paspass III [paspass: III single intensive adjectives from med. gem. roots]"
+ },
+ "pispiss": {
+  "reference": "GAG § 57 a, no. 5",
+  "functions": "I concrete nouns"
+ },
+ "puspuss": {
+  "reference": "GAG § 57 a, no. 6 a",
+  "functions": "I concrete nouns (see also puršud(d))"
+ },
+ "puspussat": {
+  "reference": "GAG § 57 a, no. 6 b",
+  "functions": "I concrete nouns (see puršuddat)"
+ },
+ "paspasī": {
+  "reference": "GAG § 57 a, no. 7 a",
+  "functions": "III single intensive adjectives of roots ult. inf."
+ },
+ "paspasīt": {
+  "reference": "GAG § 57 a, no. 7 b",
+  "functions": "III fem. of paspasī III [paspasī: III single intensive adjectives of roots ult. inf.]"
+ },
+ "puspussī": {
+  "reference": "GAG § 57 a, no. 8",
+  "functions": "I concrete nouns"
+ },
+ "paršad": {
+  "reference": "GAG § 57 c, no. 9 a",
+  "functions": "I concrete nouns; III probably only Assyrian (see puršud, § 108 b) [puršud: I concrete nouns; III adjectives]"
+ },
+ "paršud": {
+  "reference": "GAG § 57 c, no. 10 a",
+  "functions": "I concrete nouns"
+ },
+ "piršid": {
+  "reference": "GAG § 57 c, no. 11",
+  "functions": "I concrete nouns"
+ },
+ "puršad": {
+  "reference": "GAG § 57 d, no. 12",
+  "functions": "I concrete nouns; III adjectives"
+ },
+ "puršīd": {
+  "reference": "GAG § 57 d, no. 13 a",
+  "functions": "I concrete nouns"
+ },
+ "puršud": {
+  "reference": "GAG § 57 d, no. 14 a",
+  "functions": "I concrete nouns; III adjectives"
+ },
+ "puraššud": {
+  "reference": "GAG § 57 d, no. 15 a",
+  "functions": "II infinitive of the verbs of the type šuḫarrurum; III verbal adjectives of these verbs"
+ },
+ "itapraššud": {
+  "reference": "GAG § 57 e, no. 16",
+  "functions": "II infinitive Ntn of the four-radical verbs"
+ },
+ "aprušād": {
+  "reference": "GAG § 57 e, no. 17",
+  "functions": "II abstracts and nomina actionis"
+ },
+ "mupraššid": {
+  "reference": "GAG § 57 e, no. 18 a",
+  "functions": "III participles of the verbs of the type šuḫarrurum (§ 109), attested only in Babylonian from the weak verbs"
+ },
+ "mupparšid": {
+  "reference": "GAG § 57 e, no. 19 a",
+  "functions": "III participles of the main (N) stem of the four-radical verbs"
+ },
+ "muttapraššid": {
+  "reference": "GAG § 57 e, no. 20 a",
+  "functions": "III participle of the four-radical Ntn stem"
+ },
+ "mušparšid": {
+  "reference": "GAG § 57 e, no. 21 a",
+  "functions": "III participle of the four-radical Š stem"
+ },
+ "naparšadt": {
+  "reference": "GAG § 57 f, no. 22",
+  "functions": "II nomina actionis of the main stem of the four-radical verbs"
+ },
+ "naparšud": {
+  "reference": "GAG § 57 f, no. 23 a",
+  "functions": "II infinitive of the main stem of the four-radical verbs; III verbal adjectives of the main stem of the four-radical verbs"
+ },
+ "šuparšud": {
+  "reference": "GAG § 57 f, no. 24",
+  "functions": "II infinitive of the Š stem of the four-radical verbs"
+ },
+ "šutaparšud": {
+  "reference": "GAG § 57 f, no. 25",
+  "functions": "II infinitive of the passive Št stem of the four-radical verbs (§ 110 f)"
+ },
+ "-āy": {
+  "reference": "GAG § 56 p, no. 37",
+  "functions": "forms names of peoples and inhabitants"
+ },
+ "-ī": {
+  "reference": "GAG § 56 q, no. 38",
+  "functions": "forms adjectives of relation and names of peoples and inhabitants; these, like the names of professions derived from the former, often substantivized"
+ },
+ "-ān": {
+  "reference": "GAG § 56 r, no. 39",
+  "functions": "singles out particular, often individual representatives of the kind or class the base word denotes"
+ },
+ "-ūt": {
+  "reference": "GAG § 56 s, no. 40",
+  "functions": "forms abstracts, mostly from nouns of all kinds"
+ },
+ "fem.": {
+  "reference": "GAG § 60",
+  "functions": "feminine ending"
+ },
+ "-iš": {
+  "reference": "GAG § 67",
+  "functions": "terminative-adverbial: adverbs"
+ }
+}

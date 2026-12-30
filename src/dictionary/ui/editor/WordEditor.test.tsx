@@ -3,7 +3,8 @@ import { render, screen, RenderResult } from '@testing-library/react'
 import _ from 'lodash'
 
 import SessionContext from 'auth/SessionContext'
-import { submitForm } from 'test-support/utils'
+import { changeValueByLabel, clickNth, submitForm } from 'test-support/utils'
+import { buildBorger1957 } from 'test-support/bibliography-fixtures'
 import WordEditor from 'dictionary/ui/editor/WordEditor'
 import { MemoryRouter } from 'react-router-dom'
 import { Route } from 'router/compat'
@@ -13,6 +14,7 @@ import { wordFactory } from 'test-support/word-fixtures'
 const errorMessage = 'error'
 let result: Word
 let wordService
+let bibliographyService
 let session
 
 beforeEach(async () => {
@@ -26,6 +28,9 @@ beforeEach(async () => {
     update: jest.fn(),
   }
   wordService.find.mockReturnValueOnce(Promise.resolve(result))
+  bibliographyService = {
+    search: jest.fn().mockResolvedValue([buildBorger1957()]),
+  }
 })
 
 describe('Fecth word', () => {
@@ -119,6 +124,18 @@ describe('Word heading', () => {
   })
 })
 
+describe('Edit references', () => {
+  it('Searches the bibliography for a new reference', async () => {
+    await renderWithRouter()
+
+    clickNth(screen, 'Add Reference')
+    changeValueByLabel(screen, /ReferenceForm-Document-.*/, 'Borger')
+
+    await screen.findByText(/Borger 1957/)
+    expect(bibliographyService.search).toHaveBeenCalledWith('Borger')
+  })
+})
+
 describe('User is not allowed to write:words', () => {
   it('The form is disabled', async () => {
     await renderWithRouter(false)
@@ -135,7 +152,11 @@ async function renderWithRouter(isAllowedTo = true): Promise<RenderResult> {
         <Route
           path="/dictionary/:id"
           render={({ match }) => (
-            <WordEditor wordService={wordService} id={match.params.id ?? ''} />
+            <WordEditor
+              wordService={wordService}
+              bibliographyService={bibliographyService}
+              id={match.params.id ?? ''}
+            />
           )}
         />
       </SessionContext.Provider>

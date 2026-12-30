@@ -1,5 +1,9 @@
 import ApiClient from 'http/ApiClient'
 import Word from 'dictionary/domain/Word'
+import {
+  NominalPatterns,
+  WordSearchResult,
+} from 'dictionary/domain/wordSearchResult'
 import { createAbortError } from 'common/utils/abortError'
 
 class WordRepository {
@@ -83,12 +87,12 @@ class WordRepository {
     })
   }
 
-  search(query: string, signal?: AbortSignal): Promise<Word[]> {
-    return this.apiClient.fetchJson(
-      `/words?query=${encodeURIComponent(query)}`,
-      false,
-      signal,
-    )
+  search(query: string, signal?: AbortSignal): Promise<WordSearchResult> {
+    return this.apiClient.fetchJson(`/words/search?${query}`, false, signal)
+  }
+
+  nominalPatterns(signal?: AbortSignal): Promise<NominalPatterns> {
+    return this.apiClient.fetchJson('/words/nominal-patterns', false, signal)
   }
 
   searchLemma(lemma: string, signal?: AbortSignal): Promise<readonly Word[]> {

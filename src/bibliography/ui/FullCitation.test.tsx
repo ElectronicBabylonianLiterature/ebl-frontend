@@ -63,3 +63,11 @@ function commomTests(setup: () => void) {
     expect(screen.getByText(`[${reference.notes}]`)).toBeInTheDocument()
   })
 }
+
+test('leaves out the notes when asked to', () => {
+  entry = bibliographyEntryFactory.build()
+  reference = referenceFactory.build({ document: entry, notes: 'A note' })
+  render(<FullCitation reference={reference} showNotes={false} />)
+
+  expect(screen.queryByText('[A note]')).not.toBeInTheDocument()
+})

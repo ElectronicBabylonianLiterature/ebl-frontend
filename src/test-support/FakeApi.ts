@@ -4,8 +4,12 @@ import { ExtantLines } from 'corpus/domain/extant-lines'
 import Word from 'dictionary/domain/Word'
 import { museumNumberToString } from 'fragmentarium/domain/MuseumNumber'
 import FragmentDto from 'fragmentarium/domain/FragmentDtos'
-import { stringify } from 'common/utils/queryString'
-import { WordQuery } from 'dictionary/application/WordService'
+import { stringifyWordQuery } from 'dictionary/application/wordQueryUrl'
+import { WordQuery } from 'dictionary/domain/wordQuery'
+import {
+  NominalPatterns,
+  WordSearchResult,
+} from 'dictionary/domain/wordSearchResult'
 import FakeApiBase from 'test-support/FakeApiBase'
 import {
   createChapterUrl,
@@ -71,13 +75,12 @@ export default class FakeApi extends FakeApiBase {
     return this.expectGet(`/fragments/${number}/photo`, photo, true)
   }
 
-  expectSearchWords(query: WordQuery, words: readonly Word[]): FakeApi {
-    return this.expectGet(
-      `/words?query=${encodeURIComponent(
-        stringify(query, { skipEmptyString: true }),
-      )}`,
-      words,
-    )
+  expectSearchWords(query: WordQuery, result: WordSearchResult): FakeApi {
+    return this.expectGet(`/words/search?${stringifyWordQuery(query)}`, result)
+  }
+
+  allowNominalPatterns(patterns: NominalPatterns): FakeApi {
+    return this.allowGet('/words/nominal-patterns', patterns)
   }
 
   expectWord(word: Word): FakeApi {

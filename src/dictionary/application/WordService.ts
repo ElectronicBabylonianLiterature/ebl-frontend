@@ -1,15 +1,12 @@
 import Word from 'dictionary/domain/Word'
 import WordRepository from 'dictionary/infrastructure/WordRepository'
 import _ from 'lodash'
-import { stringify } from 'common/utils/queryString'
-
-export interface WordQuery {
-  word?: string
-  meaning?: string
-  root?: string
-  vowelClass?: Array<string>
-  origin?: Array<string>
-}
+import { stringifyWordQuery } from 'dictionary/application/wordQueryUrl'
+import { WordQuery } from 'dictionary/domain/wordQuery'
+import {
+  NominalPatterns,
+  WordSearchResult,
+} from 'dictionary/domain/wordSearchResult'
 
 class WordService {
   private readonly wordRepository: WordRepository
@@ -26,11 +23,16 @@ class WordService {
     return this.wordRepository.findAll(ids, signal)
   }
 
-  search(query: WordQuery, signal?: AbortSignal): Promise<Word[]> {
-    return this.wordRepository.search(
-      stringify(query, { skipEmptyString: true, arrayFormat: 'none' }),
-      signal,
-    )
+  search(
+    query: WordQuery,
+    offset = 0,
+    signal?: AbortSignal,
+  ): Promise<WordSearchResult> {
+    return this.wordRepository.search(stringifyWordQuery(query, offset), signal)
+  }
+
+  nominalPatterns(signal?: AbortSignal): Promise<NominalPatterns> {
+    return this.wordRepository.nominalPatterns(signal)
   }
 
   searchLemma(lemma: string, signal?: AbortSignal): Promise<readonly Word[]> {

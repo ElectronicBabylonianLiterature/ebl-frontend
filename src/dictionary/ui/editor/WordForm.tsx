@@ -12,11 +12,16 @@ import DerivedFromInput from 'dictionary/ui/editor/DerivedFromInput'
 import PosInput from 'dictionary/ui/editor/PosInput'
 import OraccWordsList from 'dictionary/ui/editor/OraccWordsList'
 import Word from 'dictionary/domain/Word'
+import WordReferencesInput from 'dictionary/ui/editor/WordReferencesInput'
+import BibliographyEntry from 'bibliography/domain/BibliographyEntry'
 
 interface Props {
   value: Word
   onSubmit: (word: Word) => void
   disabled: boolean
+  searchBibliography: (
+    query: string,
+  ) => Promise<ReadonlyArray<BibliographyEntry>>
 }
 class WordForm extends Component<Props, { word: Word }> {
   constructor(props: Props) {
@@ -122,6 +127,14 @@ class WordForm extends Component<Props, { word: Word }> {
     />
   )
 
+  references = (): JSX.Element => (
+    <WordReferencesInput
+      value={this.state.word.references ?? []}
+      onChange={this.onChangeValue('references')}
+      searchBibliography={this.props.searchBibliography}
+    />
+  )
+
   render(): JSX.Element {
     return (
       <form className="WordForm" onSubmit={this.submit}>
@@ -150,6 +163,9 @@ class WordForm extends Component<Props, { word: Word }> {
 
           <this.textInput property="guideWord" />
           <this.oraccWords />
+          <hr />
+
+          <this.references />
 
           <Button type="submit" variant="primary">
             Save

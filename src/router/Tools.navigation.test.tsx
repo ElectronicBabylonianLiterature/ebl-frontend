@@ -9,7 +9,7 @@ describe('Tools navigation', () => {
   it('updates selected tab when nav item is clicked', async () => {
     renderTools()
     const dictionaryLink = screen.getByRole('link', {
-      name: /Akkadian Dictionary/,
+      name: 'Akkadian Dictionary',
     })
 
     await userEvent.click(dictionaryLink)
@@ -21,7 +21,7 @@ describe('Tools navigation', () => {
   it('keeps current tab active when clicking the already active tab', async () => {
     renderTools('dictionary')
     const dictionaryLink = screen.getByRole('link', {
-      name: /Akkadian Dictionary/,
+      name: 'Akkadian Dictionary',
     })
 
     await userEvent.click(dictionaryLink)
@@ -34,7 +34,7 @@ describe('Tools navigation', () => {
     renderTools('dictionary')
 
     expect(
-      screen.getByRole('link', { name: /Akkadian Dictionary/ }),
+      screen.getByRole('link', { name: 'Akkadian Dictionary' }),
     ).toHaveAttribute('href', '/tools/dictionary')
     expect(screen.getByRole('link', { name: /References/ })).toHaveAttribute(
       'href',

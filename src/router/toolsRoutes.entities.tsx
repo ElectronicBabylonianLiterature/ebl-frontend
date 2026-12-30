@@ -120,6 +120,7 @@ export function getEntityRoutes({
       render={({ match }): ReactNode => (
         <WordEditor
           wordService={wordService}
+          bibliographyService={bibliographyService}
           id={decodeURIComponent(match.params.id ?? '')}
         />
       )}

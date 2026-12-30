@@ -16,4 +16,5 @@ export interface ReferenceDto {
   readonly notes: string
   readonly linesCited: readonly string[]
   readonly document?: CslData | null
+  readonly group?: string
 }

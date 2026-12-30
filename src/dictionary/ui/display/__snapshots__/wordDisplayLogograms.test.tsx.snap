@@ -2,72 +2,89 @@
 
 exports[`Fetch logograms correctly displays unicode 1`] = `
 <div>
-  <div
-    class="ml-5 row"
+  <section
+    aria-labelledby="logograms-heading"
+    class="word-entry__section"
+    id="logograms"
   >
-    <div
-      class="col"
+    <h3
+      class="word-entry__heading"
+      id="logograms-heading"
     >
-      <span
-        class="unicode-large"
+      <a
+        class="word-entry__anchor"
+        href="#logograms"
       >
-        <a
-          href="/signs/BU"
+        Logograms
+      </a>
+    </h3>
+    <div
+      class="ml-5 row"
+    >
+      <div
+        class="col"
+      >
+        <span
+          class="unicode-large"
         >
-          𒁍
-        </a>
-      </span>
-       
-      <span
-        class=""
-      >
-        <em>
-          GID₂
-        </em>
-         some notes
-      </span>
+          <a
+            href="/signs/BU"
+          >
+            𒁍
+          </a>
+        </span>
+         
+        <span
+          class=""
+        >
+          <em>
+            GID₂
+          </em>
+           some notes
+        </span>
+      </div>
     </div>
-  </div>
-  <div
-    class="text-center border border-dark mx-5 m-3 p-2"
-  >
-    <strong>
-      From
-    </strong>
-    <br />
-    Schramm, W.
-    , 
-    <em>
-      Akkadische Logogramme
-    </em>
-    . 
-    Zweite, revidierte Auflage. Göttinger Beiträge zum Alten Orient 5. Göttingen: Universitätsverlag
-Göttingen, ²2010
-    .
-    <br />
-    <a
-      class="text-dark "
-      href="https://creativecommons.org/licenses/by-nd/3.0/"
-      rel="noopener noreferrer"
-      target="_blank"
+    <div
+      class="text-center border border-dark mx-5 m-3 p-2"
     >
       <strong>
-        CC BY-ND 3.0
+        From
       </strong>
-    </a>
-    <br />
-    <a
-      aria-label="Open external source for Akkadische Logogramme"
-      class="text-dark "
-      href="https://univerlag.uni-goettingen.de/handle/3/isbn-978-3-941875-65-4"
-      rel="noopener noreferrer"
-      target="_blank"
-    >
-      <i
-        aria-hidden="true"
-        class="pointer__hover my-2 fas fa-external-link-square-alt"
-      />
-    </a>
-  </div>
+      <br />
+      Schramm, W.
+      , 
+      <em>
+        Akkadische Logogramme
+      </em>
+      . 
+      Zweite, revidierte Auflage. Göttinger Beiträge zum Alten Orient 5. Göttingen: Universitätsverlag
+Göttingen, ²2010
+      .
+      <br />
+      <a
+        class="text-dark "
+        href="https://creativecommons.org/licenses/by-nd/3.0/"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <strong>
+          CC BY-ND 3.0
+        </strong>
+      </a>
+      <br />
+      <a
+        aria-label="Open external source for Akkadische Logogramme"
+        class="text-dark "
+        href="https://univerlag.uni-goettingen.de/handle/3/isbn-978-3-941875-65-4"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <i
+          aria-hidden="true"
+          class="pointer__hover my-2 fas fa-external-link-square-alt"
+        />
+      </a>
+    </div>
+  </section>
 </div>
 `;

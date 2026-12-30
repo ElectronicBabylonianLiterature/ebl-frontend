@@ -78,7 +78,7 @@ const fullyCoveredPaths = [
   'src/dictionary/ui/display/WordDisplayLogograms.tsx',
   'src/dictionary/ui/editor/WordEditor.tsx',
   'src/dictionary/ui/search/Dictionary.tsx',
-  'src/dictionary/ui/search/DictionarySourceFormGroup.tsx',
+  'src/common/ui/search-form/SwitchGroup.tsx',
   'src/dictionary/ui/search/VowelClassSelector.tsx',
   'src/dictionary/ui/search/WordSearchForm.tsx',
   'src/dossiers/application/DossierCache.ts',
